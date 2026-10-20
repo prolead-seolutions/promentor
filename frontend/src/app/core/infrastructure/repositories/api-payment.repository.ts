@@ -1,0 +1,183 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { PaymentRepository } from '../../domain/repositories/payment.repository';
+import {
+  Payment,
+  CheckoutSessionRequest,
+  CheckoutSessionResponse,
+  EscrowStatus,
+  MenteeExpenditure,
+  MentorEarnings,
+  MembershipTier,
+  SurgePricingRule,
+  PromoCoupon,
+  GiftVoucher,
+  ReferralInfo,
+  MilestoneContract,
+  MentorshipRetainer
+} from '../../domain/models/payment.model';
+import { ApiClient } from '../api/api-client.service';
+
+@Injectable({ providedIn: 'root' })
+export class ApiPaymentRepository extends PaymentRepository {
+  private readonly api = inject(ApiClient);
+
+  processPayment(paymentData: any): Observable<Payment> {
+    return this.api.post<Payment>('/payments', paymentData);
+  }
+
+  createCheckoutSession(request: CheckoutSessionRequest): Observable<CheckoutSessionResponse> {
+    return this.api.post<CheckoutSessionResponse>('/payments/checkout-session', request);
+  }
+
+  getUserPayments(): Observable<Payment[]> {
+    return this.api.get<Payment[]>('/payments/my');
+  }
+
+  getPaymentById(id: string): Observable<Payment> {
+    return this.api.get<Payment>(`/payments/${id}`);
+  }
+
+  getInvoice(paymentId: string): Observable<any> {
+    return this.api.get<any>(`/payments/invoices/${paymentId}`);
+  }
+
+  downloadInvoicePDF(paymentId: string): Observable<Blob> {
+    return this.api.get<Blob>(`/payments/${paymentId}/invoice.pdf`, { responseType: 'blob' as any });
+  }
+
+  releaseEscrow(sessionId: string): Observable<EscrowStatus> {
+    return this.api.post<EscrowStatus>(`/payments/escrow/${sessionId}/release`, {});
+  }
+
+  refundEscrow(sessionId: string): Observable<EscrowStatus> {
+    return this.api.post<EscrowStatus>(`/payments/escrow/${sessionId}/refund`, {});
+  }
+
+  convertCurrency(amount: number, fromCurrency: string, toCurrency: string): Observable<{ convertedAmount: number; rate: number }> {
+    return this.api.post<{ convertedAmount: number; rate: number }>('/payments/convert', { amount, fromCurrency, toCurrency });
+  }
+
+  getMenteeExpenditure(): Observable<MenteeExpenditure> {
+    return this.api.get<MenteeExpenditure>('/payments/mentee/expenditure');
+  }
+
+  getMentorEarnings(): Observable<MentorEarnings> {
+    return this.api.get<any>('/payments/mentor/earnings').pipe(
+      map(res => {
+        const d = res?.data ?? res ?? {};
+        return {
+          availableBalanceCents: d.available_payout_cents ?? d.availableBalanceCents ?? 0,
+          pendingEscrowCents: d.held_in_escrow_cents ?? d.pendingEscrowCents ?? 0,
+          lifetimeEarningsCents: d.total_earnings_cents ?? d.lifetimeEarningsCents ?? 0,
+          completedSessions: d.completed_sessions ?? 0,
+          currency: d.currency || 'USD'
+        } as MentorEarnings;
+      })
+    );
+  }
+
+  requestPayout(amountCents: number): Observable<{ payoutId: string; status: string }> {
+    return this.api.post<any>('/payments/mentor/payout', { amountCents }).pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  getPayouts(): Observable<any[]> {
+    return this.api.get<any>('/payments/mentor/payouts').pipe(
+      map(res => {
+        const raw = res?.data ?? res;
+        const list = Array.isArray(raw) ? raw : [];
+        return list.map(p => ({
+          id: p.id || '',
+          amountCents: p.amount_cents ?? p.amountCents ?? 0,
+          currency: p.currency || 'USD',
+          status: p.status || 'completed',
+          destination: p.payout_destination || p.payoutDestination || 'Stripe Connect',
+          method: p.payout_method || 'direct_deposit',
+          date: p.created_at ? new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Recent'
+        }));
+      })
+    );
+  }
+
+  getMentorMembershipTiers(mentorId: string): Observable<MembershipTier[]> {
+    return this.api.get<MembershipTier[]>(`/mentors/${mentorId}/membership-tiers`);
+  }
+
+  createMembershipTier(tier: Partial<MembershipTier>): Observable<MembershipTier> {
+    return this.api.post<MembershipTier>(`/mentors/${tier.mentorId}/membership-tiers`, tier);
+  }
+
+  subscribeToTier(tierId: string): Observable<{ success: boolean; subscriptionId: string }> {
+    return this.api.post<{ success: boolean; subscriptionId: string }>(`/mentors/membership-tiers/${tierId}/subscribe`, {});
+  }
+
+  getMyTierSubscriptions(): Observable<MembershipTier[]> {
+    return this.api.get<MembershipTier[]>('/mentors/memberships/me');
+  }
+
+  getSurgePricingRules(mentorId: string): Observable<SurgePricingRule[]> {
+    return this.api.get<SurgePricingRule[]>(`/mentors/${mentorId}/surge-pricing`);
+  }
+
+  saveSurgePricingRule(rule: Partial<SurgePricingRule>): Observable<SurgePricingRule> {
+    return this.api.post<SurgePricingRule>(`/mentors/${rule.mentorId}/surge-pricing`, rule);
+  }
+
+  createCoupon(coupon: PromoCoupon): Observable<PromoCoupon> {
+    return this.api.post<PromoCoupon>('/payments/coupons', coupon);
+  }
+
+  validateCoupon(code: string): Observable<{ valid: boolean; discountAmountCents?: number; discountPercent?: number }> {
+    return this.api.post<{ valid: boolean; discountAmountCents?: number; discountPercent?: number }>('/payments/coupons/validate', { code });
+  }
+
+  giftSession(voucher: Partial<GiftVoucher>): Observable<GiftVoucher> {
+    return this.api.post<GiftVoucher>('/payments/gift', voucher);
+  }
+
+  redeemGift(code: string): Observable<{ success: boolean; creditAmountCents: number }> {
+    return this.api.post<{ success: boolean; creditAmountCents: number }>('/payments/gift/redeem', { code });
+  }
+
+  getReferralInfo(): Observable<ReferralInfo> {
+    return this.api.get<ReferralInfo>('/payments/referral/me');
+  }
+
+  applyReferral(code: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>('/payments/referral/apply', { code });
+  }
+
+  listContracts(): Observable<MilestoneContract[]> {
+    return this.api.get<MilestoneContract[]>('/contracts');
+  }
+
+  getContract(id: string): Observable<MilestoneContract> {
+    return this.api.get<MilestoneContract>(`/contracts/${id}`);
+  }
+
+  createContract(contract: Partial<MilestoneContract>): Observable<MilestoneContract> {
+    return this.api.post<MilestoneContract>('/contracts', contract);
+  }
+
+  submitMilestoneProof(milestoneId: string, proofUrl: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/contracts/milestones/${milestoneId}/submit`, { proofUrl });
+  }
+
+  releaseMilestone(milestoneId: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/contracts/milestones/${milestoneId}/release`, {});
+  }
+
+  listRetainers(): Observable<MentorshipRetainer[]> {
+    return this.api.get<MentorshipRetainer[]>('/retainers');
+  }
+
+  subscribeRetainer(retainer: Partial<MentorshipRetainer>): Observable<MentorshipRetainer> {
+    return this.api.post<MentorshipRetainer>('/retainers', retainer);
+  }
+
+  cancelRetainer(retainerId: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/retainers/${retainerId}/cancel`, {});
+  }
+}

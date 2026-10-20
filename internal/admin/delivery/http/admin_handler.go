@@ -1,0 +1,1813 @@
+package http
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"strconv"
+	"time"
+
+	"promentor/internal/admin/domain"
+	"promentor/pkg/logger"
+	"promentor/pkg/middleware"
+	"promentor/pkg/respond"
+
+	"github.com/go-chi/chi/v5"
+	"go.uber.org/zap"
+)
+
+// AdminHandler handles HTTP requests for administrative operations.
+// Route registration is handled by internal/routes/routes.go.
+type AdminHandler struct {
+	AUsecase domain.AdminUsecase
+}
+
+func NewAdminHandler(au domain.AdminUsecase) *AdminHandler {
+	return &AdminHandler{AUsecase: au}
+}
+
+// GetStats godoc
+// @Summary      Get platform statistics
+// @Description  Returns system-wide aggregated metrics for admins
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=domain.PlatformStats}
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Failure      500 {object} respond.StandardResponse
+// @Router       /admin/stats [get]
+func (h *AdminHandler) GetStats(w http.ResponseWriter, r *http.Request) {
+	stats, err := h.AUsecase.GetPlatformStats(r.Context())
+	if err != nil {
+		logger.Log.Error("failed to get platform stats", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, stats)
+}
+
+// ListUsers godoc
+// @Summary      List platform users
+// @Description  Search and paginate through users with role filter
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        q      query    string  false "Search query"
+// @Param        role   query    string  false "Role filter"
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/users [get]
+func (h *AdminHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
+	query := r.URL.Query().Get("q")
+	role := r.URL.Query().Get("role")
+	limit, offset := parsePagination(r, 20)
+
+	users, total, err := h.AUsecase.ListUsers(r.Context(), query, role, limit, offset)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"users":  users,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// SetUserActive godoc
+// @Summary      Activate or suspend user
+// @Description  Toggles user active status
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                          true "User ID"
+// @Param        request body     domain.UpdateUserStatusRequest  true "Status request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Failure      500     {object} respond.StandardResponse
+// @Router       /admin/users/{id}/status [patch]
+func (h *AdminHandler) SetUserActive(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	var req domain.UpdateUserStatusRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	ip := r.RemoteAddr
+	if err := h.AUsecase.SetUserActive(r.Context(), adminID, userID, req.IsActive, ip); err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"message":   "user status updated successfully",
+		"is_active": req.IsActive,
+	})
+}
+
+// VerifyMentor godoc
+// @Summary      Verify or reject mentor
+// @Description  Approves or rejects a mentor's application/profile
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                      true "Mentor ID"
+// @Param        request body     domain.VerifyMentorRequest  true "Verification request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Failure      500     {object} respond.StandardResponse
+// @Router       /admin/mentors/{id}/verify [patch]
+func (h *AdminHandler) VerifyMentor(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	mentorID := chi.URLParam(r, "id")
+	if mentorID == "" {
+		respond.BadRequest(w, "mentor id is required")
+		return
+	}
+
+	var req domain.VerifyMentorRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	ip := r.RemoteAddr
+	if err := h.AUsecase.VerifyMentor(r.Context(), adminID, mentorID, req.IsApproved, ip); err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"message":            "mentor verification updated successfully",
+		"is_mentor_approved": req.IsApproved,
+	})
+}
+
+// GetAuditLogs godoc
+// @Summary      Get admin audit logs
+// @Description  Returns paginated immutable admin audit logs
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/audit-logs [get]
+func (h *AdminHandler) GetAuditLogs(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 50)
+	logs, total, err := h.AUsecase.GetAuditLogs(r.Context(), limit, offset)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"logs":   logs,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// ── Governance & Security Endpoints ───────────────────────────────────────────
+
+// ImpersonateUser godoc
+// @Summary      Impersonate user
+// @Description  Generates a temporary session token for user impersonation
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Target User ID"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Failure      403  {object} respond.StandardResponse
+// @Router       /admin/users/{id}/impersonate [post]
+func (h *AdminHandler) ImpersonateUser(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	targetUserID := chi.URLParam(r, "id")
+	if targetUserID == "" {
+		respond.BadRequest(w, "target user id is required")
+		return
+	}
+
+	token, err := h.AUsecase.ImpersonateUser(r.Context(), adminID, targetUserID, r.RemoteAddr)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"message":      "impersonation token generated",
+		"access_token": token,
+		"target_user":  targetUserID,
+	})
+}
+
+// RevokeSessions godoc
+// @Summary      Revoke user sessions
+// @Description  Revokes all active sessions and refresh tokens for a user
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "User ID"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Router       /admin/users/{id}/revoke-sessions [post]
+func (h *AdminHandler) RevokeSessions(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	if err := h.AUsecase.RevokeAllUserSessions(r.Context(), adminID, userID, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "all user sessions revoked"})
+}
+
+// ForcePasswordReset godoc
+// @Summary      Force password reset
+// @Description  Locks existing sessions and requires user to reset password
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "User ID"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Router       /admin/users/{id}/force-password-reset [post]
+func (h *AdminHandler) ForcePasswordReset(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	if err := h.AUsecase.ForcePasswordReset(r.Context(), adminID, userID, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "password reset forced and sessions locked"})
+}
+
+// GDPRDataErasure godoc
+// @Summary      GDPR / CCPA data erasure
+// @Description  Completely anonymizes and erases PII for a user
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "User ID"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Router       /admin/users/{id}/gdpr-erase [post]
+func (h *AdminHandler) GDPRDataErasure(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	if err := h.AUsecase.GDPRDataErasure(r.Context(), adminID, userID, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "user data erased and anonymized for GDPR compliance"})
+}
+
+// ShadowbanUser godoc
+// @Summary      Shadowban user
+// @Description  Toggles shadowban status for user profile
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                  true "User ID"
+// @Param        request body     domain.ShadowbanRequest true "Shadowban request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/users/{id}/shadowban [post]
+func (h *AdminHandler) ShadowbanUser(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	var req domain.ShadowbanRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.ShadowbanUser(r.Context(), adminID, userID, req.IsShadowbanned, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":         "shadowban status updated",
+		"is_shadowbanned": req.IsShadowbanned,
+	})
+}
+
+// ── Mentor QA & Commission Endpoints ──────────────────────────────────────────
+
+// UpdateCommissionRate godoc
+// @Summary      Override mentor commission rate
+// @Description  Sets custom platform take-rate percentage for a mentor
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                            true "Mentor ID"
+// @Param        request body     domain.CommissionOverrideRequest  true "Commission override"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/mentors/{id}/commission [patch]
+func (h *AdminHandler) UpdateCommissionRate(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	mentorID := chi.URLParam(r, "id")
+	if mentorID == "" {
+		respond.BadRequest(w, "mentor id is required")
+		return
+	}
+
+	var req domain.CommissionOverrideRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.UpdateMentorCommissionRate(r.Context(), adminID, mentorID, req.Rate, r.RemoteAddr); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":         "commission rate override updated",
+		"commission_rate": req.Rate,
+	})
+}
+
+// GetMentorQualityMetrics godoc
+// @Summary      Get mentor quality metrics
+// @Description  Calculates composite quality score, completion, and cancellation rates
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Mentor ID"
+// @Success      200  {object} respond.StandardResponse{data=domain.MentorQualityMetrics}
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Router       /admin/mentors/{id}/quality-metrics [get]
+func (h *AdminHandler) GetMentorQualityMetrics(w http.ResponseWriter, r *http.Request) {
+	mentorID := chi.URLParam(r, "id")
+	if mentorID == "" {
+		respond.BadRequest(w, "mentor id is required")
+		return
+	}
+
+	metrics, err := h.AUsecase.GetMentorQualityMetrics(r.Context(), mentorID)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, metrics)
+}
+
+// AwardBadge godoc
+// @Summary      Award mentor badge
+// @Description  Manually bestows an official recognition badge on a mentor
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                    true "Mentor ID"
+// @Param        request body     domain.AwardBadgeRequest  true "Award badge request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/mentors/{id}/badges [post]
+func (h *AdminHandler) AwardBadge(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	mentorID := chi.URLParam(r, "id")
+	if mentorID == "" {
+		respond.BadRequest(w, "mentor id is required")
+		return
+	}
+
+	var req domain.AwardBadgeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.AwardMentorBadge(r.Context(), adminID, mentorID, req.BadgeID, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "badge awarded to mentor"})
+}
+
+// ── Financial & Escrow Overrides ──────────────────────────────────────────────
+
+// ForceReleaseEscrow godoc
+// @Summary      Force release escrow funds
+// @Description  Admin manual override to release held escrow funds for a session
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        sessionID path     string true "Session ID"
+// @Param        reason    query    string false "Reason for override"
+// @Success      200       {object} respond.StandardResponse
+// @Failure      400       {object} respond.StandardResponse
+// @Failure      401       {object} respond.StandardResponse
+// @Router       /admin/escrow/{sessionID}/release [post]
+func (h *AdminHandler) ForceReleaseEscrow(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	sessionID := chi.URLParam(r, "sessionID")
+	if sessionID == "" {
+		respond.BadRequest(w, "session id is required")
+		return
+	}
+
+	reason := r.URL.Query().Get("reason")
+	if reason == "" {
+		reason = "Admin manual override"
+	}
+
+	if err := h.AUsecase.ForceReleaseEscrow(r.Context(), adminID, sessionID, reason, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "escrow funds released successfully"})
+}
+
+// ForceRefundEscrow godoc
+// @Summary      Force refund escrow funds
+// @Description  Admin manual override to refund held escrow funds for a session
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        sessionID path     string true "Session ID"
+// @Param        reason    query    string false "Reason for override"
+// @Success      200       {object} respond.StandardResponse
+// @Failure      400       {object} respond.StandardResponse
+// @Failure      401       {object} respond.StandardResponse
+// @Router       /admin/escrow/{sessionID}/refund [post]
+func (h *AdminHandler) ForceRefundEscrow(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	sessionID := chi.URLParam(r, "sessionID")
+	if sessionID == "" {
+		respond.BadRequest(w, "session id is required")
+		return
+	}
+
+	reason := r.URL.Query().Get("reason")
+	if reason == "" {
+		reason = "Admin manual override"
+	}
+
+	if err := h.AUsecase.ForceRefundEscrow(r.Context(), adminID, sessionID, reason, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "escrow funds refunded successfully"})
+}
+
+// AdjustWallet godoc
+// @Summary      Adjust user wallet
+// @Description  Credits or debits user wallet balance with a balancing double-entry ledger record
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                          true "User ID"
+// @Param        request body     domain.WalletAdjustmentRequest  true "Adjustment request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/wallet/{id}/adjust [post]
+func (h *AdminHandler) AdjustWallet(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+
+	var req domain.WalletAdjustmentRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.AdjustUserWallet(r.Context(), adminID, userID, req.AmountCents, req.Reason, r.RemoteAddr); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "wallet balance adjusted successfully"})
+}
+
+// GetFinancialOverview godoc
+// @Summary      Get platform financial overview
+// @Description  Returns GMV, platform fees, held escrow, and payout volumes
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=domain.FinancialOverview}
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Router       /admin/finance/overview [get]
+func (h *AdminHandler) GetFinancialOverview(w http.ResponseWriter, r *http.Request) {
+	overview, err := h.AUsecase.GetFinancialOverview(r.Context())
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, overview)
+}
+
+// BatchProcessPayouts godoc
+// @Summary      Batch process mentor payouts
+// @Description  Approves and marks multiple pending mentor payouts as completed
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.BatchProcessPayoutsRequest true "Payout batch request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/payouts/batch-process [post]
+func (h *AdminHandler) BatchProcessPayouts(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.BatchProcessPayoutsRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	count, err := h.AUsecase.BatchProcessPayouts(r.Context(), adminID, req.PayoutIDs, r.RemoteAddr)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":   "payouts processed successfully",
+		"processed": count,
+	})
+}
+
+// ── Dispute Arbitration Endpoint ──────────────────────────────────────────────
+
+// ArbitrateDispute godoc
+// @Summary      Arbitrate dispute
+// @Description  Resolves a dispute with financial settlement (refund, payout, or split)
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                          true "Dispute ID"
+// @Param        request body     domain.ArbitrateDisputeRequest  true "Arbitration request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/disputes/{id}/arbitrate [post]
+func (h *AdminHandler) ArbitrateDispute(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	disputeID := chi.URLParam(r, "id")
+	if disputeID == "" {
+		respond.BadRequest(w, "dispute id is required")
+		return
+	}
+
+	var req domain.ArbitrateDisputeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.ArbitrateDispute(r.Context(), adminID, disputeID, req.Resolution, req.AdminNotes, req.RefundPercent, r.RemoteAddr); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "dispute arbitrated and settled successfully"})
+}
+
+// ── Broadcast Announcement Endpoint ───────────────────────────────────────────
+
+// BroadcastAnnouncement godoc
+// @Summary      Broadcast platform announcement
+// @Description  Sends targeted in-app and email notifications to all, mentors, or mentees
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.BroadcastAnnouncementRequest true "Broadcast request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/broadcasts [post]
+func (h *AdminHandler) BroadcastAnnouncement(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.BroadcastAnnouncementRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	count, err := h.AUsecase.BroadcastAnnouncement(r.Context(), adminID, req.TargetRole, req.Title, req.Message, req.SendEmail, r.RemoteAddr)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":        "announcement broadcasted successfully",
+		"users_notified": count,
+	})
+}
+
+// ── Feature Flags & Security Policy Endpoints ─────────────────────────────────
+
+// ListFeatureFlags godoc
+// @Summary      List feature flags
+// @Description  Returns dynamic platform feature flags and rollouts
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=[]domain.FeatureFlagItem}
+// @Failure      401 {object} respond.StandardResponse
+// @Router       /admin/feature-flags [get]
+func (h *AdminHandler) ListFeatureFlags(w http.ResponseWriter, r *http.Request) {
+	flags, err := h.AUsecase.ListFeatureFlags(r.Context())
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, flags)
+}
+
+// SetFeatureFlag godoc
+// @Summary      Update feature flag
+// @Description  Updates or creates a runtime feature flag toggle
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        key     path     string                          true "Flag key"
+// @Param        request body     domain.UpdateFeatureFlagRequest true "Flag update request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/feature-flags/{key} [put]
+func (h *AdminHandler) SetFeatureFlag(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	key := chi.URLParam(r, "key")
+	if key == "" {
+		respond.BadRequest(w, "feature flag key is required")
+		return
+	}
+
+	var req domain.UpdateFeatureFlagRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.SetFeatureFlag(r.Context(), adminID, key, req.Value, req.Enabled, req.Description, r.RemoteAddr); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message": "feature flag updated",
+		"key":     key,
+		"enabled": req.Enabled,
+	})
+}
+
+// GetSecurityPolicy godoc
+// @Summary      Get platform security policy
+// @Description  Returns global security settings, MFA rules, and IP policies
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=domain.SecurityPolicyConfig}
+// @Failure      401 {object} respond.StandardResponse
+// @Router       /admin/security/policy [get]
+func (h *AdminHandler) GetSecurityPolicy(w http.ResponseWriter, r *http.Request) {
+	cfg, err := h.AUsecase.GetSecurityPolicy(r.Context())
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, cfg)
+}
+
+// UpdateSecurityPolicy godoc
+// @Summary      Update platform security policy
+// @Description  Updates global platform security and access rules
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.SecurityPolicyConfig true "Security policy config"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/security/policy [put]
+func (h *AdminHandler) UpdateSecurityPolicy(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var cfg domain.SecurityPolicyConfig
+	if !respond.DecodeJSON(w, r, &cfg) {
+		return
+	}
+
+	if err := h.AUsecase.UpdateSecurityPolicy(r.Context(), adminID, &cfg, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "security policy updated successfully"})
+}
+
+// ExportDataset godoc
+// @Summary      Export platform datasets
+// @Description  Generates CSV download for users, payments, or audit logs
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      text/csv
+// @Param        request body     domain.ExportReportRequest true "Export request"
+// @Success      200     {file}   file
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/reports/export [post]
+func (h *AdminHandler) ExportDataset(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.ExportReportRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	data, filename, err := h.AUsecase.ExportDataset(r.Context(), adminID, req.DatasetType, req.StartDate, req.EndDate, r.RemoteAddr)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+
+	w.Header().Set("Content-Type", "text/csv")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", filename))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
+}
+
+// ── System Diagnostics & Ops Endpoints ────────────────────────────────────────
+
+// GetSystemHealth godoc
+// @Summary      Get system health diagnostics
+// @Description  Returns database pool status, queue lag, and maintenance status
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=domain.SystemHealthReport}
+// @Failure      401 {object} respond.StandardResponse
+// @Router       /admin/system/health [get]
+func (h *AdminHandler) GetSystemHealth(w http.ResponseWriter, r *http.Request) {
+	health, err := h.AUsecase.GetSystemHealth(r.Context())
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, health)
+}
+
+// SetMaintenanceMode godoc
+// @Summary      Toggle maintenance mode
+// @Description  Enables or disables platform maintenance mode banner
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.MaintenanceModeRequest true "Maintenance mode request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /admin/system/maintenance [post]
+func (h *AdminHandler) SetMaintenanceMode(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.MaintenanceModeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	if err := h.AUsecase.SetMaintenanceMode(r.Context(), adminID, req.Enabled, req.BannerMessage, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":          "maintenance mode updated",
+		"maintenance_mode": req.Enabled,
+	})
+}
+
+// RetryOutboxEvent godoc
+// @Summary      Retry DLQ outbox event
+// @Description  Resets a dead-letter queue event to pending for immediate re-dispatch
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Event ID"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Router       /admin/outbox/{id}/retry [post]
+func (h *AdminHandler) RetryOutboxEvent(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	eventID := chi.URLParam(r, "id")
+	if eventID == "" {
+		respond.BadRequest(w, "event id is required")
+		return
+	}
+
+	if err := h.AUsecase.RetryDeadLetterEvent(r.Context(), adminID, eventID, r.RemoteAddr); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{"message": "outbox event queued for retry"})
+}
+
+// ── Moderation Queue Endpoints ────────────────────────────────────────────────
+
+// ListFlaggedContent godoc
+// @Summary      List flagged content
+// @Description  Returns flagged articles/videos pending moderator review
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/moderation/content [get]
+func (h *AdminHandler) ListFlaggedContent(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	items, total, err := h.AUsecase.ListFlaggedContent(r.Context(), limit, offset)
+	if err != nil {
+		logger.Log.Error("failed to list flagged content", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"items":  items,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// ResolveFlaggedContent godoc
+// @Summary      Resolve flagged content
+// @Description  Moderator action (clear, delete) on flagged content
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                      true "Content ID"
+// @Param        request body     domain.ResolveFlagRequest   true "Action request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/moderation/content/{id} [patch]
+func (h *AdminHandler) ResolveFlaggedContent(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	contentID := chi.URLParam(r, "id")
+	if contentID == "" {
+		respond.BadRequest(w, "content id is required")
+		return
+	}
+	var req domain.ResolveFlagRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.ResolveFlaggedContent(r.Context(), adminID, contentID, req.Action, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "flagged content resolved"})
+}
+
+// ListFlaggedReviews godoc
+// @Summary      List flagged reviews
+// @Description  Returns reviews flagged by users for admin moderation
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/moderation/reviews [get]
+func (h *AdminHandler) ListFlaggedReviews(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	items, total, err := h.AUsecase.ListFlaggedReviews(r.Context(), limit, offset)
+	if err != nil {
+		logger.Log.Error("failed to list flagged reviews", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"items":  items,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// ResolveFlaggedReview godoc
+// @Summary      Resolve flagged review
+// @Description  Moderator action (clear, delete) on flagged review
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                      true "Review ID"
+// @Param        request body     domain.ResolveFlagRequest   true "Action request"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/moderation/reviews/{id} [patch]
+func (h *AdminHandler) ResolveFlaggedReview(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	reviewID := chi.URLParam(r, "id")
+	if reviewID == "" {
+		respond.BadRequest(w, "review id is required")
+		return
+	}
+	var req domain.ResolveFlagRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.ResolveFlaggedReview(r.Context(), adminID, reviewID, req.Action, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "flagged review resolved"})
+}
+
+// ListCategoryPricingRules godoc
+// @Summary      List category pricing rules
+// @Description  Retrieves platform fee and hourly rate caps per mentor category
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=[]domain.CategoryPricingRuleItem}
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Failure      500 {object} respond.StandardResponse
+// @Router       /admin/pricing-rules [get]
+func (h *AdminHandler) ListCategoryPricingRules(w http.ResponseWriter, r *http.Request) {
+	rules, err := h.AUsecase.ListCategoryPricingRules(r.Context())
+	if err != nil {
+		logger.Log.Error("failed to list category pricing rules", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, rules)
+}
+
+// SaveCategoryPricingRule godoc
+// @Summary      Create or update category pricing rule
+// @Description  Configures platform fee percentage, min and max hourly rate for a category
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.SaveCategoryPricingRuleRequest true "Pricing rule payload"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/pricing-rules [post]
+func (h *AdminHandler) SaveCategoryPricingRule(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.SaveCategoryPricingRuleRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.Category == "" {
+		respond.BadRequest(w, "category is required")
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.SaveCategoryPricingRule(r.Context(), adminID, &req, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "category pricing rule saved"})
+}
+
+// DeleteCategoryPricingRule godoc
+// @Summary      Delete category pricing rule
+// @Description  Removes a category pricing rule by its identifier
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "Pricing rule ID"
+// @Success      200 {object} respond.StandardResponse
+// @Failure      400 {object} respond.StandardResponse
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Router       /admin/pricing-rules/{id} [delete]
+func (h *AdminHandler) DeleteCategoryPricingRule(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		respond.BadRequest(w, "pricing rule id is required")
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.DeleteCategoryPricingRule(r.Context(), adminID, id, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "category pricing rule deleted"})
+}
+
+// CreateMarketingCampaign godoc
+// @Summary      Create marketing campaign
+// @Description  Drafts and schedules a targeted marketing or re-engagement campaign
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.CreateMarketingCampaignRequest true "Marketing campaign payload"
+// @Success      201     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/campaigns [post]
+func (h *AdminHandler) CreateMarketingCampaign(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.CreateMarketingCampaignRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.Name == "" || req.Subject == "" || req.Body == "" {
+		respond.BadRequest(w, "name, subject, and body are required")
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.CreateMarketingCampaign(r.Context(), adminID, &req, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, map[string]string{"message": "marketing campaign created"})
+}
+
+// ListMarketingCampaigns godoc
+// @Summary      List marketing campaigns
+// @Description  Returns paginated list of email/push marketing campaigns
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/campaigns [get]
+func (h *AdminHandler) ListMarketingCampaigns(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	items, total, err := h.AUsecase.ListMarketingCampaigns(r.Context(), limit, offset)
+	if err != nil {
+		logger.Log.Error("failed to list marketing campaigns", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"items":  items,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// ListFraudAlerts godoc
+// @Summary      List fraud & risk alerts
+// @Description  Returns automated fraud, velocity, and risk anomaly detection alerts
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/security/fraud-alerts [get]
+func (h *AdminHandler) ListFraudAlerts(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	items, total, err := h.AUsecase.ListFraudAlerts(r.Context(), limit, offset)
+	if err != nil {
+		logger.Log.Error("failed to list fraud alerts", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"items":  items,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// DismissFraudAlert godoc
+// @Summary      Dismiss fraud alert
+// @Description  Dismisses a security/fraud flag after investigation
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id      path     string true "Alert ID"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/security/fraud-alerts/{id}/dismiss [post]
+func (h *AdminHandler) DismissFraudAlert(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	alertID := chi.URLParam(r, "id")
+	if alertID == "" {
+		respond.BadRequest(w, "alert id is required")
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.DismissFraudAlert(r.Context(), adminID, alertID, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "fraud alert dismissed"})
+}
+
+// ScheduleSpotlightMentor godoc
+// @Summary      Schedule mentor spotlight
+// @Description  Promotes a verified mentor to top ranking/spotlight in marketplace
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.ScheduleSpotlightRequest true "Spotlight payload"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/marketplace/spotlights [post]
+func (h *AdminHandler) ScheduleSpotlightMentor(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.ScheduleSpotlightRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.MentorID == "" {
+		respond.BadRequest(w, "mentor_id is required")
+		return
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.ScheduleSpotlightMentor(r.Context(), adminID, &req, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "mentor spotlight scheduled"})
+}
+
+// ListScheduledSpotlights godoc
+// @Summary      List scheduled marketplace spotlights
+// @Description  Returns active and upcoming scheduled mentor spotlight placements
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse{data=[]domain.ScheduledSpotlightItem}
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Failure      500 {object} respond.StandardResponse
+// @Router       /admin/marketplace/spotlights [get]
+func (h *AdminHandler) ListScheduledSpotlights(w http.ResponseWriter, r *http.Request) {
+	items, err := h.AUsecase.ListScheduledSpotlights(r.Context())
+	if err != nil {
+		logger.Log.Error("failed to list spotlights", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, items)
+}
+
+// PurgeCacheKey godoc
+// @Summary      Purge application cache
+// @Description  Invalidates specific or wildcard Redis cache tags across services
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.PurgeCacheRequest true "Cache key pattern"
+// @Success      200     {object} respond.StandardResponse
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Failure      403     {object} respond.StandardResponse
+// @Router       /admin/system/cache-purge [post]
+func (h *AdminHandler) PurgeCacheKey(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	var req domain.PurgeCacheRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.CacheKey == "" {
+		req.CacheKey = "all"
+	}
+	ip := r.RemoteAddr
+	if err := h.AUsecase.PurgeCacheKey(r.Context(), adminID, req.CacheKey, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": fmt.Sprintf("cache purged for key: %s", req.CacheKey)})
+}
+
+// TriggerSystemBackup godoc
+// @Summary      Trigger database snapshot / system backup
+// @Description  Executes or schedules point-in-time snapshot and logs to audit ledger
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        snapshot_type query    string false "Snapshot type (database, files, full)"
+// @Success      200           {object} respond.StandardResponse{data=domain.SystemBackupItem}
+// @Failure      400           {object} respond.StandardResponse
+// @Failure      401           {object} respond.StandardResponse
+// @Failure      403           {object} respond.StandardResponse
+// @Router       /admin/system/backups [post]
+func (h *AdminHandler) TriggerSystemBackup(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	snapshotType := r.URL.Query().Get("snapshot_type")
+	if snapshotType == "" {
+		snapshotType = "database"
+	}
+	ip := r.RemoteAddr
+	item, err := h.AUsecase.TriggerSystemBackup(r.Context(), adminID, snapshotType, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, item)
+}
+
+// ListSystemBackups godoc
+// @Summary      List system backup history
+// @Description  Returns chronological log of database and asset snapshots
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    integer false "Pagination limit"
+// @Param        offset query    integer false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      401    {object} respond.StandardResponse
+// @Failure      403    {object} respond.StandardResponse
+// @Failure      500    {object} respond.StandardResponse
+// @Router       /admin/system/backups [get]
+func (h *AdminHandler) ListSystemBackups(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	items, total, err := h.AUsecase.ListSystemBackups(r.Context(), limit, offset)
+	if err != nil {
+		logger.Log.Error("failed to list backups", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"items":  items,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+func parsePagination(r *http.Request, defaultLimit int) (int, int) {
+	limit := defaultLimit
+	offset := 0
+	if l := r.URL.Query().Get("limit"); l != "" {
+		if v, err := strconv.Atoi(l); err == nil && v > 0 && v <= 100 {
+			limit = v
+		}
+	}
+	if o := r.URL.Query().Get("offset"); o != "" {
+		if v, err := strconv.Atoi(o); err == nil && v >= 0 {
+			offset = v
+		}
+	}
+	return limit, offset
+}
+
+// ── Dynamic RBAC & Permissions ────────────────────────────────────────────────
+
+// ListRoles godoc
+// @Summary      List roles
+// @Description  Returns all system and custom RBAC roles with granted permission lists
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse
+// @Failure      401 {object} respond.StandardResponse
+// @Failure      403 {object} respond.StandardResponse
+// @Router       /admin/roles [get]
+func (h *AdminHandler) ListRoles(w http.ResponseWriter, r *http.Request) {
+	roles, err := h.AUsecase.ListRoles(r.Context())
+	if err != nil {
+		logger.Log.Error("failed to list roles", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, roles)
+}
+
+// CreateRole godoc
+// @Summary      Create custom role
+// @Description  Creates a new dynamic RBAC role and assigns selected permissions
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        body body     domain.CreateRoleRequest true "Role configuration"
+// @Success      201  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      401  {object} respond.StandardResponse
+// @Failure      403  {object} respond.StandardResponse
+// @Router       /admin/roles [post]
+func (h *AdminHandler) CreateRole(w http.ResponseWriter, r *http.Request) {
+	var req domain.CreateRoleRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.BadRequest(w, "invalid request body")
+		return
+	}
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	role, err := h.AUsecase.CreateRole(r.Context(), adminID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, role)
+}
+
+// GetRole godoc
+// @Summary      Get role details
+// @Description  Returns details and permissions for a specific role
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Role ID or slug"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      404  {object} respond.StandardResponse
+// @Router       /admin/roles/{id} [get]
+func (h *AdminHandler) GetRole(w http.ResponseWriter, r *http.Request) {
+	roleID := chi.URLParam(r, "id")
+	role, err := h.AUsecase.GetRole(r.Context(), roleID)
+	if err != nil {
+		respond.NotFound(w, "role not found")
+		return
+	}
+	respond.OK(w, role)
+}
+
+// UpdateRole godoc
+// @Summary      Update role
+// @Description  Modifies a role's name, description, and granted permissions
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id   path     string                   true "Role ID or slug"
+// @Param        body body     domain.UpdateRoleRequest true "Updated role payload"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Failure      404  {object} respond.StandardResponse
+// @Router       /admin/roles/{id} [put]
+func (h *AdminHandler) UpdateRole(w http.ResponseWriter, r *http.Request) {
+	roleID := chi.URLParam(r, "id")
+	var req domain.UpdateRoleRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.BadRequest(w, "invalid request body")
+		return
+	}
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	role, err := h.AUsecase.UpdateRole(r.Context(), adminID, roleID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, role)
+}
+
+// DeleteRole godoc
+// @Summary      Delete custom role
+// @Description  Deletes a custom dynamic role (system roles cannot be deleted)
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Role ID or slug"
+// @Success      200  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Router       /admin/roles/{id} [delete]
+func (h *AdminHandler) DeleteRole(w http.ResponseWriter, r *http.Request) {
+	roleID := chi.URLParam(r, "id")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	if err := h.AUsecase.DeleteRole(r.Context(), adminID, roleID, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "role deleted successfully"})
+}
+
+// ListAllPermissions godoc
+// @Summary      List all permissions
+// @Description  Returns complete directory of all capabilities categorized by domain
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/permissions [get]
+func (h *AdminHandler) ListAllPermissions(w http.ResponseWriter, r *http.Request) {
+	perms, err := h.AUsecase.ListAllPermissions(r.Context())
+	if err != nil {
+		logger.Log.Error("failed to list permissions", zap.Error(err))
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, perms)
+}
+
+// AssignUserRole godoc
+// @Summary      Assign role to user
+// @Description  Grants a role to a user with optional time-bounded expiration (JIT access)
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id   path     string                       true "User ID"
+// @Param        body body     domain.AssignUserRoleRequest true "Role assignment"
+// @Success      201  {object} respond.StandardResponse
+// @Failure      400  {object} respond.StandardResponse
+// @Router       /admin/users/{id}/roles [post]
+func (h *AdminHandler) AssignUserRole(w http.ResponseWriter, r *http.Request) {
+	targetUserID := chi.URLParam(r, "id")
+	var req domain.AssignUserRoleRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.BadRequest(w, "invalid request body")
+		return
+	}
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	item, err := h.AUsecase.AssignRoleToUser(r.Context(), adminID, targetUserID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, item)
+}
+
+// RevokeUserRole godoc
+// @Summary      Revoke role from user
+// @Description  Removes an assigned role from a user
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id     path     string true "User ID"
+// @Param        roleID path     string true "Role ID"
+// @Success      200    {object} respond.StandardResponse
+// @Failure      400    {object} respond.StandardResponse
+// @Router       /admin/users/{id}/roles/{roleID} [delete]
+func (h *AdminHandler) RevokeUserRole(w http.ResponseWriter, r *http.Request) {
+	targetUserID := chi.URLParam(r, "id")
+	roleID := chi.URLParam(r, "roleID")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	if err := h.AUsecase.RevokeRoleFromUser(r.Context(), adminID, targetUserID, roleID, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "role revoked from user"})
+}
+
+// GetUserRoles godoc
+// @Summary      Get user roles
+// @Description  Returns all active and assigned roles for a given user
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "User ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/users/{id}/roles [get]
+func (h *AdminHandler) GetUserRoles(w http.ResponseWriter, r *http.Request) {
+	targetUserID := chi.URLParam(r, "id")
+	roles, err := h.AUsecase.GetUserRoles(r.Context(), targetUserID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, roles)
+}
+
+// GetUserTimeline godoc
+// @Summary      Get user 360° timeline
+// @Description  Aggregates complete account lifecycle, sessions, payments, reviews, disputes, and strikes
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "User ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/users/{id}/timeline [get]
+func (h *AdminHandler) GetUserTimeline(w http.ResponseWriter, r *http.Request) {
+	userID := chi.URLParam(r, "id")
+	timeline, err := h.AUsecase.GetUserTimeline(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, timeline)
+}
+
+// IssueUserStrike godoc
+// @Summary      Issue disciplinary strike
+// @Description  Issues formal warning, shadowban, suspension, or permanent ban with automated escalation
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                   true "User ID"
+// @Param        request body     domain.IssueStrikeRequest true "Strike details"
+// @Success      201     {object} respond.StandardResponse
+// @Router       /admin/users/{id}/strikes [post]
+func (h *AdminHandler) IssueUserStrike(w http.ResponseWriter, r *http.Request) {
+	userID := chi.URLParam(r, "id")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	var req domain.IssueStrikeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	strike, err := h.AUsecase.IssueUserStrike(r.Context(), adminID, userID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, strike)
+}
+
+// ListUserStrikes godoc
+// @Summary      List user disciplinary strikes
+// @Description  Returns active and historical strikes/warnings issued to a user
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "User ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/users/{id}/strikes [get]
+func (h *AdminHandler) ListUserStrikes(w http.ResponseWriter, r *http.Request) {
+	userID := chi.URLParam(r, "id")
+	strikes, err := h.AUsecase.ListUserStrikes(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, strikes)
+}
+
+// RevokeUserStrike godoc
+// @Summary      Revoke/pardon disciplinary strike
+// @Description  Deactivates a user disciplinary strike
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "Strike ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/strikes/{id} [delete]
+func (h *AdminHandler) RevokeUserStrike(w http.ResponseWriter, r *http.Request) {
+	strikeID := chi.URLParam(r, "id")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	if err := h.AUsecase.RevokeUserStrike(r.Context(), adminID, strikeID, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "strike revoked successfully"})
+}
+
+// ListCoupons godoc
+// @Summary      List promotional coupons
+// @Description  Returns paginated list of discount promotional vouchers
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        limit  query    int false "Pagination limit"
+// @Param        offset query    int false "Pagination offset"
+// @Success      200    {object} respond.StandardResponse
+// @Router       /admin/coupons [get]
+func (h *AdminHandler) ListCoupons(w http.ResponseWriter, r *http.Request) {
+	limit, offset := parsePagination(r, 20)
+	coupons, total, err := h.AUsecase.ListCoupons(r.Context(), limit, offset)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"coupons": coupons,
+		"total":   total,
+		"limit":   limit,
+		"offset":  offset,
+	})
+}
+
+// CreateCoupon godoc
+// @Summary      Create promotional coupon
+// @Description  Creates a new percentage or fixed promotional voucher code
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        request body     domain.CreateAdminCouponRequest true "Coupon details"
+// @Success      201     {object} respond.StandardResponse
+// @Router       /admin/coupons [post]
+func (h *AdminHandler) CreateCoupon(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	var req domain.CreateAdminCouponRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	coupon, err := h.AUsecase.CreateCoupon(r.Context(), adminID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, coupon)
+}
+
+// UpdateCoupon godoc
+// @Summary      Update promotional coupon
+// @Description  Modifies an existing coupon's discounts, limits, and active status
+// @Tags         admin
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                          true "Coupon ID"
+// @Param        request body     domain.UpdateAdminCouponRequest true "Update details"
+// @Success      200     {object} respond.StandardResponse
+// @Router       /admin/coupons/{id} [put]
+func (h *AdminHandler) UpdateCoupon(w http.ResponseWriter, r *http.Request) {
+	couponID := chi.URLParam(r, "id")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	var req domain.UpdateAdminCouponRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	coupon, err := h.AUsecase.UpdateCoupon(r.Context(), adminID, couponID, &req, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, coupon)
+}
+
+// DeleteCoupon godoc
+// @Summary      Delete promotional coupon
+// @Description  Permanently removes a promotional coupon
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "Coupon ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/coupons/{id} [delete]
+func (h *AdminHandler) DeleteCoupon(w http.ResponseWriter, r *http.Request) {
+	couponID := chi.URLParam(r, "id")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	if err := h.AUsecase.DeleteCoupon(r.Context(), adminID, couponID, ip); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "coupon deleted"})
+}
+
+// ListOutboxEvents godoc
+// @Summary      List outbox queue events
+// @Description  Inspects pending, processed, and dead-letter transactional outbox messages
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        status query    string false "Status filter (e.g. pending, processed, dead_letter)"
+// @Param        limit  query    int    false "Limit"
+// @Param        offset query    int    false "Offset"
+// @Success      200    {object} respond.StandardResponse
+// @Router       /admin/outbox [get]
+func (h *AdminHandler) ListOutboxEvents(w http.ResponseWriter, r *http.Request) {
+	status := r.URL.Query().Get("status")
+	limit, offset := parsePagination(r, 20)
+
+	events, total, err := h.AUsecase.ListOutboxEvents(r.Context(), status, limit, offset)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"events": events,
+		"total":  total,
+		"limit":  limit,
+		"offset": offset,
+	})
+}
+
+// PurgeDeadLetterEvents godoc
+// @Summary      Purge poison dead-letter outbox events
+// @Description  Cleans out poison failed transactional outbox records
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse
+// @Router       /admin/outbox/dead-letter [delete]
+func (h *AdminHandler) PurgeDeadLetterEvents(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	count, err := h.AUsecase.PurgeDeadLetterEvents(r.Context(), adminID, ip)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":      "dead-letter events purged",
+		"purged_count": count,
+	})
+}
+
+// GenerateTaxReport godoc
+// @Summary      Generate annual tax summary report
+// @Description  Generates 1099-NEC and VAT tax summaries for platform mentors
+// @Tags         admin
+// @Security     BearerAuth
+// @Produce      json
+// @Param        year path     int true "Tax Year (e.g. 2026)"
+// @Success      200  {object} respond.StandardResponse
+// @Router       /admin/tax-reports/{year} [get]
+func (h *AdminHandler) GenerateTaxReport(w http.ResponseWriter, r *http.Request) {
+	yearStr := chi.URLParam(r, "year")
+	year, err := strconv.Atoi(yearStr)
+	if err != nil || year < 2000 {
+		year = time.Now().Year()
+	}
+
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	report, err := h.AUsecase.GenerateTaxReport(r.Context(), adminID, year, ip)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, report)
+}

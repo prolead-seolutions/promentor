@@ -1,0 +1,69 @@
+<div class="greet">
+  <h1>Billing.</h1>
+  <p>What you’ve paid, and what’s next.</p>
+</div>
+
+<div class="dgrid">
+  <div class="card stat card-hover">
+    <span class="sv">$40</span>
+    <span class="sk">Session credit</span>
+    <span class="st up">From a rescheduled session</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <span class="sv">${{ nextAmount() }}</span>
+    <span class="sk">Next charge</span>
+    <span class="st" style="color:var(--muted)">{{ nextChargeInfo() }}</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <span class="sv">${{ totalSpent() }}</span>
+    <span class="sk">Spent this year</span>
+    <span class="st" style="color:var(--muted)">{{ completedCount() }} sessions · 2 classes</span>
+  </div>
+</div>
+
+<div class="card card-pad">
+  <div class="panel-h">
+    <h3>Transaction history</h3>
+    <div class="disc-search" style="max-width:220px">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5" />
+        <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5" />
+      </svg>
+      <input
+        class="disc-inp"
+        placeholder="Search…"
+        [value]="searchQuery()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+
+  @if (filteredTransactions().length === 0) {
+    <div class="card-pad" style="text-align:center;color:var(--muted);padding:36px 20px;">
+      No billing transactions recorded yet.
+    </div>
+  } @else {
+    @for (tx of filteredTransactions(); track tx.id) {
+      <div class="tx-row">
+        <span class="tx-q" [ngClass]="tx.qClass"></span>
+        <div class="si2">
+          <b>{{ tx.title }}</b>
+          <span>{{ tx.date }} · {{ tx.ref }}</span>
+        </div>
+        <b style="margin-left:auto;" [style.color]="tx.isCredit ? 'var(--ok)' : 'var(--ink)'">
+          {{ tx.isCredit ? '+' : '' }}${{ tx.amount }}.00
+        </b>
+        <button
+          type="button"
+          class="btn btn-quiet btn-sm"
+          style="margin-left:14px"
+          (click)="downloadReceipt(tx)"
+        >
+          Receipt
+        </button>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,180 @@
+<div class="auth-page" id="signup">
+  <div class="auth">
+    <div class="auth-brand">
+      <div class="ab-shapes"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+      <a class="logo" routerLink="/"><img src="/images/logo-white.png" alt="ProMentor"></a>
+      <div class="ab-mid">
+        @if (accountType === 'mentor') {
+          <h2>Turn your experience into <span class="serif-i">impact — and income.</span></h2>
+          <p>Set your rate. Weekly payouts. Zero admin overhead. Matched with high-intent engineers &amp; tech leaders.</p>
+          <div class="ab-quote">
+            <p>"Two calls a week, real impact, and it pays for our holidays."</p>
+            <div class="qw">
+              <span class="ava ava-32 phO"></span>
+              <div><b>David Okafor</b><span>CPO &amp; Staff Mentor</span></div>
+            </div>
+          </div>
+        } @else {
+          <h2>Two minutes to your <span class="serif-i">best-fit mentor.</span></h2>
+          <p>Free to get matched. Verified mentors only. No charge until you confirm a session.</p>
+          <div class="ab-quote">
+            <p>"The match explanation sold me — I could see exactly why this mentor fit."</p>
+            <div class="qw">
+              <span class="ava ava-32 phB"></span>
+              <div><b>Priya R.</b><span>Engineering Manager</span></div>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="ab-foot">1 in 4 applicants accepted · Identity-verified · Reference-checked</div>
+    </div>
+    <div class="auth-form">
+      <div class="auth-card">
+        @if (needsVerification()) {
+          <div class="auth-verification-box" style="text-align:center;padding:12px 0;">
+            <div style="font-size:44px;margin-bottom:16px">✉️</div>
+            <span class="eyebrow-sq" style="color:var(--good, #2E9E6B)">Account Created</span>
+            <h1 style="font-size:24px;margin:8px 0 12px">Verify your email address</h1>
+            <p class="sub" style="margin-bottom:20px;line-height:1.6">
+              We've dispatched a verification link and code to<br>
+              <b style="color:var(--navy, #16224A)">{{ registeredEmail() }}</b>.
+              Please verify your email to unlock all sessions and tools.
+            </p>
+
+            @if (resendSent()) {
+              <div class="alert-ok" style="margin-bottom:20px;padding:10px 14px;background:rgba(46,158,107,0.1);border:1px solid rgba(46,158,107,0.3);color:#2E9E6B;font-size:13px;border-radius:4px;">
+                ✓ A fresh verification email has been sent to {{ registeredEmail() }}.
+              </div>
+            }
+
+            <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:24px">
+              <a
+                [routerLink]="['/verify-email']"
+                [queryParams]="{ email: registeredEmail() }"
+                class="btn btn-blue btn-lg btn-block"
+              >
+                Enter Verification Code &rarr;
+              </a>
+
+              <button
+                type="button"
+                class="btn btn-sso"
+                (click)="resendVerification()"
+                [disabled]="resendLoading()"
+              >
+                {{ resendLoading() ? 'Sending...' : 'Resend verification email' }}
+              </button>
+            </div>
+
+            <div style="padding-top:16px;border-top:1px solid var(--line,#E4E2DC)">
+              <button type="button" class="lnk" (click)="proceedToApp()">
+                I will verify later &mdash; continue to {{ accountType === 'mentor' ? 'application' : 'dashboard' }} &rarr;
+              </button>
+            </div>
+          </div>
+        } @else {
+          <!-- Account Type Switcher -->
+          <div class="role-selector">
+            <button
+              type="button"
+              class="role-btn"
+              [class.active]="accountType === 'mentee'"
+              (click)="setAccountType('mentee')"
+            >
+              <span class="rb-title">Member (Mentee)</span>
+              <span class="rb-sub">Find a mentor &amp; grow</span>
+            </button>
+            <button
+              type="button"
+              class="role-btn"
+              [class.active]="accountType === 'mentor'"
+              (click)="setAccountType('mentor')"
+            >
+              <span class="rb-title">Mentor (Expert)</span>
+              <span class="rb-sub">Share expertise &amp; earn</span>
+            </button>
+          </div>
+
+          @if (accountType === 'mentor') {
+            <span class="eyebrow-sq" style="color:var(--gold)">Mentor application</span>
+            <h1>Join as a Verified Mentor.</h1>
+            <p class="sub">Set your own rates. Weekly payouts. Keep 100% during beta.</p>
+          } @else {
+            <span class="eyebrow-sq">Create account</span>
+            <h1>Let's get you matched.</h1>
+            <p class="sub">No card required — matching is free.</p>
+          }
+
+          @if (errorMessage()) {
+            <div class="error-banner" role="alert">
+              <span>&#9888; {{ errorMessage() }}</span>
+              @if (errorMessage()?.includes('already exists')) {
+                <a routerLink="/login">Sign in here &rarr;</a>
+              }
+            </div>
+          }
+
+          <form (submit)="onSubmit($event)" novalidate>
+            <label class="field">
+              <span>Full name</span>
+              <input class="input" type="text" placeholder="Your full name" [(ngModel)]="name" name="name" required>
+            </label>
+            <label class="field">
+              <span>Work email</span>
+              <input class="input" type="email" placeholder="you@work.com" [(ngModel)]="email" name="email" required>
+              <span class="hint">
+                {{ accountType === 'mentor' ? 'Used for your mentor profile and booking requests.' : 'We\'ll use this to save your matches.' }}
+              </span>
+            </label>
+            <label class="field">
+              <span>Password</span>
+              <span class="pw-wrap">
+                <input
+                  class="input"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  placeholder="10+ characters"
+                  [(ngModel)]="password"
+                  name="password"
+                  required
+                >
+                <button type="button" class="pw-t" (click)="togglePassword()">
+                  {{ showPassword() ? 'Hide' : 'Show' }}
+                </button>
+              </span>
+              <span class="hint-pass">Must contain at least 10 chars, uppercase, number &amp; symbol.</span>
+            </label>
+            <label class="check" style="margin-bottom:22px">
+              <input type="checkbox" [(ngModel)]="agreedToTerms" name="agreedToTerms" required>
+              <span>I agree to the Terms of Service and Privacy Policy.</span>
+            </label>
+            <button
+              class="btn btn-lg btn-block"
+              [ngClass]="accountType === 'mentor' ? 'btn-gold' : 'btn-blue'"
+              type="submit"
+              [disabled]="isLoading()"
+            >
+              @if (isLoading()) {
+                Creating account...
+              } @else if (accountType === 'mentor') {
+                Create mentor account &amp; apply &rarr;
+              } @else {
+                Create my account
+              }
+            </button>
+          </form>
+          <div class="auth-alt">or</div>
+          <button type="button" class="btn btn-sso" (click)="continueWithGoogle()" [disabled]="googleLoading()">
+            <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.2H12v4.1h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.02.2 3.5 2.7.24.03c2.2-2.1 3.5-5.1 3.5-8.6z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.8-2.9c-1 .7-2.4 1.2-4.1 1.2a7.2 7.2 0 0 1-6.8-5l-.14.01-3.7 2.8-.05.14A12 12 0 0 0 12 24z"/>
+              <path fill="#FBBC05" d="M5.2 14.4a7.4 7.4 0 0 1 0-4.7l-.01-.16L1.4 6.6l-.12.06a12 12 0 0 0 0 10.7l3.9-3z"/>
+              <path fill="#EA4335" d="M12 4.7c2.3 0 3.9 1 4.8 1.8l3.5-3.4C18.1 1.1 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.6l3.9 3.1A7.2 7.2 0 0 1 12 4.7z"/>
+            </svg>
+            {{ googleLoading() ? 'Connecting to Google...' : (accountType === 'mentor' ? 'Continue with Google as Mentor' : 'Sign up with Google') }}
+          </button>
+          <p class="auth-switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

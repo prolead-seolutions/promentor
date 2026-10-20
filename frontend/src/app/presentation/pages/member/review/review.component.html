@@ -1,0 +1,48 @@
+<div class="conf-wrap">
+  <div class="card card-pad" style="max-width:640px;width:100%">
+    <span class="eyebrow-sq">Session complete · 46 min</span>
+    <h1 style="font-size:clamp(24px,2.6vw,32px);margin-top:6px">How was it with {{ mentor.name }}?</h1>
+
+    <div class="mono-k" style="margin:24px 0 10px">Your rating</div>
+    <div class="stars" id="stars" role="radiogroup" aria-label="Rating">
+      <button type="button" class="star-b" [class.on]="rating >= 1" (click)="setRating(1)" aria-label="1 star"></button>
+      <button type="button" class="star-b" [class.on]="rating >= 2" (click)="setRating(2)" aria-label="2 stars"></button>
+      <button type="button" class="star-b" [class.on]="rating >= 3" (click)="setRating(3)" aria-label="3 stars"></button>
+      <button type="button" class="star-b" [class.on]="rating >= 4" (click)="setRating(4)" aria-label="4 stars"></button>
+      <button type="button" class="star-b" [class.on]="rating >= 5" (click)="setRating(5)" aria-label="5 stars"></button>
+    </div>
+
+    <label class="field" style="margin-top:22px">
+      <span>What shifted for you?</span>
+      <textarea class="input" [(ngModel)]="shiftText" name="shiftText" rows="3"></textarea>
+    </label>
+
+    <div class="mono-k" style="margin:6px 0 10px">Commitments before next session</div>
+    <label class="check" style="margin-bottom:10px">
+      <input type="checkbox" [(ngModel)]="commit1" name="commit1">
+      <span>Send the one-pager to my skip-level by Friday</span>
+    </label>
+    <label class="check" style="margin-bottom:10px">
+      <input type="checkbox" [(ngModel)]="commit2" name="commit2">
+      <span>Book the September cycle conversation</span>
+    </label>
+    <label class="check" style="margin-bottom:18px">
+      <input type="checkbox" [(ngModel)]="commit3" name="commit3">
+      <span>Draft the scope-step slide {{ mentor.name }} suggested</span>
+    </label>
+    <label class="check" style="margin-bottom:26px;padding-top:14px;border-top:1px solid var(--line-2)">
+      <input type="checkbox" [(ngModel)]="sharePublicly" name="sharePublicly">
+      <span>Share this review publicly on {{ mentor.name }}'s profile</span>
+    </label>
+
+    <button
+      type="button"
+      class="btn btn-blue btn-lg btn-block"
+      id="reviewSubmit"
+      [disabled]="rating === 0 || submitting"
+      (click)="onSubmitReview()"
+    >
+      {{ submitting ? 'Submitting review...' : 'Submit review' }}
+    </button>
+  </div>
+</div>

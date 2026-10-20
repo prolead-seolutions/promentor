@@ -1,0 +1,35 @@
+# Git
+.git
+.gitignore
+
+# Local environment — NEVER bake secrets into the image
+.env
+*.env
+
+# Go build cache and test artifacts
+*.test
+*.out
+coverage.out
+
+# IDE / editor config
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Go module download cache (not needed in build context)
+vendor/
+
+# Docs and static files not needed in the image
+README.md
+docs/
+
+# Exclude frontends and uploads from Go backend image build context
+frontend/
+admin-frontend/
+uploads/
+server

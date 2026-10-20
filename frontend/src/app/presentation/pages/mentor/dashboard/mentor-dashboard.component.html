@@ -1,0 +1,145 @@
+<div class="greet">
+  <h1>Good afternoon, {{ mentorName() }}.</h1>
+  <p>
+    You have <b>{{ pendingRequests().length }} request(s)</b> to review and <b>{{ todaySessions().length }} session(s)</b> today.
+  </p>
+</div>
+
+<!-- Key Stat Cards -->
+<div class="dgrid">
+  <div class="card stat card-hover">
+    <span class="sv">${{ thisMonthEarnings() }}</span>
+    <span class="sk">Earnings this month</span>
+    <span class="st up">Direct escrow volume</span>
+  </div>
+  <div class="card stat card-hover">
+    <span class="sv">5.0<em>★</em></span>
+    <span class="sk">Average rating</span>
+    <span class="st up">{{ completedCount() }} session(s) delivered</span>
+  </div>
+  <div class="card stat card-hover">
+    <span class="sv">~2<em>h</em></span>
+    <span class="sk">Avg response time</span>
+    <span class="st up">Top decile — mentees notice</span>
+  </div>
+</div>
+
+<div class="dgrid-2">
+  <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <!-- Requests to review -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Requests to review</h3>
+        <a routerLink="/mentor/requests" class="see">See all {{ pendingRequests().length }}</a>
+      </div>
+
+      @if (pendingRequests().length === 0) {
+        <div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px">
+          No pending booking requests right now. Your profile is active and discoverable.
+        </div>
+      } @else {
+        @for (req of pendingRequests(); track req.id) {
+          <div class="req-row" (click)="onReviewRequest(req.id)">
+            <span class="ava ava-40" [style.background-image]="'url(' + (req.menteeAvatar || '/images/avatars/default.svg') + ')'"></span>
+            <div class="rq">
+              <b>{{ req.menteeName }} · {{ req.topic }}</b>
+              <span>{{ req.date || req.scheduledAt }} · earns you ${{ ((req.priceCents || 0) / 100).toFixed(2) }}</span>
+            </div>
+            <a [routerLink]="['/mentor/requests', req.id]" class="btn btn-blue btn-sm" (click)="$event.stopPropagation()">
+              Review
+            </a>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Today's sessions -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Today's sessions</h3>
+        <a routerLink="/mentor/sessions" class="see">Calendar</a>
+      </div>
+
+      @if (todaySessions().length === 0) {
+        @if (upcomingSessions().length > 0) {
+          <div style="padding:16px 0 8px">
+            <span class="mono-k" style="display:block;margin-bottom:10px">Next Upcoming Session</span>
+            <div class="sess-row">
+              <span class="sd">Next</span>
+              <div class="si">
+                <b>{{ upcomingSessions()[0].menteeName }} — {{ upcomingSessions()[0].topic }}</b>
+                <span>{{ upcomingSessions()[0].date }} {{ upcomingSessions()[0].time }} · Video</span>
+              </div>
+              <a routerLink="/mentor/prep" class="btn btn-blue btn-sm" style="margin-left:auto">Prep</a>
+            </div>
+          </div>
+        } @else {
+          <div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px">
+            No sessions scheduled for today. Check your calendar for upcoming bookings.
+          </div>
+        }
+      } @else {
+        @for (sess of todaySessions(); track sess.id) {
+          <div class="sess-row">
+            <span class="sd">{{ sess.time || 'Today' }}</span>
+            <div class="si">
+              <b>{{ sess.menteeName }} — {{ sess.topic }}</b>
+              <span>{{ sess.durationMinutes }} min · Video · prep ready</span>
+            </div>
+            <a routerLink="/mentor/prep" class="btn btn-blue btn-sm" style="margin-left:auto">Prep</a>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <!-- Availability -->
+    <div class="card card-pad">
+      <div class="panel-h"><h3>Availability</h3></div>
+      <div class="avail-toggle">
+        <div>
+          <b id="avT">{{ openToRequests() ? 'Open to requests' : 'Requests paused' }}</b>
+          <span id="avS">{{ openToRequests() ? 'Visible in marketplace · Accepting new mentees' : 'Hidden from search · Existing sessions unaffected' }}</span>
+        </div>
+        <button
+          class="tgl"
+          [class.on]="openToRequests()"
+          (click)="toggleAvailability()"
+          role="switch"
+          [attr.aria-checked]="openToRequests()"
+        >
+          <i></i>
+        </button>
+      </div>
+      <a routerLink="/mentor/availability" class="btn btn-ghost btn-block btn-sm" style="margin-top:18px">
+        Edit availability slots
+      </a>
+    </div>
+
+    <!-- Mentees on the move -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Mentees on the move</h3>
+        <a routerLink="/mentor/mentees" class="see">All</a>
+      </div>
+
+      @if (activeMentees().length === 0) {
+        <div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px">
+          Active mentees will appear here once bookings are confirmed.
+        </div>
+      } @else {
+        @for (m of activeMentees(); track m.id) {
+          <div class="mm-row">
+            <span class="ava ava-32" [style.background-image]="'url(' + m.avatar + ')'"></span>
+            <div class="si">
+              <b>{{ m.name }}</b>
+              <span>{{ m.sessionCount }} session(s) · {{ m.topic }}</span>
+            </div>
+            <span class="pill pill-ok" style="margin-left:auto"><i></i>On track</span>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

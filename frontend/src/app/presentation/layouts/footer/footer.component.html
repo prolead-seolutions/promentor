@@ -1,0 +1,57 @@
+<footer class="footer">
+  <div class="wrap">
+    <div class="f-grid">
+      <!-- 1. Brand -->
+      <div class="f-brand">
+        <img src="/images/logo-white.png" alt="ProMentor" height="24">
+        <p>Grow with someone who's already been there.</p>
+      </div>
+
+      <!-- 2. Product -->
+      <div class="f-col">
+        <h4>Product</h4>
+        <a class="uw" routerLink="/how-it-works">How it works</a>
+        <a class="uw" routerLink="/mentors">Mentors</a>
+        <a class="uw" routerLink="/masterclasses">Masterclasses</a>
+        <a class="uw" routerLink="/pricing">Pricing</a>
+      </div>
+
+      <!-- 3. Company -->
+      <div class="f-col">
+        <h4>Company</h4>
+        <a class="uw" routerLink="/mentor/welcome">Become a mentor</a>
+        <a class="uw" routerLink="/how-it-works">About</a>
+        <a class="uw" routerLink="/mentor/apply">Careers</a>
+        <a class="uw" href="mailto:hello@promentor.com">Contact</a>
+      </div>
+
+      <!-- 4. Newsletter -->
+      <div class="f-news">
+        <h4>Newsletter</h4>
+        <p>Get one sharp career move in your inbox each week. No spam, ever.</p>
+        <form class="f-form" (submit)="onSubmit($event)">
+          <input
+            type="email"
+            placeholder="you@work.com"
+            aria-label="Email address"
+            required
+            [(ngModel)]="email"
+            name="email"
+          >
+          <button type="submit" [class.done]="subscribed()">
+            {{ subscribed() ? "You're in" : 'Subscribe' }}
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="f-bottom">
+      <span>© 2026 ProMentor. All rights reserved.</span>
+      <span>Verified mentors · Secure payments · Your data stays yours</span>
+    </div>
+  </div>
+
+  <!-- Giant Background Watermark -->
+  <div class="ghost" aria-hidden="true">promentor</div>
+</footer>

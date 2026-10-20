@@ -1,0 +1,217 @@
+package usecase
+
+import (
+	"context"
+	"strings"
+	"testing"
+	"time"
+
+	"promentor/internal/session/domain"
+	"promentor/pkg/models"
+)
+
+type mockSessionRepo struct {
+	session    *domain.Session
+	hasOverlap bool
+	count      int64
+	notes      []domain.SessionNote
+}
+
+func (m *mockSessionRepo) SetAvailability(ctx context.Context, a *domain.Availability) error {
+	return nil
+}
+func (m *mockSessionRepo) SetDaySlots(ctx context.Context, mentorID string, dayOfWeek int, slots []domain.AvailabilitySlot) error {
+	return nil
+}
+func (m *mockSessionRepo) GetAvailability(ctx context.Context, mentorID string) ([]domain.Availability, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error) {
+	return m.hasOverlap, nil
+}
+func (m *mockSessionRepo) IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error) {
+	return true, nil
+}
+func (m *mockSessionRepo) GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error) {
+	return m.count, nil
+}
+func (m *mockSessionRepo) BookSession(ctx context.Context, s *domain.Session) error {
+	s.ID = "sess-123"
+	return nil
+}
+func (m *mockSessionRepo) GetUserSessions(ctx context.Context, userID, role string, opts domain.ListOptions) ([]domain.Session, error) {
+	if m.session != nil {
+		return []domain.Session{*m.session}, nil
+	}
+	return nil, nil
+}
+func (m *mockSessionRepo) GetSessionByID(ctx context.Context, id string) (*domain.Session, error) {
+	return m.session, nil
+}
+func (m *mockSessionRepo) UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error {
+	if m.session != nil {
+		m.session.Status = status
+	}
+	return nil
+}
+func (m *mockSessionRepo) RescheduleSession(ctx context.Context, oldSessionID string, newSession *domain.Session) error {
+	newSession.ID = "sess-456"
+	newSession.Status = "scheduled"
+	return nil
+}
+func (m *mockSessionRepo) AddParticipant(ctx context.Context, p *domain.SessionParticipant) error {
+	return nil
+}
+func (m *mockSessionRepo) GetParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) GetParticipantCount(ctx context.Context, sessionID string) (int64, error) {
+	return 1, nil
+}
+func (m *mockSessionRepo) CreateRecurringSeries(ctx context.Context, rec *domain.RecurringSession) error {
+	rec.ID = "rec-123"
+	return nil
+}
+func (m *mockSessionRepo) GetRecurringSeries(ctx context.Context, id string) (*domain.RecurringSession, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) SavePrework(ctx context.Context, p *domain.SessionPrework) error {
+	return nil
+}
+func (m *mockSessionRepo) GetPrework(ctx context.Context, sessionID string) (*domain.SessionPrework, error) {
+	return &domain.SessionPrework{SessionID: sessionID}, nil
+}
+func (m *mockSessionRepo) CreateGoal(ctx context.Context, g *domain.SessionGoal) error {
+	return nil
+}
+func (m *mockSessionRepo) GetGoals(ctx context.Context, sessionID string) ([]domain.SessionGoal, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) UpdateGoalScore(ctx context.Context, goalID string, isMentor bool, score int) error {
+	return nil
+}
+func (m *mockSessionRepo) SaveNote(ctx context.Context, note *domain.SessionNote) error {
+	m.notes = append(m.notes, *note)
+	return nil
+}
+func (m *mockSessionRepo) GetNotes(ctx context.Context, sessionID string) ([]domain.SessionNote, error) {
+	return m.notes, nil
+}
+func (m *mockSessionRepo) SaveVector(ctx context.Context, sessionID, chunkText, embeddingVector string) error {
+	return nil
+}
+func (m *mockSessionRepo) SearchVectors(ctx context.Context, sessionID string, queryVec []float64, topK int) ([]string, error) {
+	return []string{"Result: matching session note"}, nil
+}
+func (m *mockSessionRepo) SetCancellationPolicy(ctx context.Context, policy *domain.CancellationPolicy) error {
+	return nil
+}
+func (m *mockSessionRepo) GetCancellationPolicy(ctx context.Context, mentorID string) (*domain.CancellationPolicy, error) {
+	return &domain.CancellationPolicy{MentorID: mentorID, NoticeHours: 24, RefundPercentage: 100}, nil
+}
+func (m *mockSessionRepo) SaveQuickFeedback(ctx context.Context, sessionID, userID string, score int) error {
+	return nil
+}
+func (m *mockSessionRepo) GetQuickFeedback(ctx context.Context, sessionID string) ([]models.QuickFeedback, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) SaveAgenda(ctx context.Context, sessionID, title string, items []domain.CreateAgendaItemRequest) (*domain.AgendaDTO, error) {
+	return &domain.AgendaDTO{SessionID: sessionID, Title: title}, nil
+}
+func (m *mockSessionRepo) GetAgenda(ctx context.Context, sessionID string) (*domain.AgendaDTO, error) {
+	return &domain.AgendaDTO{SessionID: sessionID, Title: "Sprint Agenda"}, nil
+}
+func (m *mockSessionRepo) CompleteAgendaItem(ctx context.Context, itemID string, completed bool) error {
+	return nil
+}
+func (m *mockSessionRepo) SaveWorkspace(ctx context.Context, sessionID, editorID string, req *domain.UpdateWorkspaceRequest) (*domain.WorkspaceDTO, error) {
+	return &domain.WorkspaceDTO{SessionID: sessionID}, nil
+}
+func (m *mockSessionRepo) GetWorkspace(ctx context.Context, sessionID string) (*domain.WorkspaceDTO, error) {
+	return &domain.WorkspaceDTO{SessionID: sessionID}, nil
+}
+
+
+func TestGetCalendarICS(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:          "sess-123",
+			MenteeID:    "mentee-1",
+			MentorID:    "mentor-1",
+			SessionDate: "2026-09-15",
+			StartTime:   "14:00:00",
+			EndTime:     "15:00:00",
+			Status:      "scheduled",
+			MeetingLink: "https://meet.promentor.internal/session/123",
+		},
+	}
+
+	uc := NewSessionUsecase(mockRepo, nil)
+	ics, err := uc.GetCalendarICS(context.Background(), "sess-123", "mentee-1", "mentee")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if !strings.Contains(ics, "BEGIN:VCALENDAR") || !strings.Contains(ics, "END:VCALENDAR") {
+		t.Errorf("ICS missing standard VCALENDAR boundaries: %s", ics)
+	}
+	if !strings.Contains(ics, "LOCATION:https://meet.promentor.internal/session/123") {
+		t.Errorf("ICS missing location link: %s", ics)
+	}
+}
+
+func TestRescheduleSession(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:          "sess-123",
+			MenteeID:    "mentee-1",
+			MentorID:    "mentor-1",
+			SessionDate: "2026-09-15",
+			StartTime:   "14:00:00",
+			EndTime:     "15:00:00",
+			Status:      "scheduled",
+		},
+	}
+
+	uc := NewSessionUsecase(mockRepo, nil)
+	newSess, err := uc.RescheduleSession(context.Background(), "sess-123", "mentee-1", "mentee", &domain.RescheduleSessionRequest{
+		NewSessionDate: "2026-09-16",
+		NewStartTime:   "16:00:00",
+		NewEndTime:     "17:00:00",
+		Reason:         "conflict",
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if newSess.SessionDate != "2026-09-16" {
+		t.Errorf("expected date 2026-09-16, got %s", newSess.SessionDate)
+	}
+}
+
+func TestSession_NotesAndVectorSearch(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:          "sess-123",
+			MenteeID:    "mentee-1",
+			MentorID:    "mentor-1",
+			Status:      "scheduled",
+		},
+	}
+	uc := NewSessionUsecase(mockRepo, nil)
+	ctx := context.Background()
+
+	_, err := uc.SaveNote(ctx, "sess-123", "mentor-1", &domain.SaveNoteRequest{Content: "Reviewed system design principles and database indexing."})
+	if err != nil {
+		t.Fatalf("unexpected save note error: %v", err)
+	}
+
+	moments, err := uc.GetSessionKeyMoments(ctx, "sess-123", "mentor-1")
+	if err != nil || len(moments) == 0 {
+		t.Fatalf("expected key moments, got %v (err: %v)", moments, err)
+	}
+
+	searchRes, err := uc.SearchSessionNotes(ctx, "sess-123", "mentor-1", "indexing")
+	if err != nil || len(searchRes) == 0 {
+		t.Fatalf("expected search results, got %v", searchRes)
+	}
+}

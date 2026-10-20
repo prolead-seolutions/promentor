@@ -1,0 +1,48 @@
+<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div>
+        <h1>Your mentees.</h1>
+        <p>{{ filteredMentees().length }} active · momentum at a glance.</p>
+      </div>
+      <div class="disc-search card" style="max-width:260px;padding:10px 14px">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/>
+          <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/>
+        </svg>
+        <input class="disc-inp" placeholder="Search mentees…" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+      </div>
+    </div>
+
+    <div class="card">
+      @if (filteredMentees().length === 0) {
+        <div class="card-pad" style="text-align:center;color:var(--muted);padding:36px 20px;">
+          No mentees match your search.
+        </div>
+      } @else {
+        @for (m of filteredMentees(); track m.id) {
+          <div class="mentee-row">
+            <span class="ava ava-40" [ngClass]="m.avatarClass"></span>
+            <div class="si2">
+              <b>{{ m.name }}</b>
+              <span>{{ m.goal }} · next milestone: {{ m.nextMilestone }}</span>
+            </div>
+            <div class="mentee-prog">
+              <div class="sk-h" style="font-size:11px;margin-bottom:5px">
+                <span>Follow-through</span><b>{{ m.followThrough }}%</b>
+              </div>
+              <div class="bar" style="width:120px">
+                <i [style.width.%]="m.followThrough"></i>
+              </div>
+            </div>
+            <span class="pill" [ngClass]="m.isOnTrack ? 'pill-ok' : 'pill-warn'" style="margin:0 12px">
+              <i></i>{{ m.isOnTrack ? 'On track' : 'Nudge' }}
+            </span>
+            <div class="sacts">
+              <a routerLink="/member/messages" class="btn btn-ghost btn-sm">Message</a>
+              <button class="btn btn-blue btn-sm" (click)="nudge(m.name)">
+                {{ m.nudged ? 'Nudged' : 'Nudge' }}
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>

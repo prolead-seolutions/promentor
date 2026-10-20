@@ -1,0 +1,183 @@
+<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+  <div>
+    <h1>Mentor Wallet &amp; Earnings.</h1>
+    <p>Manage session balances, escrow funds, and bank payouts in one place.</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="downloadStatement()">
+      Download statement
+    </button>
+    <button type="button" class="btn btn-blue btn-sm" (click)="openPayoutModal()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+      </svg>
+      Request Payout
+    </button>
+  </div>
+</div>
+
+@if (statementDownloaded()) {
+  <div style="margin-bottom:14px;padding:8px 16px;background:var(--ok-tint);color:var(--ok);font-size:13px;border:1px solid var(--ok);display:inline-block">
+    Financial statement exported to downloads.
+  </div>
+}
+
+<!-- Stat Cards -->
+<div class="dgrid">
+  <div class="card stat card-hover">
+    <span class="sv">${{ ((earnings()?.availableBalanceCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sk">Available to Withdraw</span>
+    <span class="st up">Ready for direct deposit</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <span class="sv">${{ ((earnings()?.pendingEscrowCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sk">Held in Escrow</span>
+    <span class="st" style="color:var(--muted)">Released upon session delivery</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <span class="sv">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sk">Lifetime Volume</span>
+    <span class="st" style="color:var(--muted)">{{ earnings()?.completedSessions || recentSessions().length }} completed sessions</span>
+  </div>
+</div>
+
+<!-- Middle Section: Revenue Mix & Recent Bookings -->
+<div class="dgrid-2">
+  <div class="card card-pad">
+    <div class="panel-h">
+      <h3>Revenue Overview</h3>
+      <span class="mono-k">Verified Escrow</span>
+    </div>
+
+    <div class="mix" style="margin-top:16px">
+      <div class="mix-r">
+        <span class="mix-q blue"></span>
+        1:1 Direct Mentorship
+        <b style="margin-left:auto">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100).toFixed(2) }}</b>
+      </div>
+      <div class="bar"><i style="width:100%"></i></div>
+
+      <div class="mix-r" style="margin-top:20px">
+        <span class="mix-q gold"></span>
+        Masterclass Revenue &amp; Retainers
+        <b style="margin-left:auto">$0.00</b>
+      </div>
+      <div class="bar gold"><i style="width:0%"></i></div>
+    </div>
+
+    <div class="mix-note" style="margin-top:24px">
+      Platform fee is 0% during beta. Escrow funds unlock automatically after session completion.
+    </div>
+  </div>
+
+  <!-- Recent Completed Sessions -->
+  <div class="card card-pad">
+    <div class="panel-h">
+      <h3>Recent Completed Sessions</h3>
+      <span class="mono-k">Escrow Released</span>
+    </div>
+
+    @if (recentSessions().length === 0) {
+      <div style="text-align:center;padding:36px 16px;color:var(--muted);font-size:13.5px">
+        No completed sessions recorded yet.
+      </div>
+    } @else {
+      @for (sess of recentSessions(); track sess.id) {
+        <div class="sess-row">
+          <div class="si">
+            <b>{{ sess.topic }}</b>
+            <span>{{ sess.menteeName }} · {{ sess.date || sess.scheduledAt }}</span>
+          </div>
+          <b style="margin-left:auto;color:var(--ink)">${{ ((sess.priceCents || 0) / 100).toFixed(2) }}</b>
+          <span class="pill pill-ok" style="margin-left:12px">
+            <i></i>{{ sess.status }}
+          </span>
+        </div>
+      }
+    }
+  </div>
+</div>
+
+<!-- Payouts History -->
+<div class="card card-pad" style="margin-top:24px">
+  <div class="panel-h">
+    <h3>Payout Ledger</h3>
+    <span class="mono-k">Direct Deposit &amp; Stripe</span>
+  </div>
+
+  @if (payouts().length === 0) {
+    <div style="text-align:center;padding:36px 16px;color:var(--muted);font-size:13.5px">
+      No historical payouts yet. Click <b>Request Payout</b> above to withdraw available earnings.
+    </div>
+  } @else {
+    @for (p of payouts(); track p.id) {
+      <div class="sess-row">
+        <div class="si">
+          <b>Withdrawal to {{ p.destination }}</b>
+          <span>{{ p.date }} · Method: {{ p.method }}</span>
+        </div>
+        <b style="margin-left:auto;color:var(--ink)">${{ ((p.amountCents || 0) / 100).toFixed(2) }}</b>
+        <span class="pill" [ngClass]="p.status === 'completed' || p.status === 'paid' ? 'pill-ok' : 'pill-gold'" style="margin-left:12px">
+          <i></i>{{ p.status }}
+        </span>
+      </div>
+    }
+  }
+</div>
+
+<!-- Request Payout Modal -->
+@if (payoutModalOpen()) {
+  <div class="modal-veil open show" (click)="closePayoutModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="mk">Mentor Wallet</div>
+        <h3>Request Balance Payout</h3>
+        <p class="msub">Withdraw funds directly to your verified payout account.</p>
+      </div>
+
+      <div class="mform" style="margin-top:20px">
+        @if (payoutSuccessMsg()) {
+          <div style="padding:12px 14px;background:var(--ok-tint);color:var(--ok);font-size:13.5px;margin-bottom:16px;border:1px solid var(--ok)">
+            {{ payoutSuccessMsg() }}
+          </div>
+        }
+
+        @if (payoutErrorMsg()) {
+          <div style="padding:12px 14px;background:var(--bad-tint);color:var(--bad);font-size:13.5px;margin-bottom:16px;border:1px solid var(--bad)">
+            {{ payoutErrorMsg() }}
+          </div>
+        }
+
+        <label class="field">
+          <span>Available Balance</span>
+          <div style="font-size:24px;font-weight:900;color:var(--ink);padding:6px 0">
+            ${{ ((earnings()?.availableBalanceCents || 0) / 100).toFixed(2) }}
+          </div>
+        </label>
+
+        <label class="field">
+          <span>Payout Amount (USD)</span>
+          <input
+            type="number"
+            class="input"
+            [ngModel]="payoutAmount()"
+            (ngModelChange)="payoutAmount.set($event)"
+            [min]="10"
+            [max]="(earnings()?.availableBalanceCents || 0) / 100"
+            placeholder="50.00"
+          />
+          <span class="hint">Minimum payout: $10.00. Processed via automated ACH / Stripe transfer within 24 hours.</span>
+        </label>
+
+        <div class="mrow" style="margin-top:24px">
+          <button type="button" class="btn btn-ghost" (click)="closePayoutModal()" [disabled]="payoutSubmitting()">Cancel</button>
+          <button type="button" class="btn btn-blue" (click)="submitPayout()" [disabled]="payoutSubmitting() || payoutAmount() <= 0">
+            {{ payoutSubmitting() ? 'Processing…' : 'Withdraw Funds' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,113 @@
+<div style="margin-bottom:24px">
+  <a routerLink="/mentor/requests" class="btn btn-quiet btn-sm">← Back to Requests</a>
+</div>
+
+    <div class="dgrid-2">
+      <div class="card card-pad">
+        <div class="mwho2">
+          <span class="ava ava-52 phA"></span>
+          <div>
+            <b>{{ menteeName }}</b>
+            <span>{{ menteeRole }}, {{ menteeCompany }}</span>
+          </div>
+          <span class="pill pill-gold" style="margin-left:auto"><i></i>96% fit</span>
+        </div>
+
+        <div class="mono-k" style="margin:22px 0 8px">Why this is a fit</div>
+        <div class="evi">
+          <div class="evi-i"><span class="evi-q"></span>Goal — a Director promotion case — matches your top expertise.</div>
+          <div class="evi-i"><span class="evi-q"></span>You’ve coached 14 members through the same move.</div>
+          <div class="evi-i"><span class="evi-q"></span>Prefers direct &amp; candid — your style.</div>
+        </div>
+
+        <div class="mono-k" style="margin:22px 0 8px">What they want to work on</div>
+        <p style="font-size:14px;color:var(--ink-2)">
+          "Positioning my Director case before the September cycle. I have a draft self-review but haven’t tested the narrative with anyone senior."
+        </p>
+
+        <div class="req-detail-foot">
+          <div class="rd-time"><span>Requested time</span><b>{{ requestedTime }}</b></div>
+          <div class="rd-earn"><span>You earn</span><b>{{ earnings }}</b></div>
+        </div>
+      </div>
+
+      <aside style="display:flex;flex-direction:column;gap:22px;min-width:0">
+        @if (suggestedNotice()) {
+          <div class="card card-pad" style="border-color:var(--blue);background:var(--blue-tint2);">
+            <span class="pill pill-blue"><i></i>Proposal Sent</span>
+            <p style="font-size:13.5px;color:var(--navy);margin-top:8px;">Alternative time slots were sent to the mentee.</p>
+          </div>
+        }
+        @if (status() === 'pending') {
+          <button class="btn btn-blue btn-lg btn-block" id="reqAccept" [disabled]="isSubmitting()" (click)="accept()">Accept request</button>
+          <button class="btn btn-ghost btn-block" id="reqSuggest" (click)="openRescheduleModal()">Suggest another time</button>
+          <button class="btn btn-block" style="border:1px solid var(--line);color:var(--muted)" id="reqDecline" [disabled]="isSubmitting()" (click)="decline()">Decline politely</button>
+        } @else if (status() === 'accepted') {
+          <div class="card card-pad" style="text-align:center;border-color:var(--ok);">
+            <span class="pill pill-ok"><i></i>Accepted</span>
+            <p style="font-size:14px;color:var(--ink);margin:12px 0 16px;">This session is confirmed and added to your calendar.</p>
+            <a routerLink="/mentor/prep" class="btn btn-blue btn-block">Go to Session Prep →</a>
+          </div>
+        } @else {
+          <div class="card card-pad" style="text-align:center;">
+            <span class="pill pill-warn"><i></i>Declined</span>
+            <p style="font-size:13.5px;color:var(--muted);margin:10px 0;">Request was politely declined.</p>
+            <a routerLink="/mentor/requests" class="btn btn-quiet btn-block">Back to Requests</a>
+          </div>
+        }
+
+        <div class="card card-pad quiet-card" style="margin-top:6px">
+          <div class="mono-k" style="margin-bottom:8px">Protect your fit</div>
+          <p style="font-size:12.5px;color:var(--muted)">Declining a poor fit keeps your ratings — and your energy — high. A kind no is always fine.</p>
+        </div>
+      </aside>
+    </div>
+
+<!-- Reschedule / Suggest Alternative Time Modal -->
+@if (showRescheduleModal()) {
+  <div class="modal-veil open show" (click)="closeRescheduleModal()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()">
+      <div class="mono-k" style="margin-bottom:8px">PROPOSE NEW TIME</div>
+      <h3 style="font-size:20px;margin-bottom:6px">Suggest an Alternative Slot</h3>
+      <p class="msub" style="margin-bottom:18px">
+        Choose a date and start time that works better for your calendar. The mentee will be notified immediately to confirm.
+      </p>
+
+      @if (rescheduleError()) {
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+          {{ rescheduleError() }}
+        </div>
+      }
+
+      <div class="grid" style="gap:14px;margin-bottom:20px">
+        <label class="field">
+          <span>Proposed Date</span>
+          <input type="date" class="input" [(ngModel)]="rescheduleDate" />
+        </label>
+        <label class="field">
+          <span>Proposed Start Time</span>
+          <select class="input" [(ngModel)]="rescheduleTime">
+            <option value="09:00">9:00 AM</option>
+            <option value="10:00">10:00 AM</option>
+            <option value="11:30">11:30 AM</option>
+            <option value="14:00">2:00 PM</option>
+            <option value="15:30">3:30 PM</option>
+            <option value="17:00">5:00 PM</option>
+            <option value="18:30">6:30 PM</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Note to Mentee</span>
+          <textarea class="input" rows="3" [(ngModel)]="rescheduleReason" placeholder="Brief reason for suggesting this alternate time..."></textarea>
+        </label>
+      </div>
+
+      <div class="mrow" style="display:flex;justify-content:flex-end;gap:12px;">
+        <button type="button" class="btn btn-ghost" (click)="closeRescheduleModal()">Cancel</button>
+        <button type="button" class="btn btn-blue" [disabled]="rescheduleSubmitting()" (click)="submitReschedule()">
+          {{ rescheduleSubmitting() ? 'Sending proposal…' : 'Send Time Proposal' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

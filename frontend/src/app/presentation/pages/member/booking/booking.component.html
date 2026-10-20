@@ -1,0 +1,79 @@
+<div class="flow-head">
+  <div class="flow-steps">
+    <span class="fs-s done">Details</span>
+    <span class="fs-s on">Focus</span>
+    <span class="fs-s">Payment</span>
+    <span class="fs-s">Confirmed</span>
+  </div>
+</div>
+
+<div class="dgrid-2">
+  <div class="card card-pad">
+    <h2 style="font-size:24px;margin-bottom:6px">What should this session move?</h2>
+    <p style="color:var(--muted);font-size:13.5px;margin-bottom:24px">
+      {{ mentor().name }} reads this before you meet — the more specific, the better the {{ durationMinutes() }} minutes.
+    </p>
+
+    <label class="field">
+      <span>Session focus</span>
+      <input class="input" [ngModel]="topic()" (ngModelChange)="topic.set($event)" name="topic">
+    </label>
+
+    <label class="field">
+      <span>What outcome would make this a win?</span>
+      <textarea class="input" [ngModel]="outcome()" (ngModelChange)="outcome.set($event)" name="outcome" rows="3"></textarea>
+    </label>
+
+    <label class="field">
+      <span>What have you tried already?</span>
+      <textarea class="input" [ngModel]="notes()" (ngModelChange)="notes.set($event)" name="notes" rows="3"></textarea>
+    </label>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <label class="field">
+        <span>Preferred Date</span>
+        <input type="date" class="input" [ngModel]="bookingDate()" (ngModelChange)="bookingDate.set($event)" name="bookingDate" required>
+      </label>
+      <label class="field">
+        <span>Available Time Slot</span>
+        <select class="input" [ngModel]="bookingTime()" (ngModelChange)="bookingTime.set($event)" name="bookingTime">
+          @for (t of availableTimes; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <label class="check" style="margin:6px 0 26px">
+      <input type="checkbox" [ngModel]="shareGoals()" (ngModelChange)="shareGoals.set($event)" name="shareGoals">
+      <span>Share my goals and profile with {{ mentor().name }} for this session</span>
+    </label>
+
+    <div style="display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap">
+      <button type="button" class="btn btn-quiet" (click)="onBack()">Back</button>
+      <button type="button" class="btn btn-blue btn-lg" (click)="onContinue()">Continue to payment</button>
+    </div>
+  </div>
+
+  <aside class="card card-pad sum-card">
+    <div class="mono-k" style="margin-bottom:14px">Session summary</div>
+    <div class="mwho2">
+      @if (mentor().avatarUrl) {
+        <img [src]="mentor().avatarUrl" [alt]="mentor().name" class="ava ava-40" style="object-fit:cover;border-radius:50%" />
+      } @else {
+        <span class="ava ava-40 phM"></span>
+      }
+      <div>
+        <b>{{ mentor().name }}</b>
+        <span>{{ mentor().title }}{{ mentor().company ? ', ' + mentor().company : '' }}</span>
+      </div>
+    </div>
+    <div class="sum-rows">
+      <div class="sum-r"><span>Date</span><b>{{ bookingDate() }}</b></div>
+      <div class="sum-r"><span>Time</span><b>{{ bookingTime() }} · {{ durationMinutes() }} min</b></div>
+      <div class="sum-r"><span>Format</span><b>Video session</b></div>
+      <div class="sum-r"><span>Rate</span><b>${{ calculatedPrice() }}</b></div>
+    </div>
+    <div class="fair-note"><span></span>Free reschedule or cancel up to 24 hours before.</div>
+  </aside>
+</div>

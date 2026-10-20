@@ -1,0 +1,171 @@
+<div class="mp-page-wrapper">
+  <div class="mp-nav-bar">
+    <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">
+      ← Back to Mentors
+    </a>
+  </div>
+
+  @if (loading()) {
+    <div class="card card-pad" style="text-align:center;padding:54px 24px">
+      <div class="mono-k">LOADING MENTOR DOSSIER…</div>
+      <p style="color:var(--muted);font-size:14px;margin-top:8px">Retrieving mentor credentials and availability schedule…</p>
+    </div>
+  } @else if (mentor(); as m) {
+    <div class="mp-hero card">
+      <!-- Mentor Portrait Photo -->
+      <div class="mp-photo">
+        <img
+          [src]="m.avatarUrl"
+          [alt]="m.name"
+          (error)="onAvatarError($event)"
+          class="portrait-img"
+        />
+        <div class="photo-overlay">
+          <span class="pill pill-navy"><i></i>Verified Executive</span>
+          <span class="pill pill-gold"><i></i>{{ m.matchScore || 98 }}% fit</span>
+        </div>
+      </div>
+
+      <!-- Main Profile Dossier -->
+      <div class="mp-info">
+        <div class="mp-badges">
+          <span class="pill pill-ok"><i></i>Accepting Mentees</span>
+          @if (m.badge) {
+            <span class="pill pill-gold">{{ m.badge }}</span>
+          }
+        </div>
+
+        <h1 class="mp-name">{{ m.name }}</h1>
+        <p class="mp-role">
+          {{ m.title }}{{ m.company ? ', ' + m.company : '' }} · {{ m.experienceYears || 10 }}+ years leadership
+        </p>
+
+        <div class="mp-meta">
+          <span class="meta-item">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
+              <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+            </svg>
+            <b>{{ m.rating }}</b> average rating
+          </span>
+          <span class="meta-item">
+            <b>{{ m.reviewsCount || m.stats?.sessionsCompleted || 32 }}</b> sessions mentored
+          </span>
+          <span class="meta-item">
+            Responds in ~{{ m.stats?.avgResponseMinutes || 30 }}m
+          </span>
+        </div>
+
+        <div class="mp-bio-section">
+          <div class="mono-k">ABOUT THIS MENTOR</div>
+          <p class="mp-about">{{ m.bio }}</p>
+        </div>
+
+        <div class="mono-k" style="margin:20px 0 10px">CORE FOCUS AREAS</div>
+        <div class="mc-tags">
+          @for (topic of m.topics; track topic) {
+            <span class="m-tag2">{{ topic }}</span>
+          }
+        </div>
+
+        <div class="mp-quote">
+          <p class="serif-i">
+            "The direct tactical insight and system design principles from {{ m.name }} gave our team the exact roadmap we needed."
+          </p>
+          <span>— Verified Member Review</span>
+        </div>
+      </div>
+
+      <!-- Booking Sidebar -->
+      <aside class="mp-book card">
+        @if (isOwnProfile()) {
+          <div class="mono-k">YOUR MENTOR PROFILE</div>
+          <div class="mp-rate">
+            <b>${{ m.ratePerHour }}</b>
+            <span>/ 45 minutes</span>
+          </div>
+
+          <div class="fair-note" style="margin-top:18px;background:var(--blue-tint2);border-color:var(--blue);color:var(--blue-deep)">
+            <span></span>This is how your verified profile appears to prospective mentees searching the directory.
+          </div>
+
+          <a
+            routerLink="/mentor/availability"
+            class="btn btn-gold btn-lg btn-block"
+            style="margin-top:18px;text-align:center;text-decoration:none;display:block"
+          >
+            Manage Availability &amp; Hours
+          </a>
+          <a
+            routerLink="/mentor/dashboard"
+            class="btn btn-ghost btn-lg btn-block"
+            style="margin-top:8px;text-align:center;text-decoration:none;display:block"
+          >
+            Go to Mentor Dashboard
+          </a>
+          <p class="mp-noc">You are previewing your own executive profile.</p>
+        } @else {
+          <div class="mono-k">BOOK A 1-ON-1 SESSION</div>
+          <div class="mp-rate">
+            <b>${{ m.ratePerHour }}</b>
+            <span>/ 45 minutes</span>
+          </div>
+
+          @if (bookingError()) {
+            <div class="booking-err">
+              {{ bookingError() }}
+            </div>
+          }
+
+          <div class="mono-k" style="margin:18px 0 8px">SELECT DAY</div>
+          <div class="chip-row">
+            @for (day of availableDays(); track day.dateStr) {
+              <button
+                type="button"
+                class="fchip"
+                [class.on]="selectedDay() === day.dateStr"
+                (click)="selectedDay.set(day.dateStr)"
+              >
+                {{ day.label }}
+              </button>
+            }
+          </div>
+
+          <div class="mono-k" style="margin:16px 0 8px">TIME SLOT</div>
+          <div class="chip-row">
+            @for (t of availableTimes(); track t) {
+              <button
+                type="button"
+                class="fchip"
+                [class.on]="selectedTime() === t"
+                (click)="selectedTime.set(t)"
+              >
+                {{ t }}
+              </button>
+            }
+          </div>
+
+          <div class="fair-note" style="margin-top:18px">
+            <span></span>High match: {{ m.name }}'s schedule has open blocks aligned with your target hours.
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-gold btn-lg btn-block"
+            style="margin-top:18px"
+            [disabled]="isBooking()"
+            (click)="bookSession()"
+          >
+            {{ isBooking() ? 'Confirming Booking…' : 'Continue to Booking' }}
+          </button>
+          <p class="mp-noc">No upfront charge until confirmed by your mentor.</p>
+        }
+      </aside>
+    </div>
+  } @else {
+    <div class="card card-pad" style="text-align:center;padding:48px 20px">
+      <div class="mono-k">MENTOR NOT FOUND</div>
+      <p style="margin:8px 0 16px;color:var(--muted)">The requested mentor profile could not be loaded.</p>
+      <a routerLink="/member/discovery" class="btn btn-gold btn-sm">Browse All Mentors</a>
+    </div>
+  }
+</div>

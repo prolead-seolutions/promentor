@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+.sess-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line-2, #EFEDE7);
+
+  &:first-of-type {
+    border-top: 0;
+  }
+}
+
+.si {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink, #14161C);
+  }
+
+  span {
+    font-size: 12px;
+    color: var(--muted, #6A7080);
+  }
+}

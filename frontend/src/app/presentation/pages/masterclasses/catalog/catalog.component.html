@@ -1,0 +1,164 @@
+<div class="masterclasses-public-page wrap" style="max-width:1200px;margin:40px auto 96px;padding:0 24px">
+@if (!selectedClassDetail()) {
+  <!-- BROWSE & LIBRARY VIEW (#masterclasses) -->
+      <!-- Editor's Pick Hero -->
+      <div class="xhero card">
+        <div class="xhero-ph"><span class="ph-bg phM"></span></div>
+        <div class="xhero-body">
+          <span class="pill pill-gold"><i></i>Editor's pick</span>
+          <h1 style="font-size:clamp(24px,2.6vw,34px);margin:12px 0 8px">The Promotion Case Playbook</h1>
+          <p style="color:var(--muted-navy);max-width:440px">Maya Chen walks you through the exact one-pager that gets people promoted — with the templates she uses in 1:1s.</p>
+          <div class="xhero-cta">
+            <button class="btn btn-gold" (click)="openDetail('the-promotion-case-playbook')">View class · $129</button>
+            <span style="font-size:12.5px;color:var(--muted-navy)">6 lessons · lifetime access</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="stabs" id="xTabs">
+        <button class="stab" [class.on]="activeTab() === 'browse'" (click)="activeTab.set('browse')">Browse</button>
+        <button class="stab" [class.on]="activeTab() === 'library'" (click)="activeTab.set('library')">My library <em>{{ savedClasses().length }}</em></button>
+      </div>
+
+      <!-- Browse Tab -->
+      @if (activeTab() === 'browse') {
+        <div id="xBrowse">
+          <div class="disc-filters" style="margin-bottom:18px">
+            @for (cat of categories; track cat) {
+              <button class="fchip" [class.on]="selectedCategory() === cat" (click)="selectedCategory.set(cat)">{{ cat }}</button>
+            }
+          </div>
+          <div class="xc-grid">
+            @for (item of filteredClasses(); track item.id) {
+              <article class="xc card card-hover">
+                <div class="xc-ph">
+                  <span class="ph-bg" [ngClass]="item.bgClass"></span>
+                  <span class="xc-cat">{{ item.category }}</span>
+                  <button class="xc-save" [class.on]="isSaved(item.id)" (click)="toggleSave(item.id, $event)" aria-label="Save">♥</button>
+                </div>
+                <div class="xc-body">
+                  <b>{{ item.title }}</b>
+                  <span class="xc-who">{{ item.instructor }}</span>
+                  <div class="xc-meta">
+                    <span class="xstar">★ {{ item.rating }}</span>
+                    <span class="xc-price">${{ item.price }}</span>
+                  </div>
+                  <button class="btn btn-blue btn-sm btn-block" style="margin-top:12px" (click)="openDetail(item.id)">View class</button>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Library Tab -->
+      @if (activeTab() === 'library') {
+        <div id="xLibrary">
+          @if (savedClasses().length === 0) {
+            <div class="card card-pad" style="text-align:center;color:var(--muted);padding:40px 20px;">
+              <p>No saved masterclasses in your library yet. Heart any class in browse to add it here.</p>
+            </div>
+          } @else {
+            <div class="xc-grid">
+              @for (item of savedClasses(); track item.id) {
+                <article class="xc card card-hover">
+                  <div class="xc-ph">
+                    <span class="ph-bg" [ngClass]="item.bgClass"></span>
+                    <span class="xc-cat">{{ item.category }}</span>
+                    <button class="xc-save on" (click)="toggleSave(item.id, $event)" aria-label="Save">♥</button>
+                  </div>
+                  <div class="xc-body">
+                    <b>{{ item.title }}</b>
+                    <span class="xc-who">{{ item.instructor }}</span>
+                    <div class="xc-meta">
+                      <span class="xstar">★ {{ item.rating }}</span>
+                      <span class="xc-price">${{ item.price }}</span>
+                    </div>
+                    <button class="btn btn-blue btn-sm btn-block" style="margin-top:12px" (click)="openDetail(item.id)">View class</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </div>
+      }
+
+} @else {
+  <!-- CLASS DETAIL VIEW (#masterclass-detail) -->
+  <div style="margin-bottom:14px">
+        <button class="btn btn-quiet btn-sm" (click)="closeDetail()">← Back to Masterclasses</button>
+      </div>
+      <div class="xd-grid">
+        <div>
+          <div class="xd-trailer card">
+            <span class="ph-bg" [ngClass]="selectedClassDetail()?.bgClass || 'phM'"></span>
+            <button class="xd-play" (click)="goToPlayer(selectedClassDetail()!.id)">▶</button>
+            <span class="xd-tlen">Trailer · 1:24</span>
+          </div>
+          <span class="pill pill-gold" style="margin-top:22px"><i></i>{{ selectedClassDetail()?.category }}</span>
+          <h1 style="font-size:clamp(26px,3vw,38px);margin:14px 0 10px">{{ selectedClassDetail()?.title }}</h1>
+          <p style="font-size:15px;color:var(--ink-2);max-width:560px">{{ selectedClassDetail()?.description }}</p>
+          <div class="xd-meta">
+            <span>★ {{ selectedClassDetail()?.rating }} · 210 ratings</span>
+            <span>{{ selectedClassDetail()?.lessons?.length || 6 }} lessons · 2h 10m</span>
+            <span>Lifetime access</span>
+          </div>
+
+          <div class="mono-k" style="margin:30px 0 12px">What you'll walk away with</div>
+          <div class="xd-out">
+            <div class="xd-o"><span></span>A finished one-page Director case</div>
+            <div class="xd-o"><span></span>The "why now" narrative that lands</div>
+            <div class="xd-o"><span></span>Scripts for the manager conversation</div>
+            <div class="xd-o"><span></span>A scope-step slide template</div>
+          </div>
+
+          <div class="mono-k" style="margin:30px 0 12px">Curriculum</div>
+          <div class="xd-curr">
+            @for (lesson of selectedClassDetail()?.lessons; track lesson.num) {
+              <div class="xd-l" (click)="goToPlayer(selectedClassDetail()!.id)">
+                <span class="xd-ln">{{ lesson.num }}</span>
+                <div>
+                  <b>{{ lesson.title }}</b>
+                  <span>{{ lesson.subtitle }}</span>
+                </div>
+                <em>{{ lesson.duration }}</em>
+              </div>
+            }
+          </div>
+
+          <div class="mono-k" style="margin:30px 0 12px">Your instructor</div>
+          <div class="xd-inst card">
+            <span class="ava ava-52" [ngClass]="selectedClassDetail()?.instructorAva || 'phM'"></span>
+            <div>
+              <b>{{ selectedClassDetail()?.instructor }}</b>
+              <span>{{ selectedClassDetail()?.instructorTitle }} · 4.9 across 86 sessions</span>
+              <p style="font-size:13px;color:var(--muted);margin-top:6px">Made the IC-to-Director leap herself, then built the playbook she wished she’d had.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="xd-buy">
+          <div class="card card-pad xd-buy-card">
+            <div class="xd-price">${{ selectedClassDetail()?.price }}<span>one-time · yours for life</span></div>
+            <button class="btn btn-gold btn-lg btn-block" style="margin-top:16px" (click)="goToCheckout(selectedClassDetail()!.id)">Enroll now</button>
+            <div class="xd-guar"><span></span>30-day money-back guarantee</div>
+            <div class="xd-incl">
+              <div class="mono-k" style="margin-bottom:10px">Includes</div>
+              <div class="xd-i">6 video lessons</div>
+              <div class="xd-i">4 downloadable templates</div>
+              <div class="xd-i">Lifetime access &amp; updates</div>
+              <div class="xd-i">Certificate of completion</div>
+            </div>
+          </div>
+
+          <div class="card card-pad xd-upsell">
+            <div class="mono-k" style="margin-bottom:8px;color:var(--gold)">Go deeper</div>
+            <b style="font-weight:900;font-size:16px;display:block">Add a private 1:1 with {{ selectedClassDetail()?.instructor?.split(' ')?.[0] || 'the mentor' }}</b>
+            <p style="font-size:12.5px;color:var(--muted);margin:6px 0 12px">Apply the playbook to your exact situation.</p>
+            <a routerLink="/member/mentor-profile" class="btn btn-ghost btn-sm btn-block">Book a session · $95</a>
+          </div>
+        </aside>
+      </div>
+}
+</div>

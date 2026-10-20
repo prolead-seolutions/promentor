@@ -1,0 +1,101 @@
+<div class="greet">
+  <h1>Your roadmap to <span class="serif-i" style="color:var(--blue)">{{ targetRole() }}.</span></h1>
+  <p>Where you’ve been, where you are, and what’s next.</p>
+</div>
+
+<div class="road-wrap">
+  <!-- Phase 1: Foundation (Completed Tasks from Database) -->
+  <div class="road-phase done">
+    <div class="rp-head">
+      <span class="rp-dot"></span>
+      <b>Phase 1: Foundation</b>
+      <span class="pill pill-ok"><i></i>{{ foundationMilestones().length }} Completed</span>
+    </div>
+    <p style="margin-bottom:12px">Clarified the goal, mapped the gap, built the case skeleton.</p>
+
+    @if (foundationMilestones().length === 0) {
+      <p style="font-size:12.5px;color:var(--muted);font-style:italic">No completed milestone tasks yet. Check off deliverables in Phase 2 as you achieve them.</p>
+    }
+    @for (fm of foundationMilestones(); track fm.id) {
+      <div class="rp-mile" style="display:flex;align-items:center;justify-content:space-between">
+        <label class="check" style="flex:1">
+          <input type="checkbox" [checked]="true" (change)="toggleTask(fm)" />
+          <span style="text-decoration:line-through;color:var(--muted)">{{ fm.title }}</span>
+        </label>
+        <button type="button" class="btn btn-ghost btn-xs" style="padding:2px 6px;color:var(--muted);opacity:0.5;font-size:14px;line-height:1" (click)="deleteTask(fm.id, $event)" title="Delete deliverable">&times;</button>
+      </div>
+    }
+  </div>
+
+  <!-- Phase 2: Make the Case (Active Tasks from Database) -->
+  <div class="road-phase on">
+    <div class="rp-head">
+      <span class="rp-dot"></span>
+      <b>Phase 2: Make the Case</b>
+      <span class="pill pill-blue"><i></i>In progress · {{ milestoneProgress() }}%</span>
+    </div>
+    <p style="margin-bottom:6px">Building undeniable proof-points through high-leverage architectural deliverables and sponsor alignment.</p>
+    
+    <div class="bar" style="margin:10px 0 16px">
+      <i [style.width.%]="milestoneProgress()"></i>
+    </div>
+
+    @if (activeMilestones().length === 0) {
+      <p style="font-size:12.5px;color:var(--muted);font-style:italic">All active deliverables completed! Add your next career milestone below.</p>
+    }
+    @for (task of activeMilestones(); track task.id) {
+      <div class="rp-mile" style="display:flex;align-items:center;justify-content:space-between">
+        <label class="check" style="flex:1">
+          <input
+            type="checkbox"
+            [checked]="task.status === 'done'"
+            (change)="toggleTask(task)"
+          />
+          <span [style.color]="'var(--ink)'">
+            {{ task.title }}
+          </span>
+        </label>
+        <button type="button" class="btn btn-ghost btn-xs" style="padding:2px 6px;color:var(--muted);opacity:0.5;font-size:14px;line-height:1" (click)="deleteTask(task.id, $event)" title="Delete deliverable">&times;</button>
+      </div>
+    }
+
+    <!-- Add Milestone Task inline -->
+    <div style="display:flex;gap:8px;margin-top:14px;margin-bottom:16px">
+      <input 
+        class="input" 
+        style="font-size:12.5px;padding:7px 12px;background:var(--paper)" 
+        placeholder="+ Add a career milestone task..." 
+        [(ngModel)]="newTaskTitle"
+        (keyup.enter)="addTask()"
+      />
+      <button type="button" class="btn btn-ghost btn-sm" (click)="addTask()" [disabled]="addingTask">Add</button>
+    </div>
+
+    <div class="rp-support">
+      <span class="ava ava-32" [style.background-image]="'url(' + mentorAvatar() + ')'" style="border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1)"></span>
+      <div>
+        Supported by <b>{{ mentorName() }}</b> · next session <b>{{ nextSessionTime() }}</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3: Land the Role (Locked) -->
+  <div class="road-phase" [class.locked]="milestoneProgress() < 100" [class.done]="milestoneProgress() === 100">
+    <div class="rp-head">
+      <span class="rp-dot"></span>
+      <b>Phase 3: Land the Role</b>
+      <span class="pill" [ngClass]="milestoneProgress() >= 100 ? 'pill-ok' : ''" style="background:var(--line-2);color:var(--muted)">
+        <i></i>{{ milestoneProgress() >= 100 ? 'Unlocked' : 'Unlocks at 100%' }}
+      </span>
+    </div>
+    <p style="margin-bottom:12px">Negotiate scope, secure the title, plan the first 90 days.</p>
+  </div>
+</div>
+
+<div class="card card-pad quiet-card road-insight">
+  <div class="mono-k" style="margin-bottom:8px;color:var(--blue)">Roadmap insight</div>
+  <p style="font-size:14px;color:var(--ink-2);margin:0">
+    You’re one conversation from unlocking the final phase.
+    <a routerLink="/member/coach" class="btn btn-quiet" style="padding:0;margin-left:6px;display:inline">Rehearse it with your coach &rarr;</a>
+  </p>
+</div>

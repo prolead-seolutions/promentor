@@ -1,0 +1,190 @@
+<div class="pricing-page">
+  <!-- HERO HEADER -->
+  <section class="pr-hero">
+    <div class="wrap">
+      <div class="pr-hero-badge">
+        <span class="pill pill-gold"><i></i>TRANSPARENT, HIGH-ROI PRICING</span>
+      </div>
+      <h1 class="pr-title">
+        Invest in the promotion that <span class="serif-i">pays for itself.</span>
+      </h1>
+      <p class="pr-subtitle">
+        No hidden fees or compulsory subscriptions. Pay per session with transparent rates set by vetted leaders, or accelerate with our Pro Member toolkit.
+      </p>
+
+      <!-- Trust Badges -->
+      <div class="pr-trust-row">
+        <span>✓ 100% Satisfaction Guarantee</span>
+        <span>✓ 82% Expensed via Company L&D</span>
+        <span>✓ Zero Hidden Platform Fees</span>
+        <span>✓ Secure Stripe Checkout</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING TIERS GRID -->
+  <section class="pr-cards-sec">
+    <div class="wrap">
+      <div class="tiers-grid">
+        @for (tier of tiers; track tier.name) {
+          <div class="tier-card card" [class.popular]="tier.popular">
+            @if (tier.badge) {
+              <div class="tier-top-badge">
+                <span class="pill" [ngClass]="tier.badgeClass || 'pill-gold'">{{ tier.badge }}</span>
+              </div>
+            }
+
+            <h3 class="tier-name">{{ tier.name }}</h3>
+            <p class="tier-tagline">{{ tier.tagline }}</p>
+
+            <div class="tier-price-box">
+              <span class="tier-price">{{ tier.price }}</span>
+              <span class="tier-period">{{ tier.period }}</span>
+            </div>
+
+            <div class="tier-cta-box">
+              <a
+                [routerLink]="tier.ctaLink"
+                class="btn btn-block"
+                [ngClass]="tier.popular ? 'btn-gold btn-lg' : 'btn-blue'"
+              >
+                {{ tier.ctaText }} &rarr;
+              </a>
+            </div>
+
+            <div class="tier-features-list">
+              <div class="tf-title">WHAT'S INCLUDED:</div>
+              <ul>
+                @for (feat of tier.features; track feat) {
+                  <li>
+                    <span class="chk">&#10003;</span>
+                    <span>{{ feat }}</span>
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ROI CALCULATOR STRIP -->
+  <section class="pr-roi-sec">
+    <div class="wrap">
+      <div class="roi-card card">
+        <div class="roi-left">
+          <span class="mono-k" style="color:var(--gold)">THE NUMBERS SPEAK FOR THEMSELVES</span>
+          <h2>The 50x ROI of a <span class="serif-i">Staff+ transition.</span></h2>
+          <p>
+            The salary differential between Senior Engineer and Staff/Principal or Director averages <b>$42,000 to $78,000 annually</b> (in base and equity).
+            Working with a vetted leader to bulletproof your architecture RFC and promotion packet typically requires 3 to 5 targeted sessions ($500–$800 total).
+          </p>
+          <div class="roi-stat-grid">
+            <div class="rs-box">
+              <span class="rs-num">$56,000</span>
+              <span class="rs-lbl">Average Annual Promotion Bump</span>
+            </div>
+            <div class="rs-box">
+              <span class="rs-num">~54x</span>
+              <span class="rs-lbl">First-Year Return on Investment</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="roi-right">
+          <div class="roi-quote card quiet-card card-pad">
+            <p>
+              "Maya helped me restructure my distributed cache proposal into an undeniable executive case. My promotion to Staff was approved in the very next cycle."
+            </p>
+            <div class="rq-author">
+              <b>Alex R.</b>
+              <span>Staff Engineer at FinTech Series D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EMPLOYER REIMBURSEMENT ASSISTANT -->
+  <section class="pr-reimburse-sec">
+    <div class="wrap">
+      <div class="reimburse-box card">
+        <div class="rb-info">
+          <span class="pill pill-ok">EMPLOYER L&amp;D REIMBURSEMENT</span>
+          <h2>Get your company to <span class="serif-i">sponsor your growth.</span></h2>
+          <p>
+            Most engineering companies provide an annual education budget of $1,000 to $3,000 per engineer.
+            Use our pre-written email template to get pre-approval from your manager in seconds.
+          </p>
+          <button
+            type="button"
+            class="btn btn-gold btn-sm"
+            (click)="copyReimbursementTemplate()"
+          >
+            {{ copiedTemplate() ? '✓ Copied to clipboard!' : 'Copy Manager Request Email Template' }}
+          </button>
+        </div>
+
+        <div class="rb-preview">
+          <div class="rb-header">
+            <span class="rb-dot"></span>
+            <span>email-template.txt</span>
+          </div>
+          <pre class="rb-text">
+Subject: L&amp;D Budget Request: Technical Mentorship via ProMentor
+
+Hi [Manager Name],
+I'd like to use a portion of my annual professional development budget
+to work with a vetted Staff/Director-level mentor on ProMentor...
+- Architecture &amp; distributed RFC reviews
+- Executive communication and alignment on technical risk
+Itemized business receipts are provided for expense submission.
+          </pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ SECTION -->
+  <section class="pr-faq-sec">
+    <div class="wrap">
+      <div class="sec-header">
+        <span class="mono-k">BILLING &amp; GUARANTEES</span>
+        <h2>Frequently asked questions about <span class="serif-i">pricing &amp; payment.</span></h2>
+      </div>
+
+      <div class="faq-list">
+        @for (item of faqs(); track item.q; let idx = $index) {
+          <div class="faq-card card" [class.open]="item.open">
+            <button type="button" class="faq-q" (click)="toggleFaq(idx)">
+              <span>{{ item.q }}</span>
+              <span class="faq-icon">{{ item.open ? '−' : '+' }}</span>
+            </button>
+            @if (item.open) {
+              <div class="faq-a">
+                <p>{{ item.a }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING CTA -->
+  <section class="pr-cta-sec">
+    <div class="wrap">
+      <div class="cta-box card">
+        <span class="pill pill-gold">ZERO RISK</span>
+        <h2>Ready to level up with someone who’s <span class="serif-i">been there?</span></h2>
+        <p>No subscription required. Choose a mentor, set your agenda, and accelerate.</p>
+        <div class="cta-btns">
+          <a routerLink="/mentors" class="btn btn-gold btn-lg">Browse vetted mentors &rarr;</a>
+          <a routerLink="/how-it-works" class="btn btn-ghost-w btn-lg">Read how it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

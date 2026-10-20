@@ -1,0 +1,816 @@
+package usecase
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha1"
+	"crypto/sha256"
+	"encoding/base32"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+	"unicode"
+
+	"promentor/internal/user/domain"
+	"promentor/internal/user/repository"
+	"promentor/pkg/auth"
+	"promentor/pkg/config"
+	"promentor/pkg/email"
+	"promentor/pkg/encryption"
+	"promentor/pkg/logger"
+	"promentor/pkg/models"
+
+	"go.uber.org/zap"
+	"golang.org/x/crypto/bcrypt"
+	"gorm.io/gorm"
+)
+
+type userUsecase struct {
+	userRepo domain.UserRepository
+	mailer   email.Mailer
+	db       *gorm.DB
+}
+
+func NewUserUsecase(r domain.UserRepository, m email.Mailer, db *gorm.DB) domain.UserUsecase {
+	return &userUsecase{
+		userRepo: r,
+		mailer:   m,
+		db:       db,
+	}
+}
+
+func (u *userUsecase) Register(ctx context.Context, req *domain.RegisterRequest) (*domain.User, error) {
+	if req.Email == "" || req.Password == "" {
+		return nil, errors.New("email and password are required")
+	}
+
+	if err := validatePassword(req.Password); err != nil {
+		return nil, err
+	}
+
+	role := req.Role
+	if role == "" {
+		role = "mentee"
+	}
+	if role != "mentee" && role != "mentor" && role != "admin" {
+		return nil, errors.New("invalid role")
+	}
+
+	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
+
+	existing, _ := u.userRepo.GetUserByEmail(ctx, emailAddr)
+	if existing != nil {
+		return nil, errors.New("a user with this email already exists")
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		return nil, err
+	}
+
+	user := &domain.User{
+		Email:        emailAddr,
+		PasswordHash: string(hashedPassword),
+		Role:         role,
+	}
+
+	profile := &domain.Profile{
+		FirstName: strings.TrimSpace(req.FirstName),
+		LastName:  strings.TrimSpace(req.LastName),
+	}
+
+	err = u.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		txRepo := repository.NewPostgresUserRepository(tx)
+		if err := txRepo.CreateUser(ctx, user); err != nil {
+			return err
+		}
+		profile.UserID = user.ID
+		return txRepo.CreateProfile(ctx, profile)
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	_ = u.SendEmailVerification(ctx, user.ID)
+
+	return user, nil
+}
+
+func (u *userUsecase) Login(ctx context.Context, req *domain.LoginRequest) (*domain.AuthResponse, error) {
+	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
+	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
+	if err != nil {
+		return nil, errors.New("invalid email or password")
+	}
+
+	if !user.IsActive {
+		return nil, errors.New("account is deactivated")
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.Password)); err != nil {
+		return nil, errors.New("invalid email or password")
+	}
+
+	// MFA Check
+	if user.IsMFAEnabled {
+		if req.MFACode == "" {
+			return &domain.AuthResponse{
+				RequiresMFA: true,
+			}, nil
+		}
+		// Decrypt secret at rest (Gap 3)
+		decryptedSecret := user.MFASecret
+		if decrypted, err := encryption.Decrypt(user.MFASecret); err == nil && decrypted != "" {
+			decryptedSecret = decrypted
+		}
+		if !verifyTOTP(decryptedSecret, req.MFACode) {
+			return nil, domain.ErrInvalidMFACode
+		}
+	}
+
+	token, err := auth.GenerateToken(user.ID, user.Role)
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, err := u.issueRefreshToken(ctx, user.ID)
+	if err != nil {
+		logger.Log.Warn("failed to issue refresh token", zap.Error(err))
+	}
+
+	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+
+	return &domain.AuthResponse{
+		Token:        token,
+		RefreshToken: refreshToken,
+		User:         user,
+		Profile:      profile,
+	}, nil
+}
+
+func (u *userUsecase) RefreshToken(ctx context.Context, req *domain.RefreshTokenRequest) (*domain.AuthResponse, error) {
+	if req.RefreshToken == "" {
+		return nil, domain.ErrInvalidRefreshToken
+	}
+
+	tokenHash := hashToken(req.RefreshToken)
+	rt, err := u.userRepo.GetRefreshToken(ctx, tokenHash)
+	if err != nil {
+		return nil, domain.ErrInvalidRefreshToken
+	}
+
+	user, err := u.userRepo.GetUserByID(ctx, rt.UserID)
+	if err != nil {
+		return nil, err
+	}
+	if !user.IsActive {
+		return nil, errors.New("account is deactivated")
+	}
+
+	// Revoke old refresh token (token rotation)
+	_ = u.userRepo.RevokeRefreshToken(ctx, tokenHash)
+
+	newToken, err := auth.GenerateToken(user.ID, user.Role)
+	if err != nil {
+		return nil, err
+	}
+
+	newRefreshToken, err := u.issueRefreshToken(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &domain.AuthResponse{
+		Token:        newToken,
+		RefreshToken: newRefreshToken,
+		User:         user,
+	}, nil
+}
+
+func (u *userUsecase) Logout(ctx context.Context, req *domain.LogoutRequest) error {
+	if req.RefreshToken == "" {
+		return nil
+	}
+	tokenHash := hashToken(req.RefreshToken)
+	return u.userRepo.RevokeRefreshToken(ctx, tokenHash)
+}
+
+func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequest) (*domain.AuthResponse, error) {
+	provider := strings.ToLower(strings.TrimSpace(req.Provider))
+	req.Provider = provider
+
+	// Handle Google OAuth with code or ID token if provided
+	if provider == "google" {
+		if req.IDToken != "" {
+			if gInfo, err := verifyGoogleIDToken(ctx, req.IDToken); err == nil && gInfo != nil {
+				req.OAuthID = gInfo.Sub
+				if gInfo.Email != "" {
+					req.Email = gInfo.Email
+				}
+				if gInfo.GivenName != "" {
+					req.FirstName = gInfo.GivenName
+				}
+				if gInfo.FamilyName != "" {
+					req.LastName = gInfo.FamilyName
+				}
+			}
+		} else if req.Code != "" {
+			if gInfo, err := exchangeGoogleAuthCode(ctx, req.Code); err == nil && gInfo != nil {
+				req.OAuthID = gInfo.Sub
+				if gInfo.Email != "" {
+					req.Email = gInfo.Email
+				}
+				if gInfo.GivenName != "" {
+					req.FirstName = gInfo.GivenName
+				}
+				if gInfo.FamilyName != "" {
+					req.LastName = gInfo.FamilyName
+				}
+			}
+		}
+	}
+
+	if req.Provider == "" || req.OAuthID == "" {
+		return nil, errors.New("provider and oauth_id are required")
+	}
+
+	user, err := u.userRepo.GetUserByOAuth(ctx, req.Provider, req.OAuthID)
+	if err != nil && !errors.Is(err, domain.ErrUserNotFound) {
+		return nil, err
+	}
+
+	if user == nil {
+		emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
+		if emailAddr == "" {
+			emailAddr = fmt.Sprintf("%s_%s@oauth.promentor.internal", req.Provider, req.OAuthID)
+		}
+
+		existing, _ := u.userRepo.GetUserByEmail(ctx, emailAddr)
+		if existing != nil {
+			user = existing
+			now := time.Now().UTC()
+			_ = u.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", user.ID).Updates(map[string]interface{}{
+				"oauth_provider":    req.Provider,
+				"oauth_id":          req.OAuthID,
+				"email_verified_at": &now,
+				"updated_at":        now,
+			}).Error
+		} else {
+			role := req.Role
+			if role == "" {
+				role = "mentee"
+			}
+
+			user = &domain.User{
+				Email:         emailAddr,
+				OAuthProvider: req.Provider,
+				OAuthID:       req.OAuthID,
+				Role:          role,
+				IsActive:      true,
+			}
+
+			profile := &domain.Profile{
+				FirstName: req.FirstName,
+				LastName:  req.LastName,
+			}
+
+			if err := u.userRepo.CreateOAuthUser(ctx, user, profile); err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	if !user.IsActive {
+		return nil, errors.New("account is deactivated")
+	}
+
+	token, err := auth.GenerateToken(user.ID, user.Role)
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, _ := u.issueRefreshToken(ctx, user.ID)
+
+	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+
+	return &domain.AuthResponse{
+		Token:        token,
+		RefreshToken: refreshToken,
+		User:         user,
+		Profile:      profile,
+	}, nil
+}
+
+func (u *userUsecase) PasskeyLogin(ctx context.Context, email string) (*domain.AuthResponse, error) {
+	emailAddr := strings.ToLower(strings.TrimSpace(email))
+	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
+	if err != nil {
+		return nil, errors.New("user not found")
+	}
+	if !user.IsActive {
+		return nil, errors.New("account is deactivated")
+	}
+
+	token, err := auth.GenerateToken(user.ID, user.Role)
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, err := u.issueRefreshToken(ctx, user.ID)
+	if err != nil {
+		logger.Log.Warn("failed to issue refresh token for passkey login", zap.Error(err))
+	}
+
+	return &domain.AuthResponse{
+		Token:        token,
+		RefreshToken: refreshToken,
+		User:         user,
+	}, nil
+}
+
+func (u *userUsecase) GetMe(ctx context.Context, userID string) (*domain.User, error) {
+	return u.userRepo.GetUserByID(ctx, userID)
+}
+
+func (u *userUsecase) GetProfile(ctx context.Context, userID string) (*domain.Profile, error) {
+	return u.userRepo.GetProfileByUserID(ctx, userID)
+}
+
+func (u *userUsecase) UpdateProfile(ctx context.Context, userID string, req *domain.UpdateProfileRequest) error {
+	return u.userRepo.UpdateProfile(ctx, userID, req)
+}
+
+func (u *userUsecase) UpdateSettings(ctx context.Context, userID string, req *domain.UpdateSettingsRequest) error {
+	return u.userRepo.UpdateSettings(ctx, userID, req)
+}
+
+func (u *userUsecase) ForgotPassword(ctx context.Context, req *domain.ForgotPasswordRequest) (string, error) {
+	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
+	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
+	if err != nil {
+		return "", nil
+	}
+
+	rawTokenBytes := make([]byte, 32)
+	if _, err := rand.Read(rawTokenBytes); err != nil {
+		return "", err
+	}
+	rawToken := hex.EncodeToString(rawTokenBytes)
+	tokenHash := hashToken(rawToken)
+
+	resetToken := &domain.PasswordResetToken{
+		UserID:    user.ID,
+		TokenHash: tokenHash,
+		ExpiresAt: time.Now().UTC().Add(1 * time.Hour),
+		CreatedAt: time.Now().UTC(),
+	}
+
+	if err := u.userRepo.CreatePasswordResetToken(ctx, resetToken); err != nil {
+		return "", err
+	}
+
+	_ = u.mailer.SendPasswordResetEmail(user.Email, rawToken)
+	return rawToken, nil
+}
+
+func (u *userUsecase) ResetPassword(ctx context.Context, req *domain.ResetPasswordRequest) error {
+	if err := validatePassword(req.NewPassword); err != nil {
+		return err
+	}
+
+	tokenHash := hashToken(req.Token)
+	resetToken, err := u.userRepo.GetPasswordResetToken(ctx, tokenHash)
+	if err != nil {
+		return domain.ErrInvalidResetToken
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+
+	return u.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		txRepo := repository.NewPostgresUserRepository(tx)
+		if err := txRepo.UpdatePassword(ctx, resetToken.UserID, string(hashedPassword)); err != nil {
+			return err
+		}
+		_ = txRepo.RevokeAllRefreshTokens(ctx, resetToken.UserID)
+		return txRepo.MarkPasswordResetTokenUsed(ctx, resetToken.ID)
+	})
+}
+
+func (u *userUsecase) ChangePassword(ctx context.Context, userID string, req *domain.ChangePasswordRequest) error {
+	if err := validatePassword(req.NewPassword); err != nil {
+		return err
+	}
+
+	user, err := u.userRepo.GetUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	if err := bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(req.CurrentPassword)); err != nil {
+		return domain.ErrWrongCurrentPassword
+	}
+
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+
+	if err := u.userRepo.UpdatePassword(ctx, userID, string(hashedPassword)); err != nil {
+		return err
+	}
+
+	_ = u.userRepo.RevokeAllRefreshTokens(ctx, userID)
+	return nil
+}
+
+func (u *userUsecase) SetupMFA(ctx context.Context, userID string) (*domain.MFASetupResponse, error) {
+	secretBytes := make([]byte, 20)
+	if _, err := rand.Read(secretBytes); err != nil {
+		return nil, err
+	}
+	secret := base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(secretBytes)
+
+	// Gap 3: Encrypt MFA secret at rest
+	encryptedSecret, err := encryption.Encrypt(secret)
+	if err != nil {
+		encryptedSecret = secret
+	}
+
+	if err := u.userRepo.SetMFA(ctx, userID, encryptedSecret, false); err != nil {
+		return nil, err
+	}
+
+	qrURL := fmt.Sprintf("otpauth://totp/ProMentor:%s?secret=%s&issuer=ProMentor", userID, secret)
+	return &domain.MFASetupResponse{
+		Secret:    secret,
+		QRCodeURL: qrURL,
+	}, nil
+}
+
+func (u *userUsecase) VerifyMFA(ctx context.Context, userID string, req *domain.MFAVerifyRequest) error {
+	user, err := u.userRepo.GetUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	decryptedSecret := user.MFASecret
+	if decrypted, err := encryption.Decrypt(user.MFASecret); err == nil && decrypted != "" {
+		decryptedSecret = decrypted
+	}
+
+	if !verifyTOTP(decryptedSecret, req.Code) {
+		return domain.ErrInvalidMFACode
+	}
+
+	return u.userRepo.SetMFA(ctx, userID, user.MFASecret, true)
+}
+
+func (u *userUsecase) SendEmailVerification(ctx context.Context, userID string) error {
+	user, err := u.userRepo.GetUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	rawTokenBytes := make([]byte, 32)
+	if _, err := rand.Read(rawTokenBytes); err != nil {
+		return err
+	}
+	rawToken := hex.EncodeToString(rawTokenBytes)
+	tokenHash := hashToken(rawToken)
+
+	token := &domain.EmailVerificationToken{
+		UserID:    userID,
+		TokenHash: tokenHash,
+		ExpiresAt: time.Now().UTC().Add(24 * time.Hour),
+		CreatedAt: time.Now().UTC(),
+	}
+
+	if err := u.userRepo.CreateEmailVerificationToken(ctx, token); err != nil {
+		return err
+	}
+
+	return u.mailer.SendVerificationEmail(user.Email, rawToken)
+}
+
+func (u *userUsecase) ResendVerificationByEmail(ctx context.Context, email string) error {
+	emailAddr := strings.ToLower(strings.TrimSpace(email))
+	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
+	if err != nil || user == nil {
+		return nil // Prevent email enumeration
+	}
+	return u.SendEmailVerification(ctx, user.ID)
+}
+
+func (u *userUsecase) VerifyEmail(ctx context.Context, req *domain.VerifyEmailRequest) error {
+	tokenHash := hashToken(req.Token)
+	return u.userRepo.VerifyEmailByToken(ctx, tokenHash)
+}
+
+func (u *userUsecase) DeleteAccount(ctx context.Context, userID string) error {
+	return u.userRepo.DeleteUser(ctx, userID)
+}
+
+func (u *userUsecase) issueRefreshToken(ctx context.Context, userID string) (string, error) {
+	rawTokenBytes := make([]byte, 32)
+	if _, err := rand.Read(rawTokenBytes); err != nil {
+		return "", err
+	}
+	rawToken := hex.EncodeToString(rawTokenBytes)
+	tokenHash := hashToken(rawToken)
+
+	rt := &domain.RefreshToken{
+		UserID:    userID,
+		TokenHash: tokenHash,
+		ExpiresAt: time.Now().UTC().Add(30 * 24 * time.Hour), // 30 days
+		CreatedAt: time.Now().UTC(),
+	}
+	if err := u.userRepo.CreateRefreshToken(ctx, rt); err != nil {
+		return "", err
+	}
+	return rawToken, nil
+}
+
+func (u *userUsecase) UpdateAvatar(ctx context.Context, userID, avatarURL string) error {
+	return u.userRepo.UpdateAvatar(ctx, userID, avatarURL)
+}
+
+func (u *userUsecase) EndorseSkill(ctx context.Context, mentorID, menteeID, skill string) error {
+	if skill == "" {
+		return errors.New("skill is required")
+	}
+	return u.userRepo.EndorseSkill(ctx, mentorID, menteeID, skill)
+}
+
+func (u *userUsecase) SubmitMentorApplication(ctx context.Context, userID string, req *domain.ApplyMentorRequest) (*domain.MentorApplication, error) {
+	if req.Motivation == "" {
+		return nil, errors.New("motivation is required")
+	}
+	app := &domain.MentorApplication{
+		UserID:            userID,
+		Motivation:        req.Motivation,
+		ExperienceSummary: req.ExperienceSummary,
+		LinkedInURL:       req.LinkedInURL,
+		ResumeURL:         req.ResumeURL,
+		Status:            "pending",
+	}
+	if err := u.userRepo.CreateApplication(ctx, app); err != nil {
+		return nil, err
+	}
+	return app, nil
+}
+
+func (u *userUsecase) GetMyApplication(ctx context.Context, userID string) (*domain.MentorApplication, error) {
+	return u.userRepo.GetApplicationByUserID(ctx, userID)
+}
+
+func (u *userUsecase) ReviewMentorApplication(ctx context.Context, adminID, appID string, req *domain.ReviewApplicationRequest) error {
+	if req.Status != "approved" && req.Status != "rejected" {
+		return errors.New("status must be 'approved' or 'rejected'")
+	}
+	return u.userRepo.UpdateApplication(ctx, appID, req.Status, req.ReviewNote, adminID)
+}
+
+func (u *userUsecase) ListMentorApplications(ctx context.Context, status string) ([]domain.MentorApplication, error) {
+	return u.userRepo.ListApplications(ctx, status)
+}
+
+func (u *userUsecase) GetUserActivity(ctx context.Context, userID string) ([]domain.UserActivity, error) {
+	return u.userRepo.GetUserActivity(ctx, userID, 30)
+}
+
+func (u *userUsecase) UpdateUIPreferences(ctx context.Context, userID string, req *domain.UIPreferencesRequest) error {
+	return u.userRepo.UpdateUIPreferences(ctx, userID, req)
+}
+
+func (u *userUsecase) GetOnboardingChecklist(ctx context.Context, userID string) (*domain.OnboardingChecklist, error) {
+	completedList, err := u.userRepo.GetCompletedOnboardingSteps(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	completedMap := make(map[string]bool)
+	for _, k := range completedList {
+		completedMap[k] = true
+	}
+
+	canonicalSteps := []struct {
+		key   string
+		title string
+	}{
+		{"verify_email", "Verify your email address"},
+		{"complete_profile", "Complete your profile information"},
+		{"browse_mentors", "Browse mentors in your industry"},
+		{"book_first_session", "Book your first mentorship session"},
+	}
+
+	steps := make([]domain.OnboardingStepDTO, 0, len(canonicalSteps))
+	completedCount := 0
+	for _, cs := range canonicalSteps {
+		done := completedMap[cs.key]
+		if done {
+			completedCount++
+		}
+		steps = append(steps, domain.OnboardingStepDTO{
+			StepKey:   cs.key,
+			Title:     cs.title,
+			Completed: done,
+		})
+	}
+
+	return &domain.OnboardingChecklist{
+		UserID:         userID,
+		TotalSteps:     len(canonicalSteps),
+		CompletedSteps: completedCount,
+		Steps:          steps,
+	}, nil
+}
+
+func (u *userUsecase) CompleteOnboardingStep(ctx context.Context, userID, stepKey string) error {
+	return u.userRepo.CompleteOnboardingStep(ctx, userID, stepKey)
+}
+
+// RFC 6238 TOTP computation
+func verifyTOTP(secretBase32, code string) bool {
+	if secretBase32 == "" || len(code) != 6 {
+		return false
+	}
+	key, err := base32.StdEncoding.WithPadding(base32.NoPadding).DecodeString(strings.ToUpper(secretBase32))
+	if err != nil {
+		return false
+	}
+
+	now := time.Now().Unix() / 30
+	// Allow 1-step clock skew forward/backward
+	for step := now - 1; step <= now+1; step++ {
+		buf := make([]byte, 8)
+		binary.BigEndian.PutUint64(buf, uint64(step))
+
+		mac := hmac.New(sha1.New, key)
+		mac.Write(buf)
+		sum := mac.Sum(nil)
+
+		offset := sum[len(sum)-1] & 0x0f
+		binaryCode := (int(sum[offset])&0x7f)<<24 |
+			(int(sum[offset+1])&0xff)<<16 |
+			(int(sum[offset+2])&0xff)<<8 |
+			(int(sum[offset+3]) & 0xff)
+
+		otp := fmt.Sprintf("%06d", binaryCode%1000000)
+		if otp == code {
+			return true
+		}
+	}
+	return false
+}
+
+func hashToken(token string) string {
+	h := sha256.Sum256([]byte(token))
+	return hex.EncodeToString(h[:])
+}
+
+// Gap 2: NIST/OWASP guidance password validation: ≥10 chars, digit, uppercase, special character.
+func validatePassword(pw string) error {
+	if len(pw) < 10 {
+		return errors.New("password must be at least 10 characters")
+	}
+	var hasDigit, hasUpper, hasSpecial bool
+	for _, c := range pw {
+		switch {
+		case unicode.IsDigit(c):
+			hasDigit = true
+		case unicode.IsUpper(c):
+			hasUpper = true
+		case !unicode.IsLetter(c) && !unicode.IsDigit(c) && !unicode.IsSpace(c):
+			hasSpecial = true
+		}
+	}
+	if !hasDigit {
+		return errors.New("password must contain at least one digit")
+	}
+	if !hasUpper {
+		return errors.New("password must contain at least one uppercase letter")
+	}
+	if !hasSpecial {
+		return errors.New("password must contain at least one special character (e.g. !@#$%)")
+	}
+	return nil
+}
+
+// ── Streaks, Achievements & GDPR Archive ──────────────────────────────────────
+
+func (u *userUsecase) GetStreak(ctx context.Context, userID string) (*domain.StreakDTO, error) {
+	return u.userRepo.GetOrCreateStreak(ctx, userID)
+}
+
+func (u *userUsecase) RecordDailyCheckIn(ctx context.Context, userID string) (*domain.StreakDTO, error) {
+	return u.userRepo.RecordDailyCheckIn(ctx, userID)
+}
+
+func (u *userUsecase) GetAchievements(ctx context.Context, userID string) ([]domain.AchievementDTO, error) {
+	return u.userRepo.GetAchievements(ctx, userID)
+}
+
+func (u *userUsecase) ExportUserArchive(ctx context.Context, userID string) (*domain.UserArchiveExport, error) {
+	return u.userRepo.ExportUserArchive(ctx, userID)
+}
+
+// ── Google OAuth Helpers ──────────────────────────────────────────────────────
+
+type googleTokenInfo struct {
+	Sub           string `json:"sub"`
+	Email         string `json:"email"`
+	EmailVerified string `json:"email_verified"`
+	Name          string `json:"name"`
+	GivenName     string `json:"given_name"`
+	FamilyName    string `json:"family_name"`
+	Picture       string `json:"picture"`
+	Aud           string `json:"aud"`
+}
+
+func verifyGoogleIDToken(ctx context.Context, idToken string) (*googleTokenInfo, error) {
+	client := &http.Client{Timeout: 5 * time.Second}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://oauth2.googleapis.com/tokeninfo?id_token="+url.QueryEscape(idToken), nil)
+	if err != nil {
+		return nil, err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("google tokeninfo returned status: %d", resp.StatusCode)
+	}
+
+	var info googleTokenInfo
+	if err := json.NewDecoder(resp.Body).Decode(&info); err != nil {
+		return nil, err
+	}
+	if info.Sub == "" {
+		return nil, errors.New("invalid google token: missing sub")
+	}
+	return &info, nil
+}
+
+func exchangeGoogleAuthCode(ctx context.Context, code string) (*googleTokenInfo, error) {
+	clientID := config.Get("GOOGLE_CLIENT_ID", "")
+	clientSecret := config.Get("GOOGLE_CLIENT_SECRET", "")
+	redirectURI := config.Get("GOOGLE_REDIRECT_URI", "")
+	if redirectURI == "" {
+		apiBaseURL := config.Get("API_BASE_URL", "http://localhost:8080")
+		redirectURI = fmt.Sprintf("%s/api/v1/auth/oauth/google/callback", apiBaseURL)
+	}
+
+	if clientID == "" || clientSecret == "" {
+		log.Printf("[OAuth Warning] Google OAuth credentials are not configured in environment")
+		return nil, errors.New("google sign-in is temporarily unavailable")
+	}
+
+	data := url.Values{}
+	data.Set("code", code)
+	data.Set("client_id", clientID)
+	data.Set("client_secret", clientSecret)
+	data.Set("redirect_uri", redirectURI)
+	data.Set("grant_type", "authorization_code")
+
+	client := &http.Client{Timeout: 8 * time.Second}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://oauth2.googleapis.com/token", strings.NewReader(data.Encode()))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	var tokenResp struct {
+		IDToken     string `json:"id_token"`
+		AccessToken string `json:"access_token"`
+		Error       string `json:"error"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&tokenResp); err != nil {
+		return nil, err
+	}
+	if tokenResp.Error != "" {
+		return nil, fmt.Errorf("google oauth token error: %s", tokenResp.Error)
+	}
+	if tokenResp.IDToken != "" {
+		return verifyGoogleIDToken(ctx, tokenResp.IDToken)
+	}
+	return nil, errors.New("failed to retrieve id_token from google oauth response")
+}
+

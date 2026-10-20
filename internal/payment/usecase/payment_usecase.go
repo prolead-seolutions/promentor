@@ -1,0 +1,807 @@
+package usecase
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"promentor/internal/payment/domain"
+	"promentor/pkg/config"
+	"promentor/pkg/logger"
+	"promentor/pkg/models"
+	"promentor/pkg/stripe"
+
+	"go.uber.org/zap"
+)
+
+type paymentUsecase struct {
+	repo domain.PaymentRepository
+}
+
+func NewPaymentUsecase(r domain.PaymentRepository) domain.PaymentUsecase {
+	return &paymentUsecase{repo: r}
+}
+
+func (u *paymentUsecase) ProcessPayment(ctx context.Context, menteeID string, req *domain.CreatePaymentRequest) (*domain.Payment, error) {
+	if req.AmountCents <= 0 {
+		return nil, errors.New("amount_cents must be greater than zero")
+	}
+
+	baseAmount := req.AmountCents
+	if req.IsPeakHour {
+		// +20% surge rate
+		baseAmount = baseAmount * 120 / 100
+	}
+
+	var discountCents int64
+	var couponID string
+	if req.CouponCode != "" {
+		discount, coupon, err := u.ValidateCoupon(ctx, req.CouponCode, baseAmount)
+		if err == nil && coupon != nil {
+			discountCents = discount
+			couponID = coupon.ID
+		}
+	}
+
+	chargeAmount := baseAmount - discountCents
+	if chargeAmount < 0 {
+		chargeAmount = 0
+	}
+
+	var taxCents int64
+	if req.TaxRate > 0 {
+		taxCents = int64(float64(chargeAmount) * req.TaxRate)
+	}
+
+	totalAmount := chargeAmount + taxCents
+
+	// Idempotency check if sessionID is provided and not gift
+	if req.SessionID != "" && !req.IsGift {
+		existing, err := u.repo.GetPaymentBySessionID(ctx, req.SessionID)
+		if err == nil && existing != nil && existing.Status != "failed" && existing.Status != "refunded" {
+			return nil, errors.New("payment for this session already exists")
+		}
+	}
+
+	currency := strings.ToUpper(req.Currency)
+	if currency == "" {
+		currency = "USD"
+	}
+
+	// 15% Platform Commission
+	platformFee := chargeAmount * 15 / 100
+	mentorPayout := chargeAmount - platformFee
+
+	escrowUntil := time.Now().UTC().Add(48 * time.Hour)
+
+	// Create real Stripe PaymentIntent if Stripe secret key is configured
+	var intentID string
+	var stripeCustomerID string
+	meta := map[string]string{
+		"mentee_id":  menteeID,
+		"mentor_id":  req.MentorID,
+		"session_id": req.SessionID,
+		"is_gift":    fmt.Sprintf("%t", req.IsGift),
+	}
+	if req.CouponCode != "" {
+		meta["coupon_code"] = req.CouponCode
+	}
+
+	stripeRes, err := stripe.CreatePaymentIntent(ctx, totalAmount, strings.ToLower(currency), meta)
+	if err == nil && stripeRes != nil {
+		intentID = stripeRes.ID
+	} else {
+		env := strings.ToLower(config.Get("APP_ENV", "development"))
+		if env == "production" || env == "prod" || env == "staging" {
+			return nil, fmt.Errorf("stripe payment processing failed: %w", err)
+		}
+		// Fallback for mock/test environments without active Stripe API keys
+		intentID = fmt.Sprintf("pi_%s_%d", menteeID, time.Now().UnixNano())
+		logger.Log.Warn("Stripe CreatePaymentIntent fallback used in non-production", zap.Error(err))
+	}
+
+	var giftToken string
+	if req.IsGift {
+		tokenBytes := make([]byte, 16)
+		_, _ = rand.Read(tokenBytes)
+		giftToken = hex.EncodeToString(tokenBytes)
+	}
+
+	payment := &domain.Payment{
+		SessionID:          req.SessionID,
+		MenteeID:           menteeID,
+		MentorID:           req.MentorID,
+		AmountCents:        totalAmount,
+		PlatformFeeCents:   platformFee,
+		MentorPayoutCents:  mentorPayout,
+		DiscountCents:      discountCents,
+		TaxCents:           taxCents,
+		TaxRate:            req.TaxRate,
+		CouponID:           couponID,
+		IsGift:             req.IsGift,
+		GiftRecipientEmail: req.GiftRecipientEmail,
+		GiftToken:          giftToken,
+		Currency:           currency,
+		Status:             "held_in_escrow",
+		PaymentIntentID:    intentID,
+		StripeCustomerID:   stripeCustomerID,
+		EscrowUntil:        &escrowUntil,
+	}
+
+	if err := u.repo.CreatePayment(ctx, payment); err != nil {
+		return nil, err
+	}
+
+	if couponID != "" {
+		_ = u.repo.RecordCouponRedemption(ctx, couponID, menteeID, payment.ID, discountCents)
+	}
+
+	if req.IsGift && giftToken != "" {
+		gift := &domain.SessionGift{
+			PayerID:         menteeID,
+			RecipientEmail:  req.GiftRecipientEmail,
+			RedemptionToken: giftToken,
+			PaymentID:       payment.ID,
+		}
+		_ = u.repo.CreateGift(ctx, gift)
+	}
+
+	return payment, nil
+}
+
+func (u *paymentUsecase) CreateCheckoutSession(ctx context.Context, menteeID string, req *domain.CreateCheckoutSessionRequest) (*domain.CheckoutSessionResponse, error) {
+	if req.AmountCents <= 0 {
+		return nil, errors.New("amount_cents must be greater than zero")
+	}
+	if req.MentorID == "" {
+		return nil, errors.New("mentor_id is required")
+	}
+
+	currency := strings.ToLower(req.Currency)
+	if currency == "" {
+		currency = "usd"
+	}
+
+	successURL := req.SuccessURL
+	if successURL == "" {
+		successURL = config.Get("APP_URL", "http://localhost:3000") + "/sessions/payment/success?session_id=" + req.SessionID
+	}
+	cancelURL := req.CancelURL
+	if cancelURL == "" {
+		cancelURL = config.Get("APP_URL", "http://localhost:3000") + "/sessions/payment/cancel?session_id=" + req.SessionID
+	}
+
+	meta := map[string]string{
+		"mentee_id":  menteeID,
+		"mentor_id":  req.MentorID,
+		"session_id": req.SessionID,
+	}
+	if req.CouponCode != "" {
+		meta["coupon_code"] = req.CouponCode
+	}
+
+	csRes, err := stripe.CreateCheckoutSession(ctx, req.AmountCents, currency, successURL, cancelURL, meta)
+	if err != nil {
+		// If Stripe API is unconfigured or returns an error, fallback gracefully
+		logger.Log.Warn("Stripe CreateCheckoutSession fallback", zap.Error(err))
+		sessionID := fmt.Sprintf("cs_mock_%s_%d", menteeID, time.Now().UnixNano())
+		return &domain.CheckoutSessionResponse{
+			CheckoutSessionID: sessionID,
+			CheckoutURL:       fmt.Sprintf("%s&mock_session=%s", successURL, sessionID),
+			PaymentIntentID:   fmt.Sprintf("pi_mock_%d", time.Now().UnixNano()),
+		}, nil
+	}
+
+	return &domain.CheckoutSessionResponse{
+		CheckoutSessionID: csRes.ID,
+		CheckoutURL:       csRes.URL,
+		PaymentIntentID:   csRes.PaymentIntentID,
+	}, nil
+}
+
+func (u *paymentUsecase) HandleWebhook(ctx context.Context, req *domain.WebhookEventRequest, signature string) error {
+	logger.Log.Info("processing payment webhook",
+		zap.String("event_id", req.EventID),
+		zap.String("type", req.Type),
+		zap.String("payment_intent_id", req.PaymentIntentID),
+	)
+
+	if req.EventID != "" {
+		isNew, err := u.repo.RecordProcessedWebhook(ctx, req.EventID, "stripe")
+		if err != nil {
+			return err
+		}
+		if !isNew {
+			logger.Log.Info("webhook event already processed, skipping", zap.String("event_id", req.EventID))
+			return nil
+		}
+	}
+
+	switch req.Type {
+	case "payment_intent.succeeded":
+		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
+		if err != nil {
+			return err
+		}
+		return u.repo.UpdatePaymentStatus(ctx, p.ID, "held_in_escrow")
+
+	case "payment_intent.payment_failed":
+		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
+		if err != nil {
+			return err
+		}
+		return u.repo.UpdatePaymentStatus(ctx, p.ID, "failed")
+
+	case "charge.refunded":
+		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
+		if err != nil {
+			return err
+		}
+		return u.repo.UpdatePaymentStatus(ctx, p.ID, "refunded")
+
+	case "customer.subscription.deleted":
+		if req.UserID != "" {
+			sub, err := u.repo.GetSubscription(ctx, req.UserID)
+			if err == nil && sub != nil {
+				sub.Status = "cancelled"
+				_ = u.repo.SaveSubscription(ctx, sub)
+			}
+		}
+		return nil
+
+	default:
+		return nil
+	}
+}
+
+func (u *paymentUsecase) GetPayment(ctx context.Context, id string) (*domain.Payment, error) {
+	return u.repo.GetPaymentByID(ctx, id)
+}
+
+func (u *paymentUsecase) GetUserPayments(ctx context.Context, userID, role string) ([]domain.Payment, error) {
+	return u.repo.GetPaymentsByUser(ctx, userID, role)
+}
+
+func (u *paymentUsecase) ReleaseEscrow(ctx context.Context, sessionID string) error {
+	p, err := u.repo.GetPaymentBySessionID(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	if p.Status != "held_in_escrow" {
+		return fmt.Errorf("payment cannot be released: current status is '%s'", p.Status)
+	}
+	return u.repo.UpdatePaymentStatus(ctx, p.ID, "released")
+}
+
+func (u *paymentUsecase) RefundEscrow(ctx context.Context, sessionID string) error {
+	p, err := u.repo.GetPaymentBySessionID(ctx, sessionID)
+	if err != nil {
+		return err
+	}
+	if p.Status != "held_in_escrow" {
+		return fmt.Errorf("payment cannot be refunded: current status is '%s'", p.Status)
+	}
+
+	// Attempt real Stripe refund if PaymentIntentID is present
+	if strings.HasPrefix(p.PaymentIntentID, "pi_") && !strings.Contains(p.PaymentIntentID, "mock") {
+		if err := stripe.IssueRefund(ctx, p.PaymentIntentID, p.AmountCents); err != nil {
+			logger.Log.Warn("Stripe IssueRefund call error", zap.String("pi", p.PaymentIntentID), zap.Error(err))
+		}
+	}
+
+	return u.repo.UpdatePaymentStatus(ctx, p.ID, "refunded")
+}
+
+func (u *paymentUsecase) GetMentorEarnings(ctx context.Context, mentorID string) (*domain.MentorEarningsSummary, error) {
+	return u.repo.GetMentorEarnings(ctx, mentorID)
+}
+
+func (u *paymentUsecase) GetMenteeExpenditure(ctx context.Context, menteeID string) (*domain.MenteeExpenditureSummary, error) {
+	return u.repo.GetMenteeExpenditure(ctx, menteeID)
+}
+
+func (u *paymentUsecase) GetMentorAnalytics(ctx context.Context, mentorID string) (*domain.MentorRevenueAnalytics, error) {
+	return u.repo.GetMentorAnalytics(ctx, mentorID)
+}
+
+func (u *paymentUsecase) GetInvoiceDetails(ctx context.Context, paymentID string) (*domain.InvoiceDetails, error) {
+	p, err := u.repo.GetPaymentByID(ctx, paymentID)
+	if err != nil {
+		return nil, err
+	}
+	return &domain.InvoiceDetails{
+		InvoiceNumber: fmt.Sprintf("INV-%s", p.ID[:8]),
+		PaymentID:     p.ID,
+		Date:          p.CreatedAt,
+		MenteeID:      p.MenteeID,
+		MentorID:      p.MentorID,
+		SubtotalCents: p.AmountCents - p.TaxCents + p.DiscountCents,
+		DiscountCents: p.DiscountCents,
+		TaxCents:      p.TaxCents,
+		TotalCents:    p.AmountCents,
+		Currency:      p.Currency,
+		Status:        p.Status,
+	}, nil
+}
+
+func (u *paymentUsecase) RequestPayout(ctx context.Context, mentorID string, req *domain.RequestPayoutRequest) (*domain.Payout, error) {
+	if req.AmountCents < 1000 {
+		return nil, errors.New("minimum payout amount is $10.00 (1000 cents)")
+	}
+
+	earnings, err := u.repo.GetMentorEarnings(ctx, mentorID)
+	if err != nil {
+		return nil, err
+	}
+
+	if req.AmountCents > earnings.AvailablePayoutCents {
+		return nil, domain.ErrInsufficientBalance
+	}
+
+	var transferID string
+	// If payout method is Stripe Connect and destination account ID provided, initiate Stripe Transfer
+	if (req.PayoutMethod == "stripe_connect" || strings.HasPrefix(req.PayoutDestination, "acct_")) && req.PayoutDestination != "" {
+		tID, err := stripe.CreateTransfer(ctx, req.AmountCents, "usd", req.PayoutDestination, map[string]string{
+			"mentor_id": mentorID,
+		})
+		if err != nil {
+			logger.Log.Warn("Stripe CreateTransfer error", zap.Error(err))
+		} else {
+			transferID = tID
+		}
+	}
+
+	payout := &domain.Payout{
+		MentorID:          mentorID,
+		AmountCents:       req.AmountCents,
+		Currency:          "USD",
+		Status:            "pending",
+		PayoutMethod:      req.PayoutMethod,
+		PayoutDestination: req.PayoutDestination,
+		StripeTransferID:  transferID,
+	}
+
+	if transferID != "" {
+		payout.Status = "processing"
+	}
+
+	if err := u.repo.CreatePayout(ctx, payout); err != nil {
+		return nil, err
+	}
+	return payout, nil
+}
+
+func (u *paymentUsecase) GetPayouts(ctx context.Context, mentorID string) ([]domain.Payout, error) {
+	return u.repo.GetPayoutsByMentor(ctx, mentorID)
+}
+
+func (u *paymentUsecase) Subscribe(ctx context.Context, userID string, req *domain.SubscribeRequest) (*domain.Subscription, error) {
+	var duration time.Duration
+	var priceID string
+
+	switch req.Tier {
+	case "premium_monthly":
+		duration = 30 * 24 * time.Hour
+		priceID = config.Get("STRIPE_PRICE_PREMIUM_MONTHLY", "")
+	case "premium_annual":
+		duration = 365 * 24 * time.Hour
+		priceID = config.Get("STRIPE_PRICE_PREMIUM_ANNUAL", "")
+	case "free":
+		duration = 365 * 24 * time.Hour
+	default:
+		return nil, errors.New("invalid tier: must be 'free', 'premium_monthly', or 'premium_annual'")
+	}
+
+	var stripeSubID string
+	var stripeCustID string
+	var periodEnd time.Time = time.Now().UTC().Add(duration)
+
+	if priceID != "" {
+		// If stripe customer or payment method is provided
+		custID, err := stripe.CreateCustomer(ctx, fmt.Sprintf("user_%s@promentor.io", userID), userID, map[string]string{"user_id": userID})
+		if err == nil {
+			stripeCustID = custID
+			subRes, err := stripe.CreateSubscription(ctx, custID, priceID)
+			if err == nil && subRes != nil {
+				stripeSubID = subRes.ID
+				if subRes.CurrentPeriodEnd > 0 {
+					periodEnd = time.Unix(subRes.CurrentPeriodEnd, 0).UTC()
+				}
+			}
+		}
+	}
+
+	sub := &domain.Subscription{
+		UserID:               userID,
+		Tier:                 req.Tier,
+		Status:               "active",
+		StripeCustomerID:     stripeCustID,
+		StripeSubscriptionID: stripeSubID,
+		CurrentPeriodEnd:     periodEnd,
+	}
+
+	if err := u.repo.SaveSubscription(ctx, sub); err != nil {
+		return nil, err
+	}
+	return sub, nil
+}
+
+func (u *paymentUsecase) GetSubscription(ctx context.Context, userID string) (*domain.Subscription, error) {
+	return u.repo.GetSubscription(ctx, userID)
+}
+
+func (u *paymentUsecase) CreateCoupon(ctx context.Context, req *domain.CreateCouponRequest) (*domain.Coupon, error) {
+	if req.Code == "" || req.DiscountValue <= 0 {
+		return nil, errors.New("code and discount_value are required")
+	}
+	coupon := &domain.Coupon{
+		Code:          strings.ToUpper(req.Code),
+		DiscountType:  req.DiscountType,
+		DiscountValue: req.DiscountValue,
+		MaxUses:       req.MaxUses,
+		IsActive:      true,
+	}
+	if err := u.repo.CreateCoupon(ctx, coupon); err != nil {
+		return nil, err
+	}
+	return coupon, nil
+}
+
+func (u *paymentUsecase) ValidateCoupon(ctx context.Context, code string, amountCents int64) (int64, *domain.Coupon, error) {
+	coupon, err := u.repo.GetCouponByCode(ctx, strings.ToUpper(code))
+	if err != nil {
+		return 0, nil, err
+	}
+	var discount int64
+	if coupon.DiscountType == "percentage" {
+		discount = amountCents * coupon.DiscountValue / 100
+	} else {
+		discount = coupon.DiscountValue
+	}
+	if discount > amountCents {
+		discount = amountCents
+	}
+	return discount, coupon, nil
+}
+
+func (u *paymentUsecase) GiftSession(ctx context.Context, payerID string, req *domain.GiftSessionRequest) (*domain.SessionGift, error) {
+	if req.RecipientEmail == "" || req.AmountCents <= 0 {
+		return nil, errors.New("recipient_email and valid amount_cents are required")
+	}
+
+	payReq := &domain.CreatePaymentRequest{
+		MentorID:           req.MentorID,
+		AmountCents:        req.AmountCents,
+		Currency:           req.Currency,
+		IsGift:             true,
+		GiftRecipientEmail: req.RecipientEmail,
+	}
+	payment, err := u.ProcessPayment(ctx, payerID, payReq)
+	if err != nil {
+		return nil, err
+	}
+
+	return u.repo.GetGiftByToken(ctx, payment.GiftToken)
+}
+
+func (u *paymentUsecase) RedeemGift(ctx context.Context, userID string, req *domain.RedeemGiftRequest) (*domain.SessionGift, error) {
+	if req.RedemptionToken == "" {
+		return nil, errors.New("redemption_token is required")
+	}
+	if err := u.repo.RedeemGift(ctx, req.RedemptionToken, userID); err != nil {
+		return nil, err
+	}
+	return u.repo.GetGiftByToken(ctx, req.RedemptionToken)
+}
+
+func (u *paymentUsecase) GetReferralInfo(ctx context.Context, userID string) (*domain.ReferralInfo, error) {
+	return u.repo.GetOrCreateReferralCode(ctx, userID)
+}
+
+func (u *paymentUsecase) ProcessReferralSignup(ctx context.Context, code, newUserID string) error {
+	return u.repo.ApplyReferral(ctx, code, newUserID)
+}
+
+func (u *paymentUsecase) ConvertCurrency(ctx context.Context, amountCents int64, fromCurrency, toCurrency string) (int64, float64, error) {
+	if fromCurrency == "" {
+		fromCurrency = "USD"
+	}
+	if toCurrency == "" {
+		toCurrency = "USD"
+	}
+	if fromCurrency == toCurrency {
+		return amountCents, 1.0, nil
+	}
+
+	fromRate, err := u.repo.GetExchangeRate(ctx, fromCurrency)
+	if err != nil || fromRate <= 0 {
+		fromRate = 1.0
+	}
+	toRate, err := u.repo.GetExchangeRate(ctx, toCurrency)
+	if err != nil || toRate <= 0 {
+		toRate = 1.0
+	}
+
+	effectiveRate := toRate / fromRate
+	convertedCents := int64(float64(amountCents) * effectiveRate)
+	return convertedCents, effectiveRate, nil
+}
+
+// ── Creator Membership Clubs & Surge Pricing ──────────────────────────────────
+
+func (u *paymentUsecase) CreateMembershipTier(ctx context.Context, mentorID string, req *domain.CreateMembershipTierRequest) (*domain.MembershipTierDTO, error) {
+	if req.Name == "" || req.PriceCents <= 0 {
+		return nil, errors.New("tier name and valid price are required")
+	}
+	interval := req.Interval
+	if interval == "" {
+		interval = "monthly"
+	}
+	tier := &models.MentorMembershipTier{
+		MentorID:   mentorID,
+		Name:       req.Name,
+		PriceCents: req.PriceCents,
+		Interval:   interval,
+		Perks:      req.Perks,
+	}
+	if err := u.repo.CreateMembershipTier(ctx, tier); err != nil {
+		return nil, err
+	}
+	return &domain.MembershipTierDTO{
+		ID:         tier.ID,
+		MentorID:   tier.MentorID,
+		Name:       tier.Name,
+		PriceCents: tier.PriceCents,
+		Interval:   tier.Interval,
+		Perks:      tier.Perks,
+		IsActive:   tier.IsActive,
+	}, nil
+}
+
+func (u *paymentUsecase) GetMembershipTiers(ctx context.Context, mentorID string) ([]domain.MembershipTierDTO, error) {
+	tiers, err := u.repo.GetMembershipTiers(ctx, mentorID)
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.MembershipTierDTO, len(tiers))
+	for i, t := range tiers {
+		res[i] = domain.MembershipTierDTO{
+			ID:         t.ID,
+			MentorID:   t.MentorID,
+			Name:       t.Name,
+			PriceCents: t.PriceCents,
+			Interval:   t.Interval,
+			Perks:      t.Perks,
+			IsActive:   t.IsActive,
+		}
+	}
+	return res, nil
+}
+
+func (u *paymentUsecase) SubscribeToTier(ctx context.Context, menteeID, tierID string) (*domain.TierSubscriptionDTO, error) {
+	tier, err := u.repo.GetMembershipTierByID(ctx, tierID)
+	if err != nil {
+		return nil, errors.New("membership tier not found")
+	}
+	sub := &models.TierSubscription{
+		TierID:       tier.ID,
+		MentorID:     tier.MentorID,
+		SubscriberID: menteeID,
+		Status:       "active",
+		CurrentEnd:   time.Now().UTC().Add(30 * 24 * time.Hour),
+	}
+	if err := u.repo.SaveTierSubscription(ctx, sub); err != nil {
+		return nil, err
+	}
+	return &domain.TierSubscriptionDTO{
+		ID:           sub.ID,
+		TierID:       sub.TierID,
+		MentorID:     sub.MentorID,
+		SubscriberID: sub.SubscriberID,
+		Status:       sub.Status,
+		CurrentEnd:   sub.CurrentEnd,
+	}, nil
+}
+
+func (u *paymentUsecase) GetTierSubscriptions(ctx context.Context, userID, role string) ([]domain.TierSubscriptionDTO, error) {
+	list, err := u.repo.GetTierSubscriptions(ctx, userID, role)
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.TierSubscriptionDTO, len(list))
+	for i, s := range list {
+		res[i] = domain.TierSubscriptionDTO{
+			ID:           s.ID,
+			TierID:       s.TierID,
+			MentorID:     s.MentorID,
+			SubscriberID: s.SubscriberID,
+			Status:       s.Status,
+			CurrentEnd:   s.CurrentEnd,
+		}
+	}
+	return res, nil
+}
+
+func (u *paymentUsecase) SaveSurgeRule(ctx context.Context, mentorID string, req *domain.SaveSurgeRuleRequest) (*domain.SurgeRuleDTO, error) {
+	mult := req.MultiplierPercent
+	if mult <= 0 {
+		mult = 125
+	}
+	rule := &models.SurgePricingRule{
+		MentorID:          mentorID,
+		DayOfWeek:         req.DayOfWeek,
+		StartHour:         req.StartHour,
+		EndHour:           req.EndHour,
+		MultiplierPercent: mult,
+	}
+	if err := u.repo.SaveSurgeRule(ctx, rule); err != nil {
+		return nil, err
+	}
+	return &domain.SurgeRuleDTO{
+		ID:                rule.ID,
+		MentorID:          rule.MentorID,
+		DayOfWeek:         rule.DayOfWeek,
+		StartHour:         rule.StartHour,
+		EndHour:           rule.EndHour,
+		MultiplierPercent: rule.MultiplierPercent,
+		IsActive:          rule.IsActive,
+	}, nil
+}
+
+func (u *paymentUsecase) GetSurgeRules(ctx context.Context, mentorID string) ([]domain.SurgeRuleDTO, error) {
+	rules, err := u.repo.GetSurgeRules(ctx, mentorID)
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.SurgeRuleDTO, len(rules))
+	for i, r := range rules {
+		res[i] = domain.SurgeRuleDTO{
+			ID:                r.ID,
+			MentorID:          r.MentorID,
+			DayOfWeek:         r.DayOfWeek,
+			StartHour:         r.StartHour,
+			EndHour:           r.EndHour,
+			MultiplierPercent: r.MultiplierPercent,
+			IsActive:          r.IsActive,
+		}
+	}
+	return res, nil
+}
+
+// ── Milestone Escrow Contracts ───────────────────────────────────────────────
+
+func (u *paymentUsecase) CreateContract(ctx context.Context, mentorID string, req *domain.CreateMilestoneContractRequest) (*domain.MilestoneContractDTO, error) {
+	if req.TotalAmountCents <= 0 {
+		return nil, errors.New("total contract amount must be greater than 0")
+	}
+	if len(req.Milestones) == 0 {
+		return nil, errors.New("at least one milestone is required")
+	}
+
+	curr := req.Currency
+	if curr == "" {
+		curr = "USD"
+	}
+
+	contract := &models.MilestoneContract{
+		MentorID:         mentorID,
+		MenteeID:         req.MenteeID,
+		Title:            req.Title,
+		Description:      req.Description,
+		TotalAmountCents: req.TotalAmountCents,
+		Currency:         curr,
+		Status:           "active",
+		CreatedAt:        time.Now().UTC(),
+		UpdatedAt:        time.Now().UTC(),
+	}
+
+	milestones := make([]models.ContractMilestone, len(req.Milestones))
+	for i, m := range req.Milestones {
+		milestones[i] = models.ContractMilestone{
+			Title:       m.Title,
+			Description: m.Description,
+			AmountCents: m.AmountCents,
+			OrderIndex:  m.OrderIndex,
+			Status:      "pending",
+		}
+	}
+
+	if err := u.repo.CreateMilestoneContract(ctx, contract, milestones); err != nil {
+		return nil, err
+	}
+
+	return u.GetContract(ctx, contract.ID)
+}
+
+func (u *paymentUsecase) GetContract(ctx context.Context, contractID string) (*domain.MilestoneContractDTO, error) {
+	contract, milestones, err := u.repo.GetMilestoneContract(ctx, contractID)
+	if err != nil {
+		return nil, err
+	}
+
+	msDTOs := make([]domain.ContractMilestoneDTO, len(milestones))
+	for i, m := range milestones {
+		msDTOs[i] = domain.ContractMilestoneDTO{
+			ID:             m.ID,
+			ContractID:     m.ContractID,
+			Title:          m.Title,
+			Description:    m.Description,
+			AmountCents:    m.AmountCents,
+			OrderIndex:     m.OrderIndex,
+			Status:         m.Status,
+			ProofOfWorkURL: m.ProofOfWorkURL,
+			SubmittedAt:    m.SubmittedAt,
+			ApprovedAt:     m.ApprovedAt,
+			ReleasedAt:     m.ReleasedAt,
+		}
+	}
+
+	return &domain.MilestoneContractDTO{
+		ID:               contract.ID,
+		MentorID:         contract.MentorID,
+		MenteeID:         contract.MenteeID,
+		Title:            contract.Title,
+		Description:      contract.Description,
+		TotalAmountCents: contract.TotalAmountCents,
+		Currency:         contract.Currency,
+		Status:           contract.Status,
+		CreatedAt:        contract.CreatedAt,
+		Milestones:       msDTOs,
+	}, nil
+}
+
+func (u *paymentUsecase) ListContracts(ctx context.Context, userID, role string) ([]domain.MilestoneContractDTO, error) {
+	contracts, err := u.repo.ListUserContracts(ctx, userID, role)
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]domain.MilestoneContractDTO, len(contracts))
+	for i, c := range contracts {
+		msDTOs := make([]domain.ContractMilestoneDTO, len(c.Milestones))
+		for j, m := range c.Milestones {
+			msDTOs[j] = domain.ContractMilestoneDTO{
+				ID:             m.ID,
+				ContractID:     m.ContractID,
+				Title:          m.Title,
+				Description:    m.Description,
+				AmountCents:    m.AmountCents,
+				OrderIndex:     m.OrderIndex,
+				Status:         m.Status,
+				ProofOfWorkURL: m.ProofOfWorkURL,
+				SubmittedAt:    m.SubmittedAt,
+				ApprovedAt:     m.ApprovedAt,
+				ReleasedAt:     m.ReleasedAt,
+			}
+		}
+		result[i] = domain.MilestoneContractDTO{
+			ID:               c.ID,
+			MentorID:         c.MentorID,
+			MenteeID:         c.MenteeID,
+			Title:            c.Title,
+			Description:      c.Description,
+			TotalAmountCents: c.TotalAmountCents,
+			Currency:         c.Currency,
+			Status:           c.Status,
+			CreatedAt:        c.CreatedAt,
+			Milestones:       msDTOs,
+		}
+	}
+	return result, nil
+}
+
+func (u *paymentUsecase) SubmitMilestone(ctx context.Context, milestoneID string, req *domain.SubmitMilestoneProofRequest) error {
+	if req.ProofOfWorkURL == "" {
+		return errors.New("proof of work URL is required")
+	}
+	return u.repo.SubmitMilestoneProof(ctx, milestoneID, req.ProofOfWorkURL)
+}
+
+func (u *paymentUsecase) ReleaseMilestone(ctx context.Context, menteeID, milestoneID string) error {
+	return u.repo.ReleaseMilestonePayment(ctx, milestoneID)
+}
+

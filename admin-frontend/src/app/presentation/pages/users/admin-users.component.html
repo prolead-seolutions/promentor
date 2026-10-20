@@ -1,0 +1,126 @@
+<div class="users-view">
+  <!-- Header -->
+  <div class="view-header">
+    <div>
+      <span class="mono-k">MEMBERSHIP &amp; ACCESS CONTROL</span>
+      <h1>User Directory &amp; <span class="serif-i text-burgundy">governance.</span></h1>
+      <p>Direct live moderation across all PostgreSQL user records and mentor certifications.</p>
+    </div>
+
+    <div class="filter-pills">
+      <button type="button" class="pill" [class.active]="selectedRole() === 'all'" (click)="onFilterRole('all')">
+        All Users ({{ store.users().length }})
+      </button>
+      <button type="button" class="pill" [class.active]="selectedRole() === 'mentor'" (click)="onFilterRole('mentor')">
+        Mentors ({{ store.stats().totalMentors }})
+      </button>
+      <button type="button" class="pill" [class.active]="selectedRole() === 'mentee'" (click)="onFilterRole('mentee')">
+        Mentees ({{ store.stats().totalMentees }})
+      </button>
+      <button type="button" class="pill" [class.active]="selectedRole() === 'admin'" (click)="onFilterRole('admin')">
+        Admins
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="search-bar-wrap">
+    <div class="search-input-box">
+      <span class="search-icon">&#9906;</span>
+      <input
+        type="text"
+        placeholder="Filter by name, email, or domain..."
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+      />
+    </div>
+    <div class="action-info">
+      <span>Showing {{ filteredUsers().length }} accounts</span>
+    </div>
+  </div>
+
+  <!-- Users Data Table -->
+  <div class="table-card">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Role</th>
+          <th>Domain / Industry</th>
+          <th>Account Status</th>
+          <th>Mentor Verification</th>
+          <th style="text-align: right;">Moderation Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (u of filteredUsers(); track u.id) {
+          <tr>
+            <td>
+              <div class="user-meta">
+                <div class="user-avatar-circle" [class.avatar-mentor]="u.role === 'mentor'" [class.avatar-admin]="u.role === 'admin'">
+                  {{ (u.firstName ? u.firstName[0] : u.email[0]) | uppercase }}
+                </div>
+                <div>
+                  <strong>{{ u.firstName ? (u.firstName + ' ' + (u.lastName || '')) : u.email.split('@')[0] }}</strong>
+                  <span class="user-email font-mono">{{ u.email }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              @if (u.role === 'admin') {
+                <span class="badge badge-burgundy">Super Admin</span>
+              } @else if (u.role === 'mentor') {
+                <span class="badge badge-gold">Verified Mentor</span>
+              } @else {
+                <span class="badge badge-blue">Mentee</span>
+              }
+            </td>
+            <td>
+              <span class="user-ind">{{ u.industry || 'General Platform' }}</span>
+            </td>
+            <td>
+              @if (u.isActive) {
+                <span class="badge badge-emerald">&#10003; Active</span>
+              } @else {
+                <span class="badge badge-burgundy">&#10005; Suspended</span>
+              }
+            </td>
+            <td>
+              @if (u.role === 'mentor') {
+                @if (u.isMentorApproved) {
+                  <button type="button" class="toggle-btn verified" (click)="store.toggleMentorApproval(u.id, true)">
+                    &#10003; Approved
+                  </button>
+                } @else {
+                  <button type="button" class="toggle-btn pending" (click)="store.toggleMentorApproval(u.id, false)">
+                    + Approve
+                  </button>
+                }
+              } @else {
+                <span class="text-muted">N/A</span>
+              }
+            </td>
+            <td style="text-align: right;">
+              <div class="actions-group">
+                <button
+                  type="button"
+                  class="action-btn"
+                  [title]="u.isActive ? 'Suspend User' : 'Activate User'"
+                  (click)="store.toggleUserActive(u.id, u.isActive)"
+                >
+                  {{ u.isActive ? 'Suspend' : 'Activate' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="6" class="empty-cell">
+              No matching accounts found.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

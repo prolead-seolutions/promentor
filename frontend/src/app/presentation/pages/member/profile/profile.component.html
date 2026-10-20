@@ -1,0 +1,293 @@
+<div class="prof-head card card-pad">
+  <div class="avatar-upload-wrapper">
+    <div class="avatar-img-box" (click)="fileInput.click()" title="Click to upload profile photo">
+      <img [src]="avatarUrl()" alt="Profile photo" class="avatar-img" (error)="avatarUrl.set('/images/avatars/default.svg')" />
+      <div class="avatar-overlay">
+        @if (uploadingAvatar()) {
+          <div class="avatar-spinner"></div>
+        } @else {
+          <svg class="camera-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        }
+      </div>
+    </div>
+    <input #fileInput type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="onAvatarSelected($event)" style="display:none" />
+    <button type="button" class="btn btn-ghost btn-sm change-photo-btn" (click)="fileInput.click()">
+      {{ uploadingAvatar() ? 'Uploading…' : 'Change photo' }}
+    </button>
+  </div>
+
+  <div class="prof-id">
+    <h1 style="font-size:24px">{{ formName() || 'Your Profile' }}</h1>
+    <p style="color:var(--muted);font-size:13px">{{ formRole() || 'Member' }}{{ formCompany() ? ', ' + formCompany() : '' }}</p>
+    @if (avatarError()) {
+      <p style="color:var(--bad);font-size:12px;margin-top:4px">{{ avatarError() }}</p>
+    }
+  </div>
+  <div class="prof-strength">
+    <div class="sk-h" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
+      <b>Profile strength</b><span>86%</span>
+    </div>
+    <div class="bar gold" style="width:190px"><i style="width:86%"></i></div>
+  </div>
+</div>
+
+<div class="stabs" id="profTabs">
+  <button type="button" class="stab" [class.on]="activeTab() === 'personal'" (click)="activeTab.set('personal')">Personal</button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'goals'" (click)="activeTab.set('goals')">Goals</button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'privacy'" (click)="activeTab.set('privacy')">Privacy</button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'verification'" (click)="activeTab.set('verification')">Trust &amp; Verification</button>
+</div>
+
+@if (activeTab() === 'personal') {
+  <div class="card card-pad pf-panel on" style="display:block">
+    <form (ngSubmit)="saveProfile()">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px" class="pf-grid">
+        <label class="field">
+          <span>Full name</span>
+          <input class="input" [ngModel]="formName()" (ngModelChange)="formName.set($event)" name="name" required />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input class="input" [ngModel]="formEmail()" (ngModelChange)="formEmail.set($event)" name="email" readonly style="opacity:0.8" />
+        </label>
+        <label class="field">
+          <span>Role</span>
+          <input class="input" [ngModel]="formRole()" (ngModelChange)="formRole.set($event)" name="role" />
+        </label>
+        <label class="field">
+          <span>Company</span>
+          <input class="input" [ngModel]="formCompany()" (ngModelChange)="formCompany.set($event)" name="company" />
+        </label>
+      </div>
+      <button class="btn btn-blue" type="submit" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save changes' }}
+      </button>
+      @if (savedToast()) {
+        <span style="margin-left:14px;font-size:13px;color:var(--ok);font-weight:600">{{ toastMessage() }}</span>
+      }
+    </form>
+  </div>
+}
+
+@if (activeTab() === 'goals') {
+  <div class="card card-pad pf-panel on" style="display:block">
+    <div class="mono-k" style="margin-bottom:12px">Your 90-day goals</div>
+    <div class="mc-tags" style="margin-bottom:20px">
+      <span class="m-tag2">Get promoted</span>
+      <span class="m-tag2">Executive presence</span>
+      <span class="m-tag2">Lead a team</span>
+    </div>
+    <label class="field">
+      <span>The real challenge right now</span>
+      <textarea class="input" [ngModel]="formChallenge()" (ngModelChange)="formChallenge.set($event)" name="challenge" rows="4"></textarea>
+    </label>
+    <button class="btn btn-blue" type="button" [disabled]="saving()" (click)="saveGoals()">
+      {{ saving() ? 'Saving…' : 'Save & recompute matches' }}
+    </button>
+    @if (savedToast()) {
+      <span style="margin-left:14px;font-size:13px;color:var(--ok);font-weight:600">{{ toastMessage() }}</span>
+    }
+  </div>
+}
+
+@if (activeTab() === 'privacy') {
+  <div class="card card-pad pf-panel on" style="display:block">
+    <label class="check" style="margin-bottom:14px">
+      <input type="checkbox" checked />
+      <span>Share my goals with mentors I book</span>
+    </label>
+    <label class="check" style="margin-bottom:14px">
+      <input type="checkbox" checked />
+      <span>Allow my reviews to appear publicly (first name only)</span>
+    </label>
+    <label class="check" style="margin-bottom:22px">
+      <input type="checkbox" />
+      <span>Include me in anonymised product research</span>
+    </label>
+    <div style="padding-top:18px;border-top:1px solid var(--line-2);display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-ghost btn-sm" type="button" (click)="openPasswordModal()">Change password</button>
+      <button class="btn btn-ghost btn-sm" type="button" (click)="openMfaModal()">Enable 2-step (MFA)</button>
+      <button class="btn btn-ghost btn-sm" type="button" [disabled]="passkeyRegistering()" (click)="registerPasskey()">
+        {{ passkeyRegistering() ? 'Prompting device…' : 'Add Passkey (FIDO2)' }}
+      </button>
+      <button class="btn btn-ghost btn-sm" type="button" [disabled]="exportingArchive()" (click)="exportGdprArchive()">
+        {{ exportingArchive() ? 'Preparing archive…' : 'Export GDPR archive' }}
+      </button>
+      <button class="btn btn-sm" style="border:1px solid var(--bad);color:var(--bad)" type="button" (click)="openDeleteModal()">Delete account</button>
+    </div>
+  </div>
+}
+
+@if (activeTab() === 'verification') {
+  <div class="card card-pad pf-panel on" style="display:block">
+    <div class="mono-k" style="margin-bottom:8px">IDENTITY &amp; SAFETY VERIFICATION</div>
+    <h3 style="font-size:18px;margin-bottom:6px">Government ID &amp; Credentials</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:18px">
+      Submit your passport, national ID, or driver's license to receive the Verified Member &amp; Mentor badge.
+    </p>
+
+    <!-- Current Status Badge -->
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 18px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);">
+      <div>
+        <strong>Verification Status: </strong>
+        @if (verificationStatus()?.status === 'verified') {
+          <span class="pill pill-ok" style="margin-left:8px;"><i></i>Verified</span>
+        } @else if (verificationStatus()?.status === 'pending') {
+          <span class="pill pill-gold" style="margin-left:8px;"><i></i>Pending Review</span>
+        } @else if (verificationStatus()?.status === 'rejected') {
+          <span class="pill pill-warn" style="margin-left:8px;"><i></i>Needs Resubmission</span>
+        } @else {
+          <span class="pill" style="margin-left:8px;background:var(--line);color:var(--ink);">Not Submitted</span>
+        }
+      </div>
+      @if (verificationStatus()?.rejectionReason) {
+        <p style="color:var(--bad);font-size:12px;margin-top:6px;">
+          Note: {{ verificationStatus()?.rejectionReason }}
+        </p>
+      }
+    </div>
+
+    <!-- Upload Box -->
+    <div style="border:2px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;background:var(--bg-card);margin-bottom:16px;">
+      <input #idFileInput type="file" accept="image/png,image/jpeg,image/webp,application/pdf" (change)="onIDDocumentSelected($event)" style="display:none" />
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" style="margin-bottom:12px;">
+        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+        <circle cx="9" cy="10" r="2"></circle>
+        <line x1="15" y1="8" x2="17" y2="8"></line>
+        <line x1="15" y1="12" x2="17" y2="12"></line>
+        <line x1="7" y1="16" x2="17" y2="16"></line>
+      </svg>
+      <h4 style="font-size:15px;margin-bottom:4px">Upload ID Document (PDF, JPG, PNG)</h4>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Maximum file size: 10MB. Stored securely and reviewed by compliance.</p>
+      <button type="button" class="btn btn-blue btn-sm" [disabled]="submittingID()" (click)="idFileInput.click()">
+        {{ submittingID() ? 'Uploading document…' : 'Select Document to Upload' }}
+      </button>
+    </div>
+
+    @if (idDocSuccess()) {
+      <div style="color:var(--ok);font-size:13px;font-weight:600;margin-top:8px;">
+        {{ idDocSuccess() }}
+      </div>
+    }
+    @if (idDocError()) {
+      <div style="color:var(--bad);font-size:13px;margin-top:8px;">
+        {{ idDocError() }}
+      </div>
+    }
+  </div>
+}
+
+<!-- Password Change Modal -->
+@if (showPasswordModal()) {
+  <div class="modal-veil open show" (click)="closePasswordModal()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()">
+      <div class="mono-k" style="margin-bottom:8px">SECURITY</div>
+      <h3 style="font-size:20px;margin-bottom:4px">Change Your Password</h3>
+      <p class="msub" style="margin-bottom:18px">Choose a strong password containing at least 8 characters.</p>
+
+      @if (passwordError()) {
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+          {{ passwordError() }}
+        </div>
+      }
+
+      <div class="grid" style="gap:14px;margin-bottom:20px">
+        <label class="field">
+          <span>Current Password</span>
+          <input type="password" class="input" [ngModel]="passwordCurrent()" (ngModelChange)="passwordCurrent.set($event)" placeholder="••••••••" autocomplete="current-password" />
+        </label>
+        <label class="field">
+          <span>New Password</span>
+          <input type="password" class="input" [ngModel]="passwordNew()" (ngModelChange)="passwordNew.set($event)" placeholder="Minimum 8 characters" autocomplete="new-password" />
+        </label>
+        <label class="field">
+          <span>Confirm New Password</span>
+          <input type="password" class="input" [ngModel]="passwordConfirm()" (ngModelChange)="passwordConfirm.set($event)" placeholder="Re-enter new password" autocomplete="new-password" />
+        </label>
+      </div>
+
+      <div class="mrow" style="display:flex;justify-content:flex-end;gap:12px;">
+        <button type="button" class="btn btn-ghost" (click)="closePasswordModal()">Cancel</button>
+        <button type="button" class="btn btn-blue" [disabled]="changingPassword()" (click)="submitChangePassword()">
+          {{ changingPassword() ? 'Updating…' : 'Update Password' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MFA 2-Step Verification Modal -->
+@if (showMfaModal()) {
+  <div class="modal-veil open show" (click)="closeMfaModal()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()">
+      <div class="mono-k" style="margin-bottom:8px">TWO-FACTOR AUTHENTICATION</div>
+      <h3 style="font-size:20px;margin-bottom:4px">Enable 2-Step Verification</h3>
+      <p class="msub" style="margin-bottom:18px">Protect your account by requiring an authenticator code at login.</p>
+
+      @if (mfaError()) {
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+          {{ mfaError() }}
+        </div>
+      }
+
+      @if (mfaSuccess()) {
+        <div style="background:#dcfce7;border:1px solid #86efac;color:#15803d;padding:14px;border-radius:8px;text-align:center;font-weight:600;margin-bottom:16px;">
+          ✓ Two-Factor Authentication is now active!
+        </div>
+      } @else {
+        <div style="background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;">
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Manual Secret Key:</div>
+          <code style="display:block;font-size:15px;letter-spacing:1.5px;color:var(--blue);font-weight:700;word-break:break-all;user-select:all;">
+            {{ mfaSecret() || 'Generating secret…' }}
+          </code>
+        </div>
+
+        <label class="field" style="margin-bottom:20px">
+          <span>Enter 6-Digit Authenticator Code</span>
+          <input type="text" class="input" maxlength="6" [ngModel]="mfaCode()" (ngModelChange)="mfaCode.set($event)" placeholder="000000" style="font-size:20px;letter-spacing:4px;text-align:center;max-width:200px" />
+        </label>
+
+        <div class="mrow" style="display:flex;justify-content:flex-end;gap:12px;">
+          <button type="button" class="btn btn-ghost" (click)="closeMfaModal()">Cancel</button>
+          <button type="button" class="btn btn-blue" [disabled]="loadingMfa() || !mfaSecret()" (click)="submitVerifyMfa()">
+            {{ loadingMfa() ? 'Verifying…' : 'Activate 2-Step' }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Delete Account Confirmation Modal -->
+@if (showDeleteModal()) {
+  <div class="modal-veil open show" (click)="closeDeleteModal()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()">
+      <div class="mono-k" style="color:var(--bad);margin-bottom:8px">PERMANENT ACTION</div>
+      <h3 style="font-size:20px;margin-bottom:4px;color:var(--bad)">Delete Your Account</h3>
+      <p class="msub" style="margin-bottom:16px">This action cannot be undone. All your booked sessions, history, and profile data will be permanently wiped.</p>
+
+      @if (deleteError()) {
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+          {{ deleteError() }}
+        </div>
+      }
+
+      <div style="margin-bottom:18px">
+        <label class="field">
+          <span>Type <strong style="color:var(--bad)">DELETE</strong> to confirm</span>
+          <input type="text" class="input" [ngModel]="deleteConfirmText()" (ngModelChange)="deleteConfirmText.set($event)" placeholder="DELETE" />
+        </label>
+      </div>
+
+      <div class="mrow" style="display:flex;justify-content:flex-end;gap:12px;">
+        <button type="button" class="btn btn-ghost" (click)="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn" style="background:var(--bad);color:#fff;" [disabled]="deletingAccount() || deleteConfirmText() !== 'DELETE'" (click)="confirmDeleteAccount()">
+          {{ deletingAccount() ? 'Deleting…' : 'Permanently Delete Account' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

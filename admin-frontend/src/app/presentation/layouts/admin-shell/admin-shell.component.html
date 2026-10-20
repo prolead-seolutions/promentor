@@ -1,0 +1,95 @@
+<div class="admin-layout">
+  <!-- Executive Burgundy Sidebar -->
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-crest">
+        <span>PM</span>
+      </div>
+      <div class="brand-text">
+        <h2>ProMentor</h2>
+        <span class="mono-k">GOVERNANCE CONSOLE</span>
+      </div>
+    </div>
+
+    <!-- Live Platform Pulse -->
+    <div class="cluster-status-card">
+      <div class="pulse-row">
+        <span class="pulse-indicator"></span>
+        <span class="cluster-label">CLUSTER HEALTHY</span>
+      </div>
+      <div class="status-metrics">
+        <span>DB: {{ store.systemHealth().dbLatencyMs }}ms</span>
+        <span>·</span>
+        <span>Uptime: 99.98%</span>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">COMMAND &amp; CONTROL</div>
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9638;</span>
+        <span>Executive Overview</span>
+      </a>
+      <a routerLink="/users" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9874;</span>
+        <span>User Governance</span>
+        <span class="nav-counter">{{ store.stats().totalUsers }}</span>
+      </a>
+      <a routerLink="/finance" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9830;</span>
+        <span>Escrow &amp; Finance</span>
+      </a>
+
+      <div class="nav-section-title">SECURITY &amp; SYSTEM</div>
+      <a routerLink="/audit" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9782;</span>
+        <span>Audit Trail &amp; Logs</span>
+      </a>
+      <a routerLink="/flags" routerLinkActive="active" class="nav-item">
+        <span class="nav-icon">&#9881;</span>
+        <span>Feature Flags</span>
+        <span class="nav-pill-active">Live</span>
+      </a>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+      <div class="admin-user-info">
+        <div class="admin-avatar">SA</div>
+        <div class="user-text">
+          <strong>Super Admin</strong>
+          <span>admin&#64;promentor.io</span>
+        </div>
+      </div>
+      <span class="version-tag">Go API v2.4.0</span>
+    </div>
+  </aside>
+
+  <!-- Main View Area -->
+  <div class="admin-main">
+    <!-- Top Bar -->
+    <header class="admin-topbar">
+      <div class="topbar-left">
+        <span class="env-badge">PRODUCTION DB</span>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">Management Hub</span>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="btn btn-outline btn-sm" (click)="store.refreshAll()">
+          &#8635; Refresh Live Telemetry
+        </button>
+        <div class="connection-pill">
+          <span class="conn-dot"></span>
+          <span>PostgreSQL :5432</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Screen Content -->
+    <main class="admin-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

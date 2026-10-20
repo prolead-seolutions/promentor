@@ -1,0 +1,2109 @@
+[
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/audit-logs",
+    "summary": "Get admin audit logs",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/broadcasts",
+    "summary": "Broadcast platform announcement",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/campaigns",
+    "summary": "List marketing campaigns",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/campaigns",
+    "summary": "Create marketing campaign",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/coupons",
+    "summary": "List promotional coupons",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/coupons",
+    "summary": "Create promotional coupon",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/coupons/{id}",
+    "summary": "Delete promotional coupon",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PUT",
+    "path": "/admin/coupons/{id}",
+    "summary": "Update promotional coupon",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/disputes/{id}/arbitrate",
+    "summary": "Arbitrate dispute",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/escrow/{sessionID}/refund",
+    "summary": "Force refund escrow funds",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/escrow/{sessionID}/release",
+    "summary": "Force release escrow funds",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/feature-flags",
+    "summary": "List feature flags",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PUT",
+    "path": "/admin/feature-flags/{key}",
+    "summary": "Update feature flag",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/finance/overview",
+    "summary": "Get platform financial overview",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/marketplace/spotlights",
+    "summary": "List scheduled marketplace spotlights",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/marketplace/spotlights",
+    "summary": "Schedule mentor spotlight",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/mentor-applications",
+    "summary": "List mentor applications (admin)",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/mentor-applications/{id}",
+    "summary": "Review a mentor application (admin)",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/mentors/{id}/badges",
+    "summary": "Award mentor badge",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/mentors/{id}/commission",
+    "summary": "Override mentor commission rate",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/mentors/{id}/quality-metrics",
+    "summary": "Get mentor quality metrics",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/mentors/{id}/verify",
+    "summary": "Verify or reject mentor",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/moderation/content",
+    "summary": "List flagged content",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/moderation/content/{id}",
+    "summary": "Resolve flagged content",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/moderation/reviews",
+    "summary": "List flagged reviews",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/moderation/reviews/{id}",
+    "summary": "Resolve flagged review",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/outbox",
+    "summary": "List outbox queue events",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/outbox/dead-letter",
+    "summary": "Purge poison dead-letter outbox events",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/outbox/{id}/retry",
+    "summary": "Retry DLQ outbox event",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/payouts/batch-process",
+    "summary": "Batch process mentor payouts",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/permissions",
+    "summary": "List all permissions",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/pricing-rules",
+    "summary": "List category pricing rules",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/pricing-rules",
+    "summary": "Create or update category pricing rule",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/pricing-rules/{id}",
+    "summary": "Delete category pricing rule",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/reports/export",
+    "summary": "Export platform datasets",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/roles",
+    "summary": "List roles",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/roles",
+    "summary": "Create custom role",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/roles/{id}",
+    "summary": "Delete custom role",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/roles/{id}",
+    "summary": "Get role details",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PUT",
+    "path": "/admin/roles/{id}",
+    "summary": "Update role",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/security/fraud-alerts",
+    "summary": "List fraud & risk alerts",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/security/fraud-alerts/{id}/dismiss",
+    "summary": "Dismiss fraud alert",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/security/policy",
+    "summary": "Get platform security policy",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PUT",
+    "path": "/admin/security/policy",
+    "summary": "Update platform security policy",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/stats",
+    "summary": "Get platform statistics",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/strikes/{id}",
+    "summary": "Revoke/pardon disciplinary strike",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/system/backups",
+    "summary": "List system backup history",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/system/backups",
+    "summary": "Trigger database snapshot / system backup",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/system/cache-purge",
+    "summary": "Purge application cache",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/system/health",
+    "summary": "Get system health diagnostics",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/system/maintenance",
+    "summary": "Toggle maintenance mode",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/tax-reports/{year}",
+    "summary": "Generate annual tax summary report",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/users",
+    "summary": "List platform users",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/force-password-reset",
+    "summary": "Force password reset",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/gdpr-erase",
+    "summary": "GDPR / CCPA data erasure",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/impersonate",
+    "summary": "Impersonate user",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/revoke-sessions",
+    "summary": "Revoke user sessions",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/users/{id}/roles",
+    "summary": "Get user roles",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/roles",
+    "summary": "Assign role to user",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "DELETE",
+    "path": "/admin/users/{id}/roles/{roleID}",
+    "summary": "Revoke role from user",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/shadowban",
+    "summary": "Shadowban user",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "PATCH",
+    "path": "/admin/users/{id}/status",
+    "summary": "Activate or suspend user",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/users/{id}/strikes",
+    "summary": "List user disciplinary strikes",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/users/{id}/strikes",
+    "summary": "Issue disciplinary strike",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "GET",
+    "path": "/admin/users/{id}/timeline",
+    "summary": "Get user 360\u00b0 timeline",
+    "operationId": ""
+  },
+  {
+    "tag": "admin",
+    "method": "POST",
+    "path": "/admin/wallet/{id}/adjust",
+    "summary": "Adjust user wallet",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "GET",
+    "path": "/analytics/content/{id}",
+    "summary": "Get content metrics",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "POST",
+    "path": "/analytics/content/{id}/view",
+    "summary": "Record content impression",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "GET",
+    "path": "/analytics/funnel",
+    "summary": "Get conversion funnel metrics",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "POST",
+    "path": "/analytics/funnel/event",
+    "summary": "Record conversion funnel event",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "GET",
+    "path": "/analytics/growth",
+    "summary": "Get user growth metrics",
+    "operationId": ""
+  },
+  {
+    "tag": "analytics",
+    "method": "GET",
+    "path": "/analytics/platform",
+    "summary": "Get platform operational health",
+    "operationId": ""
+  },
+  {
+    "tag": "assessments",
+    "method": "GET",
+    "path": "/assessments",
+    "summary": "List benchmark assessments",
+    "operationId": ""
+  },
+  {
+    "tag": "assessments",
+    "method": "POST",
+    "path": "/assessments",
+    "summary": "Create benchmark assessment",
+    "operationId": ""
+  },
+  {
+    "tag": "assessments",
+    "method": "GET",
+    "path": "/assessments/my-attempts",
+    "summary": "List my assessment attempts",
+    "operationId": ""
+  },
+  {
+    "tag": "assessments",
+    "method": "GET",
+    "path": "/assessments/{id}",
+    "summary": "Get assessment details",
+    "operationId": ""
+  },
+  {
+    "tag": "assessments",
+    "method": "POST",
+    "path": "/assessments/{id}/submit",
+    "summary": "Submit assessment answers",
+    "operationId": ""
+  },
+  {
+    "tag": "async-reviews",
+    "method": "GET",
+    "path": "/async-reviews",
+    "summary": "List asynchronous teardowns",
+    "operationId": ""
+  },
+  {
+    "tag": "async-reviews",
+    "method": "POST",
+    "path": "/async-reviews",
+    "summary": "Request asynchronous code or design review",
+    "operationId": ""
+  },
+  {
+    "tag": "async-reviews",
+    "method": "GET",
+    "path": "/async-reviews/{id}",
+    "summary": "Get teardown details",
+    "operationId": ""
+  },
+  {
+    "tag": "async-reviews",
+    "method": "POST",
+    "path": "/async-reviews/{id}/deliver",
+    "summary": "Deliver async video review",
+    "operationId": ""
+  },
+  {
+    "tag": "async-reviews",
+    "method": "POST",
+    "path": "/async-reviews/{id}/rate",
+    "summary": "Rate delivered async review",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/forgot-password",
+    "summary": "Request a password reset",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/login",
+    "summary": "Authenticate a user",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/logout",
+    "summary": "Logout",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/mfa/setup",
+    "summary": "Set up MFA",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/mfa/verify",
+    "summary": "Verify MFA token",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/oauth/{provider}",
+    "summary": "Social / OAuth login",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/passkey/login",
+    "summary": "Authenticate with WebAuthn passkey",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/passkey/login-challenge",
+    "summary": "Get WebAuthn passkey login challenge",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/passkey/register",
+    "summary": "Complete WebAuthn passkey registration",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/passkey/register-challenge",
+    "summary": "Get WebAuthn passkey registration challenge",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/refresh",
+    "summary": "Refresh access token",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/register",
+    "summary": "Register a new user",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/reset-password",
+    "summary": "Reset password",
+    "operationId": ""
+  },
+  {
+    "tag": "auth",
+    "method": "POST",
+    "path": "/auth/verify-email",
+    "summary": "Verify email address",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "POST",
+    "path": "/messages/attachments",
+    "summary": "Upload file or audio attachment",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "POST",
+    "path": "/messages/reactions/{messageID}",
+    "summary": "Add emoji reaction to message",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "DELETE",
+    "path": "/messages/reactions/{messageID}/{emoji}",
+    "summary": "Remove emoji reaction",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "GET",
+    "path": "/messages/{peerID}",
+    "summary": "Get message history",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "POST",
+    "path": "/messages/{peerID}/read",
+    "summary": "Mark conversation as read",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "GET",
+    "path": "/messages/{peerID}/search",
+    "summary": "Search message history",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "GET",
+    "path": "/uploads/{filename}",
+    "summary": "Download / view attachment",
+    "operationId": ""
+  },
+  {
+    "tag": "communication",
+    "method": "GET",
+    "path": "/video/room/{sessionID}",
+    "summary": "Generate video room credentials",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content",
+    "summary": "Browse and search content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content",
+    "summary": "Publish article, discussion, webinar or workshop",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/bookmarks",
+    "summary": "Get user bookmarked content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/qa",
+    "summary": "List community questions",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/qa",
+    "summary": "Ask community question",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/qa/{id}",
+    "summary": "Get question details and answers",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/qa/{id}/answers",
+    "summary": "Post answer to question",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/qa/{id}/answers/{answerID}/accept",
+    "summary": "Accept answer",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/series",
+    "summary": "List learning series",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/series",
+    "summary": "Create content learning series",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/series/{id}",
+    "summary": "Get learning series",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/series/{id}/items",
+    "summary": "Add item to learning series",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/trending",
+    "summary": "Get trending content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "DELETE",
+    "path": "/content/{id}",
+    "summary": "Delete content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/{id}",
+    "summary": "Get content item",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "PUT",
+    "path": "/content/{id}",
+    "summary": "Update content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "DELETE",
+    "path": "/content/{id}/bookmark",
+    "summary": "Remove content bookmark",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/{id}/bookmark",
+    "summary": "Bookmark content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "GET",
+    "path": "/content/{id}/comments",
+    "summary": "Get content comments",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/{id}/comments",
+    "summary": "Add comment to content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "DELETE",
+    "path": "/content/{id}/comments/{commentID}",
+    "summary": "Delete comment",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/{id}/flag",
+    "summary": "Flag content for moderation",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "DELETE",
+    "path": "/content/{id}/like",
+    "summary": "Unlike content",
+    "operationId": ""
+  },
+  {
+    "tag": "content",
+    "method": "POST",
+    "path": "/content/{id}/like",
+    "summary": "Like content",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "GET",
+    "path": "/api-keys",
+    "summary": "List developer API keys",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "POST",
+    "path": "/api-keys",
+    "summary": "Generate developer API key",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "DELETE",
+    "path": "/api-keys/{id}",
+    "summary": "Revoke developer API key",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "GET",
+    "path": "/webhooks",
+    "summary": "List developer webhooks",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "POST",
+    "path": "/webhooks",
+    "summary": "Register developer webhook",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "DELETE",
+    "path": "/webhooks/{id}",
+    "summary": "Delete developer webhook",
+    "operationId": ""
+  },
+  {
+    "tag": "developer",
+    "method": "GET",
+    "path": "/webhooks/{id}/deliveries",
+    "summary": "List webhook delivery attempts",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/auth/sso",
+    "summary": "Enterprise SSO authentication",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/learning-paths",
+    "summary": "Create enterprise learning path",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/learning-paths/{id}",
+    "summary": "Get learning path",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/learning-paths/{id}/enrol",
+    "summary": "Enrol in learning path",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/learning-paths/{id}/progress",
+    "summary": "Get learning path progress",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/organisations",
+    "summary": "Create organization",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/organisations/{id}",
+    "summary": "Get organization",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/organisations/{id}/dashboard",
+    "summary": "Get organization dashboard",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/organisations/{id}/members",
+    "summary": "Get organization members",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/organisations/{id}/members",
+    "summary": "Add member to organization",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/organisations/{id}/skill-matrix",
+    "summary": "Get organization skill matrix & heatmap",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "GET",
+    "path": "/organisations/{id}/stipends",
+    "summary": "Get organization stipends",
+    "operationId": ""
+  },
+  {
+    "tag": "enterprise",
+    "method": "POST",
+    "path": "/organisations/{id}/stipends/allocate",
+    "summary": "Allocate corporate learning stipend",
+    "operationId": ""
+  },
+  {
+    "tag": "goals",
+    "method": "GET",
+    "path": "/goals/tasks",
+    "summary": "List goal tasks",
+    "operationId": ""
+  },
+  {
+    "tag": "goals",
+    "method": "POST",
+    "path": "/goals/tasks",
+    "summary": "Create project goal task",
+    "operationId": ""
+  },
+  {
+    "tag": "goals",
+    "method": "DELETE",
+    "path": "/goals/tasks/{id}",
+    "summary": "Delete goal task",
+    "operationId": ""
+  },
+  {
+    "tag": "goals",
+    "method": "POST",
+    "path": "/goals/tasks/{id}/review",
+    "summary": "Review mentee goal task",
+    "operationId": ""
+  },
+  {
+    "tag": "goals",
+    "method": "PATCH",
+    "path": "/goals/tasks/{id}/status",
+    "summary": "Update goal task column status",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/feed",
+    "summary": "Get personalized content feed",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/fit-score/{mentorID}",
+    "summary": "Compute mentor-mentee fit score",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/goal-estimate/{mentorID}",
+    "summary": "Estimate goal completion time",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/profile-gaps",
+    "summary": "Get mentor profile gap analysis",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/session/{sessionID}/sentiment",
+    "summary": "Get session sentiment timeline",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/session/{sessionID}/tags",
+    "summary": "Get session auto tags",
+    "operationId": ""
+  },
+  {
+    "tag": "insights",
+    "method": "GET",
+    "path": "/insights/similar-sessions/{sessionID}",
+    "summary": "Find similar sessions",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "GET",
+    "path": "/marketplace/credits",
+    "summary": "Get package credits",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "POST",
+    "path": "/marketplace/packages",
+    "summary": "Create mentorship package",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "POST",
+    "path": "/marketplace/packages/{id}/buy",
+    "summary": "Purchase mentorship package",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "GET",
+    "path": "/marketplace/packages/{mentorID}",
+    "summary": "Get mentor packages",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "GET",
+    "path": "/marketplace/spotlight",
+    "summary": "Get spotlight featured mentors",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "DELETE",
+    "path": "/marketplace/waitlist/{mentorID}",
+    "summary": "Leave mentor waitlist",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "GET",
+    "path": "/marketplace/waitlist/{mentorID}",
+    "summary": "Get mentor waitlist",
+    "operationId": ""
+  },
+  {
+    "tag": "marketplace",
+    "method": "POST",
+    "path": "/marketplace/waitlist/{mentorID}",
+    "summary": "Join mentor waitlist",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/badges",
+    "summary": "List all available badges",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/favorites",
+    "summary": "Get favorite mentors",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "DELETE",
+    "path": "/match/favorites/{mentorID}",
+    "summary": "Remove mentor from favorites",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/match/favorites/{mentorID}",
+    "summary": "Add mentor to favorites",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/match/guided",
+    "summary": "AI guided goal search",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/mentors/{mentorID}/badges",
+    "summary": "Get mentor badges",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/match/mentors/{mentorID}/badges/{badgeID}",
+    "summary": "Award badge to mentor",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/mentors/{mentorID}/calendar",
+    "summary": "Get mentor public calendar",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/relationship/{mentorID}",
+    "summary": "Get mentor-mentee relationship details",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/match/search",
+    "summary": "Search and match mentors",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/skill-trees",
+    "summary": "List skill trees",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/skill-trees",
+    "summary": "Create visual skill tree",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/skill-trees/{id}",
+    "summary": "Get skill tree by ID",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/skill-trees/{id}/nodes/{nodeID}/progress",
+    "summary": "Update skill node progress",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/study-circles",
+    "summary": "List study circles",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/study-circles",
+    "summary": "Create peer study circle",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/study-circles/{id}/join",
+    "summary": "Join study circle",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "POST",
+    "path": "/study-circles/{id}/leave",
+    "summary": "Leave study circle",
+    "operationId": ""
+  },
+  {
+    "tag": "match",
+    "method": "GET",
+    "path": "/study-circles/{id}/members",
+    "summary": "Get study circle members",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "GET",
+    "path": "/notifications",
+    "summary": "Get user notifications",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "POST",
+    "path": "/notifications/push/subscribe",
+    "summary": "Subscribe to Web Push notifications",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "DELETE",
+    "path": "/notifications/push/unsubscribe",
+    "summary": "Unsubscribe from Web Push notifications",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "PUT",
+    "path": "/notifications/read-all",
+    "summary": "Mark all notifications as read",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "GET",
+    "path": "/notifications/unread-count",
+    "summary": "Get unread notifications count",
+    "operationId": ""
+  },
+  {
+    "tag": "notifications",
+    "method": "PUT",
+    "path": "/notifications/{id}/read",
+    "summary": "Mark notification as read",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/contracts",
+    "summary": "List user milestone contracts",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/contracts",
+    "summary": "Create milestone escrow contract",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/contracts/milestones/{id}/release",
+    "summary": "Approve and release milestone escrow payment",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/contracts/milestones/{id}/submit",
+    "summary": "Submit milestone deliverable proof",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/contracts/{id}",
+    "summary": "Get milestone contract details",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/mentors/membership-tiers/{tierID}/subscribe",
+    "summary": "Subscribe to a mentor's membership tier",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/mentors/memberships/me",
+    "summary": "Get user's tier subscriptions",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/mentors/{id}/membership-tiers",
+    "summary": "Get mentor membership tiers",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/mentors/{id}/membership-tiers",
+    "summary": "Create mentor membership tier",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/mentors/{id}/surge-pricing",
+    "summary": "Get mentor surge pricing rules",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/mentors/{id}/surge-pricing",
+    "summary": "Save surge pricing rule",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments",
+    "summary": "Process payment / create escrow",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/analytics/mentor",
+    "summary": "Mentor revenue analytics",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/checkout-session",
+    "summary": "Create Stripe Checkout Session",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/convert",
+    "summary": "Convert currency",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/coupons",
+    "summary": "Create promo discount coupon",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/coupons/validate",
+    "summary": "Validate promo coupon",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/dashboard/mentee",
+    "summary": "Mentee dashboard",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/dashboard/mentor",
+    "summary": "Mentor dashboard",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/earnings/mentor",
+    "summary": "Mentor earnings summary",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/escrow/{sessionID}/refund",
+    "summary": "Refund escrow",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/escrow/{sessionID}/release",
+    "summary": "Release escrow",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/expenditure/mentee",
+    "summary": "Mentee spending breakdown",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/gift",
+    "summary": "Gift session to another user",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/gift/redeem",
+    "summary": "Redeem session gift voucher",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/my",
+    "summary": "Get user payments",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/payouts",
+    "summary": "List mentor payouts",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/payouts",
+    "summary": "Request payout",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/referral",
+    "summary": "Get user referral dashboard",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/referral/apply",
+    "summary": "Apply referral code",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/subscriptions",
+    "summary": "Subscribe to a mentor membership tier",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/subscriptions/my",
+    "summary": "Get user subscription",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "POST",
+    "path": "/payments/webhook",
+    "summary": "Stripe Webhook",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/{id}",
+    "summary": "Get payment details",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/{id}/invoice",
+    "summary": "Get invoice PDF/HTML data",
+    "operationId": ""
+  },
+  {
+    "tag": "payments",
+    "method": "GET",
+    "path": "/payments/{id}/invoice.pdf",
+    "summary": "Download PDF invoice receipt",
+    "operationId": ""
+  },
+  {
+    "tag": "retainers",
+    "method": "GET",
+    "path": "/retainers",
+    "summary": "List user retainers",
+    "operationId": ""
+  },
+  {
+    "tag": "retainers",
+    "method": "POST",
+    "path": "/retainers",
+    "summary": "Subscribe to a monthly mentorship retainer",
+    "operationId": ""
+  },
+  {
+    "tag": "retainers",
+    "method": "POST",
+    "path": "/retainers/{id}/cancel",
+    "summary": "Cancel a monthly mentorship retainer",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "POST",
+    "path": "/reviews",
+    "summary": "Submit a session review",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "GET",
+    "path": "/reviews/session/{sessionID}",
+    "summary": "Get review for a session",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "GET",
+    "path": "/reviews/user/{userID}",
+    "summary": "Get user reviews",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "POST",
+    "path": "/reviews/{id}/flag",
+    "summary": "Flag review for moderation",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "POST",
+    "path": "/reviews/{id}/reply",
+    "summary": "Reply to review",
+    "operationId": ""
+  },
+  {
+    "tag": "reviews",
+    "method": "GET",
+    "path": "/reviews/{id}/templates",
+    "summary": "Get AI reply suggestions",
+    "operationId": ""
+  },
+  {
+    "tag": "scim",
+    "method": "GET",
+    "path": "/scim/v2/Users",
+    "summary": "SCIM 2.0 List Users",
+    "operationId": ""
+  },
+  {
+    "tag": "scim",
+    "method": "POST",
+    "path": "/scim/v2/Users",
+    "summary": "SCIM 2.0 Create User",
+    "operationId": ""
+  },
+  {
+    "tag": "scim",
+    "method": "DELETE",
+    "path": "/scim/v2/Users/{id}",
+    "summary": "SCIM 2.0 De-provision User",
+    "operationId": ""
+  },
+  {
+    "tag": "scim",
+    "method": "GET",
+    "path": "/scim/v2/Users/{id}",
+    "summary": "SCIM 2.0 Get User",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions",
+    "summary": "Book a session",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/availability",
+    "summary": "Get mentor availability",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/availability",
+    "summary": "Set mentor availability",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/cancellation-policy",
+    "summary": "Set cancellation policy",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/cancellation-policy/{mentorID}",
+    "summary": "Get mentor cancellation policy",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/my",
+    "summary": "List my sessions",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/recurring",
+    "summary": "Book a recurring session series",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/agenda",
+    "summary": "Get session agenda",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/agenda",
+    "summary": "Create or update session agenda",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "PATCH",
+    "path": "/sessions/{id}/agenda/{itemID}/complete",
+    "summary": "Toggle agenda milestone item",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/calendar.ics",
+    "summary": "Export session as ICS",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/co-mentor",
+    "summary": "Get co-mentor revenue split",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/co-mentor",
+    "summary": "Set co-mentor revenue split",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/goals",
+    "summary": "Get session goals",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/goals",
+    "summary": "Set session goals",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/goals/{goalID}/score",
+    "summary": "Score a session goal",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/join",
+    "summary": "Join a group session",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/key-moments",
+    "summary": "Get key moments",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/notes",
+    "summary": "Get session notes",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/notes",
+    "summary": "Save session note",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/notes/search",
+    "summary": "Semantic search session notes",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/participants",
+    "summary": "Get session participants",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/prework",
+    "summary": "Get session prework",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/prework",
+    "summary": "Save session prework",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/quick-feedback",
+    "summary": "Get quick feedback",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/quick-feedback",
+    "summary": "Submit quick feedback",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/reschedule",
+    "summary": "Reschedule a session",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "PATCH",
+    "path": "/sessions/{id}/status",
+    "summary": "Update session status",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "GET",
+    "path": "/sessions/{id}/workspace",
+    "summary": "Get collaborative workspace",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "PUT",
+    "path": "/sessions/{id}/workspace",
+    "summary": "Update collaborative workspace",
+    "operationId": ""
+  },
+  {
+    "tag": "sessions",
+    "method": "POST",
+    "path": "/sessions/{id}/workspace/run",
+    "summary": "Execute sandboxed code snippet",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "GET",
+    "path": "/admin/reports",
+    "summary": "List incident reports (admin)",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "POST",
+    "path": "/disputes",
+    "summary": "Open a session dispute",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "GET",
+    "path": "/disputes/{id}",
+    "summary": "Get dispute details",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "PATCH",
+    "path": "/disputes/{id}",
+    "summary": "Resolve dispute (admin)",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "GET",
+    "path": "/identity/status",
+    "summary": "Get ID verification status",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "POST",
+    "path": "/identity/verify",
+    "summary": "Submit ID verification",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "POST",
+    "path": "/reports",
+    "summary": "Report user or incident",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "GET",
+    "path": "/sessions/{id}/recording-consent",
+    "summary": "Get session recording consent status",
+    "operationId": ""
+  },
+  {
+    "tag": "trust",
+    "method": "POST",
+    "path": "/sessions/{id}/recording-consent",
+    "summary": "Set session recording consent",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "POST",
+    "path": "/auth/change-password",
+    "summary": "Change password",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "DELETE",
+    "path": "/auth/me",
+    "summary": "Delete account",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me",
+    "summary": "Get current user",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/achievements",
+    "summary": "Get unlocked user achievements",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/activity",
+    "summary": "Get user activity feed",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/application",
+    "summary": "Get my mentor application",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "POST",
+    "path": "/users/me/apply-mentor",
+    "summary": "Apply to become a mentor",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "PATCH",
+    "path": "/users/me/avatar",
+    "summary": "Upload avatar",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/export-archive",
+    "summary": "Export complete GDPR user archive",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/onboarding",
+    "summary": "Get onboarding checklist",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "PATCH",
+    "path": "/users/me/onboarding/{step}",
+    "summary": "Complete an onboarding step",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/permissions",
+    "summary": "Get current user permissions",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "PATCH",
+    "path": "/users/me/preferences",
+    "summary": "Update UI preferences",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/profile",
+    "summary": "Get my profile",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "PUT",
+    "path": "/users/me/profile",
+    "summary": "Update profile",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "PATCH",
+    "path": "/users/me/settings",
+    "summary": "Update account settings",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "GET",
+    "path": "/users/me/streak",
+    "summary": "Get user learning streak",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "POST",
+    "path": "/users/me/streak/check-in",
+    "summary": "Check-in daily learning streak",
+    "operationId": ""
+  },
+  {
+    "tag": "users",
+    "method": "POST",
+    "path": "/users/mentors/{mentorID}/endorse",
+    "summary": "Endorse a mentor skill",
+    "operationId": ""
+  }
+]

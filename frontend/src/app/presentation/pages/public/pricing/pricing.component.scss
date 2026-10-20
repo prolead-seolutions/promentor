@@ -1,0 +1,465 @@
+:host {
+  display: block;
+}
+
+.pricing-page {
+  background: var(--paper);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* HERO */
+.pr-hero {
+  background: var(--navy);
+  color: #fff;
+  padding: 84px 0 54px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 380px;
+    background: radial-gradient(circle, rgba(248, 192, 64, 0.12) 0%, transparent 70%);
+  }
+}
+
+.pr-hero-badge {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.pr-title {
+  font-size: clamp(32px, 4.2vw, 54px);
+  font-weight: 900;
+  line-height: 1.1;
+  max-width: 800px;
+  margin: 0 auto 18px;
+
+  .serif-i {
+    color: var(--gold);
+  }
+}
+
+.pr-subtitle {
+  font-size: 17px;
+  color: var(--muted-navy);
+  max-width: 680px;
+  margin: 0 auto 32px;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.pr-trust-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* TIERS GRID */
+.pr-cards-sec {
+  padding: 64px 0 88px;
+}
+
+.tiers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  align-items: stretch;
+}
+
+.tier-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 40px 32px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: transform 0.25s var(--ease2), box-shadow 0.25s var(--ease2);
+
+  &.popular {
+    border: 2px solid var(--gold);
+    box-shadow: var(--sh-2);
+    transform: translateY(-6px);
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--sh-1);
+  }
+
+  .tier-top-badge {
+    position: absolute;
+    top: -12px;
+    left: 32px;
+  }
+
+  .tier-name {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+
+  .tier-tagline {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 24px;
+    min-height: 42px;
+  }
+
+  .tier-price-box {
+    padding: 16px 0;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 1px solid var(--line-2);
+    margin-bottom: 24px;
+
+    .tier-price {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--navy);
+      display: block;
+      line-height: 1.1;
+    }
+
+    .tier-period {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+      display: block;
+    }
+  }
+
+  .tier-cta-box {
+    margin-bottom: 32px;
+  }
+
+  .tier-features-list {
+    margin-top: auto;
+
+    .tf-title {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+
+      li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13.5px;
+        color: var(--ink-2);
+        line-height: 1.45;
+
+        .chk {
+          color: var(--ok);
+          font-weight: 900;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+/* ROI SECTION */
+.pr-roi-sec {
+  padding: 0 0 88px;
+}
+
+.roi-card {
+  background: var(--navy);
+  color: #fff;
+  padding: 56px 48px;
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 48px;
+  align-items: center;
+
+  h2 {
+    font-size: 32px;
+    margin: 12px 0 16px;
+
+    .serif-i {
+      color: var(--gold);
+    }
+  }
+
+  p {
+    font-size: 15px;
+    color: var(--muted-navy);
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  .roi-stat-grid {
+    display: flex;
+    gap: 36px;
+    flex-wrap: wrap;
+
+    .rs-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+
+      .rs-num {
+        font-size: 32px;
+        font-weight: 900;
+        color: var(--gold);
+        letter-spacing: -0.02em;
+      }
+
+      .rs-lbl {
+        font-size: 12px;
+        color: var(--muted-navy);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+    }
+  }
+
+  .roi-quote {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line-navy);
+    padding: 32px;
+
+    p {
+      color: #fff;
+      font-size: 15px;
+      font-style: italic;
+      margin-bottom: 16px;
+    }
+
+    .rq-author {
+      display: flex;
+      flex-direction: column;
+
+      b {
+        color: var(--gold);
+        font-size: 14px;
+      }
+
+      span {
+        color: var(--muted-navy);
+        font-size: 12px;
+      }
+    }
+  }
+}
+
+/* EMPLOYER REIMBURSEMENT */
+.pr-reimburse-sec {
+  padding: 0 0 88px;
+}
+
+.reimburse-box {
+  background: #fff;
+  padding: 52px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+
+  .rb-info {
+    h2 {
+      font-size: 30px;
+      margin: 14px 0 12px;
+
+      .serif-i {
+        color: var(--blue);
+      }
+    }
+
+    p {
+      font-size: 15px;
+      color: var(--ink-2);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+  }
+
+  .rb-preview {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    overflow: hidden;
+
+    .rb-header {
+      padding: 10px 16px;
+      background: var(--line-2);
+      border-bottom: 1px solid var(--line);
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+
+      .rb-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+    }
+
+    .rb-text {
+      padding: 20px;
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--ink-2);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin: 0;
+    }
+  }
+}
+
+/* FAQ */
+.pr-faq-sec {
+  padding: 0 0 88px;
+}
+
+.sec-header {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto 48px;
+
+  .mono-k {
+    color: var(--blue);
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-size: clamp(26px, 3.2vw, 38px);
+
+    .serif-i {
+      color: var(--blue);
+    }
+  }
+}
+
+.faq-list {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.faq-card {
+  background: #fff;
+  border: 1px solid var(--line);
+
+  .faq-q {
+    width: 100%;
+    padding: 20px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+
+    &:hover {
+      background: var(--paper);
+    }
+
+    .faq-icon {
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+  }
+
+  .faq-a {
+    padding: 0 24px 22px;
+    font-size: 14.5px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    border-top: 1px solid var(--line-2);
+    padding-top: 16px;
+  }
+}
+
+/* CLOSING CTA */
+.pr-cta-sec {
+  padding: 0 0 96px;
+}
+
+.cta-box {
+  background: var(--navy);
+  color: #fff;
+  padding: 64px 44px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  h2 {
+    font-size: clamp(28px, 3.5vw, 42px);
+    margin: 18px auto 14px;
+    max-width: 720px;
+
+    .serif-i {
+      color: var(--gold);
+    }
+  }
+
+  p {
+    font-size: 16px;
+    color: var(--muted-navy);
+    max-width: 580px;
+    margin: 0 auto 32px;
+  }
+
+  .cta-btns {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 900px) {
+  .tiers-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tier-card.popular {
+    transform: none;
+  }
+
+  .roi-card, .reimburse-box {
+    grid-template-columns: 1fr;
+    padding: 32px;
+  }
+}

@@ -1,0 +1,16 @@
+.public-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  .public-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.portal-wrapper {
+  min-height: 100vh;
+  width: 100%;
+}

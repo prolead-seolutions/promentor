@@ -1,0 +1,37 @@
+<div class="greet" style="display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap">
+  <div>
+    <h1>Notifications.</h1>
+    <p><b id="unreadCount">{{ unreadCount }}</b> unread</p>
+  </div>
+  <button type="button" class="btn btn-ghost btn-sm" id="markAll" (click)="markAllRead()">Mark all read</button>
+</div>
+
+<div class="stabs" id="ntfTabs">
+  <button type="button" class="stab" [class.on]="activeTab === 'all'" (click)="activeTab = 'all'">All</button>
+  <button type="button" class="stab" [class.on]="activeTab === 'sessions'" (click)="activeTab = 'sessions'">Sessions</button>
+  <button type="button" class="stab" [class.on]="activeTab === 'messages'" (click)="activeTab = 'messages'">Messages</button>
+  <button type="button" class="stab" [class.on]="activeTab === 'account'" (click)="activeTab = 'account'">Account</button>
+</div>
+
+<div class="card" id="ntfList">
+  @if (loading) {
+    <div style="padding: 40px 20px; text-align: center; color: var(--muted);">
+      <p style="margin: 0; font-size: 14px;">Loading notifications...</p>
+    </div>
+  } @else if (filteredNotifications.length === 0) {
+    <div style="padding: 40px 20px; text-align: center; color: var(--muted);">
+      <p style="margin: 0; font-size: 14px;">You're all caught up! No notifications in this tab.</p>
+    </div>
+  } @else {
+    @for (n of filteredNotifications; track n.id) {
+      <button type="button" class="ntf" [class.unread]="!n.read" [attr.data-cat]="n.category" (click)="onItemClick(n)">
+        <span class="ntf-q" [ngClass]="n.iconClass"></span>
+        <div>
+          <b>{{ n.title }}</b>
+          <span>{{ n.message }}</span>
+        </div>
+        <em>{{ n.timeAgo }}</em>
+      </button>
+    }
+  }
+</div>

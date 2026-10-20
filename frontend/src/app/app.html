@@ -1,0 +1,28 @@
+<ng-container [ngSwitch]="currentPortal()">
+  <!-- Public Layout for Landing, Auth, Onboarding, Hub, Kit, & Catalog -->
+  <div *ngSwitchCase="'public'" class="public-layout">
+    @if (!isAuthOrOnboarding()) {
+      <app-navbar></app-navbar>
+    }
+    <main class="public-main" [class.auth-main]="isAuthOrOnboarding()">
+      <router-outlet></router-outlet>
+    </main>
+    @if (!isAuthOrOnboarding()) {
+      <app-footer></app-footer>
+    }
+  </div>
+
+  <!-- Member Authenticated Portal with Persistent Sidebar & Topbar -->
+  <div *ngSwitchCase="'member'" class="portal-wrapper portal-member">
+    <app-member-shell>
+      <router-outlet></router-outlet>
+    </app-member-shell>
+  </div>
+
+  <!-- Mentor Authenticated Portal with Studio Sidebar & Status Topbar -->
+  <div *ngSwitchCase="'mentor'" class="portal-wrapper portal-mentor">
+    <app-mentor-shell>
+      <router-outlet></router-outlet>
+    </app-mentor-shell>
+  </div>
+</ng-container>

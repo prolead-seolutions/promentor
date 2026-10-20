@@ -1,0 +1,345 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import { SessionRepository } from '../../domain/repositories/session.repository';
+import {
+  MentorshipSession,
+  SessionStatus,
+  BookSessionRequest,
+  BookRecurringRequest,
+  SessionAgenda,
+  SessionAgendaItem,
+  SessionWorkspace,
+  WorkspaceRunRequest,
+  WorkspaceRunResult,
+  SessionPrework,
+  SessionGoal,
+  SessionNote,
+  KeyMoment,
+  QuickFeedback,
+  MentorAvailabilitySlot,
+  CancellationPolicy,
+  CoMentorSplit
+} from '../../domain/models/session.model';
+import { ApiClient } from '../api/api-client.service';
+
+@Injectable({ providedIn: 'root' })
+export class ApiSessionRepository extends SessionRepository {
+  private readonly api = inject(ApiClient);
+
+  private mapSessionToDomain(s: any): MentorshipSession {
+    const rawDate = s.session_date || s.start_time || '';
+    const dateStr = typeof rawDate === 'string' && rawDate.includes('T') ? rawDate.split('T')[0] : (typeof rawDate === 'string' && rawDate.length === 10 ? rawDate : '');
+
+    let timeStr = '';
+    if (s.start_time) {
+      if (typeof s.start_time === 'string' && s.start_time.includes('T')) {
+        const d = new Date(s.start_time);
+        if (!isNaN(d.getTime())) {
+          timeStr = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      } else if (typeof s.start_time === 'string' && s.start_time.includes(':')) {
+        const parts = s.start_time.split(':');
+        const hour = parseInt(parts[0], 10);
+        const min = parts[1] || '00';
+        if (!isNaN(hour)) {
+          const ampm = hour >= 12 ? 'PM' : 'AM';
+          const h12 = hour % 12 || 12;
+          timeStr = `${h12}:${min} ${ampm}`;
+        }
+      }
+    }
+
+    let duration = s.duration_minutes || 0;
+    if (!duration && s.start_time && s.end_time && typeof s.start_time === 'string' && typeof s.end_time === 'string') {
+      const sParts = s.start_time.split(':');
+      const eParts = s.end_time.split(':');
+      if (sParts.length >= 2 && eParts.length >= 2) {
+        const startMins = parseInt(sParts[0], 10) * 60 + parseInt(sParts[1], 10);
+        const endMins = parseInt(eParts[0], 10) * 60 + parseInt(eParts[1], 10);
+        if (endMins > startMins) {
+          duration = endMins - startMins;
+        }
+      }
+    }
+    if (!duration) duration = 45;
+
+    return {
+      id: s.id || '',
+      mentorId: s.mentor_id || '',
+      mentorName: s.mentor_name || 'Mentor',
+      mentorAvatar: s.mentor_avatar || '',
+      mentorTitle: s.mentor_title || '',
+      menteeId: s.mentee_id || '',
+      menteeName: s.mentee_name || 'Mentee',
+      menteeAvatar: s.mentee_avatar || '',
+      scheduledAt: s.start_time || s.session_date || '',
+      date: dateStr,
+      time: timeStr || '2:00 PM',
+      durationMinutes: duration,
+      status: (s.status as SessionStatus) || 'scheduled',
+      topic: s.topic || 'Mentorship Strategy Session',
+      notes: s.notes || s.goal_status || '',
+      roomUrl: s.meeting_link || `https://meet.jit.si/promentor-${s.id || 'room'}`,
+      recordingUrl: s.recording_url || '',
+      priceCents: s.price_cents || 0,
+      currency: s.currency || 'USD',
+      createdAt: s.created_at || ''
+    };
+  }
+
+  getSessions(userId?: string, role?: string): Observable<MentorshipSession[]> {
+    const params: Record<string, string> = { role: role || 'all' };
+    return this.api.get<any[]>('/sessions/my', { params }).pipe(
+      map(res => (Array.isArray(res) ? res : []).map(s => this.mapSessionToDomain(s)))
+    );
+  }
+
+  getSessionById(id: string): Observable<MentorshipSession | null> {
+    return this.api.get<any>(`/sessions/${id}`).pipe(
+      map(s => s ? this.mapSessionToDomain(s) : null)
+    );
+  }
+
+  bookSession(request: BookSessionRequest): Observable<MentorshipSession> {
+    const scheduledDate = new Date(request.scheduledAt);
+    const dateStr = scheduledDate.toISOString().split('T')[0];
+    const durationMins = request.durationMinutes || 60;
+    const endDate = new Date(scheduledDate.getTime() + durationMins * 60000);
+
+    const body = {
+      mentor_id: request.mentorId,
+      session_date: dateStr,
+      start_time: scheduledDate.toISOString(),
+      end_time: endDate.toISOString(),
+      topic: request.topic,
+      notes: request.notes
+    };
+
+    return this.api.post<any>('/sessions', body).pipe(
+      map(res => this.mapSessionToDomain(res))
+    );
+  }
+
+  bookRecurringSeries(request: BookRecurringRequest): Observable<MentorshipSession[]> {
+    return this.api.post<any[]>('/sessions/recurring', request).pipe(
+      map(list => (Array.isArray(list) ? list : []).map(s => this.mapSessionToDomain(s)))
+    );
+  }
+
+  updateSessionStatus(sessionId: string, status: SessionStatus): Observable<MentorshipSession> {
+    return this.api.patch<any>(`/sessions/${sessionId}/status`, { status }).pipe(
+      map(res => this.mapSessionToDomain(res))
+    );
+  }
+
+  rescheduleSession(sessionId: string, newDate: string): Observable<MentorshipSession> {
+    return this.api.post<any>(`/sessions/${sessionId}/reschedule`, { new_date: newDate }).pipe(
+      map(res => this.mapSessionToDomain(res))
+    );
+  }
+
+  getCalendarICS(sessionId: string): Observable<string> {
+    return this.api.get<string>(`/sessions/${sessionId}/calendar.ics`);
+  }
+
+  joinGroupSession(sessionId: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/sessions/${sessionId}/join`, {});
+  }
+
+  getParticipants(sessionId: string): Observable<{ id: string; name: string; avatarUrl: string }[]> {
+    return this.api.get<any[]>(`/sessions/${sessionId}/participants`);
+  }
+
+  processPayment(sessionId: string, paymentMethodId: string): Observable<any> {
+    return this.api.post<any>(`/sessions/${sessionId}/pay`, { paymentMethodId });
+  }
+
+  completeSession(sessionId: string, rating?: number, reviewText?: string): Observable<MentorshipSession> {
+    return this.api.post<any>(`/sessions/${sessionId}/complete`, { rating, reviewText }).pipe(
+      map(res => this.mapSessionToDomain(res))
+    );
+  }
+
+  updateSessionNotes(sessionId: string, notes: string): Observable<MentorshipSession> {
+    return this.api.put<any>(`/sessions/${sessionId}/notes`, { notes }).pipe(
+      map(res => this.mapSessionToDomain(res))
+    );
+  }
+
+  // Agenda & Collaborative Workspace
+  getAgenda(sessionId: string): Observable<SessionAgenda> {
+    return this.api.get<any>(`/sessions/${sessionId}/agenda`).pipe(
+      map(res => ({
+        sessionId,
+        items: (res?.items || []).map((it: any) => ({
+          id: it.id,
+          title: it.title,
+          durationMinutes: it.duration_mins || it.durationMinutes || 15,
+          completed: it.is_completed ?? it.completed ?? false,
+          notes: it.notes
+        }))
+      }))
+    );
+  }
+
+  saveAgenda(sessionId: string, items: SessionAgendaItem[]): Observable<SessionAgenda> {
+    const payload = {
+      title: 'Session Agenda',
+      items: items.map(it => ({
+        title: it.title,
+        duration_minutes: it.durationMinutes
+      }))
+    };
+    return this.api.post<any>(`/sessions/${sessionId}/agenda`, payload).pipe(
+      map(res => ({
+        sessionId,
+        items: (res?.items || []).map((it: any) => ({
+          id: it.id,
+          title: it.title,
+          durationMinutes: it.duration_mins || it.durationMinutes || 15,
+          completed: it.is_completed ?? it.completed ?? false,
+          notes: it.notes
+        }))
+      }))
+    );
+  }
+
+  completeAgendaItem(sessionId: string, itemId: string, completed: boolean): Observable<SessionAgendaItem> {
+    return this.api.patch<any>(`/sessions/${sessionId}/agenda/items/${itemId}`, { completed }).pipe(
+      map(res => ({
+        id: itemId,
+        title: res?.title || 'Agenda Item',
+        durationMinutes: res?.duration_mins || 15,
+        completed
+      }))
+    );
+  }
+
+  getWorkspace(sessionId: string): Observable<SessionWorkspace> {
+    return this.api.get<any>(`/sessions/${sessionId}/workspace`).pipe(
+      map(res => ({
+        sessionId,
+        content: res?.content || '// Collaborative scratchpad\nconsole.log("Ready");',
+        language: res?.language || 'typescript',
+        updatedAt: res?.updated_at || new Date().toISOString()
+      }))
+    );
+  }
+
+  saveWorkspace(sessionId: string, content: string, language: string): Observable<SessionWorkspace> {
+    return this.api.put<any>(`/sessions/${sessionId}/workspace`, { content, language }).pipe(
+      map(res => ({
+        sessionId,
+        content,
+        language,
+        updatedAt: res?.updated_at || new Date().toISOString()
+      }))
+    );
+  }
+
+  executeCode(sessionId: string, request: WorkspaceRunRequest): Observable<WorkspaceRunResult> {
+    return this.api.post<WorkspaceRunResult>(`/sessions/${sessionId}/workspace/run`, request);
+  }
+
+  // Prework, Goals, Notes & Vector Insights
+  getPrework(sessionId: string): Observable<SessionPrework> {
+    return this.api.get<SessionPrework>(`/sessions/${sessionId}/prework`);
+  }
+
+  savePrework(sessionId: string, prework: SessionPrework): Observable<SessionPrework> {
+    return this.api.post<SessionPrework>(`/sessions/${sessionId}/prework`, prework);
+  }
+
+  getGoals(sessionId: string): Observable<SessionGoal[]> {
+    return this.api.get<SessionGoal[]>(`/sessions/${sessionId}/goals`);
+  }
+
+  setGoals(sessionId: string, goals: SessionGoal[]): Observable<SessionGoal[]> {
+    return this.api.post<SessionGoal[]>(`/sessions/${sessionId}/goals`, { goals });
+  }
+
+  scoreGoal(sessionId: string, goalId: string, score: number, feedback?: string): Observable<SessionGoal> {
+    return this.api.post<SessionGoal>(`/sessions/${sessionId}/goals/${goalId}/score`, { score, feedback });
+  }
+
+  getNotes(sessionId: string): Observable<SessionNote[]> {
+    return this.api.get<any[]>(`/sessions/${sessionId}/notes`).pipe(
+      map(list => (Array.isArray(list) ? list : []).map(n => ({
+        id: n.id,
+        sessionId: n.session_id || sessionId,
+        content: n.content,
+        authorId: n.author_id,
+        isPrivate: false,
+        createdAt: n.created_at
+      })))
+    );
+  }
+
+  saveNote(sessionId: string, content: string, isPrivate: boolean): Observable<SessionNote> {
+    return this.api.post<any>(`/sessions/${sessionId}/notes`, { content }).pipe(
+      map(n => ({
+        id: n?.id || 'note_' + Date.now(),
+        sessionId,
+        content,
+        authorId: n?.author_id || '',
+        isPrivate,
+        createdAt: n?.created_at || new Date().toISOString()
+      }))
+    );
+  }
+
+  searchNotes(query: string): Observable<SessionNote[]> {
+    return this.api.get<SessionNote[]>('/sessions/notes/search', { params: { q: query } });
+  }
+
+  getKeyMoments(sessionId: string): Observable<KeyMoment[]> {
+    return this.api.get<KeyMoment[]>(`/sessions/${sessionId}/moments`);
+  }
+
+  getQuickFeedback(sessionId: string): Observable<QuickFeedback> {
+    return this.api.get<QuickFeedback>(`/sessions/${sessionId}/feedback`);
+  }
+
+  submitQuickFeedback(sessionId: string, feedback: QuickFeedback): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/sessions/${sessionId}/feedback`, feedback);
+  }
+
+  getRecordingConsent(sessionId: string): Observable<{ consented: boolean }> {
+    return this.api.get<{ consented: boolean }>(`/sessions/${sessionId}/recording-consent`);
+  }
+
+  setRecordingConsent(sessionId: string, consented: boolean): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/sessions/${sessionId}/recording-consent`, { consented });
+  }
+
+  getAvailability(): Observable<MentorAvailabilitySlot[]> {
+    return this.api.get<any[]>('/mentor/availability').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(s => ({
+        dayOfWeek: s.day_of_week || s.dayOfWeek || 1,
+        startTime: s.start_time || s.startTime || '09:00',
+        endTime: s.end_time || s.endTime || '17:00',
+        timezone: s.timezone || 'UTC'
+      })))
+    );
+  }
+
+  setAvailability(slots: MentorAvailabilitySlot[]): Observable<MentorAvailabilitySlot[]> {
+    return this.api.put<MentorAvailabilitySlot[]>('/mentor/availability', { slots });
+  }
+
+  getCancellationPolicy(mentorId: string): Observable<CancellationPolicy> {
+    return this.api.get<CancellationPolicy>(`/sessions/mentors/${mentorId}/cancellation-policy`);
+  }
+
+  setCancellationPolicy(policy: CancellationPolicy): Observable<CancellationPolicy> {
+    return this.api.put<CancellationPolicy>('/mentor/cancellation-policy', policy);
+  }
+
+  getCoMentorSplit(sessionId: string): Observable<CoMentorSplit> {
+    return this.api.get<CoMentorSplit>(`/sessions/${sessionId}/co-mentors`);
+  }
+
+  setCoMentorSplit(sessionId: string, split: CoMentorSplit): Observable<CoMentorSplit> {
+    return this.api.put<CoMentorSplit>(`/sessions/${sessionId}/co-mentors`, split);
+  }
+}

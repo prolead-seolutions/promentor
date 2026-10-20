@@ -1,0 +1,183 @@
+<div class="dash-view">
+  <!-- Prototype Greeting with Real User Name -->
+  <div class="greet">
+    <h1>Good {{ greetingTime() }}, <span class="text-ink">{{ firstName() }}.</span></h1>
+    <p>You're on a <b>{{ streakWeeks() }}-week streak</b> — {{ nextSessionLead() }}.</p>
+  </div>
+
+  <!-- Next Session Banner with Real Countdown & Prepare Link -->
+  @if (upcomingSession(); as sess) {
+    <div class="next-sess card-hover">
+      <span class="nsq"></span>
+      <div class="who">
+        <span class="ava ava-52" [style.background-image]="'url(' + sess.mentorAvatar + ')'"></span>
+        <div>
+          <b>Session with {{ sess.mentorName }}</b>
+          <span>{{ sess.topic }} · {{ sess.durationMinutes }} min</span>
+        </div>
+      </div>
+      <div class="when">
+        <b>{{ sess.date | date:'EEE, MMM d' }}</b>
+        <span>{{ sess.time }} · Video</span>
+      </div>
+      <div class="cd">
+        <span class="cdt" id="cdt">{{ countdownTimer() }}</span>
+        <a [routerLink]="['/member/session-room']" class="btn btn-gold">Prepare</a>
+      </div>
+    </div>
+  } @else {
+    <div class="next-sess empty-sess card-hover">
+      <span class="nsq"></span>
+      <div class="who">
+        <div class="empty-calendar-icon">&#128197;</div>
+        <div>
+          <b>No upcoming sessions scheduled</b>
+          <span>Book a 1:1 strategy session with a verified mentor to accelerate your growth.</span>
+        </div>
+      </div>
+      <div class="cd">
+        <a routerLink="/member/discovery" class="btn btn-gold">Find a Mentor &rarr;</a>
+      </div>
+    </div>
+  }
+
+  <!-- 3 Metric Cards (Sessions Completed, Follow-Through, Profile Strength) -->
+  <div class="dgrid">
+    <div class="card stat card-hover">
+      <span class="sv">{{ completedSessionsCount() }}</span>
+      <span class="sk">Sessions completed</span>
+      <span class="st up">{{ quarterSessionsCount() }} with mentors this quarter</span>
+    </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ followThroughPercent() }}<em>%</em></span>
+      <span class="sk">Actions followed through</span>
+      <span class="st up">{{ doneTasksCount() }} of {{ totalTasksCount() }} committed actions done</span>
+    </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ profileStrength() }}<em>%</em></span>
+      <span class="sk">Profile strength</span>
+      <span class="st" style="color:var(--muted)">Add a growth goal to reach 100</span>
+    </div>
+  </div>
+
+  <!-- 2 Column Grid: Today's Focus & Sessions (Left), Growth Map & Next Match (Right) -->
+  <div class="dgrid-2">
+    <!-- Left Column -->
+    <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+      <!-- Today's Focus -->
+      <div class="card card-pad">
+        <div class="panel-h">
+          <h3>Today's focus</h3>
+          <a routerLink="/member/roadmap" class="see">View roadmap</a>
+        </div>
+
+        @for (task of tasks(); track task.id) {
+          <div class="focus-item" [class.done]="task.status === 'done'">
+            <span class="fc">
+              <input type="checkbox" [checked]="task.status === 'done'" (change)="toggleTask(task)" />
+            </span>
+            <div class="ft">
+              <b>{{ task.title }}</b>
+              <span>{{ task.description || task.reviewNotes || 'Due before Sunday' }}</span>
+            </div>
+            <span class="fp pill" [ngClass]="getTaskPillClass(task)">
+              <i></i>{{ getTaskPillLabel(task) }}
+            </span>
+          </div>
+        } @empty {
+          <div class="empty-widget">
+            <p>No pending action items right now.</p>
+            <span>Action items and commitments from your 1:1 sessions will automatically appear here.</span>
+          </div>
+        }
+      </div>
+
+      <!-- Upcoming Sessions -->
+      <div class="card card-pad">
+        <div class="panel-h">
+          <h3>Upcoming sessions</h3>
+          <a routerLink="/member/sessions" class="see">Manage all</a>
+        </div>
+
+        @for (s of upcomingSessionsList(); track s.id) {
+          <div class="sess-row">
+            <span class="sd">{{ s.date | date:'dd' }}<small>{{ s.date | date:'MMM' | uppercase }}</small></span>
+            <div class="si">
+              <b>{{ s.mentorName }} — {{ s.topic }}</b>
+              <span>{{ s.time }} · {{ s.durationMinutes }} min · Video</span>
+            </div>
+            <span class="pill" [ngClass]="s.status === 'confirmed' || s.status === 'scheduled' ? 'pill-ok' : 'pill-warn'" style="margin-left:auto">
+              <i></i>{{ s.status === 'confirmed' || s.status === 'scheduled' ? 'Confirmed' : 'Pending' }}
+            </span>
+          </div>
+        } @empty {
+          <div class="empty-widget">
+            <p>No upcoming sessions scheduled.</p>
+            <span>Book a 1:1 session with an industry leader to get personalized guidance.</span>
+            <a routerLink="/member/discovery" class="btn btn-outline btn-sm" style="margin-top:10px">Find a Mentor</a>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+      <!-- Growth Map -->
+      <div class="card card-pad">
+        <div class="panel-h">
+          <h3>Growth map</h3>
+        </div>
+
+        @for (skill of growthSkills(); track skill.name) {
+          <div class="skill">
+            <div class="sk-h">
+              <b>{{ skill.name }}</b>
+              <span>{{ skill.progress }}%</span>
+            </div>
+            <div class="bar" [ngClass]="skill.barColor">
+              <i [style.width.%]="skill.progress"></i>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-widget" style="margin-bottom:12px">
+            <p>No growth skills added yet</p>
+            <span>Specify your target competencies in your profile to track progress.</span>
+            <a routerLink="/member/profile" class="btn btn-outline btn-sm" style="margin-top:6px">Add Skills</a>
+          </div>
+        }
+
+        <div class="mono-k" style="margin-top:16px">{{ streakWeeks() }}-week streak</div>
+        <div class="streak" aria-hidden="true">
+          @for (b of streakBlocks(); track $index) {
+            <i [ngClass]="b"></i>
+          }
+        </div>
+      </div>
+
+      <!-- Next Best Match -->
+      @if (topMatch(); as match) {
+        <div class="match-card card-hover">
+          <span class="mq"></span>
+          <div class="mk2">Next best match</div>
+          <div class="mwho">
+            <span class="ava ava-40" [style.background-image]="'url(' + match.avatarUrl + ')'"></span>
+            <div>
+              <b>{{ match.name }}</b>
+              <span>{{ match.title }} · {{ match.company }}</span>
+            </div>
+          </div>
+          <div class="mfit">{{ match.matchScore }}<small>% fit</small></div>
+          <a [routerLink]="['/member/ai-match']" class="btn btn-ghost" style="margin-top:14px;border-color:rgba(22,34,74,.4);color:var(--navy)">
+            See why
+          </a>
+        </div>
+      } @else {
+        <div class="card card-pad empty-widget">
+          <p>No mentor matches available</p>
+          <span>Update your profile preferences to see tailored leader recommendations.</span>
+          <a routerLink="/member/discovery" class="btn btn-outline btn-sm" style="margin-top:8px">Explore Mentors</a>
+        </div>
+      }
+    </div>
+  </div>
+</div>

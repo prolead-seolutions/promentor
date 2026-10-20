@@ -1,0 +1,111 @@
+<section class="screen" id="onboarding" data-title="Your match profile">
+  <div class="auth">
+    <div class="auth-brand">
+      <div class="ab-shapes"><span class="s1"></span><span class="s2"></span><span class="s3"></span></div>
+      <a class="logo" routerLink="/"><img src="/images/logo-white.png" alt="ProMentor"></a>
+      <div class="ab-mid">
+        <h2>Tell us where <span class="serif-i">you're headed.</span></h2>
+        <p>Three short steps. Everything you share here powers your matches and your roadmap — and stays private unless you choose otherwise.</p>
+      </div>
+      <div class="ab-foot">Autosaved as you go · Resume anytime</div>
+    </div>
+    <div class="auth-form">
+      <div class="auth-card" style="max-width:470px">
+        <div class="ob-steps" aria-hidden="true">
+          <i [class.on]="currentStep() >= 1" id="obs1"></i>
+          <i [class.on]="currentStep() >= 2" id="obs2"></i>
+          <i [class.on]="currentStep() >= 3" id="obs3"></i>
+        </div>
+
+        @if (currentStep() === 1) {
+          <div class="ob-step on" data-step="1">
+            <span class="eyebrow-sq">Step 1 of 3 · Direction</span>
+            <h1 style="font-size:26px">What do you want to be true in 90 days?</h1>
+            <p class="sub">Pick up to three goals.</p>
+            <div class="tiles" id="goalTiles">
+              @for (goal of goalsList; track goal.id) {
+                <button 
+                  class="tile-opt" 
+                  [class.sel]="isGoalSelected(goal.id)"
+                  (click)="toggleGoal(goal.id)"
+                  type="button"
+                >
+                  <span class="sel-dot"></span>
+                  <span class="tk"><i></i><i></i></span>
+                  <b>{{ goal.title }}</b>
+                  <span>{{ goal.subtitle }}</span>
+                </button>
+              }
+            </div>
+            <p class="goal-count" id="goalCount">{{ selectedGoalIds.length }} of 3 selected</p>
+            <div class="ob-foot">
+              <span class="autosave" [class.on]="selectedGoalIds.length > 0" id="save1"><i></i>Saved</span>
+              <button 
+                class="btn btn-blue" 
+                id="ob1Next" 
+                [disabled]="selectedGoalIds.length === 0"
+                (click)="goToStep(2)"
+              >
+                Continue
+              </button>
+            </div>
+          </div>
+        }
+
+        @if (currentStep() === 2) {
+          <div class="ob-step on" data-step="2">
+            <span class="eyebrow-sq">Step 2 of 3 · Context</span>
+            <h1 style="font-size:26px">Where are you now?</h1>
+            <p class="sub">This helps mentors meet you where you are.</p>
+            <label class="field">
+              <span>Current role</span>
+              <input class="input" type="text" placeholder="e.g. Product Lead" [(ngModel)]="currentRole">
+            </label>
+            <label class="field">
+              <span>Company (optional)</span>
+              <input class="input" type="text" placeholder="e.g. Northstar" [(ngModel)]="company">
+            </label>
+            <label class="field">
+              <span>The real challenge right now</span>
+              <textarea class="input" placeholder="What's actually in your way?" [(ngModel)]="challenge"></textarea>
+            </label>
+            <div class="ob-foot">
+              <button class="btn btn-quiet" (click)="goToStep(1)">Back</button>
+              <span class="autosave on"><i></i>Saved</span>
+              <button class="btn btn-blue" (click)="goToStep(3)">Continue</button>
+            </div>
+          </div>
+        }
+
+        @if (currentStep() === 3) {
+          <div class="ob-step on" data-step="3">
+            <span class="eyebrow-sq">Step 3 of 3 · Preferences</span>
+            <h1 style="font-size:26px">How do you like to work?</h1>
+            <p class="sub">We'll weight your matches accordingly.</p>
+            <div class="tiles" id="prefTiles">
+              @for (pref of prefList; track pref.id) {
+                <button 
+                  class="tile-opt" 
+                  [class.sel]="isPrefSelected(pref.id)"
+                  (click)="togglePref(pref.id)"
+                  type="button"
+                >
+                  <span class="sel-dot"></span>
+                  <span class="tk"><i></i><i></i></span>
+                  <b>{{ pref.title }}</b>
+                  <span>{{ pref.subtitle }}</span>
+                </button>
+              }
+            </div>
+            <div class="ob-foot">
+              <button class="btn btn-quiet" (click)="goToStep(2)">Back</button>
+              <span class="autosave on"><i></i>Saved</span>
+              <button class="btn btn-gold" id="obFinish" (click)="finishOnboarding()">Build my matches</button>
+            </div>
+          </div>
+        }
+
+      </div>
+    </div>
+  </div>
+</section>

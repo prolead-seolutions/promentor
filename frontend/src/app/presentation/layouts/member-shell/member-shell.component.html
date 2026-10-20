@@ -1,0 +1,137 @@
+<div class="shell" [class.snav-open]="isMobileNavOpen()">
+  <!-- Mobile Navigation Backdrop Veil -->
+  <div class="snav-veil" (click)="closeMobileNav()"></div>
+
+  <!-- Persistent Member Sidebar Navigation -->
+  <aside class="snav" aria-label="Member navigation">
+    <a class="logo" routerLink="/member/dashboard">
+      <span class="logo-mark">P</span>
+      <span class="logo-text">Pro<b>Mentor</b></span>
+    </a>
+
+    <div class="sn-k">My growth</div>
+
+    <a routerLink="/member/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileNav()">
+      <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
+      <span>Today</span>
+    </a>
+
+    <a routerLink="/member/discovery" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-disc"><i></i><i></i></span>
+      <span>Find a mentor</span>
+    </a>
+
+    <a routerLink="/member/sessions" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-cal"><i></i><i></i><i></i></span>
+      <span>Sessions</span>
+      <span class="sn-badge">2</span>
+    </a>
+
+    <a routerLink="/member/coach" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-spark"><i></i><i></i><i></i></span>
+      <span>Coach</span>
+    </a>
+
+    <a routerLink="/member/roadmap" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
+      <span>Roadmap</span>
+    </a>
+
+    <a routerLink="/member/learning" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-book"><i></i><i></i></span>
+      <span>Learning</span>
+    </a>
+
+    <a routerLink="/member/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-disc"><i></i><i></i></span>
+      <span>Code Reviews</span>
+    </a>
+
+    <a routerLink="/member/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
+      <span>Action Tasks</span>
+    </a>
+
+    <div class="sn-k">Account</div>
+
+    <a routerLink="/member/messages" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-msg"><i></i><i></i></span>
+      <span>Messages</span>
+      <span class="sn-badge">3</span>
+    </a>
+
+    <a routerLink="/member/billing" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-card"><i></i><i></i></span>
+      <span>Billing</span>
+    </a>
+
+    <a routerLink="/member/profile" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-user"><i></i><i></i></span>
+      <span>Profile</span>
+    </a>
+
+    <!-- Sidebar Bottom User & Live Role Switcher -->
+    <div class="sn-foot">
+      <div class="sn-user">
+        <span class="ava ava-40" [style.background-image]="'url(' + userAvatar() + ')'"></span>
+        <div class="user-meta">
+          <b>{{ displayName() }}</b>
+          <span>{{ displayTitle() }}</span>
+        </div>
+      </div>
+      <div class="rswitch" role="group" aria-label="Role switch">
+        <button type="button" class="on" (click)="switchRole('mentee')">Member</button>
+        <button type="button" (click)="switchRole('mentor')">Mentor</button>
+      </div>
+      <div class="sn-logout-row">
+        <button type="button" class="btn-logout" (click)="logout()" title="Sign out of ProMentor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sign Out</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Shell Content Area -->
+  <div class="smain">
+    <header class="stop">
+      <button class="menu-t" (click)="toggleMobileNav()" aria-label="Open mobile navigation">
+        <i></i>
+      </button>
+
+      <span class="crumb">Member / <b>{{ currentTitle() }}</b></span>
+
+      <div class="stop-right">
+        <button class="icon-btn" routerLink="/member/notifications" aria-label="Notifications">
+          <svg width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true">
+            <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.6-1.5 5-1.5 5h12s-1.5-1.4-1.5-5A4.5 4.5 0 0 0 8 1.5zM6.6 14a1.5 1.5 0 0 0 2.8 0" stroke="#14161C" stroke-width="1.5" stroke-linecap="square"/>
+          </svg>
+          <span *ngIf="store.unreadCount() > 0" class="dot ntf-dot"></span>
+        </button>
+
+        <button class="icon-btn" routerLink="/member/discovery" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" stroke="#14161C" stroke-width="1.5"/>
+            <path d="M11 11l3.5 3.5" stroke="#14161C" stroke-width="1.5"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn" (click)="logout()" title="Sign Out" aria-label="Sign Out">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="sbody">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

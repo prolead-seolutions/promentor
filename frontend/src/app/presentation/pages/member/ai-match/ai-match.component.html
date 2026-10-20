@@ -1,0 +1,136 @@
+@if (loading()) {
+  <div class="card card-pad" style="text-align:center;padding:56px 24px">
+    <div class="spinner"></div>
+    <p style="margin-top:14px;color:var(--muted);font-size:14px">Computing AI match reasoning against your career goals...</p>
+  </div>
+} @else if (mentor(); as m) {
+  <div class="greet">
+    <h1>Why {{ m.name }} is your <span class="serif-i" style="color:var(--blue)">{{ overallScore() }}%.</span></h1>
+    <p>Every match shows its reasoning — no black box. Recomputed whenever your goals change.</p>
+  </div>
+
+  <!-- Match Quick Switcher Chips -->
+  @if (allMatches().length > 1) {
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px">
+      <span class="mono-k" style="white-space:nowrap">Explore matches:</span>
+      @for (other of allMatches(); track other.id) {
+        <button
+          type="button"
+          class="fchip"
+          [class.on]="m.id === other.id"
+          (click)="setMentor(other)"
+          style="display:inline-flex;align-items:center;gap:6px"
+        >
+          <img [src]="other.avatarUrl" [alt]="other.name" (error)="onImgError($event)" style="width:18px;height:18px;border-radius:50%;object-fit:cover" />
+          {{ other.name }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="dgrid-2">
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Fit breakdown</h3>
+        <button type="button" class="see" id="matchRefresh" (click)="refreshMatches()">Next match →</button>
+      </div>
+
+      <div class="fit-wrap">
+        <div class="fit-ring" [attr.aria-label]="overallScore() + ' percent overall fit'">
+          <svg viewBox="0 0 120 120" width="150" height="150">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#EFEDE7" stroke-width="10"/>
+            <circle
+              class="ring-i"
+              cx="60"
+              cy="60"
+              r="52"
+              fill="none"
+              stroke="#3860A8"
+              stroke-width="10"
+              stroke-linecap="butt"
+              stroke-dasharray="326.72"
+              [attr.stroke-dashoffset]="dashOffset()"
+              transform="rotate(-90 60 60)"
+            />
+          </svg>
+          <div class="fit-num"><b class="ring-n">{{ overallScore() }}%</b><span>overall fit</span></div>
+        </div>
+
+        <div class="fit-bars">
+          <div class="skill">
+            <div class="sk-h"><b>Goal alignment</b><span>{{ goalScore() }}%</span></div>
+            <div class="bar"><i class="fb" [style.width.%]="goalScore()"></i></div>
+          </div>
+          <div class="skill">
+            <div class="sk-h"><b>Relevant experience</b><span>{{ expScore() }}%</span></div>
+            <div class="bar"><i class="fb" [style.width.%]="expScore()"></i></div>
+          </div>
+          <div class="skill">
+            <div class="sk-h"><b>Mentoring chemistry</b><span>{{ chemScore() }}%</span></div>
+            <div class="bar gold"><i class="fb" [style.width.%]="chemScore()"></i></div>
+          </div>
+          <div class="skill" style="margin-bottom:0">
+            <div class="sk-h"><b>Availability fit</b><span>{{ availScore() }}%</span></div>
+            <div class="bar"><i class="fb" [style.width.%]="availScore()"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="evi">
+        <div class="evi-i"><span class="evi-q"></span>{{ m.name }} has directly navigated the career transition to {{ m.title }} and mentored {{ m.reviewsCount || 20 }}+ leaders through the same trajectory.</div>
+        <div class="evi-i">
+          <span class="evi-q"></span>Directly aligns with your priority competencies:
+          @for (t of topTopics(); track t; let last = $last) {
+            <b>{{ t }}</b>{{ !last ? ', ' : '' }}
+          }
+        </div>
+        <div class="evi-i"><span class="evi-q"></span>Verified platform track record: <b>{{ m.rating }} / 5.0</b> rating across <b>{{ m.reviewsCount }}</b> verified sessions.</div>
+        <div class="evi-i"><span class="evi-q"></span>Action-oriented, candid feedback style — matching your growth preferences.</div>
+      </div>
+
+      <div class="fair-note"><span></span>Matching deliberately excludes personal attributes unrelated to your growth. Fair by design, transparent by default.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+      <div class="card card-pad">
+        <div class="mwho2">
+          <img [src]="m.avatarUrl" [alt]="m.name" (error)="onImgError($event)" class="ava ava-52" style="object-fit:cover;border-radius:50%" />
+          <div>
+            <b>{{ m.name }}</b>
+            <span>{{ m.title }}{{ m.company ? ', ' + m.company : '' }}</span>
+          </div>
+        </div>
+
+        <div class="mc-tags" style="margin:14px 0">
+          @for (topic of m.topics; track topic) {
+            <span class="m-tag2">{{ topic }}</span>
+          }
+        </div>
+
+        <p class="quiet-q">"{{ m.bio || 'The goal isn’t generic advice. It’s your next decisive move, made with confidence.' }}"</p>
+
+        <a [routerLink]="['/member/mentor', m.id]" class="btn btn-blue btn-block" style="margin-top:18px">
+          View full profile &amp; schedule
+        </a>
+        <a routerLink="/member/coach" class="btn btn-gold btn-block" style="margin-top:10px">
+          Prepare with AI Coach
+        </a>
+        <a routerLink="/member/discovery" class="btn btn-ghost btn-block" style="margin-top:10px">
+          Back to all matches
+        </a>
+      </div>
+
+      <div class="card card-pad quiet-card">
+        <div class="mono-k" style="margin-bottom:10px">Privacy &amp; Boundaries</div>
+        <p style="font-size:13px;color:var(--muted);line-height:1.5">Mentors only ever see what you explicitly choose to share. Your reflections, session notes, and coach conversations stay strictly confidential.</p>
+      </div>
+    </div>
+  </div>
+} @else {
+  <div class="card card-pad" style="text-align:center;padding:48px 24px">
+    <div style="font-size:32px;margin-bottom:12px">🔍</div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px">No matching mentors found</h3>
+    <p style="font-size:13.5px;color:var(--muted);max-width:440px;margin:0 auto 20px;">We couldn't load mentors matching your current filters from the database.</p>
+    <a routerLink="/member/discovery" class="btn btn-blue">Explore Mentor Catalog</a>
+  </div>
+}

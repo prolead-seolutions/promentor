@@ -1,0 +1,194 @@
+<div class="room">
+  <div class="room-top">
+    <div class="room-who">
+      <span class="ava ava-32" [style.background-image]="'url(' + mentorAvatar + ')'"></span>
+      <b>Session with {{ mentorName }}</b>
+      <span class="pill pill-gold" style="margin-left:10px">
+        <i></i><span id="roomTimer">{{ timerDisplay }}</span>
+      </span>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+      <button
+        type="button"
+        class="btn btn-sm"
+        [style.background]="hasRecordedConsent ? 'var(--ok)' : 'rgba(255,255,255,0.12)'"
+        [style.color]="'#fff'"
+        (click)="toggleRecordingConsent()"
+        title="2-Party Recording Consent"
+      >
+        {{ hasRecordedConsent ? '● Rec Consent Active' : '○ Enable Recording' }}
+      </button>
+      <button type="button" class="btn btn-ghost-w btn-sm" (click)="onLeaveQuietly()">Leave quietly</button>
+    </div>
+  </div>
+
+  <div class="room-main">
+    <div class="stage">
+      <!-- Screen Share Stage if Active -->
+      @if (shareOn) {
+        <div class="vid screen-vid" style="width:100%;height:100%;position:relative;background:#0f172a;border-radius:12px;overflow:hidden">
+          <video #screenVideo autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video>
+          <span class="vid-tag" style="position:absolute;bottom:12px;left:12px">Screen Share Preview</span>
+        </div>
+      } @else {
+        <div class="vid main-vid">
+          <span class="ph-bg" [style.background-image]="'url(' + mentorAvatar + ')'"></span>
+          <span class="vid-tag">{{ mentorName }} (Mentor)</span>
+        </div>
+        <div class="vid self-vid" style="overflow:hidden">
+          <video #selfVideo autoplay muted playsinline style="width:100%;height:100%;object-fit:cover" [style.display]="camOn ? 'block' : 'none'"></video>
+          @if (!camOn) {
+            <span class="ph-bg" [style.background-image]="'url(' + userAvatar + ')'"></span>
+          }
+          <span class="vid-tag">You</span>
+        </div>
+      }
+
+      <div class="room-ctrl">
+        <button
+          type="button"
+          class="rbtn"
+          [class.on]="micOn"
+          [attr.aria-pressed]="micOn"
+          (click)="toggleMic()"
+        >
+          {{ micOn ? 'Mute' : 'Unmute' }}
+        </button>
+        <button
+          type="button"
+          class="rbtn"
+          [class.on]="camOn"
+          [attr.aria-pressed]="camOn"
+          (click)="toggleCam()"
+        >
+          {{ camOn ? 'Camera on' : 'Camera off' }}
+        </button>
+        <button
+          type="button"
+          class="rbtn"
+          [class.on]="shareOn"
+          [attr.aria-pressed]="shareOn"
+          (click)="toggleShare()"
+        >
+          {{ shareOn ? 'Stop Share' : 'Share Screen' }}
+        </button>
+        <button type="button" class="rbtn end" (click)="onEndSession()">End session</button>
+      </div>
+    </div>
+
+    <aside class="room-side">
+      <div class="rtabs" role="tablist">
+        <button
+          class="rtab"
+          [class.on]="activeTab === 'agenda'"
+          (click)="activeTab = 'agenda'"
+          role="tab"
+        >
+          Agenda
+        </button>
+        <button
+          class="rtab"
+          [class.on]="activeTab === 'notes'"
+          (click)="activeTab = 'notes'"
+          role="tab"
+        >
+          Notes
+        </button>
+        <button
+          class="rtab"
+          [class.on]="activeTab === 'code'"
+          (click)="activeTab = 'code'"
+          role="tab"
+        >
+          Workspace
+        </button>
+        <button
+          class="rtab"
+          [class.on]="activeTab === 'chat'"
+          (click)="activeTab = 'chat'"
+          role="tab"
+        >
+          Chat
+        </button>
+      </div>
+
+      @if (activeTab === 'agenda') {
+        <div class="rpanel on" data-rpanel="agenda">
+          <div class="mono-k" style="margin-bottom:12px;color:var(--gold)">Live Session Outcomes</div>
+          @for (item of agendaItems; track item.id) {
+            <div 
+              class="agenda-i" 
+              [class.done]="item.completed"
+              (click)="toggleAgendaItem(item)"
+              style="cursor:pointer"
+            >
+              <span [style.background]="item.completed ? 'var(--ok)' : 'rgba(255,255,255,0.2)'"></span>
+              {{ item.title }}
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'notes') {
+        <div class="rpanel on" data-rpanel="notes">
+          <textarea
+            class="input room-notes"
+            [(ngModel)]="notes"
+            (ngModelChange)="onNotesChange()"
+            placeholder="Private notes — automatically synced to your dashboard."
+          ></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            <p class="mp-noc" style="text-align:left;margin:0">Autosaved · Private to you</p>
+            @if (notesSavedNotice) {
+              <span style="font-size:12px;color:var(--ok);font-weight:600">✓ Saved</span>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'code') {
+        <div class="rpanel on" data-rpanel="code" style="display:flex;flex-direction:column;height:100%">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mono-k" style="color:var(--blue)">Interactive Execution</span>
+            <button type="button" class="btn btn-blue btn-sm" [disabled]="codeRunning" (click)="runCode()">
+              {{ codeRunning ? 'Running…' : '▶ Run Code' }}
+            </button>
+          </div>
+          <textarea
+            class="input font-mono"
+            [(ngModel)]="codeContent"
+            rows="9"
+            style="font-size:12px;background:#090d16;color:#e2e8f0;border:1px solid #1e293b;resize:none"
+          ></textarea>
+          @if (codeOutput) {
+            <div style="margin-top:8px;background:#020617;border:1px solid #1e293b;border-radius:6px;padding:8px;font-size:11.5px;color:#38bdf8;font-family:monospace;white-space:pre-wrap;max-height:120px;overflow-y:auto">
+              {{ codeOutput }}
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'chat') {
+        <div class="rpanel on" data-rpanel="chat">
+          <div class="chat-log" id="roomChat">
+            @for (msg of chatMessages; track msg.id) {
+              <div class="cmsg" [class.them]="msg.isThem" [class.me]="!msg.isThem">
+                <b>{{ msg.sender }}</b>{{ msg.text }}
+              </div>
+            }
+          </div>
+          <form class="chat-form" id="roomChatForm" (submit)="sendChatMessage($event)">
+            <input
+              class="input"
+              [(ngModel)]="newChatMessage"
+              name="newChatMessage"
+              placeholder="Message {{ mentorName }}…"
+              aria-label="Message"
+            />
+            <button class="btn btn-blue btn-sm" type="submit">Send</button>
+          </form>
+        </div>
+      }
+    </aside>
+  </div>
+</div>

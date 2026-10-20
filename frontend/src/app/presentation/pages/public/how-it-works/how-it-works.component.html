@@ -1,0 +1,255 @@
+<div class="hiw-page">
+  <!-- HERO HEADER -->
+  <section class="hiw-hero">
+    <div class="wrap">
+      <div class="hiw-hero-badge">
+        <span class="pill pill-gold"><i></i>THE PROMENTOR METHODOLOGY</span>
+      </div>
+      <h1 class="hiw-title">
+        How high-velocity mentorship turns ambitions into <span class="serif-i">career velocity.</span>
+      </h1>
+      <p class="hiw-subtitle">
+        No superficial advice or generic coffee chats. ProMentor connects ambitious engineers and engineering leaders directly with vetted executives who’ve built hyperscale architectures and led world-class organizations.
+      </p>
+
+      <div class="hiw-hero-actions">
+        <a routerLink="/mentors" class="btn btn-gold btn-lg">Browse vetted mentors &rarr;</a>
+        <a routerLink="/pricing" class="btn btn-ghost-w btn-lg">View transparent pricing</a>
+      </div>
+
+      <!-- Trust Ribbon -->
+      <div class="hiw-trust-ribbon">
+        <div class="tr-item">
+          <span class="tr-num">Top 3%</span>
+          <span class="tr-lbl">Mentor Acceptance Rate</span>
+        </div>
+        <div class="tr-sep"></div>
+        <div class="tr-item">
+          <span class="tr-num">100%</span>
+          <span class="tr-lbl">Money-Back Guarantee</span>
+        </div>
+        <div class="tr-sep"></div>
+        <div class="tr-item">
+          <span class="tr-num">48 Hours</span>
+          <span class="tr-lbl">Async Teardown SLA</span>
+        </div>
+        <div class="tr-sep"></div>
+        <div class="tr-item">
+          <span class="tr-num">4.96 ★</span>
+          <span class="tr-lbl">Average Session Rating</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERSPECTIVE SWITCHER TABS -->
+  <section class="hiw-tabs-sec">
+    <div class="wrap">
+      <div class="hiw-tab-ctrl">
+        <button
+          type="button"
+          class="hiw-tab-btn"
+          [class.active]="audienceTab() === 'mentees'"
+          (click)="audienceTab.set('mentees')"
+        >
+          For Engineers &amp; Mentees
+        </button>
+        <button
+          type="button"
+          class="hiw-tab-btn"
+          [class.active]="audienceTab() === 'mentors'"
+          (click)="audienceTab.set('mentors')"
+        >
+          For Senior Leaders &amp; Mentors
+        </button>
+      </div>
+    </div>
+  </section>
+
+  @if (audienceTab() === 'mentees') {
+    <!-- 4-STEP METHODOLOGY -->
+    <section class="hiw-steps-sec">
+      <div class="wrap">
+        <div class="sec-header">
+          <span class="mono-k">THE FOUR-STAGE SYSTEM</span>
+          <h2>From vague career goals to <span class="serif-i">undeniable proof-points.</span></h2>
+          <p>Every milestone in ProMentor builds toward a tangible promotion packet, architectural deliverable, or leadership charter.</p>
+        </div>
+
+        <div class="hiw-steps-list">
+          @for (step of steps; track step.num) {
+            <div class="step-card card">
+              <div class="step-left">
+                <div class="step-num-pill">
+                  <span class="snum">{{ step.num }}</span>
+                  <span class="stag">{{ step.tag }}</span>
+                </div>
+                <h3>{{ step.title }}</h3>
+                <p class="step-desc">{{ step.subtitle }}</p>
+                <ul class="step-points">
+                  @for (pt of step.points; track pt) {
+                    <li>
+                      <span class="chk-icon">&#10003;</span>
+                      <span>{{ pt }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+
+              <div class="step-right">
+                <div class="artifact-preview">
+                  <div class="art-head">
+                    <span class="art-dot"></span>
+                    <span class="art-title">{{ step.artifactName }}</span>
+                    <span class="pill pill-ok">Verified</span>
+                  </div>
+                  <div class="art-body">
+                    <p>{{ step.artifactDesc }}</p>
+                    <div class="art-mock-lines">
+                      <div class="aml w-90"></div>
+                      <div class="aml w-70"></div>
+                      <div class="aml w-80"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPARISON TABLE -->
+    <section class="hiw-compare-sec">
+      <div class="wrap">
+        <div class="sec-header">
+          <span class="mono-k">THE PROMENTOR ADVANTAGE</span>
+          <h2>Why traditional options fail <span class="serif-i">high-achieving engineers.</span></h2>
+        </div>
+
+        <div class="compare-table card">
+          <div class="ct-row ct-head">
+            <div class="ct-cell">Dimension</div>
+            <div class="ct-cell">Ad-hoc Coffee Chats</div>
+            <div class="ct-cell">Traditional Executive Coaching</div>
+            <div class="ct-cell ct-pro">ProMentor Platform</div>
+          </div>
+
+          <div class="ct-row">
+            <div class="ct-cell ct-dim">Domain Expertise</div>
+            <div class="ct-cell">Hit or miss; mostly pleasantries</div>
+            <div class="ct-cell">Generic leadership, no technical depth</div>
+            <div class="ct-cell ct-pro">Vetted Staff+ &amp; Directors with verified tech track records</div>
+          </div>
+
+          <div class="ct-row">
+            <div class="ct-cell ct-dim">Actionable Deliverables</div>
+            <div class="ct-cell">None (just talk)</div>
+            <div class="ct-cell">Generic goal worksheets</div>
+            <div class="ct-cell ct-pro">Real RFC reviews, 1-page Director cases, action sprints</div>
+          </div>
+
+          <div class="ct-row">
+            <div class="ct-cell ct-dim">Async Technical Teardowns</div>
+            <div class="ct-cell">&#10007; Unavailable</div>
+            <div class="ct-cell">&#10007; Cannot review code or architectures</div>
+            <div class="ct-cell ct-pro">&#10003; 48h turnaround video teardowns for RFCs &amp; PRs</div>
+          </div>
+
+          <div class="ct-row">
+            <div class="ct-cell ct-dim">Risk &amp; Guarantee</div>
+            <div class="ct-cell">High time wasted</div>
+            <div class="ct-cell">Expensive retainer ($3k - $8k/mo)</div>
+            <div class="ct-cell ct-pro">Pay-as-you-go + 100% satisfaction money-back guarantee</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <!-- FOR MENTORS PERSPECTIVE -->
+    <section class="hiw-mentor-sec">
+      <div class="wrap">
+        <div class="sec-header">
+          <span class="mono-k">GIVE BACK &amp; BUILD YOUR LEGACY</span>
+          <h2>High-leverage mentorship on <span class="serif-i">your own terms.</span></h2>
+          <p>You’ve navigated the hardest technical battles and organizational ladders. Now guide the next generation of staff engineers and directors without administrative friction.</p>
+        </div>
+
+        <div class="mentor-pillars-grid">
+          <div class="mp-card card">
+            <div class="mp-icon">⚡</div>
+            <h3>Set Your Own Rates &amp; Availability</h3>
+            <p>You control your schedule down to 30-minute intervals. Set your hourly rate ($150 - $400/hr) and sync directly with Google or Outlook calendar.</p>
+          </div>
+
+          <div class="mp-card card">
+            <div class="mp-icon">🎯</div>
+            <h3>Motivated, High-Caliber Mentees</h3>
+            <p>No endless beginner questions. Our mentees are driven senior engineers, tech leads, and managers actively preparing promotion packets and building production systems.</p>
+          </div>
+
+          <div class="mp-card card">
+            <div class="mp-icon">🎥</div>
+            <h3>Flexible Live &amp; Async Reviews</h3>
+            <p>Don't want back-to-back live calls? Earn on your own time by providing 15-minute video teardowns for architecture diagrams and RFC documents.</p>
+          </div>
+
+          <div class="mp-card card">
+            <div class="mp-icon">💳</div>
+            <h3>Frictionless Payouts</h3>
+            <p>Automatic Stripe direct deposits with comprehensive earnings analytics. Zero invoicing or chasing payments.</p>
+          </div>
+        </div>
+
+        <div class="mentor-apply-banner card">
+          <div>
+            <h3>Ready to join our curated network of leaders?</h3>
+            <p>We review applications weekly and maintain strict peer-vetted standards.</p>
+          </div>
+          <a routerLink="/mentor/apply" class="btn btn-gold btn-lg">Apply as a mentor &rarr;</a>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- FAQ SECTION -->
+  <section class="hiw-faq-sec">
+    <div class="wrap">
+      <div class="sec-header">
+        <span class="mono-k">FREQUENTLY ASKED QUESTIONS</span>
+        <h2>Everything you need to know about <span class="serif-i">how it works.</span></h2>
+      </div>
+
+      <div class="faq-list">
+        @for (item of faqs(); track item.q; let idx = $index) {
+          <div class="faq-card card" [class.open]="item.open">
+            <button type="button" class="faq-q" (click)="toggleFaq(idx)">
+              <span>{{ item.q }}</span>
+              <span class="faq-icon">{{ item.open ? '−' : '+' }}</span>
+            </button>
+            @if (item.open) {
+              <div class="faq-a">
+                <p>{{ item.a }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM CTA BANNER -->
+  <section class="hiw-cta-sec">
+    <div class="wrap">
+      <div class="cta-box card">
+        <span class="pill pill-gold">START TODAY</span>
+        <h2>Find the leader who’s already solved your <span class="serif-i">next challenge.</span></h2>
+        <p>No subscription lock-in. Book a focused session and build undeniable career proof.</p>
+        <div class="cta-btns">
+          <a routerLink="/mentors" class="btn btn-gold btn-lg">Browse vetted mentors &rarr;</a>
+          <a routerLink="/masterclasses" class="btn btn-ghost-w btn-lg">Explore Masterclasses</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>

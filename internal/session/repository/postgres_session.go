@@ -1,0 +1,872 @@
+package repository
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"promentor/internal/session/domain"
+	"promentor/pkg/models"
+	"promentor/pkg/vector"
+
+	"gorm.io/gorm"
+)
+
+type postgresSessionRepository struct {
+	db *gorm.DB
+}
+
+func NewPostgresSessionRepository(db *gorm.DB) domain.SessionRepository {
+	return &postgresSessionRepository{db: db}
+}
+
+// SetAvailability upserts availability for a mentor by day_of_week.
+func (r *postgresSessionRepository) SetAvailability(ctx context.Context, a *domain.Availability) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("mentor_id = ? AND day_of_week = ?", a.MentorID, a.DayOfWeek).Delete(&models.Availability{}).Error; err != nil {
+			return err
+		}
+		if a.StartTime == "" || a.EndTime == "" {
+			return nil
+		}
+		m := &models.Availability{
+			MentorID:  a.MentorID,
+			DayOfWeek: a.DayOfWeek,
+			StartTime: a.StartTime,
+			EndTime:   a.EndTime,
+		}
+		if err := tx.Create(m).Error; err != nil {
+			return err
+		}
+		a.ID = m.ID
+		a.CreatedAt = m.CreatedAt
+		a.UpdatedAt = m.UpdatedAt
+		return nil
+	})
+}
+
+// SetDaySlots replaces all availability slots for a specific day_of_week for a mentor.
+func (r *postgresSessionRepository) SetDaySlots(ctx context.Context, mentorID string, dayOfWeek int, slots []domain.AvailabilitySlot) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("mentor_id = ? AND day_of_week = ?", mentorID, dayOfWeek).Delete(&models.Availability{}).Error; err != nil {
+			return err
+		}
+		for _, s := range slots {
+			if s.StartTime == "" || s.EndTime == "" {
+				continue
+			}
+			m := &models.Availability{
+				MentorID:  mentorID,
+				DayOfWeek: dayOfWeek,
+				StartTime: s.StartTime,
+				EndTime:   s.EndTime,
+			}
+			if err := tx.Create(m).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+func (r *postgresSessionRepository) GetAvailability(ctx context.Context, mentorID string) ([]domain.Availability, error) {
+	var rows []models.Availability
+	err := r.db.WithContext(ctx).
+		Where("mentor_id = ?", mentorID).
+		Order("day_of_week ASC, start_time ASC").
+		Find(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+
+	result := make([]domain.Availability, 0, len(rows))
+	for _, m := range rows {
+		result = append(result, domain.Availability{
+			ID:        m.ID,
+			MentorID:  m.MentorID,
+			DayOfWeek: m.DayOfWeek,
+			StartTime: m.StartTime,
+			EndTime:   m.EndTime,
+			CreatedAt: m.CreatedAt,
+			UpdatedAt: m.UpdatedAt,
+		})
+	}
+	return result, nil
+}
+
+func (r *postgresSessionRepository) HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error) {
+	var count int64
+	q := r.db.WithContext(ctx).Model(&models.Session{}).
+		Where("mentor_id = ? AND session_date = ? AND status = 'scheduled'", mentorID, sessionDate).
+		Where("start_time < ? AND end_time > ?", endTime, startTime)
+
+	if excludeSessionID != "" {
+		q = q.Where("id != ?", excludeSessionID)
+	}
+
+	err := q.Count(&count).Error
+	return count > 0, err
+}
+
+func (r *postgresSessionRepository) IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&models.Availability{}).
+		Where("mentor_id = ? AND day_of_week = ?", mentorID, dayOfWeek).
+		Where("start_time <= ? AND end_time >= ?", startTime, endTime).
+		Count(&count).Error
+	return count > 0, err
+}
+
+func (r *postgresSessionRepository) GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error) {
+	startDate := fmt.Sprintf("%04d-%02d-01", year, int(month))
+	lastDay := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).Day()
+	endDate := fmt.Sprintf("%04d-%02d-%02d", year, int(month), lastDay)
+
+	var count int64
+	err := r.db.WithContext(ctx).Model(&models.Session{}).
+		Where("mentee_id = ? AND session_date >= ? AND session_date <= ?", menteeID, startDate, endDate).
+		Where("status != 'cancelled'").
+		Count(&count).Error
+	return count, err
+}
+
+func (r *postgresSessionRepository) BookSession(ctx context.Context, s *domain.Session) error {
+	capacity := s.Capacity
+	if capacity <= 0 {
+		capacity = 1
+	}
+	bookingStatus := s.BookingStatus
+	if bookingStatus == "" {
+		bookingStatus = "confirmed"
+	}
+	m := &models.Session{
+		MenteeID:         s.MenteeID,
+		MentorID:         s.MentorID,
+		SessionDate:      s.SessionDate,
+		StartTime:        s.StartTime,
+		EndTime:          s.EndTime,
+		Timezone:         s.Timezone,
+		MeetingLink:      s.MeetingLink,
+		Capacity:         capacity,
+		BufferMinutes:    s.BufferMinutes,
+		IsRecurring:      s.IsRecurring,
+		RecurringGroupID: s.RecurringGroupID,
+		Status:           "scheduled",
+		BookingStatus:    bookingStatus,
+		IsInstantBook:    s.IsInstantBook,
+		IsIntro:          s.IsIntro,
+		IntroRateCents:   s.IntroRateCents,
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return err
+	}
+	s.ID = m.ID
+	s.Status = m.Status
+	s.BookingStatus = m.BookingStatus
+	s.Capacity = m.Capacity
+	s.CreatedAt = m.CreatedAt
+	s.UpdatedAt = m.UpdatedAt
+	return nil
+}
+
+func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID, role string, opts domain.ListOptions) ([]domain.Session, error) {
+	var rows []models.Session
+
+	roleColumn := map[string]string{
+		"mentor": "mentor_id",
+		"mentee": "mentee_id",
+	}
+
+	q := r.db.WithContext(ctx).Order("session_date DESC, start_time DESC").
+		Limit(opts.Limit).Offset(opts.Offset)
+
+	if role == "admin" {
+		// admins see all
+	} else if role == "all" || role == "both" {
+		q = q.Where("mentor_id = ? OR mentee_id = ?", userID, userID)
+	} else if col, ok := roleColumn[role]; ok {
+		q = q.Where(col+" = ?", userID)
+	} else {
+		q = q.Where("mentee_id = ? OR mentor_id = ?", userID, userID)
+	}
+
+	if err := q.Find(&rows).Error; err != nil {
+		return nil, err
+	}
+
+	userIDs := make([]string, 0, len(rows)*2)
+	for _, m := range rows {
+		if m.MentorID != "" {
+			userIDs = append(userIDs, m.MentorID)
+		}
+		if m.MenteeID != "" {
+			userIDs = append(userIDs, m.MenteeID)
+		}
+	}
+
+	profileMap := make(map[string]models.Profile)
+	if len(userIDs) > 0 {
+		var profs []models.Profile
+		if err := r.db.WithContext(ctx).Where("user_id IN (?)", userIDs).Find(&profs).Error; err == nil {
+			for _, p := range profs {
+				profileMap[p.UserID] = p
+			}
+		}
+	}
+
+	result := make([]domain.Session, 0, len(rows))
+	for _, m := range rows {
+		mentorProf := profileMap[m.MentorID]
+		menteeProf := profileMap[m.MenteeID]
+		mentorName := strings.TrimSpace(mentorProf.FirstName + " " + mentorProf.LastName)
+		menteeName := strings.TrimSpace(menteeProf.FirstName + " " + menteeProf.LastName)
+
+		result = append(result, domain.Session{
+			ID:                 m.ID,
+			MenteeID:           m.MenteeID,
+			MentorID:           m.MentorID,
+			SessionDate:        m.SessionDate,
+			StartTime:          m.StartTime,
+			EndTime:            m.EndTime,
+			Timezone:           m.Timezone,
+			Status:             m.Status,
+			BookingStatus:      m.BookingStatus,
+			IsInstantBook:      m.IsInstantBook,
+			IsIntro:            m.IsIntro,
+			IntroRateCents:     m.IntroRateCents,
+			MeetingLink:        m.MeetingLink,
+			RecordingURL:       m.RecordingURL,
+			CancellationReason: m.CancellationReason,
+			CancelledAt:        m.CancelledAt,
+			RefundAmountCents:  m.RefundAmountCents,
+			RescheduledFromID:  m.RescheduledFromID,
+			RescheduleReason:   m.RescheduleReason,
+			Capacity:           m.Capacity,
+			BufferMinutes:      m.BufferMinutes,
+			IsRecurring:        m.IsRecurring,
+			RecurringGroupID:   m.RecurringGroupID,
+			GoalStatus:         m.GoalStatus,
+			MentorName:         mentorName,
+			MentorAvatar:       mentorProf.AvatarURL,
+			MentorTitle:        mentorProf.ExperienceLevel,
+			MenteeName:         menteeName,
+			MenteeAvatar:       menteeProf.AvatarURL,
+			CreatedAt:          m.CreatedAt,
+			UpdatedAt:          m.UpdatedAt,
+		})
+	}
+	return result, nil
+}
+
+func (r *postgresSessionRepository) GetSessionByID(ctx context.Context, id string) (*domain.Session, error) {
+	var m models.Session
+	if err := r.db.WithContext(ctx).Where("id = ?", id).First(&m).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, domain.ErrSessionNotFound
+		}
+		return nil, err
+	}
+
+	var mentorProf, menteeProf models.Profile
+	_ = r.db.WithContext(ctx).Where("user_id = ?", m.MentorID).First(&mentorProf).Error
+	_ = r.db.WithContext(ctx).Where("user_id = ?", m.MenteeID).First(&menteeProf).Error
+
+	return &domain.Session{
+		ID:                 m.ID,
+		MenteeID:           m.MenteeID,
+		MentorID:           m.MentorID,
+		SessionDate:        m.SessionDate,
+		StartTime:          m.StartTime,
+		EndTime:            m.EndTime,
+		Timezone:           m.Timezone,
+		Status:             m.Status,
+		BookingStatus:      m.BookingStatus,
+		IsInstantBook:      m.IsInstantBook,
+		IsIntro:            m.IsIntro,
+		IntroRateCents:     m.IntroRateCents,
+		MeetingLink:        m.MeetingLink,
+		RecordingURL:       m.RecordingURL,
+		CancellationReason: m.CancellationReason,
+		CancelledAt:        m.CancelledAt,
+		RefundAmountCents:  m.RefundAmountCents,
+		RescheduledFromID:  m.RescheduledFromID,
+		RescheduleReason:   m.RescheduleReason,
+		Capacity:           m.Capacity,
+		BufferMinutes:      m.BufferMinutes,
+		IsRecurring:        m.IsRecurring,
+		RecurringGroupID:   m.RecurringGroupID,
+		GoalStatus:         m.GoalStatus,
+		MentorName:         strings.TrimSpace(mentorProf.FirstName + " " + mentorProf.LastName),
+		MentorAvatar:       mentorProf.AvatarURL,
+		MentorTitle:        mentorProf.ExperienceLevel,
+		MenteeName:         strings.TrimSpace(menteeProf.FirstName + " " + menteeProf.LastName),
+		MenteeAvatar:       menteeProf.AvatarURL,
+		CreatedAt:          m.CreatedAt,
+		UpdatedAt:          m.UpdatedAt,
+	}, nil
+}
+
+func (r *postgresSessionRepository) UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error {
+	updates := map[string]interface{}{
+		"status":     status,
+		"updated_at": time.Now().UTC(),
+	}
+	if reason != "" {
+		updates["cancellation_reason"] = reason
+	}
+	if cancelledAt != nil {
+		updates["cancelled_at"] = cancelledAt
+	}
+	if refundCents > 0 {
+		updates["refund_amount_cents"] = refundCents
+	}
+	res := r.db.WithContext(ctx).Model(&models.Session{}).Where("id = ?", id).Updates(updates)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return domain.ErrSessionNotFound
+	}
+	return nil
+}
+
+func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSessionID string, newSession *domain.Session) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		now := time.Now().UTC()
+		err := tx.Model(&models.Session{}).Where("id = ?", oldSessionID).
+			Updates(map[string]interface{}{
+				"status":            "rescheduled",
+				"cancelled_at":      now,
+				"reschedule_reason": newSession.RescheduleReason,
+				"updated_at":        now,
+			}).Error
+		if err != nil {
+			return err
+		}
+
+		m := &models.Session{
+			MenteeID:          newSession.MenteeID,
+			MentorID:          newSession.MentorID,
+			SessionDate:       newSession.SessionDate,
+			StartTime:         newSession.StartTime,
+			EndTime:           newSession.EndTime,
+			Timezone:          newSession.Timezone,
+			MeetingLink:       newSession.MeetingLink,
+			RescheduledFromID: oldSessionID,
+			RescheduleReason:  newSession.RescheduleReason,
+			Status:            "scheduled",
+		}
+		if err := tx.Create(m).Error; err != nil {
+			return err
+		}
+		newSession.ID = m.ID
+		newSession.Status = m.Status
+		newSession.CreatedAt = m.CreatedAt
+		newSession.UpdatedAt = m.UpdatedAt
+		return nil
+	})
+}
+
+// AddParticipant for group sessions
+func (r *postgresSessionRepository) AddParticipant(ctx context.Context, p *domain.SessionParticipant) error {
+	m := &models.SessionParticipant{
+		SessionID: p.SessionID,
+		UserID:    p.UserID,
+		Status:    "registered",
+		JoinedAt:  time.Now().UTC(),
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return err
+	}
+	p.ID = m.ID
+	p.JoinedAt = m.JoinedAt
+	return nil
+}
+
+func (r *postgresSessionRepository) GetParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {
+	var rows []models.SessionParticipant
+	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	res := make([]domain.SessionParticipant, len(rows))
+	for i, r := range rows {
+		res[i] = domain.SessionParticipant{
+			ID:        r.ID,
+			SessionID: r.SessionID,
+			UserID:    r.UserID,
+			Status:    r.Status,
+			JoinedAt:  r.JoinedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresSessionRepository) GetParticipantCount(ctx context.Context, sessionID string) (int64, error) {
+	var count int64
+	err := r.db.WithContext(ctx).Model(&models.SessionParticipant{}).
+		Where("session_id = ? AND status != 'cancelled'", sessionID).
+		Count(&count).Error
+	return count, err
+}
+
+func (r *postgresSessionRepository) CreateRecurringSeries(ctx context.Context, rec *domain.RecurringSession) error {
+	m := &models.RecurringSession{
+		MentorID:    rec.MentorID,
+		MenteeID:    rec.MenteeID,
+		DayOfWeek:   rec.DayOfWeek,
+		StartTime:   rec.StartTime,
+		EndTime:     rec.EndTime,
+		TotalWeeks:  rec.TotalWeeks,
+		CurrentWeek: rec.CurrentWeek,
+		Status:      "active",
+		CreatedAt:   time.Now().UTC(),
+		UpdatedAt:   time.Now().UTC(),
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return err
+	}
+	rec.ID = m.ID
+	rec.CreatedAt = m.CreatedAt
+	return nil
+}
+
+func (r *postgresSessionRepository) GetRecurringSeries(ctx context.Context, id string) (*domain.RecurringSession, error) {
+	var m models.RecurringSession
+	if err := r.db.WithContext(ctx).Where("id = ?", id).First(&m).Error; err != nil {
+		return nil, err
+	}
+	return &domain.RecurringSession{
+		ID:          m.ID,
+		MentorID:    m.MentorID,
+		MenteeID:    m.MenteeID,
+		DayOfWeek:   m.DayOfWeek,
+		StartTime:   m.StartTime,
+		EndTime:     m.EndTime,
+		TotalWeeks:  m.TotalWeeks,
+		CurrentWeek: m.CurrentWeek,
+		Status:      m.Status,
+		CreatedAt:   m.CreatedAt,
+	}, nil
+}
+
+func (r *postgresSessionRepository) SavePrework(ctx context.Context, p *domain.SessionPrework) error {
+	var existing models.SessionPrework
+	err := r.db.WithContext(ctx).Where("session_id = ?", p.SessionID).First(&existing).Error
+	now := time.Now().UTC()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			m := &models.SessionPrework{
+				SessionID:  p.SessionID,
+				AgendaJSON: p.AgendaJSON,
+				Notes:      p.Notes,
+				Status:     p.Status,
+				CreatedAt:  now,
+				UpdatedAt:  now,
+			}
+			if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+				return err
+			}
+			p.ID = m.ID
+			p.CreatedAt = now
+			p.UpdatedAt = now
+			return nil
+		}
+		return err
+	}
+	existing.AgendaJSON = p.AgendaJSON
+	existing.Notes = p.Notes
+	existing.Status = p.Status
+	existing.UpdatedAt = now
+	return r.db.WithContext(ctx).Save(&existing).Error
+}
+
+func (r *postgresSessionRepository) GetPrework(ctx context.Context, sessionID string) (*domain.SessionPrework, error) {
+	var m models.SessionPrework
+	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).First(&m).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &domain.SessionPrework{
+				SessionID: sessionID,
+				Status:    "draft",
+			}, nil
+		}
+		return nil, err
+	}
+	return &domain.SessionPrework{
+		ID:         m.ID,
+		SessionID:  m.SessionID,
+		AgendaJSON: m.AgendaJSON,
+		Notes:      m.Notes,
+		Status:     m.Status,
+		CreatedAt:  m.CreatedAt,
+		UpdatedAt:  m.UpdatedAt,
+	}, nil
+}
+
+func (r *postgresSessionRepository) CreateGoal(ctx context.Context, g *domain.SessionGoal) error {
+	m := &models.SessionGoal{
+		SessionID: g.SessionID,
+		GoalText:  g.GoalText,
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return err
+	}
+	g.ID = m.ID
+	g.CreatedAt = m.CreatedAt
+	return nil
+}
+
+func (r *postgresSessionRepository) GetGoals(ctx context.Context, sessionID string) ([]domain.SessionGoal, error) {
+	var rows []models.SessionGoal
+	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	res := make([]domain.SessionGoal, len(rows))
+	for i, r := range rows {
+		res[i] = domain.SessionGoal{
+			ID:          r.ID,
+			SessionID:   r.SessionID,
+			GoalText:    r.GoalText,
+			MenteeScore: r.MenteeScore,
+			MentorScore: r.MentorScore,
+			CreatedAt:   r.CreatedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresSessionRepository) UpdateGoalScore(ctx context.Context, goalID string, isMentor bool, score int) error {
+	col := "mentee_score"
+	if isMentor {
+		col = "mentor_score"
+	}
+	return r.db.WithContext(ctx).Model(&models.SessionGoal{}).
+		Where("id = ?", goalID).
+		Update(col, score).Error
+}
+
+func (r *postgresSessionRepository) SaveNote(ctx context.Context, note *domain.SessionNote) error {
+	m := &models.SessionNote{
+		SessionID: note.SessionID,
+		AuthorID:  note.AuthorID,
+		Content:   note.Content,
+		CreatedAt: time.Now().UTC(),
+		UpdatedAt: time.Now().UTC(),
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return err
+	}
+	note.ID = m.ID
+	note.CreatedAt = m.CreatedAt
+
+	// Index in vector store locally for semantic search
+	vecStr := vector.VectorToString(vector.SimpleEmbedder(note.Content, vector.DefaultVectorDim))
+	_ = r.SaveVector(ctx, note.SessionID, note.Content, vecStr)
+	return nil
+}
+
+func (r *postgresSessionRepository) GetNotes(ctx context.Context, sessionID string) ([]domain.SessionNote, error) {
+	var rows []models.SessionNote
+	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).Order("created_at ASC").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	res := make([]domain.SessionNote, len(rows))
+	for i, r := range rows {
+		res[i] = domain.SessionNote{
+			ID:        r.ID,
+			SessionID: r.SessionID,
+			AuthorID:  r.AuthorID,
+			Content:   r.Content,
+			CreatedAt: r.CreatedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresSessionRepository) SaveVector(ctx context.Context, sessionID, chunkText, embeddingVector string) error {
+	sv := &models.SessionVector{
+		SessionID:       sessionID,
+		ChunkText:       chunkText,
+		EmbeddingVector: embeddingVector,
+		CreatedAt:       time.Now().UTC(),
+	}
+	return r.db.WithContext(ctx).Create(sv).Error
+}
+
+func (r *postgresSessionRepository) SearchVectors(ctx context.Context, sessionID string, queryVec []float64, topK int) ([]string, error) {
+	var rows []models.SessionVector
+	q := r.db.WithContext(ctx)
+	if sessionID != "" {
+		q = q.Where("session_id = ?", sessionID)
+	}
+	if err := q.Find(&rows).Error; err != nil {
+		return nil, err
+	}
+
+	type Scored struct {
+		Text  string
+		Score float64
+	}
+	var scored []Scored
+	for _, r := range rows {
+		v := vector.StringToVector(r.EmbeddingVector)
+		sim := vector.CosineSimilarity(queryVec, v)
+		scored = append(scored, Scored{Text: r.ChunkText, Score: sim})
+	}
+
+	sort.Slice(scored, func(i, j int) bool {
+		return scored[i].Score > scored[j].Score
+	})
+
+	if len(scored) > topK {
+		scored = scored[:topK]
+	}
+
+	results := make([]string, len(scored))
+	for i, s := range scored {
+		results[i] = s.Text
+	}
+	return results, nil
+}
+
+func (r *postgresSessionRepository) SetCancellationPolicy(ctx context.Context, policy *domain.CancellationPolicy) error {
+	var existing models.CancellationPolicy
+	err := r.db.WithContext(ctx).Where("mentor_id = ?", policy.MentorID).First(&existing).Error
+	now := time.Now().UTC()
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			m := &models.CancellationPolicy{
+				MentorID:         policy.MentorID,
+				NoticeHours:      policy.NoticeHours,
+				RefundPercentage: policy.RefundPercentage,
+				CreatedAt:        now,
+				UpdatedAt:        now,
+			}
+			if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+				return err
+			}
+			policy.ID = m.ID
+			policy.CreatedAt = now
+			return nil
+		}
+		return err
+	}
+	existing.NoticeHours = policy.NoticeHours
+	existing.RefundPercentage = policy.RefundPercentage
+	existing.UpdatedAt = now
+	return r.db.WithContext(ctx).Save(&existing).Error
+}
+
+func (r *postgresSessionRepository) GetCancellationPolicy(ctx context.Context, mentorID string) (*domain.CancellationPolicy, error) {
+	var m models.CancellationPolicy
+	if err := r.db.WithContext(ctx).Where("mentor_id = ?", mentorID).First(&m).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &domain.CancellationPolicy{
+				MentorID:         mentorID,
+				NoticeHours:      24,
+				RefundPercentage: 100,
+			}, nil
+		}
+		return nil, err
+	}
+	return &domain.CancellationPolicy{
+		ID:               m.ID,
+		MentorID:         m.MentorID,
+		NoticeHours:      m.NoticeHours,
+		RefundPercentage: m.RefundPercentage,
+		CreatedAt:        m.CreatedAt,
+		UpdatedAt:        m.UpdatedAt,
+	}, nil
+}
+
+func (r *postgresSessionRepository) SaveQuickFeedback(ctx context.Context, sessionID, userID string, score int) error {
+	qf := &models.QuickFeedback{
+		SessionID: sessionID,
+		UserID:    userID,
+		Score:     score,
+	}
+	return r.db.WithContext(ctx).Where("session_id = ? AND user_id = ?", sessionID, userID).
+		Assign(models.QuickFeedback{Score: score}).
+		FirstOrCreate(qf).Error
+}
+
+func (r *postgresSessionRepository) GetQuickFeedback(ctx context.Context, sessionID string) ([]models.QuickFeedback, error) {
+	var list []models.QuickFeedback
+	err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).Find(&list).Error
+	return list, err
+}
+
+func (r *postgresSessionRepository) SaveAgenda(ctx context.Context, sessionID, title string, items []domain.CreateAgendaItemRequest) (*domain.AgendaDTO, error) {
+	// Create or find agenda
+	var agenda models.SessionAgenda
+	err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).First(&agenda).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			agenda = models.SessionAgenda{
+				SessionID: sessionID,
+				Title:     title,
+				CreatedAt: time.Now().UTC(),
+			}
+			if err := r.db.WithContext(ctx).Create(&agenda).Error; err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, err
+		}
+	} else {
+		agenda.Title = title
+		_ = r.db.WithContext(ctx).Save(&agenda).Error
+		// Clear existing items if re-creating
+		_ = r.db.WithContext(ctx).Where("agenda_id = ?", agenda.ID).Delete(&models.SessionAgendaItem{}).Error
+	}
+
+	agendaItems := make([]models.SessionAgendaItem, len(items))
+	dtoItems := make([]domain.AgendaItemDTO, len(items))
+	for i, it := range items {
+		dur := it.DurationMins
+		if dur <= 0 {
+			dur = 10
+		}
+		agendaItems[i] = models.SessionAgendaItem{
+			AgendaID:     agenda.ID,
+			Title:        it.Title,
+			DurationMins: dur,
+			ItemOrder:    i,
+			IsCompleted:  false,
+			Notes:        it.Notes,
+			CreatedAt:    time.Now().UTC(),
+		}
+	}
+	if len(agendaItems) > 0 {
+		if err := r.db.WithContext(ctx).Create(&agendaItems).Error; err != nil {
+			return nil, err
+		}
+		for i, it := range agendaItems {
+			dtoItems[i] = domain.AgendaItemDTO{
+				ID:           it.ID,
+				Title:        it.Title,
+				DurationMins: it.DurationMins,
+				ItemOrder:    it.ItemOrder,
+				IsCompleted:  it.IsCompleted,
+				Notes:        it.Notes,
+			}
+		}
+	}
+
+	return &domain.AgendaDTO{
+		ID:        agenda.ID,
+		SessionID: agenda.SessionID,
+		Title:     agenda.Title,
+		Items:     dtoItems,
+	}, nil
+}
+
+func (r *postgresSessionRepository) GetAgenda(ctx context.Context, sessionID string) (*domain.AgendaDTO, error) {
+	var agenda models.SessionAgenda
+	if err := r.db.WithContext(ctx).Preload("Items", func(db *gorm.DB) *gorm.DB {
+		return db.Order("item_order ASC")
+	}).Where("session_id = ?", sessionID).First(&agenda).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	dtoItems := make([]domain.AgendaItemDTO, len(agenda.Items))
+	for i, it := range agenda.Items {
+		dtoItems[i] = domain.AgendaItemDTO{
+			ID:           it.ID,
+			Title:        it.Title,
+			DurationMins: it.DurationMins,
+			ItemOrder:    it.ItemOrder,
+			IsCompleted:  it.IsCompleted,
+			Notes:        it.Notes,
+		}
+	}
+
+	return &domain.AgendaDTO{
+		ID:        agenda.ID,
+		SessionID: agenda.SessionID,
+		Title:     agenda.Title,
+		Items:     dtoItems,
+	}, nil
+}
+
+func (r *postgresSessionRepository) CompleteAgendaItem(ctx context.Context, itemID string, completed bool) error {
+	return r.db.WithContext(ctx).Model(&models.SessionAgendaItem{}).
+		Where("id = ?", itemID).
+		Update("is_completed", completed).Error
+}
+
+func (r *postgresSessionRepository) SaveWorkspace(ctx context.Context, sessionID, editorID string, req *domain.UpdateWorkspaceRequest) (*domain.WorkspaceDTO, error) {
+	var ws models.SessionWorkspace
+	now := time.Now().UTC()
+	err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).First(&ws).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			ws = models.SessionWorkspace{
+				SessionID:       sessionID,
+				CodeLanguage:    req.CodeLanguage,
+				SourceCode:      req.SourceCode,
+				ExecutionOutput: req.ExecutionOutput,
+				WhiteboardState: req.WhiteboardState,
+				LastEditedBy:    editorID,
+				UpdatedAt:       now,
+			}
+			if err := r.db.WithContext(ctx).Create(&ws).Error; err != nil {
+				return nil, err
+			}
+		} else {
+			return nil, err
+		}
+	} else {
+		if req.CodeLanguage != "" {
+			ws.CodeLanguage = req.CodeLanguage
+		}
+		ws.SourceCode = req.SourceCode
+		ws.ExecutionOutput = req.ExecutionOutput
+		ws.WhiteboardState = req.WhiteboardState
+		ws.LastEditedBy = editorID
+		ws.UpdatedAt = now
+		if err := r.db.WithContext(ctx).Save(&ws).Error; err != nil {
+			return nil, err
+		}
+	}
+
+	return &domain.WorkspaceDTO{
+		SessionID:       ws.SessionID,
+		CodeLanguage:    ws.CodeLanguage,
+		SourceCode:      ws.SourceCode,
+		ExecutionOutput: ws.ExecutionOutput,
+		WhiteboardState: ws.WhiteboardState,
+		LastEditedBy:    ws.LastEditedBy,
+		UpdatedAt:       ws.UpdatedAt,
+	}, nil
+}
+
+func (r *postgresSessionRepository) GetWorkspace(ctx context.Context, sessionID string) (*domain.WorkspaceDTO, error) {
+	var ws models.SessionWorkspace
+	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).First(&ws).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return &domain.WorkspaceDTO{
+				SessionID:    sessionID,
+				CodeLanguage: "golang",
+				UpdatedAt:    time.Now().UTC(),
+			}, nil
+		}
+		return nil, err
+	}
+	return &domain.WorkspaceDTO{
+		SessionID:       ws.SessionID,
+		CodeLanguage:    ws.CodeLanguage,
+		SourceCode:      ws.SourceCode,
+		ExecutionOutput: ws.ExecutionOutput,
+		WhiteboardState: ws.WhiteboardState,
+		LastEditedBy:    ws.LastEditedBy,
+		UpdatedAt:       ws.UpdatedAt,
+	}, nil
+}

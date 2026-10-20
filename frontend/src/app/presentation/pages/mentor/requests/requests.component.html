@@ -1,0 +1,45 @@
+<div class="greet">
+  <h1>Requests.</h1>
+  <p>Accept, suggest a time, or decline — kindly. You protect fit.</p>
+</div>
+
+<div class="stabs">
+  <button class="stab" [class.on]="activeTab() === 'pending'" (click)="activeTab.set('pending')">
+    Pending <em>{{ pendingRequests().length }}</em>
+  </button>
+  <button class="stab" [class.on]="activeTab() === 'accepted'" (click)="activeTab.set('accepted')">
+    Accepted <em>{{ acceptedRequests().length }}</em>
+  </button>
+  <button class="stab" [class.on]="activeTab() === 'declined'" (click)="activeTab.set('declined')">
+    Declined <em>{{ declinedRequests().length }}</em>
+  </button>
+</div>
+
+<div class="card">
+  @if (currentList().length === 0) {
+    <div class="card-pad" style="text-align:center;color:var(--muted);padding:36px 20px;">
+      No requests in this view.
+    </div>
+  } @else {
+    @for (req of currentList(); track req.id) {
+      <div class="req-full" (click)="reviewRequest(req.id)">
+        <span class="ava ava-52" [ngClass]="req.avatarClass"></span>
+        <div class="rf">
+          <b>{{ req.name }}</b>
+          <span>{{ req.role }}, {{ req.company }}</span>
+          <div class="mc-tags" style="margin-top:8px">
+            <span class="m-tag2">{{ req.topic }}</span>
+            <span class="m-tag2">{{ req.fitScore }}% fit</span>
+          </div>
+        </div>
+        <div class="rf-side">
+          <b>${{ req.earnings }}</b>
+          <small>you earn</small>
+          <button class="btn btn-sm" [ngClass]="req.isPrimary ? 'btn-blue' : 'btn-ghost'" style="margin-top:8px">
+            Review
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

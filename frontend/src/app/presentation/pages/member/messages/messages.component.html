@@ -1,0 +1,74 @@
+<div class="msg-wrap card">
+  <aside class="msg-list" id="msgList">
+    @if (threads().length === 0) {
+      <div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;">
+        <p style="margin:0 0 12px 0;">No conversations yet.</p>
+        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a mentor</a>
+      </div>
+    } @else {
+      @for (t of threads(); track t.id) {
+        <div
+          class="msg-th"
+          [class.on]="selectedThreadId() === t.id"
+          (click)="selectThread(t.id)"
+        >
+          <span class="ava ava-40" [ngClass]="t.avatarClass"></span>
+          <div>
+            <b>{{ t.name }}</b>
+            <span>{{ t.lastMessage }}</span>
+          </div>
+          <em>{{ t.time }}</em>
+        </div>
+      }
+    }
+  </aside>
+
+  <div class="msg-thread">
+    @if (activeThread(); as thread) {
+      <div class="msg-thead">
+        <span class="ava ava-32" [ngClass]="thread.avatarClass"></span>
+        <div>
+          <b>{{ thread.name }}</b>
+          <span>{{ thread.role }}</span>
+        </div>
+        <a routerLink="/member/discovery" class="btn btn-ghost btn-sm" style="margin-left:auto">
+          Profile
+        </a>
+      </div>
+
+      <div class="msg-log" id="msgLog">
+        @if (activeMessages().length === 0) {
+          <div style="padding:48px 24px;text-align:center;color:var(--muted);font-size:13px;">
+            <p>Direct message channel with {{ thread.name }}. Send your first message below.</p>
+          </div>
+        } @else {
+          @for (m of activeMessages(); track m.id) {
+            <div class="cmsg" [class.them]="m.sender === 'them'" [class.me]="m.sender === 'me'">
+              <b>{{ m.senderName }}</b>
+              @if (m.isFile) {
+                <span class="file-chip">&#128206; {{ m.text }}</span>
+              } @else {
+                {{ m.text }}
+              }
+            </div>
+          }
+        }
+      </div>
+
+      <form class="chat-form" id="msgForm" (ngSubmit)="sendMsg()">
+        <input
+          class="input"
+          [(ngModel)]="replyText"
+          name="replyText"
+          [placeholder]="'Message ' + thread.name + '…'"
+          aria-label="Message"
+        />
+        <button class="btn btn-blue" type="submit" [disabled]="!replyText.trim()">Send</button>
+      </form>
+    } @else {
+      <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:14px;">
+        Select a conversation to view messages.
+      </div>
+    }
+  </div>
+</div>

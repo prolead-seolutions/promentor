@@ -1,0 +1,79 @@
+import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { SessionRepository } from '@core/domain/repositories/session.repository';
+import { MentorshipSession } from '@core/domain/models/session.model';
+
+export interface MentorRequestItem {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  avatarClass: string;
+  topic: string;
+  fitScore: number;
+  earnings: number;
+  isPrimary: boolean;
+  status: 'pending' | 'accepted' | 'declined';
+}
+
+@Component({
+  selector: 'app-mentor-requests',
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './requests.component.html',
+  styleUrl: './requests.component.scss'
+})
+export class MentorRequestsComponent implements OnInit {
+  private readonly router = inject(Router);
+  private readonly sessionRepo = inject(SessionRepository);
+
+  activeTab = signal<'pending' | 'accepted' | 'declined'>('pending');
+
+  requests = signal<MentorRequestItem[]>([]);
+
+  pendingRequests = computed(() => this.requests().filter(r => r.status === 'pending'));
+  acceptedRequests = computed(() => this.requests().filter(r => r.status === 'accepted'));
+  declinedRequests = computed(() => this.requests().filter(r => r.status === 'declined'));
+
+  currentList = computed(() => {
+    const tab = this.activeTab();
+    return this.requests().filter(r => r.status === tab);
+  });
+
+  ngOnInit(): void {
+    this.sessionRepo.getSessions(undefined, 'mentor').subscribe({
+      next: (sessions: MentorshipSession[]) => {
+        if (sessions && sessions.length > 0) {
+          const mapped: MentorRequestItem[] = sessions.map((s: MentorshipSession, idx: number) => {
+            let reqStatus: 'pending' | 'accepted' | 'declined' = 'pending';
+            if (s.status === 'scheduled' || s.status === 'completed' || s.status === 'confirmed') {
+              reqStatus = 'accepted';
+            } else if (s.status === 'cancelled') {
+              reqStatus = 'declined';
+            }
+            const price = s.priceCents ? s.priceCents / 100 : (s.price || 95);
+            return {
+              id: s.id,
+              name: s.menteeName || 'Mentee',
+              role: 'Engineering Member',
+              company: 'Platform',
+              avatarClass: 'ph' + ((idx % 8) + 1),
+              topic: s.topic || 'Mentorship Session',
+              fitScore: 95,
+              earnings: Math.round(price * 0.8),
+              isPrimary: idx === 0,
+              status: reqStatus
+            };
+          });
+          this.requests.set(mapped);
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  reviewRequest(id: string): void {
+    this.router.navigate(['/mentor/requests', id]);
+  }
+}

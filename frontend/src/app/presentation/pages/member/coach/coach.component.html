@@ -1,0 +1,191 @@
+<div class="coach-page">
+  <!-- Greet Header -->
+  <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+    <div>
+      <h1>Your coach, between sessions.</h1>
+      <p>Private and roadmap-aware. <b>{{ mentorName() }} only sees what you choose to share.</b></p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="resetConversation()" title="Clear and regenerate coaching context">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+      </svg>
+      Reset Session
+    </button>
+  </div>
+
+  <!-- Context Strip -->
+  <div class="coach-ctx">
+    <span class="cctx"><i></i>Goal: Engineering Director case</span>
+    <span class="cctx">
+      <span class="ava ava-18" [style.background-image]="'url(' + mentorAvatar() + ')'" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>
+      Next: {{ nextSessionInfo() }}
+    </span>
+    <span class="cctx"><i></i>Milestone: {{ milestoneTitle() }} · {{ milestoneProgress() }}%</span>
+  </div>
+
+  <!-- Main Coaching Card with Centered Column -->
+  <div class="card coach-card">
+    <!-- Track Mode Selector Tabs -->
+    <div class="track-bar">
+      <div class="track-label">
+        <span class="mono-k">Focus Track:</span>
+      </div>
+      <div class="track-tabs">
+        @for (t of tracks; track t.id) {
+          <button
+            type="button"
+            class="track-tab"
+            [class.active]="activeTrack() === t.id"
+            (click)="selectTrack(t.id)"
+          >
+            <span class="track-icon">{{ t.icon }}</span>
+            <span class="track-name">{{ t.name }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Active Track Description Strip -->
+    <div class="track-desc-strip">
+      <span class="pill pill-blue"><i></i>{{ currentTrackInfo().badge }}</span>
+      <p>{{ currentTrackInfo().description }}</p>
+    </div>
+
+    <!-- Centered Conversation Stream -->
+    <div class="chat-log tall" id="coachLog">
+      @for (msg of messages(); track msg.id) {
+        <div class="cmsg-wrapper" [class.them-wrap]="msg.sender === 'coach'" [class.me-wrap]="msg.sender === 'user'">
+          <div class="cmsg" [class.them]="msg.sender === 'coach'" [class.me]="msg.sender === 'user'">
+            
+            <!-- Message Header -->
+            <div class="cmsg-header">
+              <div class="cmsg-author">
+                @if (msg.sender === 'coach') {
+                  <span class="coach-badge-icon">⚡</span>
+                  <b>ProMentor AI Coach</b>
+                  <span class="coach-sub">Executive Co-pilot</span>
+                } @else {
+                  <span class="user-badge-icon">👤</span>
+                  <b>{{ firstName() }}</b>
+                }
+              </div>
+              @if (msg.time) {
+                <span class="cmsg-time">{{ msg.time }}</span>
+              }
+            </div>
+
+            <!-- Message Body -->
+            <div class="cmsg-body">{{ msg.text }}</div>
+
+            <!-- Direct Actions for Coach Advice -->
+            @if (msg.sender === 'coach') {
+              <div class="cmsg-actions">
+                <button
+                  type="button"
+                  class="caction-btn"
+                  [class.ok]="savedTaskId() === msg.id"
+                  (click)="addToActionTasks(msg)"
+                  title="Persist this recommendation to your Growth Goals Kanban"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>{{ savedTaskId() === msg.id ? 'Added to Kanban ✓' : '+ Add to Action Tasks' }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="caction-btn"
+                  [class.ok]="copiedMessageId() === msg.id"
+                  (click)="copyMessage(msg)"
+                  title="Copy advice to clipboard"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>{{ copiedMessageId() === msg.id ? 'Copied! ✓' : 'Copy Advice' }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="caction-btn"
+                  [class.ok]="bookmarkedMsgId() === msg.id"
+                  (click)="bookmarkForSession(msg)"
+                  title="Flag this topic for your next session with Dr. Maya Chen"
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                  <span>{{ bookmarkedMsgId() === msg.id ? 'Saved for Session ✓' : 'Save for Session' }}</span>
+                </button>
+
+                <!-- Re-frame Tone Dropdown / Chips -->
+                <div class="reframe-group">
+                  <span class="mono-k" style="font-size:10px">Re-frame:</span>
+                  <button type="button" class="reframe-chip" (click)="reframeMessage(msg, 'concise')">Concise</button>
+                  <button type="button" class="reframe-chip" (click)="reframeMessage(msg, 'executive')">Executive</button>
+                  <button type="button" class="reframe-chip" (click)="reframeMessage(msg, 'candid')">Candid</button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (isTyping()) {
+        <div class="cmsg-wrapper them-wrap">
+          <div class="cmsg them typing-msg">
+            <div class="cmsg-header">
+              <div class="cmsg-author">
+                <span class="coach-badge-icon">⚡</span>
+                <b>ProMentor AI Coach</b>
+                <span class="coach-sub">Synthesizing advisory framework…</span>
+              </div>
+            </div>
+            <div class="typing-dots">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Quick Rehearsal Prompt Chips (Track-Aware) -->
+    <div class="coach-sugg" id="coachSugg">
+      @for (prompt of currentTrackInfo().quickPrompts; track prompt) {
+        <button type="button" class="fchip" (click)="sendSuggestion(prompt)">
+          {{ prompt }}
+        </button>
+      }
+    </div>
+
+    <!-- Multiline Auto-growing Chat Form -->
+    <form class="chat-form pad" id="coachForm" (ngSubmit)="onSend()">
+      <div class="textarea-wrapper">
+        <textarea
+          class="input multiline-input"
+          id="coachInp"
+          [(ngModel)]="inputText"
+          name="coachMessage"
+          rows="2"
+          [placeholder]="'Message your coach (' + currentTrackInfo().name + ' mode)… Shift+Enter for new line'"
+          (keydown)="onKeydown($event)"
+          [disabled]="isTyping()"
+          aria-label="Message coach"
+        ></textarea>
+        <div class="input-actions">
+          <span class="mono-k key-hint">↵ Enter to send</span>
+          <button class="btn btn-blue" type="submit" [disabled]="!inputText.trim() || isTyping()">
+            Send
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <p class="coach-disc">Roadmap-grounded advisory · Responses are private and encrypted · Not a substitute for professional counsel</p>
+  </div>
+</div>

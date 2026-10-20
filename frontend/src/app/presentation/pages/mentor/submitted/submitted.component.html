@@ -1,0 +1,59 @@
+<div class="auth">
+  <div class="auth-brand">
+    <div class="ab-shapes">
+      <span class="s1"></span>
+      <span class="s2"></span>
+      <span class="s3"></span>
+    </div>
+    <a class="logo" routerLink="/hub">
+      <span class="logo-mark gold">P</span>
+      <span class="logo-text">Pro<b>Mentor</b></span>
+    </a>
+    <div class="ab-mid">
+      <h2>Thanks, {{ userName() }}. <span class="serif-i">We’re on it.</span></h2>
+      <p>Our team reviews every application by hand — that’s what keeps the bar high.</p>
+    </div>
+    <div class="ab-foot">Application {{ appId() }}</div>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-card" style="max-width:520px">
+      <span class="okq big-ok" style="margin:0 0 22px"></span>
+      <h1 style="font-size:30px">Application submitted.</h1>
+      <p class="sub" style="margin-top:8px">
+        We’ll email you at <b style="color:var(--ink)">{{ userEmail() }}</b>. Typical decision time: <b style="color:var(--ink)">2 business days</b>.
+      </p>
+
+      <div class="tl">
+        <div class="tl-i done">
+          <span></span>
+          <div>
+            <b>Submitted</b>
+            <small>Just now</small>
+          </div>
+        </div>
+        <div class="tl-i on">
+          <span></span>
+          <div>
+            <b>In review</b>
+            <small>Identity, experience &amp; references</small>
+          </div>
+        </div>
+        <div class="tl-i">
+          <span></span>
+          <div>
+            <b>Decision</b>
+            <small>You’ll hear from us</small>
+          </div>
+        </div>
+      </div>
+
+      <a routerLink="/mentor/activation" class="btn btn-blue btn-lg btn-block" style="margin-top:26px">
+        Simulate approval &rarr;
+      </a>
+      <a routerLink="/hub" class="btn btn-quiet btn-block" style="margin-top:10px">
+        Back to hub
+      </a>
+    </div>
+  </div>
+</div>

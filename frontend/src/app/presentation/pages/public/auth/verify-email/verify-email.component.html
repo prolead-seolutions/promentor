@@ -1,0 +1,98 @@
+<div class="auth-page">
+  <div class="auth-wrap">
+    <div class="auth-card card">
+      <div class="auth-logo-box">
+        <a routerLink="/" class="logo">
+          <img src="/images/logo-color.png" alt="ProMentor" height="28" />
+        </a>
+      </div>
+
+      @if (!success()) {
+        <div class="auth-head">
+          <h1>Verify your email</h1>
+          <p>Confirm your email address to activate your ProMentor account and access vetted mentorship.</p>
+        </div>
+
+        @if (errorMessage()) {
+          <div class="alert-error">
+            <span>⚠️</span>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        @if (verifying()) {
+          <div class="verifying-box">
+            <div class="spinner"></div>
+            <p>Validating token with database...</p>
+          </div>
+        } @else {
+          <form (submit)="verifyToken()" class="auth-form">
+            <div class="form-group">
+              <label for="token">Verification Code or Token</label>
+              <input
+                id="token"
+                type="text"
+                class="input-field"
+                placeholder="Paste the verification token from your email"
+                [(ngModel)]="token"
+                name="token"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-gold btn-block btn-lg" [disabled]="verifying()">
+              Confirm Email Address &rarr;
+            </button>
+          </form>
+
+          <!-- Resend Section -->
+          <div class="resend-box card card-pad quiet-card">
+            <span class="mono-k">DIDN'T RECEIVE THE EMAIL?</span>
+            <p style="font-size:12.5px;color:var(--ink-2);margin:6px 0 12px">
+              Check your spam folder or request a new verification link below:
+            </p>
+
+            @if (resendSent()) {
+              <div class="alert-ok">
+                <span>✓</span>
+                <span>A new verification link has been sent to {{ resendEmail }}!</span>
+              </div>
+            } @else {
+              <div style="display:flex;gap:8px">
+                <input
+                  type="email"
+                  class="input-field"
+                  style="font-size:12.5px;padding:8px 12px"
+                  placeholder="your@email.com"
+                  [(ngModel)]="resendEmail"
+                  name="resendEmail"
+                />
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  (click)="resendVerification()"
+                  [disabled]="loading()"
+                >
+                  {{ loading() ? 'Sending...' : 'Resend' }}
+                </button>
+              </div>
+            }
+          </div>
+        }
+      } @else {
+        <div class="auth-success-box">
+          <div class="success-icon">✅</div>
+          <h2>Email verified!</h2>
+          <p>Your email has been successfully verified. Your ProMentor account is fully active.</p>
+          <div style="margin-top:24px">
+            <a routerLink="/login" class="btn btn-gold btn-block btn-lg">Proceed to Sign In &rarr;</a>
+          </div>
+        </div>
+      }
+
+      <div class="auth-foot">
+        <a routerLink="/login" class="link-gold">Back to Sign In</a>
+      </div>
+    </div>
+  </div>
+</div>

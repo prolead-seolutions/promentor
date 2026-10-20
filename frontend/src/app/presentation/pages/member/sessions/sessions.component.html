@@ -1,0 +1,63 @@
+<div class="greet">
+  <h1>Your sessions.</h1>
+  <p>Reschedule or cancel free of charge up to <b>24 hours before</b>.</p>
+</div>
+
+<div class="stabs" role="tablist" id="sessTabs">
+  <button type="button" class="stab" [class.on]="activeTab() === 'upcoming'" (click)="setTab('upcoming')">
+    Upcoming <em id="cnt-up">{{ upcomingCount() }}</em>
+  </button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'pending'" (click)="setTab('pending')">
+    Pending <em id="cnt-pd">{{ pendingCount() }}</em>
+  </button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'past'" (click)="setTab('past')">
+    Past <em>{{ pastCount() }}</em>
+  </button>
+  <button type="button" class="stab" [class.on]="activeTab() === 'cancelled'" (click)="setTab('cancelled')">
+    Cancelled <em id="cnt-cx">{{ cancelledCount() }}</em>
+  </button>
+</div>
+
+<div class="card" id="sessList">
+  @if (filteredSessions().length === 0) {
+    <div class="slist-empty">
+      @if (activeTab() === 'cancelled') {
+        <b>Nothing cancelled</b>Good — momentum intact.
+      } @else if (activeTab() === 'pending') {
+        <b>No pending session requests</b>All session requests are up to date.
+      } @else if (activeTab() === 'past') {
+        <b>No past sessions yet</b>Completed sessions and executive notes will appear here.
+      } @else {
+        <b>Nothing here yet</b><a routerLink="/member/discovery" style="color:var(--gold);text-decoration:underline;margin-top:6px;display:inline-block">Book a session</a> to get moving.
+      }
+    </div>
+  } @else {
+    @for (s of filteredSessions(); track s.id) {
+      <div class="srow">
+        <span class="sd">{{ getDay(s) }}<small>{{ getMonth(s) }}</small></span>
+        <div class="si2">
+          <b>{{ s.mentorName || 'Executive Mentor' }} — {{ s.topic || 'Strategy Session' }}</b>
+          <span>{{ getSubtitle(s) }}</span>
+        </div>
+        <span class="pill" [ngClass]="getPillClass(s)"><i></i>{{ getPillLabel(s) }}</span>
+        <div class="sacts">
+          @if (s.status === 'scheduled' || s.status === 'confirmed') {
+            <a routerLink="/member/coach" class="btn btn-ghost btn-sm">Prepare</a>
+            @if (s.roomUrl) {
+              <a [href]="s.roomUrl" target="_blank" class="btn btn-sm" style="background:var(--gold);color:var(--navy);font-weight:700">Join room</a>
+            }
+            <button type="button" class="btn btn-sm" style="border:1px solid var(--line);color:var(--muted)" (click)="cancelSession(s)">Cancel</button>
+          } @else if (s.status === 'pending') {
+            <button type="button" class="btn btn-ghost btn-sm" (click)="confirmSession(s)">Confirm</button>
+            <button type="button" class="btn btn-sm" style="border:1px solid var(--line);color:var(--muted)" (click)="cancelSession(s)">Decline</button>
+          } @else if (s.status === 'completed') {
+            <a routerLink="/member/roadmap" class="btn btn-ghost btn-sm">View summary</a>
+            <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">Rebook</a>
+          } @else {
+            <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">Rebook</a>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

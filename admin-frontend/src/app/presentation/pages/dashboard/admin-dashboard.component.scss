@@ -1,0 +1,251 @@
+.dash-view {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.dash-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0.35rem 0;
+  }
+
+  .text-burgundy {
+    color: var(--burgundy-glow);
+  }
+
+  .dash-sub {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  .dash-actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 1024px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.25rem;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: rgba(224, 49, 100, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    transform: translateY(-2px);
+  }
+
+  .mc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+
+    .mc-title {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+  }
+
+  .mc-value {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.1;
+    font-family: var(--font-mono);
+
+    &.text-gold {
+      color: var(--gold-accent);
+    }
+
+    &.text-crimson {
+      color: var(--burgundy-glow);
+    }
+  }
+
+  .mc-foot {
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+
+    .text-emerald {
+      color: #4cd98b;
+    }
+  }
+}
+
+.content-split-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 1.5rem;
+
+  &.full-width {
+    margin-bottom: 2rem;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+
+    h3 {
+      font-size: 1.1rem;
+      color: #fff;
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+
+    .panel-link {
+      font-size: 0.8rem;
+      color: var(--burgundy-glow);
+      font-weight: 500;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.fin-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+
+  .fin-stat {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+
+    .fin-lbl {
+      font-size: 0.65rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    .fin-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      color: #fff;
+      margin: 0.35rem 0 0.15rem 0;
+
+      &.text-emerald { color: #4cd98b; }
+      &.text-gold { color: var(--gold-accent); }
+    }
+
+    .fin-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.health-indicators {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+
+  .hi-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.65rem 0.85rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+
+    .hi-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .hi-status {
+      font-size: 0.82rem;
+      font-weight: 500;
+
+      &.text-emerald {
+        color: #4cd98b;
+      }
+    }
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+
+  th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}

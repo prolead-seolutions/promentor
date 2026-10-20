@@ -1,0 +1,498 @@
+<!-- Feedback Toast -->
+@if (statusFeedback()) {
+  <div class="sess-alert" role="status">
+    <span>{{ statusFeedback() }}</span>
+  </div>
+}
+
+<!-- Top Header -->
+<div class="sess-header">
+  <div class="sess-title-area">
+    <div class="mono-k">EXECUTIVE CALENDAR &amp; SESSIONS</div>
+    <h1>Sessions &amp; Schedule</h1>
+    <p class="sess-subtitle">
+      <b>{{ periodTitle() }}</b> · {{ todayCount() }} sessions today · {{ thisWeekCount() }} this week · {{ completedCount() }} delivered
+    </p>
+  </div>
+
+  <div class="sess-actions">
+    <div class="cal-nav-group" role="group" aria-label="Date navigation">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="prevPeriod()" title="Previous">‹</button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="goToToday()">Today</button>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="nextPeriod()" title="Next">›</button>
+    </div>
+
+    <div class="stabs" id="calTabs" role="tablist">
+      <button
+        type="button"
+        class="stab"
+        [class.on]="calTab() === 'week'"
+        (click)="calTab.set('week')"
+      >
+        Week
+      </button>
+      <button
+        type="button"
+        class="stab"
+        [class.on]="calTab() === 'month'"
+        (click)="calTab.set('month')"
+      >
+        Month
+      </button>
+      <button
+        type="button"
+        class="stab"
+        [class.on]="calTab() === 'agenda'"
+        (click)="calTab.set('agenda')"
+      >
+        Agenda
+      </button>
+    </div>
+
+    <a routerLink="/mentor/availability" class="btn btn-gold btn-sm">
+      Manage Availability
+    </a>
+  </div>
+</div>
+
+<!-- Quick Metrics Bar -->
+<div class="sess-metrics-grid">
+  <div class="card metric-card">
+    <span class="m-k">Today's Sessions</span>
+    <b class="m-v" [class.highlight]="todayCount() > 0">{{ todayCount() }}</b>
+    <span class="m-sub">{{ todayCount() > 0 ? 'Live calls queued today' : 'No calls booked for today' }}</span>
+  </div>
+
+  <div class="card metric-card">
+    <span class="m-k">This Week</span>
+    <b class="m-v">{{ thisWeekCount() }}</b>
+    <span class="m-sub">Confirmed on schedule</span>
+  </div>
+
+  <div class="card metric-card">
+    <span class="m-k">Completed</span>
+    <b class="m-v">{{ completedCount() }}</b>
+    <span class="m-sub">Total sessions delivered</span>
+  </div>
+
+  <div class="card metric-card">
+    <span class="m-k">Mentoring Delivered</span>
+    <b class="m-v">{{ totalPracticeHours() }} <small>hrs</small></b>
+    <span class="m-sub">Across 1-on-1 strategy sessions</span>
+  </div>
+</div>
+
+<!-- Loading State -->
+@if (loading()) {
+  <div class="card card-pad" style="text-align:center;padding:48px 24px">
+    <div class="mono-k">LOADING SCHEDULE…</div>
+    <p style="color:var(--muted);font-size:13.5px;margin-top:8px">Connecting to your real-time PostgreSQL session queue…</p>
+  </div>
+}
+
+<!-- WEEK VIEW -->
+@if (!loading() && calTab() === 'week') {
+  <div class="card card-pad week-container">
+    <div class="week-grid">
+      @for (day of weekDays(); track day.dateString) {
+        <div class="week-day-col" [class.today]="day.isToday">
+          <div class="week-day-header">
+            <b class="day-name">{{ day.dayName }}</b>
+            <span class="day-num" [class.today-pill]="day.isToday">{{ day.dayNumber }}</span>
+            @if (day.isToday) {
+              <span class="pill pill-gold today-tag">Today</span>
+            }
+          </div>
+
+          <div class="week-day-body">
+            @if (day.slots.length > 0) {
+              <div class="slot-indicator" title="Open availability hours">
+                <i></i> Available ({{ day.slots[0].startTime }}–{{ day.slots[0].endTime }})
+              </div>
+            }
+
+            @for (sess of day.sessions; track sess.id) {
+              <div
+                class="session-chip"
+                [class.chip-completed]="sess.status === 'completed'"
+                [class.chip-cancelled]="sess.status === 'cancelled'"
+                (click)="openSessionDetail(sess)"
+              >
+                <div class="chip-time">
+                  <b>{{ sess.time }}</b>
+                  <span>{{ sess.durationMinutes }}m</span>
+                </div>
+                <div class="chip-info">
+                  <strong class="chip-mentee">{{ sess.menteeName }}</strong>
+                  <span class="chip-topic">{{ sess.topic }}</span>
+                </div>
+                <div class="chip-status">
+                  @if (sess.status === 'completed') {
+                    <span class="pill pill-ok">Done</span>
+                  } @else if (sess.status === 'cancelled') {
+                    <span class="pill pill-err">Cancelled</span>
+                  } @else {
+                    <span class="pill pill-blue">Confirmed</span>
+                  }
+                </div>
+              </div>
+            } @empty {
+              <div class="empty-day-slot">
+                <span>{{ day.slots.length > 0 ? 'Open for bookings' : 'No sessions' }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- MONTH VIEW -->
+@if (!loading() && calTab() === 'month') {
+  <div class="card card-pad month-wrapper">
+    <div class="month-grid">
+      <!-- Weekday Headers -->
+      <div class="month-col-head mono-k">Sun</div>
+      <div class="month-col-head mono-k">Mon</div>
+      <div class="month-col-head mono-k">Tue</div>
+      <div class="month-col-head mono-k">Wed</div>
+      <div class="month-col-head mono-k">Thu</div>
+      <div class="month-col-head mono-k">Fri</div>
+      <div class="month-col-head mono-k">Sat</div>
+
+      <!-- Month Cells -->
+      @for (cell of monthGrid(); track cell.dateString + cell.dayNumber) {
+        <div
+          class="month-cell"
+          [class.outside-month]="!cell.isCurrentMonth"
+          [class.is-today]="cell.isToday"
+          [class.is-selected]="cell.isSelected"
+          (click)="selectDay(cell.dateString)"
+        >
+          <div class="cell-top">
+            <span class="cell-day-num" [class.badge-today]="cell.isToday">{{ cell.dayNumber }}</span>
+            @if (cell.sessions.length > 0) {
+              <span class="badge-count">{{ cell.sessions.length }}</span>
+            }
+          </div>
+
+          <div class="cell-events">
+            @for (sess of cell.sessions.slice(0, 3); track sess.id) {
+              <div
+                class="cell-event-pill"
+                [class.pill-done]="sess.status === 'completed'"
+                [class.pill-cancelled]="sess.status === 'cancelled'"
+                (click)="$event.stopPropagation(); openSessionDetail(sess)"
+                title="{{ sess.time }} · {{ sess.menteeName }} — {{ sess.topic }}"
+              >
+                <b>{{ sess.time }}</b> {{ sess.menteeName }}
+              </div>
+            }
+            @if (cell.sessions.length > 3) {
+              <div class="cell-more-pill">+{{ cell.sessions.length - 3 }} more</div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Selected Day Inspector Drawer -->
+    <div class="day-inspector">
+      <div class="inspector-head">
+        <div>
+          <h3>{{ selectedDayFormatted() }}</h3>
+          <span class="subtext">
+            {{ selectedDaySessions().length }} session{{ selectedDaySessions().length === 1 ? '' : 's' }} booked for this date
+          </span>
+        </div>
+        <a routerLink="/mentor/availability" class="btn btn-ghost btn-sm">Adjust Hours</a>
+      </div>
+
+      <div class="inspector-list">
+        @for (sess of selectedDaySessions(); track sess.id) {
+          <div class="inspector-item card card-pad">
+            <div class="insp-left">
+              <span class="time-badge">{{ sess.time }}</span>
+              <span class="dur-badge">{{ sess.durationMinutes }} min</span>
+            </div>
+            <div class="insp-mid">
+              <b>{{ sess.menteeName }} — {{ sess.topic }}</b>
+              <p>{{ sess.notes || '1-on-1 Mentorship & System Architecture Strategy' }}</p>
+            </div>
+            <div class="insp-actions">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="openSessionDetail(sess)">Details</button>
+              <a [routerLink]="['/mentor/prep']" [queryParams]="{ sessionId: sess.id }" class="btn btn-ghost btn-sm">Prep Room</a>
+              <button type="button" class="btn btn-blue btn-sm" (click)="joinRoom(sess)">Join Call</button>
+            </div>
+          </div>
+        } @empty {
+          <div class="empty-inspector">
+            <p>No sessions scheduled for this date.</p>
+            <span class="subtext">Mentees will be able to book based on your configured availability slots.</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+
+<!-- AGENDA VIEW -->
+@if (!loading() && calTab() === 'agenda') {
+  <div class="card card-pad agenda-wrapper">
+    <div class="agenda-toolbar">
+      <div class="filter-pills" role="tablist">
+        <button
+          type="button"
+          class="pill-tab"
+          [class.active]="agendaFilter() === 'upcoming'"
+          (click)="agendaFilter.set('upcoming')"
+        >
+          Upcoming
+        </button>
+        <button
+          type="button"
+          class="pill-tab"
+          [class.active]="agendaFilter() === 'completed'"
+          (click)="agendaFilter.set('completed')"
+        >
+          Completed
+        </button>
+        <button
+          type="button"
+          class="pill-tab"
+          [class.active]="agendaFilter() === 'cancelled'"
+          (click)="agendaFilter.set('cancelled')"
+        >
+          Cancelled
+        </button>
+        <button
+          type="button"
+          class="pill-tab"
+          [class.active]="agendaFilter() === 'all'"
+          (click)="agendaFilter.set('all')"
+        >
+          All ({{ sessions().length }})
+        </button>
+      </div>
+
+      <div class="agenda-search">
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Filter by mentee or topic…"
+          [ngModel]="searchQuery()"
+          (ngModelChange)="searchQuery.set($event)"
+        />
+      </div>
+    </div>
+
+    <div class="agenda-list">
+      @for (sess of agendaList(); track sess.id) {
+        <div class="agenda-card card card-pad">
+          <div class="agenda-date-box">
+            <b>{{ sess.date ? sess.date.split('-')[2] : '15' }}</b>
+            <small>{{ sess.date ? sess.date.split('-')[1] : 'OCT' }}</small>
+          </div>
+
+          <div class="agenda-info">
+            <div class="agenda-title-row">
+              <h4>{{ sess.menteeName }} — {{ sess.topic }}</h4>
+              @if (sess.status === 'completed') {
+                <span class="pill pill-ok">Completed</span>
+              } @else if (sess.status === 'cancelled') {
+                <span class="pill pill-err">Cancelled</span>
+              } @else {
+                <span class="pill pill-blue">Confirmed</span>
+              }
+            </div>
+
+            <div class="agenda-meta">
+              <span>📅 {{ sess.date || 'Scheduled' }}</span>
+              <span>⏰ {{ sess.time }} ({{ sess.durationMinutes }} mins)</span>
+              <span>🎥 Video Room</span>
+            </div>
+
+            @if (sess.notes) {
+              <p class="agenda-notes">"{{ sess.notes }}"</p>
+            }
+          </div>
+
+          <div class="agenda-actions">
+            <a [routerLink]="['/mentor/prep']" [queryParams]="{ sessionId: sess.id }" class="btn btn-ghost btn-sm">
+              Prep Room
+            </a>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="openSessionDetail(sess)">
+              Details
+            </button>
+            @if (sess.status !== 'completed' && sess.status !== 'cancelled') {
+              <button type="button" class="btn btn-blue btn-sm" (click)="joinRoom(sess)">
+                Join Call
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <div class="empty-agenda">
+          <div class="mono-k">NO SESSIONS IN QUEUE</div>
+          <p>No {{ agendaFilter() }} mentorship sessions found.</p>
+          <span class="subtext">Make sure your availability slots are active so mentees can book time with you.</span>
+          <div style="margin-top:16px">
+            <a routerLink="/mentor/availability" class="btn btn-gold btn-sm">Configure Availability</a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- SESSION DETAIL MODAL -->
+@if (showDetailModal() && selectedSession()) {
+  <div class="modal-veil open show" (click)="closeSessionDetail()">
+    <div class="modal card card-pad modal-lg" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div>
+          <div class="mono-k">SESSION DETAILS</div>
+          <h2 style="font-size:22px;margin-top:4px">{{ selectedSession()?.topic }}</h2>
+        </div>
+        <button type="button" class="close-x" (click)="closeSessionDetail()">✕</button>
+      </div>
+
+      <div class="modal-grid">
+        <div class="modal-section card card-pad">
+          <div class="mono-k" style="margin-bottom:8px">MENTEE INFORMATION</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="ava ava-40"></span>
+            <div>
+              <b style="font-size:15px;display:block">{{ selectedSession()?.menteeName }}</b>
+              <span style="font-size:12px;color:var(--muted)">Platform Mentee</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-section card card-pad">
+          <div class="mono-k" style="margin-bottom:8px">SCHEDULE &amp; TIMING</div>
+          <div style="font-size:13.5px;line-height:1.6">
+            <div><b>Date:</b> {{ selectedSession()?.date || 'Upcoming' }}</div>
+            <div><b>Time:</b> {{ selectedSession()?.time }}</div>
+            <div><b>Duration:</b> {{ selectedSession()?.durationMinutes }} minutes</div>
+            <div><b>Status:</b> <span class="pill pill-blue">{{ selectedSession()?.status }}</span></div>
+          </div>
+        </div>
+      </div>
+
+      @if (selectedSession()?.notes) {
+        <div class="card card-pad" style="margin-top:14px;background:var(--bg-2)">
+          <div class="mono-k" style="margin-bottom:6px">MEMO &amp; OBJECTIVES</div>
+          <p style="font-size:13.5px;color:var(--ink-2);margin:0">{{ selectedSession()?.notes }}</p>
+        </div>
+      }
+
+      <div class="card card-pad" style="margin-top:14px;background:var(--bg-2);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div>
+          <div class="mono-k">MEETING ROOM LINK</div>
+          <code style="font-size:12px;word-break:break-all">{{ selectedSession()?.roomUrl }}</code>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="exportICS()">Download .ICS</button>
+          <button type="button" class="btn btn-blue btn-sm" (click)="joinRoom(selectedSession()!)">Launch Call</button>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <div style="display:flex;gap:8px">
+          @if (selectedSession()?.status !== 'completed') {
+            <button
+              type="button"
+              class="btn btn-ok btn-sm"
+              [disabled]="actionLoading()"
+              (click)="markCompleted(selectedSession()!)"
+            >
+              Mark Completed
+            </button>
+          }
+          @if (selectedSession()?.status !== 'cancelled') {
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              (click)="openReschedule(selectedSession()!)"
+            >
+              Reschedule
+            </button>
+            <button
+              type="button"
+              class="btn btn-err btn-sm"
+              [disabled]="actionLoading()"
+              (click)="cancelSession(selectedSession()!)"
+            >
+              Cancel Session
+            </button>
+          }
+        </div>
+
+        <div style="display:flex;gap:8px">
+          <a
+            [routerLink]="['/mentor/prep']"
+            [queryParams]="{ sessionId: selectedSession()?.id }"
+            (click)="closeSessionDetail()"
+            class="btn btn-ghost btn-sm"
+          >
+            Open Prep Room
+          </a>
+          <button type="button" class="btn btn-blue btn-sm" (click)="closeSessionDetail()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- RESCHEDULE MODAL -->
+@if (showRescheduleModal() && selectedSession()) {
+  <div class="modal-veil open show" (click)="closeReschedule()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()" style="max-width:440px">
+      <div class="modal-head">
+        <div>
+          <div class="mono-k">RESCHEDULE SESSION</div>
+          <h3 style="font-size:19px;margin-top:4px">Select New Date &amp; Time</h3>
+        </div>
+        <button type="button" class="close-x" (click)="closeReschedule()">✕</button>
+      </div>
+
+      <p class="subtext" style="margin-bottom:16px">
+        Rescheduling with <b>{{ selectedSession()?.menteeName }}</b>. They will receive an automated notification.
+      </p>
+
+      <div class="field" style="margin-bottom:14px">
+        <label class="fl">New Date</label>
+        <input
+          type="date"
+          class="inp"
+          [ngModel]="rescheduleDate()"
+          (ngModelChange)="rescheduleDate.set($event)"
+        />
+      </div>
+
+      <div class="field" style="margin-bottom:20px">
+        <label class="fl">New Start Time</label>
+        <input
+          type="time"
+          class="inp"
+          [ngModel]="rescheduleTime()"
+          (ngModelChange)="rescheduleTime.set($event)"
+        />
+      </div>
+
+      <div class="mrow" style="display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" class="btn btn-ghost" (click)="closeReschedule()">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-gold"
+          [disabled]="actionLoading()"
+          (click)="confirmReschedule()"
+        >
+          {{ actionLoading() ? 'Rescheduling…' : 'Confirm Reschedule' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,4 @@
+-- 000001_initial_schema.down.sql
+DROP TABLE IF EXISTS sessions CASCADE;
+DROP TABLE IF EXISTS profiles CASCADE;
+DROP TABLE IF EXISTS users CASCADE;

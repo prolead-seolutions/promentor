@@ -1,0 +1,131 @@
+<div class="flow-head">
+  <div class="flow-steps">
+    <span class="fs-s done">Details</span>
+    <span class="fs-s done">Focus</span>
+    <span class="fs-s on">Payment</span>
+    <span class="fs-s">Confirmed</span>
+  </div>
+</div>
+
+<div class="dgrid-2">
+  <div class="card card-pad">
+    <h2 style="font-size:24px;margin-bottom:6px">Secure payment.</h2>
+    <p style="color:var(--muted);font-size:13.5px;margin-bottom:22px">
+      You're not charged until you confirm — and never if {{ mentor.name }} can't make it.
+    </p>
+
+    <div class="paytabs" role="tablist">
+      <button
+        class="ptab"
+        [class.on]="selectedTab === 'card'"
+        (click)="selectedTab = 'card'"
+        role="tab"
+        [attr.aria-selected]="selectedTab === 'card'"
+      >
+        Card
+      </button>
+      <button
+        class="ptab"
+        [class.on]="selectedTab === 'paypal'"
+        (click)="selectedTab = 'paypal'"
+        role="tab"
+        [attr.aria-selected]="selectedTab === 'paypal'"
+      >
+        PayPal
+      </button>
+    </div>
+
+    @if (selectedTab === 'card') {
+      <div class="pt-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <label style="font-size:13px;font-weight:600;color:var(--ink)">Billing Currency</label>
+          <select class="input" style="width:auto;padding:4px 10px;font-size:13px" [ngModel]="selectedCurrency" (ngModelChange)="onCurrencyChange($event)">
+            @for (c of currencies; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+
+        <label class="field">
+          <span>Card number</span>
+          <input class="input" [(ngModel)]="cardNumber" inputmode="numeric" placeholder="Card number">
+          <span class="hint" style="color:var(--muted)">Encrypted end-to-end via Stripe TLS.</span>
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+          <label class="field">
+            <span>Expiry</span>
+            <input class="input" [(ngModel)]="expiry" placeholder="MM/YY">
+          </label>
+          <label class="field">
+            <span>CVC</span>
+            <input class="input" [(ngModel)]="cvc" placeholder="CVC">
+          </label>
+        </div>
+        <label class="field">
+          <span>Billing country</span>
+          <input class="input" [(ngModel)]="country" placeholder="United States">
+        </label>
+
+        <!-- Coupon code input -->
+        <div style="margin-top:14px;padding:12px;background:var(--bg-card);border:1px dashed var(--line);border-radius:8px">
+          <div style="display:flex;gap:8px">
+            <input 
+              class="input" 
+              placeholder="Promo or referral code (e.g. WELCOME20)" 
+              [(ngModel)]="couponCode" 
+              style="font-size:13px;text-transform:uppercase" 
+            />
+            <button type="button" class="btn btn-ghost btn-sm" (click)="applyCoupon()">Apply</button>
+          </div>
+          @if (couponMessage()) {
+            <p style="font-size:12px;margin-top:6px;font-weight:600" [style.color]="couponApplied ? 'var(--ok)' : 'var(--bad)'">
+              {{ couponMessage() }}
+            </p>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="pt-panel">
+        <div class="quiet-card card card-pad" style="text-align:center;padding:34px 20px">
+          <p style="font-size:13.5px;color:var(--ink-2)">You will complete authorization via PayPal Express Checkout.</p>
+        </div>
+      </div>
+    }
+
+    <button
+      class="btn btn-gold btn-lg btn-block"
+      id="payBtn"
+      style="margin-top:10px"
+      (click)="onPay()"
+      [disabled]="processing"
+    >
+      @if (processing) {
+        <span>Authorizing escrow payment...</span>
+      } @else {
+        <span>Confirm &amp; pay ${{ sessionTotal }}</span>
+      }
+    </button>
+    <p class="mp-noc" style="text-align:center">256-bit encrypted · No charge until confirmed</p>
+  </div>
+
+  <aside class="card card-pad sum-card">
+    <div class="mono-k" style="margin-bottom:14px">Order summary</div>
+    <div class="mwho2">
+      @if (mentor.avatarUrl) {
+        <img [src]="mentor.avatarUrl" [alt]="mentor.name" class="ava ava-40" style="object-fit:cover;border-radius:50%" />
+      } @else {
+        <span class="ava ava-40 phM"></span>
+      }
+      <div>
+        <b>{{ mentor.name }}</b>
+        <span>{{ bookingDate }}</span>
+      </div>
+    </div>
+    <div class="sum-rows">
+      <div class="sum-r"><span>1:1 session · 45 min</span><b>${{ sessionTotal }}.00</b></div>
+      <div class="sum-r"><span>Platform fee</span><b>Included</b></div>
+      <div class="sum-r total"><span>Total today</span><b>${{ sessionTotal }}.00</b></div>
+    </div>
+    <div class="fair-note"><span></span>Full refund or credit if cancelled 24+ hours before.</div>
+  </aside>
+</div>

@@ -1,0 +1,30 @@
+# Binaries & build artifacts
+server
+service
+bin/
+dist/
+coverage.out
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+node_modules/
+
+# Environment & local secrets
+.env
+.env.local
+
+# IDE & OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Docker
+*.log
+
+# User uploads & ephemeral files
+uploads/*
+!uploads/.gitkeep

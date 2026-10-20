@@ -1,0 +1,26 @@
+<div class="conf-wrap">
+  <div class="card card-pad conf-card">
+    <span class="okq big-ok gold-ok"></span>
+    <h1 style="font-size:clamp(26px,3vw,36px)">That's session <span class="serif-i" style="color:var(--blue)">{{ sessionOrdinal() }}.</span></h1>
+    <p style="color:var(--muted);margin-top:8px">Logged to your roadmap — here's what it moved.</p>
+
+    <div class="prog-stats">
+      <div class="pstat"><b>+{{ completedCount() * 3 }}%</b><span>Strategic narrative</span></div>
+      <div class="pstat"><b>{{ tasks().length || 3 }}</b><span>Action goals</span></div>
+      <div class="pstat"><b>{{ streakDays() }}<em>d</em></b><span>Active streak</span></div>
+    </div>
+
+    <div class="mile card quiet-card">
+      <div class="mono-k" style="margin-bottom:8px">Next milestone</div>
+      <b style="font-weight:700;font-size:14.5px">{{ nextMilestoneTitle() }}</b>
+      <div class="bar" style="margin-top:12px"><i [style.width.%]="milestoneProgressPct()"></i></div>
+      <span style="font-size:12px;color:var(--muted);margin-top:8px;display:block">{{ milestoneProgressPct() }}% there — active in your roadmap.</span>
+    </div>
+
+    <div class="conf-ctas">
+      <a routerLink="/member/roadmap" class="btn btn-blue btn-lg">View roadmap</a>
+      <a routerLink="/member/discovery" class="btn btn-gold">Find your next mentor</a>
+      <a routerLink="/member/dashboard" class="btn btn-quiet">Back to Today</a>
+    </div>
+  </div>
+</div>

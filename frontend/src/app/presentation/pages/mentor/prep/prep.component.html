@@ -1,0 +1,42 @@
+<div class="dgrid-2">
+  <div class="card card-pad">
+    <div class="mwho2">
+      <span class="ava ava-52 phA"></span>
+      <div>
+        <b>{{ menteeName() }}</b>
+        <span>{{ sessionDateTime() }} · {{ sessionTopic() }}</span>
+      </div>
+    </div>
+    <div class="mono-k" style="margin:22px 0 10px">Suggested agenda <span style="color:var(--blue)">· Session Roadmap</span></div>
+    <div class="agenda-edit">
+      <div class="ae">1 · Where the case stands today</div>
+      <div class="ae">2 · Pressure-test the action items &amp; roadmap</div>
+      <div class="ae">3 · Rehearse critical executive conversations</div>
+      <div class="ae">4 · Commitments for next two weeks</div>
+    </div>
+    <div class="mono-k" style="margin:22px 0 10px">Mentee Prework &amp; Context</div>
+    <p style="font-size:13.5px;color:var(--ink-2);background:var(--bg-2);padding:12px;border-radius:6px;border:1px solid var(--line-2)">
+      {{ menteePrework() }}
+    </p>
+  </div>
+  <aside style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <div class="card card-pad">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div class="mono-k">Your private notes</div>
+        @if (notesSaved()) {
+          <span style="font-size:12px;color:var(--ok);font-weight:600">✓ Autosaved</span>
+        }
+      </div>
+      <textarea 
+        class="input" 
+        style="min-height:120px" 
+        [ngModel]="privateNotes()" 
+        (ngModelChange)="privateNotes.set($event)"
+        (input)="onNotesInput()"
+        placeholder="Type private session observations and coaching takeaways here…"
+      ></textarea>
+      <p class="mp-noc" style="text-align:left">Autosaved · Private to you</p>
+    </div>
+    <button type="button" class="btn btn-blue btn-lg btn-block" (click)="onStartSession()">Enter Session Room</button>
+  </aside>
+</div>

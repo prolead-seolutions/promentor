@@ -1,0 +1,501 @@
+@if (!isEditing()) {
+  <!-- STUDIO OVERVIEW (#mentor-masterclasses) -->
+  <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+    <div>
+      <h1>Your masterclasses.</h1>
+      <p>Teach once, earn while you sleep. You keep <b>70%</b>.</p>
+    </div>
+    <button class="btn btn-gold" (click)="openEditor()">+ New Masterclass</button>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-alert">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="err-close" (click)="errorMessage.set('')">✕</button>
+    </div>
+  }
+
+  @if (statusMessage()) {
+    <div class="status-alert">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ statusMessage() }}</span>
+    </div>
+  }
+
+  <div class="dgrid">
+    <div class="card stat card-hover">
+      <span class="sv">${{ monthlyRevenue() }}</span>
+      <span class="sk">Class revenue / mo</span>
+      <span class="st up">{{ publishedClasses().length ? '+24% vs last month' : 'No revenue yet' }}</span>
+    </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ totalEnrollments() }}</span>
+      <span class="sk">Total enrollments</span>
+      <span class="st up">{{ publishedClasses().length ? 'Active enrollments' : '0 enrollments' }}</span>
+    </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ avgCompletion() }}<em>%</em></span>
+      <span class="sk">Avg completion</span>
+      <span class="st up">{{ publishedClasses().length ? 'Based on active cohorts' : 'No cohorts yet' }}</span>
+    </div>
+  </div>
+
+  <div class="panel-h" style="margin-top:32px;margin-bottom:16px"><h3>Published Classes</h3></div>
+  @if (publishedClasses().length === 0) {
+    <app-empty-state
+      title="No published masterclasses"
+      description="You haven't published any masterclasses yet. Teach once, earn while you sleep."
+      actionLabel="+ Create Masterclass"
+      (action)="openEditor()"
+    ></app-empty-state>
+  } @else {
+    <div class="card">
+      @for (cls of publishedClasses(); track cls.id) {
+        <div class="studio-row">
+          <div class="st-ph"><span class="ph-bg" [ngClass]="cls.bgClass"></span></div>
+          <div class="si2">
+            <b>{{ cls.title }}</b>
+            <span>{{ cls.lessonsCount }} lessons · ${{ cls.price }} · published {{ cls.publishedDate }}</span>
+          </div>
+          <div class="st-nums">
+            <div><b>{{ cls.enrolled }}</b><small>enrolled</small></div>
+            <div><b>{{ cls.completion }}%</b><small>complete</small></div>
+            <div><b>${{ cls.netEarnings }}</b><small>net</small></div>
+          </div>
+          <button class="btn btn-ghost btn-sm" (click)="openEditor(cls)">Edit Class</button>
+        </div>
+      }
+    </div>
+  }
+
+  <div class="panel-h" style="margin-top:32px;margin-bottom:16px"><h3>Drafts in Progress</h3></div>
+  @if (draftClasses().length === 0) {
+    <app-empty-state
+      title="No drafts in progress"
+      description="Draft masterclasses you work on will be saved here so you can continue editing anytime."
+    ></app-empty-state>
+  } @else {
+    <div class="card">
+      @for (draft of draftClasses(); track draft.id) {
+        <div class="studio-row draft">
+          <div class="st-ph"><span style="background:var(--line-2);position:absolute;inset:0"></span></div>
+          <div class="si2">
+            <b>{{ draft.title }}</b>
+            <span>{{ draft.lessonsCount }} lessons planned · ${{ draft.price || 129 }}</span>
+          </div>
+          <span class="pill pill-warn" style="margin-left:auto"><i></i>Draft</span>
+          <button class="btn btn-blue btn-sm" (click)="openEditor(draft)">Continue Editing</button>
+        </div>
+      }
+    </div>
+  }
+} @else {
+  <!-- CLASS EDITOR (#mentor-masterclass-editor) -->
+  <div class="ed-head">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn btn-quiet btn-sm" (click)="closeEditor()">← Exit to Overview</button>
+        <span style="font-weight:700;font-size:17px;color:var(--ink)">{{ editingTitle || 'Untitled Class' }}</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost btn-sm" [disabled]="savingDraft()" (click)="saveDraft()">
+          {{ savingDraft() ? 'Saving…' : 'Save Draft' }}
+        </button>
+        <button class="btn btn-gold btn-sm" (click)="editorStep.set(3)">Review &amp; Publish</button>
+      </div>
+    </div>
+
+    <div class="flow-steps" id="edSteps">
+      <span class="fs-s" [class.on]="editorStep() === 1" [class.done]="editorStep() > 1" (click)="editorStep.set(1)">1. Foundation</span>
+      <span class="fs-s" [class.on]="editorStep() === 2" [class.done]="editorStep() > 2" (click)="editorStep.set(2)">2. Curriculum (Modules &amp; Lessons)</span>
+      <span class="fs-s" [class.on]="editorStep() === 3" (click)="editorStep.set(3)">3. Quality &amp; Publish</span>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="error-alert" style="margin-top:16px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="err-close" (click)="errorMessage.set('')">✕</button>
+    </div>
+  }
+
+  @if (statusMessage()) {
+    <div class="status-alert" style="margin-top:16px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+      </svg>
+      <span>{{ statusMessage() }}</span>
+    </div>
+  }
+
+  <!-- Step 1: Foundation -->
+  @if (editorStep() === 1) {
+    <div class="ed-step on" data-estep="1" style="margin-top:20px">
+      <div class="dgrid-2">
+        <div class="card card-pad">
+          <h2 style="font-size:20px;font-weight:700;margin-bottom:16px">Class Details</h2>
+          <label class="field">
+            <span>Class Title</span>
+            <input class="input" [ngModel]="editingTitle()" (ngModelChange)="editingTitle.set($event)" placeholder="e.g. Scaling High-Throughput Distributed Systems" id="edTitle">
+          </label>
+          <label class="field">
+            <span>The Core Transformation (What learners achieve)</span>
+            <input class="input" [ngModel]="editingTransformation()" (ngModelChange)="editingTransformation.set($event)" placeholder="e.g. Go from writing features to architecting mission-critical platforms">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
+            <label class="field">
+              <span>Category</span>
+              <input class="input" [ngModel]="editingCategory()" (ngModelChange)="editingCategory.set($event)" placeholder="e.g. System Design, Leadership">
+            </label>
+            <label class="field">
+              <span>Target Level</span>
+              <select class="input" [ngModel]="editingLevel()" (ngModelChange)="editingLevel.set($event)">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate">Intermediate</option>
+                <option value="Advanced">Advanced / Staff+</option>
+              </select>
+            </label>
+          </div>
+          <label class="field" style="margin-bottom:0">
+            <span>Registration Price ($ USD)</span>
+            <input class="input" id="edPrice" [ngModel]="editingPrice()" (ngModelChange)="editingPrice.set($event); updateCalc()" type="number" min="10" max="2000">
+          </label>
+        </div>
+
+        <aside class="card card-pad ed-est">
+          <div class="mono-k" style="margin-bottom:6px">Earnings Simulator</div>
+          <div class="ed-big" id="edEarn">${{ estimatedKeep() }}</div>
+          <p style="font-size:12.5px;color:var(--muted);margin-top:4px">at <b id="edLearners">{{ sliderLearners() }}</b> learners · you keep 70%</p>
+          <input type="range" min="10" max="500" [ngModel]="sliderLearners()" (ngModelChange)="sliderLearners.set($event); updateCalc()" id="edSlider" class="ed-slider">
+          <div class="ed-est-rows">
+            <div class="sum-r"><span>Price</span><b id="edP2">${{ editingPrice() }}</b></div>
+            <div class="sum-r"><span>Learners</span><b id="edL2">{{ sliderLearners() }}</b></div>
+            <div class="sum-r"><span>Platform fee (30%)</span><b id="edFee">-${{ estimatedFee() }}</b></div>
+            <div class="sum-r total"><span>Net Creator Payout (70%)</span><b id="edKeep">${{ estimatedKeep() }}</b></div>
+          </div>
+        </aside>
+      </div>
+      <div style="margin-top:22px;display:flex;justify-content:space-between">
+        <button class="btn btn-quiet" (click)="closeEditor()">Cancel</button>
+        <button class="btn btn-blue" (click)="editorStep.set(2)">Continue to Curriculum →</button>
+      </div>
+    </div>
+  }
+
+  <!-- Step 2: Curriculum (Modules & Lessons) -->
+  @if (editorStep() === 2) {
+    <div class="ed-step on" data-estep="2" style="margin-top:20px">
+      <!-- Curriculum Meta Bar -->
+      <div class="curr-meta-bar card card-pad" style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px">
+        <div style="display:flex;align-items:center;gap:18px">
+          <div>
+            <span class="mono-k" style="display:block;margin-bottom:2px">Modules</span>
+            <b style="font-size:18px">{{ modules().length }}</b>
+          </div>
+          <div style="height:28px;width:1px;background:var(--line-2)"></div>
+          <div>
+            <span class="mono-k" style="display:block;margin-bottom:2px">Total Lessons</span>
+            <b style="font-size:18px">{{ totalLessonsCount() }}</b>
+          </div>
+          <div style="height:28px;width:1px;background:var(--line-2)"></div>
+          <div>
+            <span class="mono-k" style="display:block;margin-bottom:2px">Runtime</span>
+            <b style="font-size:18px">{{ totalDurationMinutes() }} min</b>
+          </div>
+          <div style="height:28px;width:1px;background:var(--line-2)"></div>
+          <div>
+            <span class="mono-k" style="display:block;margin-bottom:2px">Ready to Publish</span>
+            <b style="font-size:18px;color:var(--ok)">{{ readyLessonsCount() }} / {{ totalLessonsCount() }}</b>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-blue" (click)="addModule()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Add New Module
+        </button>
+      </div>
+
+      <!-- Modules Accordion List -->
+      <div class="modules-stack">
+        @if (modules().length === 0) {
+          <div class="card card-pad" style="text-align:center;padding:48px 20px">
+            <h3 style="font-size:18px;margin-bottom:8px">No modules added yet</h3>
+            <p style="color:var(--muted);font-size:13.5px;max-width:440px;margin:0 auto 18px">
+              Organize your masterclass into sequential modules, each addressing a milestone in the learner's journey.
+            </p>
+            <button class="btn btn-blue" (click)="addModule()">+ Create First Module</button>
+          </div>
+        }
+
+        @for (mod of modules(); track mod.id; let modIdx = $index) {
+          <div class="module-card card">
+            <!-- Module Header -->
+            <div class="mod-header">
+              <div class="mod-left" (click)="toggleModuleExpand(mod.id)">
+                <span class="mod-caret" [class.open]="mod.expanded">▶</span>
+                <span class="pill pill-gold" style="font-weight:700">Module {{ modIdx + 1 }}</span>
+                <div>
+                  <h3 class="mod-title">{{ mod.title }}</h3>
+                  @if (mod.description) {
+                    <p class="mod-desc">{{ mod.description }}</p>
+                  }
+                </div>
+              </div>
+
+              <div class="mod-actions">
+                <span class="mod-lesson-count">{{ mod.lessons.length }} lessons</span>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="openEditModuleModal(mod)">
+                  Edit Module
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="openAddLessonModal(mod.id)">
+                  + Add Lesson
+                </button>
+                <button type="button" class="mod-del-btn" title="Delete module" (click)="deleteModule(mod.id)">
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            <!-- Lessons Section (Collapsible) -->
+            @if (mod.expanded) {
+              <div class="mod-body">
+                @if (mod.lessons.length === 0) {
+                  <div class="mod-empty-lessons">
+                    <span>No lessons in this module yet.</span>
+                    <button class="btn btn-ghost btn-sm" (click)="openAddLessonModal(mod.id)">+ Add First Lesson</button>
+                  </div>
+                } @else {
+                  <div class="lessons-container">
+                    @for (lesson of mod.lessons; track lesson.id; let lesIdx = $index) {
+                      <div class="lesson-item" [class.ready]="lesson.ready">
+                        <span class="les-num">{{ lesIdx + 1 }}</span>
+
+                        <div class="les-info">
+                          <div class="les-title-row">
+                            <b class="les-title">{{ lesson.title }}</b>
+                            @if (lesson.ready) {
+                              <span class="pill pill-ok"><i></i>Ready</span>
+                            } @else {
+                              <span class="pill pill-warn"><i></i>Draft</span>
+                            }
+                          </div>
+
+                          @if (lesson.summary) {
+                            <p class="les-summary">{{ lesson.summary }}</p>
+                          }
+
+                          <div class="les-meta-tags">
+                            <span class="les-tag">⏱ {{ lesson.durationMinutes || 15 }} mins</span>
+                            @if (lesson.videoUrl) {
+                              <span class="les-tag video-ok">✓ Video linked</span>
+                            } @else {
+                              <span class="les-tag video-pending">⚠ Video required</span>
+                            }
+                            @if (lesson.resourcesCount) {
+                              <span class="les-tag">📎 {{ lesson.resourcesCount }} resources</span>
+                            }
+                          </div>
+                        </div>
+
+                        <div class="les-actions">
+                          <button
+                            type="button"
+                            class="btn btn-ghost btn-sm"
+                            (click)="toggleLessonReady(mod.id, lesson.id)"
+                            [title]="lesson.ready ? 'Mark as incomplete' : 'Mark as ready'"
+                          >
+                            {{ lesson.ready ? 'Mark Incomplete' : 'Mark Ready' }}
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-blue btn-sm"
+                            (click)="openEditLessonModal(mod.id, lesson)"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            class="les-del-btn"
+                            title="Delete lesson"
+                            (click)="deleteLesson(mod.id, lesson.id)"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div style="margin-top:24px;display:flex;justify-content:space-between">
+        <button class="btn btn-quiet" (click)="editorStep.set(1)">← Back to Details</button>
+        <button class="btn btn-blue" (click)="editorStep.set(3)">Continue to Review &amp; Publish →</button>
+      </div>
+    </div>
+  }
+
+  <!-- Step 3: Publish -->
+  @if (editorStep() === 3) {
+    <div class="ed-step on" data-estep="3" style="margin-top:20px">
+      <div class="dgrid-2">
+        <div class="card card-pad">
+          <h2 style="font-size:20px;font-weight:700;margin-bottom:16px">Publication Checklist</h2>
+          <div class="qcheck">
+            <div class="qc" [class.pass]="editingTitle().length > 5" [class.warn]="editingTitle().length <= 5">
+              <span></span>Specific, outcome-driven class title
+            </div>
+            <div class="qc" [class.pass]="modules().length > 0" [class.warn]="modules().length === 0">
+              <span></span>At least 1 structured module (Current: {{ modules().length }})
+            </div>
+            <div class="qc" [class.pass]="totalLessonsCount() >= 2" [class.warn]="totalLessonsCount() < 2">
+              <span></span>Multiple sequential video lessons (Current: {{ totalLessonsCount() }})
+            </div>
+            <div class="qc" [class.pass]="readyLessonsCount() > 0" [class.warn]="readyLessonsCount() === 0">
+              <span></span>Content marked as ready (Current: {{ readyLessonsCount() }} of {{ totalLessonsCount() }})
+            </div>
+            <div class="qc pass"><span></span>Net creator revenue split (70% to mentor)</div>
+            <div class="qc" [class.pass]="rightsConfirmed()" [class.warn]="!rightsConfirmed()">
+              <span></span>IP and creator content rights verified
+            </div>
+          </div>
+
+          <label class="check" style="margin-top:20px;display:flex;align-items:center;gap:10px">
+            <input type="checkbox" [ngModel]="rightsConfirmed()" (ngModelChange)="rightsConfirmed.set($event)">
+            <span style="font-size:13.5px;color:var(--ink)">I verify that I own or have legal licenses to all materials in this masterclass.</span>
+          </label>
+        </div>
+
+        <aside class="card card-pad ed-est">
+          <div class="mono-k" style="margin-bottom:10px">Class Summary</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:8px">
+            {{ editingTitle() }}
+          </div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">
+            {{ editingTransformation() }}
+          </p>
+          <div class="ed-est-rows">
+            <div class="sum-r"><span>Category</span><b>{{ editingCategory() }}</b></div>
+            <div class="sum-r"><span>Level</span><b>{{ editingLevel() }}</b></div>
+            <div class="sum-r"><span>Curriculum</span><b>{{ modules().length }} modules · {{ totalLessonsCount() }} lessons</b></div>
+            <div class="sum-r"><span>Estimated Duration</span><b>{{ totalDurationMinutes() }} minutes</b></div>
+            <div class="sum-r total"><span>Learner Price</span><b>${{ editingPrice() }}</b></div>
+          </div>
+        </aside>
+      </div>
+
+      <div style="margin-top:22px;display:flex;justify-content:space-between">
+        <button class="btn btn-quiet" (click)="editorStep.set(2)">← Back to Curriculum</button>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" [disabled]="savingDraft()" (click)="saveDraft()">
+            {{ savingDraft() ? 'Saving…' : 'Save as Draft' }}
+          </button>
+          <button class="btn btn-gold" id="edSubmit" [disabled]="publishing() || totalLessonsCount() === 0" (click)="publishClass()">
+            {{ publishing() ? 'Publishing to Platform…' : 'Publish Masterclass' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: Edit Module -->
+  @if (activeModuleModal()) {
+    <div class="modal-veil open show" (click)="closeModuleModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>Edit Module</h3>
+          <button class="modal-close" (click)="closeModuleModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span>Module Title</span>
+            <input class="input" [(ngModel)]="activeModuleModal()!.module.title" placeholder="e.g. Module 2: Systems Over Heroics">
+          </label>
+          <label class="field">
+            <span>Module Objective / Description</span>
+            <textarea class="input" rows="3" [(ngModel)]="activeModuleModal()!.module.description" placeholder="Summarize the core problem this module tackles and the tangible skills acquired."></textarea>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-quiet" (click)="closeModuleModal()">Cancel</button>
+          <button class="btn btn-blue" (click)="saveModuleModal()">Save Module</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL: Add / Edit Lesson -->
+  @if (activeLessonModal()) {
+    <div class="modal-veil open show" (click)="closeLessonModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ activeLessonModal()!.isNew ? 'Add Lesson to Module' : 'Edit Lesson' }}</h3>
+          <button class="modal-close" (click)="closeLessonModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span>Lesson Title *</span>
+            <input class="input" [(ngModel)]="activeLessonModal()!.lesson.title" placeholder="e.g. Architecture Decisions &amp; Scaling Tradeoffs">
+          </label>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
+            <label class="field">
+              <span>Duration (Minutes)</span>
+              <input class="input" type="number" min="1" max="180" [(ngModel)]="activeLessonModal()!.lesson.durationMinutes">
+            </label>
+            <label class="field">
+              <span>Downloadable Resources Count</span>
+              <input class="input" type="number" min="0" max="20" [(ngModel)]="activeLessonModal()!.lesson.resourcesCount">
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Video URL (Vimeo, YouTube, MP4 or Loom)</span>
+            <input class="input" [(ngModel)]="activeLessonModal()!.lesson.videoUrl" placeholder="https://vimeo.com/... or https://loom.com/share/...">
+          </label>
+
+          <label class="field">
+            <span>Key Takeaways / Lesson Summary</span>
+            <textarea class="input" rows="3" [(ngModel)]="activeLessonModal()!.lesson.summary" placeholder="Bullet points or short synthesis of the key points covered."></textarea>
+          </label>
+
+          <label class="check" style="display:flex;align-items:center;gap:10px;margin-top:8px">
+            <input type="checkbox" [(ngModel)]="activeLessonModal()!.lesson.ready">
+            <span style="font-size:13.5px;color:var(--ink)">Lesson is recorded and ready for students</span>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-quiet" (click)="closeLessonModal()">Cancel</button>
+          <button class="btn btn-blue" (click)="saveLessonModal()">
+            {{ activeLessonModal()!.isNew ? 'Add Lesson' : 'Save Changes' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+}

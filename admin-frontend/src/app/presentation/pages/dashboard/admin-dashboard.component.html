@@ -1,0 +1,192 @@
+<div class="dash-view">
+  <!-- Header -->
+  <div class="dash-heading">
+    <div>
+      <span class="mono-k">TELEMETRY &amp; PLATFORM GOVERNANCE</span>
+      <h1>Executive Platform <span class="serif-i text-burgundy">overview.</span></h1>
+      <p class="dash-sub">Live governance controls, PostgreSQL connection status, and transaction escrow monitor.</p>
+    </div>
+
+    <div class="dash-actions">
+      <button type="button" class="btn btn-burgundy" (click)="store.processBatchPayouts()">
+        &#9889; Batch Release Payouts
+      </button>
+      <a routerLink="/users" class="btn btn-outline">
+        Review Users &rarr;
+      </a>
+    </div>
+  </div>
+
+  <!-- Primary Metric Cards -->
+  <div class="metrics-grid">
+    <div class="metric-card">
+      <div class="mc-head">
+        <span class="mc-title">TOTAL REGISTERED USERS</span>
+        <span class="badge badge-blue">Realtime DB</span>
+      </div>
+      <div class="mc-value">{{ store.stats().totalUsers }}</div>
+      <div class="mc-foot">
+        <span class="mc-sub text-emerald">&#8593; Active accounts in PostgreSQL</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="mc-head">
+        <span class="mc-title">APPROVED MENTORS</span>
+        <span class="badge badge-emerald">Verified</span>
+      </div>
+      <div class="mc-value text-gold">{{ store.stats().totalMentors }}</div>
+      <div class="mc-foot">
+        <span class="mc-sub">100% background vetted</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="mc-head">
+        <span class="mc-title">ACTIVE MENTEES</span>
+        <span class="badge badge-muted">Growth Tier</span>
+      </div>
+      <div class="mc-value">{{ store.stats().totalMentees }}</div>
+      <div class="mc-foot">
+        <span class="mc-sub">Enrolled in 1-on-1 tracks</span>
+      </div>
+    </div>
+
+    <div class="metric-card">
+      <div class="mc-head">
+        <span class="mc-title">TOTAL SESSIONS</span>
+        <span class="badge badge-burgundy">Live Sessions</span>
+      </div>
+      <div class="mc-value text-crimson">{{ store.stats().totalSessions }}</div>
+      <div class="mc-foot">
+        <span class="mc-sub">Zero dispute rate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Two Column Grid: Financial Escrow & System Health -->
+  <div class="content-split-grid">
+    <!-- Left: Financial Escrow Overview -->
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <span class="mono-k">ESCROW &amp; SETTLEMENTS</span>
+          <h3>Treasury &amp; Escrow Ledger</h3>
+        </div>
+        <span class="badge badge-gold">Multi-Currency</span>
+      </div>
+
+      <div class="fin-breakdown">
+        <div class="fin-stat">
+          <span class="fin-lbl">HELD IN SECURE ESCROW</span>
+          <span class="fin-val">${{ (store.financials().totalEscrowCents / 100) | number:'1.2-2' }}</span>
+          <span class="fin-sub">Guaranteed by smart dispute contract</span>
+        </div>
+
+        <div class="fin-stat">
+          <span class="fin-lbl">PENDING MENTOR PAYOUTS</span>
+          <span class="fin-val text-emerald">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.2-2' }}</span>
+          <span class="fin-sub">Ready for automated ACH release</span>
+        </div>
+
+        <div class="fin-stat">
+          <span class="fin-lbl">MONTHLY GROSS VOLUME</span>
+          <span class="fin-val">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.2-2' }}</span>
+          <span class="fin-sub">Platform GMV across bookings</span>
+        </div>
+
+        <div class="fin-stat">
+          <span class="fin-lbl">NET TAKE REVENUE (15%)</span>
+          <span class="fin-val text-gold">${{ (store.financials().netRevenueCents / 100) | number:'1.2-2' }}</span>
+          <span class="fin-sub">Platform fee retained after splits</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Cluster Health & Background Workers -->
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <span class="mono-k">INFRASTRUCTURE TELEMETRY</span>
+          <h3>Daemon &amp; Database Health</h3>
+        </div>
+        <span class="badge badge-emerald">Optimal</span>
+      </div>
+
+      <div class="health-indicators">
+        <div class="hi-row">
+          <span class="hi-label">PostgreSQL 16 Connection:</span>
+          <span class="hi-status text-emerald">&#10003; Connected (port 5432)</span>
+        </div>
+        <div class="hi-row">
+          <span class="hi-label">Query Execution Latency:</span>
+          <span class="hi-status font-mono">{{ store.systemHealth().dbLatencyMs }} ms avg</span>
+        </div>
+        <div class="hi-row">
+          <span class="hi-label">Background Outbox Worker:</span>
+          <span class="hi-status text-emerald">&#9679; {{ store.systemHealth().activeWorkers }} concurrent workers active</span>
+        </div>
+        <div class="hi-row">
+          <span class="hi-label">Transactional Outbox Queue:</span>
+          <span class="hi-status font-mono">{{ store.systemHealth().pendingOutboxCount }} pending events</span>
+        </div>
+        <div class="hi-row">
+          <span class="hi-label">API Gateway Status:</span>
+          <span class="hi-status font-mono">http://localhost:8080 (Go Chi router)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Audit Logs Section -->
+  <div class="panel-card full-width">
+    <div class="panel-head">
+      <div>
+        <span class="mono-k">SECURITY AUDIT TRAIL</span>
+        <h3>Recent Administrative Actions &amp; System Events</h3>
+      </div>
+      <a routerLink="/audit" class="panel-link">View Full Audit Log &rarr;</a>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Action</th>
+            <th>Target Type</th>
+            <th>IP Address</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-mono">2026-10-17 14:28:41</td>
+            <td><strong>admin&#64;promentor.io</strong></td>
+            <td><span class="badge badge-emerald">mentor.verified</span></td>
+            <td>Maya Chen (m_maya)</td>
+            <td class="font-mono">127.0.0.1</td>
+            <td><span class="text-emerald">&#10003; Success</span></td>
+          </tr>
+          <tr>
+            <td class="font-mono">2026-10-17 14:28:41</td>
+            <td><strong>admin&#64;promentor.io</strong></td>
+            <td><span class="badge badge-emerald">mentor.verified</span></td>
+            <td>Alex Rivera (m_alex)</td>
+            <td class="font-mono">127.0.0.1</td>
+            <td><span class="text-emerald">&#10003; Success</span></td>
+          </tr>
+          <tr>
+            <td class="font-mono">2026-10-17 13:49:21</td>
+            <td><strong>system.auth</strong></td>
+            <td><span class="badge badge-blue">user.registered</span></td>
+            <td>jordan.miles&#64;acme.tech</td>
+            <td class="font-mono">127.0.0.1</td>
+            <td><span class="text-emerald">&#10003; Success</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

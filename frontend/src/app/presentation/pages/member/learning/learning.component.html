@@ -1,0 +1,52 @@
+<div class="greet">
+  <h1>Learning, tuned to your goals.</h1>
+  <p>Picked from your goals and session feedback.</p>
+</div>
+
+@if (featured(); as feat) {
+  <div class="card lc-continue">
+    <div class="lc-cont-ph">
+      <span class="ph-bg ph8"></span>
+      <button class="lc-play" type="button" aria-label="Play lesson">▶</button>
+    </div>
+    <div class="lc-cont-body">
+      <span class="mono-k">Continue watching</span>
+      <b>{{ feat.title }}</b>
+      <div class="bar" style="margin:10px 0 6px;max-width:340px">
+        <i style="width:45%"></i>
+      </div>
+      <span style="font-size:12px;color:var(--muted)">Lesson 4 of 9 · 45% complete</span>
+    </div>
+    <a routerLink="/member/masterclasses" class="btn btn-gold">Resume</a>
+  </div>
+}
+
+<div class="panel-h" style="margin-top:32px;margin-bottom:16px">
+  <h3>Recommended for your Director case</h3>
+</div>
+
+<div class="lc-grid">
+  @for (item of items(); track item.id; let i = $index) {
+    <article class="lc card card-hover">
+      <div class="lc-ph">
+        <span class="ph-bg" [ngClass]="getPhBg(i)"></span>
+        <span class="lc-cat">{{ item.tags[0] || 'Engineering' }}</span>
+      </div>
+      <div class="lc-body">
+        <b>{{ item.title }}</b>
+        <span>{{ item.authorName || 'Staff Architect' }} · 6 lessons · playbooks</span>
+        <a routerLink="/member/masterclasses" class="btn btn-ghost btn-sm btn-block" style="margin-top:12px">Open</a>
+      </div>
+    </article>
+  }
+</div>
+
+<div class="learn-upsell card">
+  <div>
+    <span class="mono-k" style="color:var(--gold)">Go deeper</span>
+    <b style="font-weight:900;font-size:20px;display:block;margin-top:4px;color:#fff">
+      Loved a playbook? Book the mentor who wrote it.
+    </b>
+  </div>
+  <a routerLink="/member/discovery" class="btn btn-gold">Find your mentor</a>
+</div>

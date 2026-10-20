@@ -1,0 +1,232 @@
+<div class="mentors-page">
+  <!-- HERO HEADER -->
+  <section class="m-hero">
+    <div class="wrap">
+      <div class="m-hero-badge">
+        <span class="pill pill-gold"><i></i>CURATED EXECUTIVE NETWORK</span>
+      </div>
+      <h1 class="m-title">
+        Browse vetted leaders who’ve <span class="serif-i">already built it.</span>
+      </h1>
+      <p class="m-subtitle">
+        Connect 1:1 with Staff+ architects, engineering directors, and VP leaders from Netflix, Google, Stripe, and high-growth unicorns.
+      </p>
+
+      <!-- Instant Search Bar -->
+      <div class="m-search-box card">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search by topic, keyword, or company (e.g. Distributed Systems, Kafka, Staff, Director)..."
+            [ngModel]="searchTerm()"
+            (ngModelChange)="searchTerm.set($event)"
+          />
+        </div>
+        <div class="search-actions">
+          <button class="btn btn-gold btn-sm" (click)="searchTerm.set(searchTerm())">Search</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTROLS & FILTER BAR -->
+  <section class="m-filters-sec">
+    <div class="wrap">
+      <!-- Topic Chips -->
+      <div class="chips-scroll">
+        @for (topic of topicFilters; track topic) {
+          <button
+            type="button"
+            class="chip-btn"
+            [class.active]="selectedTopic() === topic"
+            (click)="selectedTopic.set(topic)"
+          >
+            {{ topic }}
+          </button>
+        }
+      </div>
+
+      <!-- Secondary Filters & Sort -->
+      <div class="sub-filters">
+        <div class="filter-group">
+          <label>Hourly Rate:</label>
+          <select [ngModel]="selectedPriceRange()" (ngModelChange)="selectedPriceRange.set($event)" class="select-input">
+            <option value="all">All Rates</option>
+            <option value="under150">Under $150 / hr</option>
+            <option value="150to250">$150 - $250 / hr</option>
+            <option value="250plus">$250+ / hr</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label>Sort By:</label>
+          <select [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)" class="select-input">
+            <option value="rating">Top Rated (★)</option>
+            <option value="experience">Years of Experience</option>
+            <option value="priceAsc">Rate: Low to High</option>
+            <option value="priceDesc">Rate: High to Low</option>
+          </select>
+        </div>
+
+        <div class="results-count">
+          Showing <b>{{ filteredMentors().length }}</b> vetted mentors
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENTORS GRID SECTION -->
+  <section class="m-grid-sec">
+    <div class="wrap">
+      @if (loading()) {
+        <div class="loading-state card card-pad">
+          <div class="spinner"></div>
+          <p>Loading vetted leadership network from database...</p>
+        </div>
+      } @else if (error()) {
+        <div class="error-state card card-pad">
+          <p>{{ error() }}</p>
+          <button class="btn btn-ghost btn-sm" (click)="loadMentors()">Retry</button>
+        </div>
+      } @else if (filteredMentors().length === 0) {
+        <div class="empty-state card card-pad">
+          <h3>No mentors match your criteria</h3>
+          <p>Try clearing your search query or broadening your topic filter.</p>
+          <button class="btn btn-ghost btn-sm" (click)="searchTerm.set(''); selectedTopic.set('All'); selectedPriceRange.set('all')">
+            Reset Filters
+          </button>
+        </div>
+      } @else {
+        <div class="mentors-grid">
+          @for (mentor of filteredMentors(); track mentor.id) {
+            <div class="mentor-card card card-hover">
+              <div class="mc-head">
+                <!-- Avatar with fallback -->
+                <div class="mc-ava-wrap">
+                  @if (mentor.avatarUrl) {
+                    <img [src]="mentor.avatarUrl" [alt]="mentor.name" class="mc-avatar" (error)="mentor.avatarUrl = ''" />
+                  } @else {
+                    <div class="mc-avatar-initials">{{ getInitials(mentor.name) }}</div>
+                  }
+                  @if (mentor.verified) {
+                    <span class="mc-verified-badge" title="Identity & Experience Verified">&#10003;</span>
+                  }
+                </div>
+
+                <div class="mc-info">
+                  <div class="mc-name-row">
+                    <h3 class="mc-name">{{ mentor.name }}</h3>
+                  </div>
+                  <div class="mc-title">{{ mentor.title }}</div>
+                  <div class="mc-company">
+                    <span>🏢</span> {{ mentor.company }}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rating & Stats strip -->
+              <div class="mc-stats">
+                <div class="mc-rating">
+                  <span class="star">★</span>
+                  <b>{{ mentor.rating || 4.95 }}</b>
+                  <span class="rev-cnt">({{ mentor.reviewsCount || 40 }} reviews)</span>
+                </div>
+                <div class="mc-exp">
+                  {{ mentor.experienceYears || 10 }}+ yrs experience
+                </div>
+              </div>
+
+              <!-- Bio Snippet -->
+              <p class="mc-bio">{{ mentor.bio }}</p>
+
+              <!-- Topic Badges -->
+              <div class="mc-topics">
+                @for (t of (mentor.topics || []).slice(0, 4); track t) {
+                  <span class="topic-tag">{{ t }}</span>
+                }
+              </div>
+
+              <!-- Card Footer -->
+              <div class="mc-footer">
+                <div class="mc-rate">
+                  <span class="rate-val">${{ mentor.ratePerHour }}</span>
+                  <span class="rate-unit">/ hour</span>
+                </div>
+                <div class="mc-btns">
+                  <button type="button" class="btn btn-ghost btn-sm" (click)="openMentorModal(mentor)">Preview</button>
+                  <button type="button" class="btn btn-gold btn-sm" (click)="bookMentor(mentor)">Book 1:1</button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- MENTOR DETAIL MODAL PREVIEW -->
+  @if (selectedMentor(); as m) {
+    <div class="modal-backdrop" (click)="closeMentorModal()">
+      <div class="modal-card card" (click)="$event.stopPropagation()">
+        <button type="button" class="modal-close" (click)="closeMentorModal()">&times;</button>
+
+        <div class="mod-header">
+          <div class="mod-ava-wrap">
+            @if (m.avatarUrl) {
+              <img [src]="m.avatarUrl" [alt]="m.name" class="mod-avatar" />
+            } @else {
+              <div class="mc-avatar-initials mod-init">{{ getInitials(m.name) }}</div>
+            }
+          </div>
+          <div>
+            <span class="pill pill-ok">Verified Mentor</span>
+            <h2 class="mod-name">{{ m.name }}</h2>
+            <div class="mod-title">{{ m.title }}</div>
+            <div class="mod-company">{{ m.company }} · {{ m.industry }}</div>
+          </div>
+        </div>
+
+        <div class="mod-meta-grid">
+          <div class="mm-box">
+            <span class="mm-lbl">Hourly Rate</span>
+            <span class="mm-val">${{ m.ratePerHour }} / hr</span>
+          </div>
+          <div class="mm-box">
+            <span class="mm-lbl">Rating</span>
+            <span class="mm-val">★ {{ m.rating }} ({{ m.reviewsCount }} sessions)</span>
+          </div>
+          <div class="mm-box">
+            <span class="mm-lbl">Experience</span>
+            <span class="mm-val">{{ m.experienceYears }}+ Years</span>
+          </div>
+        </div>
+
+        <div class="mod-body">
+          <h4>About &amp; Coaching Focus</h4>
+          <p>{{ m.bio }}</p>
+
+          <h4 style="margin-top:20px">Technical Topics &amp; Expertise</h4>
+          <div class="mc-topics">
+            @for (t of m.topics; track t) {
+              <span class="topic-tag">{{ t }}</span>
+            }
+          </div>
+
+          <div class="mod-guarantee card card-pad quiet-card" style="margin-top:24px">
+            <span class="mono-k" style="color:var(--ok)">100% SATISFACTION GUARANTEED</span>
+            <p style="font-size:13px;margin:4px 0 0;color:var(--ink-2)">
+              No charge until you confirm your scheduled slot. If your session doesn't deliver high-leverage clarity, get rematched or refunded in full.
+            </p>
+          </div>
+        </div>
+
+        <div class="mod-footer">
+          <button type="button" class="btn btn-ghost" (click)="closeMentorModal()">Close</button>
+          <button type="button" class="btn btn-gold btn-lg" (click)="bookMentor(m)">Schedule Session with {{ m.name.split(' ')[0] }} &rarr;</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

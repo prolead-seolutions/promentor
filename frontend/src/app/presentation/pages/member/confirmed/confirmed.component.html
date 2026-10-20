@@ -1,0 +1,40 @@
+<div class="flow-head">
+  <div class="flow-steps">
+    <span class="fs-s done">Details</span>
+    <span class="fs-s done">Focus</span>
+    <span class="fs-s done">Payment</span>
+    <span class="fs-s on">Confirmed</span>
+  </div>
+</div>
+
+<div class="conf-wrap">
+  <div class="card card-pad conf-card">
+    <span class="okq big-ok"></span>
+    <h1 style="font-size:clamp(26px,3vw,36px)">You're booked, {{ user()?.name?.split(' ')?.at(0) || 'Member' }}.</h1>
+    <p style="color:var(--muted);margin-top:8px">Escrow receipt <b style="color:var(--ink)">PM-{{ (session()?.id || '2496').substring(0, 6) | uppercase }}</b> · confirmation sent to {{ user()?.email || 'your email' }}</p>
+    
+    <div class="conf-sess">
+      <span class="ava ava-52 phM"></span>
+      <div>
+        <b>{{ mentorName() }} — {{ sessionTopic() }}</b>
+        <span>{{ sessionDateTime() }}</span>
+      </div>
+      <span class="pill pill-ok" style="margin-left:auto"><i></i>Confirmed</span>
+    </div>
+
+    @if (calendarAdded) {
+      <div class="toast-card" style="margin-top:14px;padding:8px 16px;background:var(--ok-tint);color:var(--ok);font-size:13px;border-radius:4px;display:inline-block">
+        ✓ Calendar invite (.ics) downloaded &amp; ready to import!
+      </div>
+    }
+
+    <div class="conf-ctas">
+      <button type="button" class="btn btn-blue btn-lg" (click)="onPrep()">Enter Session Room</button>
+      <button type="button" class="btn btn-ghost" (click)="onAddToCalendar()">Download .ICS</button>
+      <button type="button" class="btn btn-ghost" (click)="openGoogleCalendar()">Google Calendar</button>
+      <button type="button" class="btn btn-quiet" (click)="onBackToDashboard()">Back to Today</button>
+    </div>
+
+    <p class="conf-tip">Members who prep get <b>2× more</b> out of the first session — two minutes is enough.</p>
+  </div>
+</div>
