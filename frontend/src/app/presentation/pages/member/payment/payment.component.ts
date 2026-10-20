@@ -124,13 +124,21 @@ export class PaymentComponent implements OnInit {
 
     const intent = this.store.bookingIntent();
     const mentorId = intent?.mentorId || m.id;
-    const topic = intent?.topic || this.bookingTopic || 'Mentorship Strategy Session';
+    let scheduledAt = new Date().toISOString();
+    if (intent?.date) {
+      const parsedDate = new Date(`${intent.date}T${intent.time || '14:00'}:00`);
+      if (!isNaN(parsedDate.getTime())) {
+        scheduledAt = parsedDate.toISOString();
+      }
+    }
+
+    const topic = intent?.topic || this.bookingTopic || '1:1 Mentorship Strategy Session';
 
     // 1. Create real session in PostgreSQL database
     this.sessionRepo.bookSession({
       mentorId,
-      scheduledAt: new Date().toISOString(),
-      durationMinutes: 45,
+      scheduledAt,
+      durationMinutes: intent?.durationMinutes || 45,
       topic
     }).subscribe({
       next: (sess: MentorshipSession) => {
