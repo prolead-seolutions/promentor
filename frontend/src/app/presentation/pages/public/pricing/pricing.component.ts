@@ -1,8 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 
-interface PricingTier {
+export interface PricingTier {
+  id: string;
   name: string;
   badge?: string;
   badgeClass?: string;
@@ -15,105 +17,258 @@ interface PricingTier {
   popular?: boolean;
 }
 
-interface FaqItem {
+export interface ComparisonFeature {
+  category: string;
+  name: string;
+  tooltip?: string;
+  tier1: boolean | string; // 1:1 Live
+  tier2: boolean | string; // Async RFC
+  tier3: boolean | string; // Pro Accelerator
+  tier4: boolean | string; // Teams & Enterprise
+}
+
+export interface FaqItem {
   q: string;
   a: string;
   open: boolean;
 }
 
+export type RoleTransition = 'staff' | 'principal' | 'director';
+
 @Component({
   selector: 'app-pricing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './pricing.component.html',
   styleUrl: './pricing.component.scss'
 })
 export class PricingComponent {
-  billingPeriod = signal<'monthly' | 'annual'>('annual');
-  copiedTemplate = signal<boolean>(false);
+  // 1. Billing Frequency Toggle
+  readonly billingPeriod = signal<'monthly' | 'annual'>('annual');
 
-  readonly tiers: PricingTier[] = [
+  // 2. Interactive ROI & Payback Calculator Signals
+  readonly selectedRole = signal<RoleTransition>('staff');
+  readonly salaryBump = signal<number>(48000);
+  readonly plannedSessions = signal<number>(4);
+  readonly avgSessionRate = 160;
+
+  readonly roleConfigs = {
+    staff: { label: 'Senior → Staff', defaultBump: 48000, minBump: 25000, maxBump: 70000, step: 2500 },
+    principal: { label: 'Staff → Principal', defaultBump: 64000, minBump: 40000, maxBump: 95000, step: 5000 },
+    director: { label: 'Lead / Principal → Director', defaultBump: 78000, minBump: 50000, maxBump: 125000, step: 5000 }
+  };
+
+  readonly totalInvestment = computed(() => this.plannedSessions() * this.avgSessionRate);
+
+  readonly netFirstYearGain = computed(() => Math.max(0, this.salaryBump() - this.totalInvestment()));
+
+  readonly paybackDays = computed(() => {
+    const bump = this.salaryBump();
+    if (bump <= 0) return 1;
+    const days = (this.totalInvestment() / bump) * 365;
+    return Math.max(1, Math.round(days * 10) / 10);
+  });
+
+  readonly roiMultiplier = computed(() => {
+    const inv = this.totalInvestment();
+    if (inv <= 0) return 0;
+    return Math.round(this.salaryBump() / inv);
+  });
+
+  // 3. Feature Comparison Toggle
+  readonly showComparison = signal<boolean>(true);
+
+  // 4. Enterprise / Teams Modal
+  readonly showTeamModal = signal<boolean>(false);
+  readonly teamModalSubmitted = signal<boolean>(false);
+  teamCompanyName = '';
+  teamSize = '5 - 15 engineers';
+  teamContactEmail = '';
+  teamNotes = '';
+
+  // 5. Employer Reimbursement Suite
+  readonly activeReimburseTab = signal<'preapproval' | 'justification' | 'policy'>('preapproval');
+  readonly copiedTemplate = signal<boolean>(false);
+
+  // Dynamic Tiers
+  readonly tiers = computed<PricingTier[]>(() => {
+    const isAnnual = this.billingPeriod() === 'annual';
+    return [
+      {
+        id: 'live',
+        name: '1:1 Live Deep-Dives',
+        price: '$120 - $280',
+        period: 'per session (set by mentor)',
+        tagline: 'Direct, focused strategy calls with vetted engineering directors and staff architects.',
+        features: [
+          '45 or 60-minute private video studio session',
+          'Pre-session questionnaire & targeted agenda',
+          'Live Pushback Simulator & promo case drills',
+          'Private studio recording & transcript takeaways',
+          '100% money-back satisfaction guarantee'
+        ],
+        ctaText: 'Browse Mentors & Book',
+        ctaLink: '/mentors',
+        popular: false
+      },
+      {
+        id: 'async',
+        name: 'Async RFC & Code Teardowns',
+        badge: 'MOST POPULAR FOR ICS',
+        badgeClass: 'pill-gold',
+        price: '$49 - $99',
+        period: 'per review',
+        tagline: 'Deep technical and architectural scrutiny on written artifacts without scheduling friction.',
+        features: [
+          'Guaranteed 48-hour business turnaround',
+          '10-15 minute Loom/video commentary walkthrough',
+          'Line-by-line annotated feedback on architecture & edge cases',
+          'Executive clarity recommendations for non-technical sponsors',
+          'Unlimited follow-up clarifying questions'
+        ],
+        ctaText: 'Request a Teardown',
+        ctaLink: '/member/async-reviews',
+        popular: true
+      },
+      {
+        id: 'accelerator',
+        name: 'Pro Accelerator Membership',
+        badge: isAnnual ? 'SAVE 20% ANNUALLY' : 'MAXIMUM VELOCITY',
+        badgeClass: 'pill-blue',
+        price: isAnnual ? '$24' : '$29',
+        period: isAnnual ? 'per month, billed annually ($288/yr)' : 'per month, billed monthly',
+        tagline: 'Comprehensive suite for engineers preparing for their Staff+ or Director transition within 6–12 months.',
+        features: [
+          'Unlimited AI Rehearsal Coach (Pushback Simulator, RFC reviews)',
+          '15% discount on all 1:1 sessions and masterclasses',
+          'Full access to Career Roadmap & Kanban Deliverable Tracker',
+          'Priority booking access with high-demand mentors',
+          'Quarterly invitation to Executive Peer Roundtables'
+        ],
+        ctaText: 'Start 14-Day Free Trial',
+        ctaLink: '/signup',
+        popular: false
+      }
+    ];
+  });
+
+  // Feature Comparison Matrix Rows
+  readonly comparisonMatrix: ComparisonFeature[] = [
     {
-      name: '1:1 Live Deep-Dives',
-      price: '$120 - $280',
-      period: 'per session',
-      tagline: 'Direct, focused strategy calls with vetted engineering directors and staff architects.',
-      features: [
-        '45 or 60-minute private video studio session',
-        'Pre-session questionnaire & targeted agenda',
-        'Live Pushback Simulator & promo case drills',
-        'Private recording & key takeaways saved to roadmap',
-        '100% money-back satisfaction guarantee'
-      ],
-      ctaText: 'Browse Mentors & Book',
-      ctaLink: '/mentors',
-      popular: false
+      category: 'Mentorship & Studio',
+      name: 'Private 1:1 Video Studio & Recordings',
+      tier1: 'Per session',
+      tier2: false,
+      tier3: '15% Off all calls',
+      tier4: 'Pooled credits'
     },
     {
-      name: 'Async RFC & Code Teardowns',
-      badge: 'MOST POPULAR FOR ICS',
-      badgeClass: 'pill-gold',
-      price: '$49 - $99',
-      period: 'per review',
-      tagline: 'Deep technical and architectural scrutiny on written artifacts without scheduling friction.',
-      features: [
-        'Guaranteed 48-hour business turnaround',
-        '10-15 minute Loom/video commentary walkthrough',
-        'Line-by-line annotated feedback on architecture & edge cases',
-        'Executive clarity recommendations for non-technical sponsors',
-        'Unlimited follow-up clarifying questions'
-      ],
-      ctaText: 'Request a Teardown',
-      ctaLink: '/member/async-reviews',
-      popular: true
+      category: 'Mentorship & Studio',
+      name: 'Pushback Simulator & Promotion Drills',
+      tier1: true,
+      tier2: false,
+      tier3: 'Unlimited AI drills',
+      tier4: 'Full access'
     },
     {
-      name: 'Pro Accelerator Membership',
-      badge: 'MAXIMUM VELOCITY',
-      badgeClass: 'pill-blue',
-      price: '$24',
-      period: 'per month, billed annually',
-      tagline: 'Comprehensive suite for engineers preparing for their Staff+ or Director transition within 6–12 months.',
-      features: [
-        'Unlimited AI Rehearsal Coach (Pushback Simulator, RFC reviews)',
-        '15% discount on all 1:1 sessions and masterclasses',
-        'Full access to Career Roadmap & Kanban Deliverable Tracker',
-        'Priority booking access with high-demand mentors',
-        'Quarterly invitation to Executive Peer Roundtables'
-      ],
-      ctaText: 'Start 14-Day Free Trial',
-      ctaLink: '/signup',
-      popular: false
+      category: 'Mentorship & Studio',
+      name: 'Guaranteed 48-Hr Written Artifact Reviews',
+      tier1: false,
+      tier2: true,
+      tier3: '15% Off teardowns',
+      tier4: 'Priority SLA'
+    },
+    {
+      category: 'Mentorship & Studio',
+      name: 'Video Teardowns with Line-by-Line Annotations',
+      tier1: false,
+      tier2: true,
+      tier3: true,
+      tier4: true
+    },
+    {
+      category: 'Curriculum & Tooling',
+      name: 'Executive Masterclasses & Architecture Blueprints',
+      tier1: 'Pay per class',
+      tier2: 'Pay per class',
+      tier3: 'Included ($500+ value)',
+      tier4: 'Company-wide'
+    },
+    {
+      category: 'Curriculum & Tooling',
+      name: 'Career Milestone Roadmap & Kanban Tracker',
+      tier1: 'Session roadmap',
+      tier2: 'Session roadmap',
+      tier3: true,
+      tier4: 'Manager dashboard'
+    },
+    {
+      category: 'Billing & Enterprise',
+      name: 'Itemized Employer L&D Expense Invoices (VAT / Tax ID)',
+      tier1: true,
+      tier2: true,
+      tier3: true,
+      tier4: 'Consolidated billing'
+    },
+    {
+      category: 'Billing & Enterprise',
+      name: 'Escrow Milestone Protection & Rematch Guarantee',
+      tier1: true,
+      tier2: true,
+      tier3: true,
+      tier4: true
+    },
+    {
+      category: 'Billing & Enterprise',
+      name: 'SAML / Okta SSO & Dedicated Customer Success Lead',
+      tier1: false,
+      tier2: false,
+      tier3: false,
+      tier4: true
     }
   ];
 
   readonly faqs = signal<FaqItem[]>([
     {
       q: 'Can I expense ProMentor sessions with my company’s L&D stipend?',
-      a: 'Yes! Over 82% of our members expense their 1:1 sessions, async teardowns, and memberships using their annual employer education or L&D budget. After every session, you receive an itemized PDF invoice detailing the technical competencies covered.',
+      a: 'Yes! Over 82% of our members expense their 1:1 sessions, async teardowns, and memberships using their annual employer education or L&D budget ($1,000 to $3,000 typical). After every booking, you receive an itemized PDF invoice detailing the technical competencies covered, complete with company VAT and Tax ID.',
       open: true
     },
     {
       q: 'When am I charged for a 1:1 session?',
-      a: 'Your payment card is authorized when you book, but you are not charged until the mentorship session is successfully completed. If your mentor cannot attend or needs to reschedule, you are never charged.',
+      a: 'Your payment card is authorized in escrow when you book, but funds are only released to the mentor after the mentorship session is successfully completed. If your mentor cannot attend or needs to reschedule, you are never charged.',
       open: false
     },
     {
       q: 'What is the 100% Satisfaction Guarantee?',
-      a: 'If your session doesn’t deliver high-leverage clarity or actionable progress on your goal, email us within 48 hours and we will rematch you with another vetted mentor or refund 100% of your fee.',
+      a: 'If your session doesn’t deliver high-leverage clarity or actionable progress on your architecture or promotion roadmap, email us within 48 hours and we will rematch you with another vetted mentor or refund 100% of your fee.',
+      open: false
+    },
+    {
+      q: 'How does the Async RFC & Code Teardown work?',
+      a: 'You submit a link or markdown file of your RFC, system architecture diagram, or pull request alongside your key questions. A vetted Staff Architect or Director records a 10-15 minute screen recording walking through your design line-by-line with actionable architectural annotations within 48 business hours.',
       open: false
     },
     {
       q: 'What is the cancellation and rescheduling policy?',
-      a: 'You can reschedule any session for free up to 24 hours prior to the scheduled start time. Cancellations with less than 24 hours notice may incur a 50% fee to compensate the mentor for reserved studio time.',
+      a: 'You can reschedule any session for free up to 24 hours prior to the scheduled start time directly from your member dashboard. If an unexpected emergency occurs, our support team can reschedule you with zero penalty.',
       open: false
     },
     {
-      q: 'Do you offer team packages for engineering organizations?',
-      a: 'Yes, we partner with engineering VP and Director teams to sponsor Staff+ transitions for their senior ICs with pooled session credits and centralized invoicing. Contact us at hello@promentor.com for custom arrangements.',
+      q: 'Do you offer team packages for engineering departments?',
+      a: 'Yes! We partner with VP of Engineering and CTO teams to sponsor Staff+ transitions for their senior ICs. Team accounts include pooled session credits, consolidated quarterly invoicing with purchase orders, and optional manager milestone visibility.',
       open: false
     }
   ]);
+
+  setRole(role: RoleTransition): void {
+    this.selectedRole.set(role);
+    this.salaryBump.set(this.roleConfigs[role].defaultBump);
+  }
+
+  setBillingPeriod(period: 'monthly' | 'annual'): void {
+    this.billingPeriod.set(period);
+  }
 
   toggleFaq(index: number): void {
     this.faqs.update(list =>
@@ -121,8 +276,11 @@ export class PricingComponent {
     );
   }
 
-  copyReimbursementTemplate(): void {
-    const text = `Subject: L&D Budget Request: Technical Mentorship & Architecture Reviews via ProMentor
+  copyReimbursementText(type: 'preapproval' | 'justification' | 'policy' = 'preapproval'): void {
+    if (type === 'policy') return;
+    let text = '';
+    if (type === 'preapproval') {
+      text = `Subject: L&D Budget Pre-Approval: Technical Architecture Mentorship via ProMentor
 
 Hi [Manager Name],
 
@@ -133,16 +291,85 @@ My specific goal is to accelerate our team deliverables and develop my Staff-lev
 - Executive communication and alignment on technical risk
 - Preparing high-leverage architectural deliverables for our upcoming quarter
 
-Each session includes a targeted agenda, private recording, and concrete action deliverables. Itemized business receipts are provided for immediate expense submission.
+Each session includes a targeted agenda, private recording, and concrete action deliverables. Itemized business receipts with our company name and tax ID are provided for immediate expense submission.
 
 Please let me know if this sounds good to proceed with expensing through our education benefit.
 
 Best regards,
 [Your Name]`;
+    } else {
+      text = `Expense Justification Note: ProMentor Executive Technical Coaching
+
+Employee: [Your Name]
+Department: Engineering / Platform
+Expense Amount: $320.00 USD
+Category: Professional Development / L&D Benefit
+
+Business Impact & Deliverables Completed:
+1. Conducted 1-on-1 technical architectural review on our Q4 platform migration RFC.
+2. Verified disaster recovery trade-offs, failover latency bounds, and P99 SLAs with a verified Engineering Director.
+3. Prepared and pressure-tested the executive proposal deck for skip-level alignment.
+
+Receipt and VAT invoice attached. Fully compliant with company education reimbursement policy.`;
+    }
 
     navigator.clipboard.writeText(text).then(() => {
       this.copiedTemplate.set(true);
       setTimeout(() => this.copiedTemplate.set(false), 3000);
     });
+  }
+
+  downloadPolicyOnePager(): void {
+    const text = [
+      '========================================================================',
+      '        PROMENTOR EMPLOYER L&D REIMBURSEMENT POLICY BRIEF              ',
+      '========================================================================',
+      'Website: https://promentor.com | Contact: support@promentor.com',
+      '',
+      'ABOUT PROMENTOR FOR EMPLOYERS:',
+      'ProMentor pairs Senior and Staff engineers with verified Engineering Directors',
+      'and Staff+ Architects from top-tier tech companies for high-leverage mentorship,',
+      'RFC code/architecture teardowns, and leadership development.',
+      '',
+      'WHY COMPANIES SPONSOR PROMENTOR:',
+      '1. Faster Engineering Velocity: Unblocks complex architecture decisions before',
+      '   flawed designs reach production code.',
+      '2. Staff+ Retention: Senior ICs who receive targeted leadership mentorship are',
+      '   3.4x more likely to grow internally rather than seeking external offers.',
+      '3. 100% Tax Deductible: Qualifies under standard corporate professional development,',
+      '   tuition assistance, and L&D budgets.',
+      '',
+      'SECURITY & ESCROW PROTECTION:',
+      '- All calls are encrypted end-to-end via TLS 256-bit Stripe security.',
+      '- Strict NDA and confidentiality terms safeguard proprietary company IP.',
+      '- Escrow protection guarantees funds are only released upon verified session completion.',
+      '- Itemized PDF receipts provide company legal name, Tax ID, and covered competencies.',
+      '',
+      'For team packages with pooled credits and central invoicing, contact:',
+      'enterprise@promentor.com',
+      '========================================================================'
+    ].join('\n');
+
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ProMentor-Employer-LD-Policy-Brief.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+  }
+
+  submitTeamInquiry(): void {
+    if (!this.teamCompanyName || !this.teamContactEmail) return;
+    this.teamModalSubmitted.set(true);
+    setTimeout(() => {
+      this.teamModalSubmitted.set(false);
+      this.showTeamModal.set(false);
+      this.teamCompanyName = '';
+      this.teamContactEmail = '';
+      this.teamNotes = '';
+    }, 2500);
   }
 }
