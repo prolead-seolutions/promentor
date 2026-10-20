@@ -1531,3 +1531,15 @@
     transform: none !important;
   }
 }
+
+.mc-hero-simple {
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 680px;
+  }
+
+  .hero-desc {
+    margin-bottom: 28px;
+  }
+}

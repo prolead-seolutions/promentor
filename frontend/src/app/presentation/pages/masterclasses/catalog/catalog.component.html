@@ -1,5 +1,26 @@
 <div class="masterclasses-public-page wrap">
   @if (!selectedClassDetail()) {
+    <!-- Hero -->
+    <section class="mc-hero-card mc-hero-simple">
+      <div class="hero-backdrop-glow"></div>
+      <div class="hero-content">
+        <div class="hero-badge-row">
+          <span class="pill-gold"><i class="spark-dot"></i> Masterclasses</span>
+          @if (classes().length > 0) {
+            <span class="pill-level">{{ classes().length }} available</span>
+          }
+        </div>
+        <h1 class="hero-title">Learn from people who've done the work.</h1>
+        <p class="hero-desc">
+          On-demand masterclasses taught by ProMentor mentors. Learn a focused skill at your own pace, then go deeper 1:1 with the mentor who taught it.
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn btn-gold" (click)="activeTab.set('browse')">Browse masterclasses</button>
+          <a routerLink="/mentors" class="btn btn-outline-light">Find a mentor</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Tabs Navigation (Browse vs My Library) -->
     <div class="mc-nav-strip">
       <div class="tab-switcher">
