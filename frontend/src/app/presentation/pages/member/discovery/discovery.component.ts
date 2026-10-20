@@ -16,7 +16,9 @@ export class DiscoveryComponent implements OnInit {
 
   readonly searchQuery = signal('');
   readonly selectedFilter = signal('All topics');
+  readonly sortBy = signal<'match' | 'rating' | 'price-asc' | 'price-desc'>('match');
   readonly mentors = signal<Mentor[]>([]);
+  readonly bookmarkedIds = signal<Set<string>>(new Set());
 
   readonly filterOptions = [
     'All topics',
@@ -26,9 +28,24 @@ export class DiscoveryComponent implements OnInit {
     'Under $200'
   ];
 
+  readonly sortOptions = [
+    { label: 'Best match', value: 'match' as const },
+    { label: 'Highest rated', value: 'rating' as const },
+    { label: 'Price: low to high', value: 'price-asc' as const },
+    { label: 'Price: high to low', value: 'price-desc' as const }
+  ];
+
   private searchDebounceTimer: any = null;
 
   ngOnInit(): void {
+    try {
+      const saved = localStorage.getItem('pm_bookmarked_mentors');
+      if (saved) {
+        this.bookmarkedIds.set(new Set(JSON.parse(saved)));
+      }
+    } catch {
+      // Ignore localStorage errors
+    }
     this.fetchFromBackend('', this.selectedFilter());
   }
 
@@ -61,7 +78,22 @@ export class DiscoveryComponent implements OnInit {
         (m.topics && m.topics.some(t => t.toLowerCase().includes(q)))
       );
     }
-    return list;
+
+    // Apply sorting
+    const sort = this.sortBy();
+    return [...list].sort((a, b) => {
+      if (sort === 'rating') {
+        const diff = (b.rating || 0) - (a.rating || 0);
+        return diff !== 0 ? diff : (b.reviewsCount || 0) - (a.reviewsCount || 0);
+      }
+      if (sort === 'price-asc') {
+        return (a.ratePerHour || 0) - (b.ratePerHour || 0);
+      }
+      if (sort === 'price-desc') {
+        return (b.ratePerHour || 0) - (a.ratePerHour || 0);
+      }
+      return (b.matchScore || 0) - (a.matchScore || 0);
+    });
   });
 
   onSearch(event: Event): void {
@@ -75,9 +107,39 @@ export class DiscoveryComponent implements OnInit {
     }, 280);
   }
 
+  clearSearch(): void {
+    this.searchQuery.set('');
+    this.fetchFromBackend('', this.selectedFilter());
+  }
+
   setFilter(filter: string): void {
     this.selectedFilter.set(filter);
     this.fetchFromBackend(this.searchQuery(), filter);
+  }
+
+  setSort(sort: 'match' | 'rating' | 'price-asc' | 'price-desc'): void {
+    this.sortBy.set(sort);
+  }
+
+  toggleBookmark(id: string, event: MouseEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const current = new Set(this.bookmarkedIds());
+    if (current.has(id)) {
+      current.delete(id);
+    } else {
+      current.add(id);
+    }
+    this.bookmarkedIds.set(current);
+    try {
+      localStorage.setItem('pm_bookmarked_mentors', JSON.stringify(Array.from(current)));
+    } catch {
+      // Ignore
+    }
+  }
+
+  isBookmarked(id: string): boolean {
+    return this.bookmarkedIds().has(id);
   }
 
   private fetchFromBackend(query: string, filter: string): void {
