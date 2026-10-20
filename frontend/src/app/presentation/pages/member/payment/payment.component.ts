@@ -1,8 +1,8 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AppStore, BookingIntent } from '@presentation/state/app.store';
+import { AppStore } from '@presentation/state/app.store';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { PaymentRepository } from '@core/domain/repositories/payment.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
@@ -12,7 +12,7 @@ import { MentorshipSession } from '@core/domain/models/session.model';
 @Component({
   selector: 'app-payment',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './payment.component.html',
   styleUrl: './payment.component.scss'
 })
@@ -23,22 +23,7 @@ export class PaymentComponent implements OnInit {
   private readonly paymentRepo = inject(PaymentRepository);
   private readonly sessionRepo = inject(SessionRepository);
 
-  mentor: Mentor = {
-    id: '',
-    name: 'Executive Mentor',
-    title: 'Staff Architect & Director',
-    company: 'Enterprise Engineering',
-    avatarUrl: '/images/avatars/default.svg',
-    bio: 'Staff Distributed Systems Architect and Engineering Director.',
-    ratePerHour: 120,
-    rating: 5.0,
-    reviewsCount: 1,
-    badge: 'Verified Mentor',
-    verified: true,
-    industry: 'Engineering Leadership',
-    experienceYears: 10,
-    topics: ['Engineering Leadership', 'Architecture']
-  };
+  readonly mentor = signal<Mentor | null>(null);
 
   selectedTab: 'card' | 'paypal' = 'card';
   cardNumber = '';
@@ -46,10 +31,10 @@ export class PaymentComponent implements OnInit {
   cvc = '';
   country = 'United States';
 
-  basePrice = 95;
-  sessionTotal = 95;
-  bookingDate = 'Scheduled Session';
-  bookingTopic = 'Mentorship Strategy Session';
+  basePrice = 0;
+  sessionTotal = 0;
+  bookingDate = '';
+  bookingTopic = '';
   processing = false;
   errorMessage = signal<string | null>(null);
 
@@ -68,25 +53,28 @@ export class PaymentComponent implements OnInit {
     if (intent) {
       this.bookingDate = `${intent.date} at ${intent.time}`;
       this.bookingTopic = intent.topic;
-      this.basePrice = intent.price || 95;
+      this.basePrice = intent.price || 0;
       this.sessionTotal = this.basePrice;
     }
 
     if (sel) {
-      this.mentor = sel;
+      this.mentor.set(sel);
       if (!intent && sel.ratePerHour) {
         this.basePrice = Math.round((sel.ratePerHour / 60) * 45);
         this.sessionTotal = this.basePrice;
       }
-    } else {
-      this.mentorRepo.getFeaturedMentors().subscribe(list => {
-        if (list && list.length > 0) {
-          this.mentor = list[0];
-          if (!intent && list[0].ratePerHour) {
-            this.basePrice = Math.round((list[0].ratePerHour / 60) * 45);
-            this.sessionTotal = this.basePrice;
+    } else if (intent?.mentorId) {
+      this.mentorRepo.getMentorById(intent.mentorId).subscribe({
+        next: (m) => {
+          if (m) {
+            this.mentor.set(m);
+            if (!this.basePrice && m.ratePerHour) {
+              this.basePrice = Math.round((m.ratePerHour / 60) * 45);
+              this.sessionTotal = this.basePrice;
+            }
           }
-        }
+        },
+        error: () => {}
       });
     }
   }
@@ -128,12 +116,15 @@ export class PaymentComponent implements OnInit {
   }
 
   onPay(): void {
+    const m = this.mentor();
+    if (!m) return;
+
     this.processing = true;
     this.errorMessage.set(null);
 
     const intent = this.store.bookingIntent();
-    const mentorId = intent?.mentorId || this.mentor.id;
-    const topic = intent?.topic || this.bookingTopic;
+    const mentorId = intent?.mentorId || m.id;
+    const topic = intent?.topic || this.bookingTopic || 'Mentorship Strategy Session';
 
     // 1. Create real session in PostgreSQL database
     this.sessionRepo.bookSession({
