@@ -1533,13 +1533,39 @@
 }
 
 .mc-hero-simple {
+  /* Full-bleed: break out of the centered page container */
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: -32px;
+  margin-bottom: 40px;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  padding: clamp(56px, 8vw, 104px) max(24px, calc((100vw - 1280px) / 2 + 24px));
+  min-height: 340px;
+  display: flex;
+  align-items: center;
+
   .hero-content {
     position: relative;
     z-index: 2;
-    max-width: 680px;
+    max-width: 720px;
+  }
+
+  .hero-title {
+    font-size: clamp(32px, 4.6vw, 56px);
   }
 
   .hero-desc {
-    margin-bottom: 28px;
+    font-size: 17px;
+    margin-bottom: 32px;
+  }
+
+  .hero-backdrop-glow {
+    width: 520px;
+    height: 520px;
+    top: -160px;
+    right: 8%;
   }
 }
