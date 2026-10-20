@@ -31,7 +31,12 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   getUserPayments(): Observable<Payment[]> {
-    return this.api.get<Payment[]>('/payments/my');
+    return this.api.get<any>('/payments/my').pipe(
+      map(res => {
+        const d = res?.data ?? res;
+        return Array.isArray(d) ? d : [];
+      })
+    );
   }
 
   getPaymentById(id: string): Observable<Payment> {
@@ -59,7 +64,18 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   getMenteeExpenditure(): Observable<MenteeExpenditure> {
-    return this.api.get<MenteeExpenditure>('/payments/mentee/expenditure');
+    return this.api.get<any>('/payments/mentee/expenditure').pipe(
+      map(res => {
+        const d = res?.data ?? res ?? {};
+        return {
+          totalSpentCents: d.total_spent_cents ?? d.totalSpentCents ?? 0,
+          thisMonthSpentCents: d.this_month_spent_cents ?? d.thisMonthSpentCents ?? 0,
+          activeSessionsCount: d.active_sessions_count ?? d.activeSessionsCount ?? 0,
+          completedSessionsCount: d.completed_sessions_count ?? d.completedSessionsCount ?? 0,
+          monthlyBreakdown: d.monthly_breakdown ?? d.monthlyBreakdown ?? []
+        } as MenteeExpenditure;
+      })
+    );
   }
 
   getMentorEarnings(): Observable<MentorEarnings> {
