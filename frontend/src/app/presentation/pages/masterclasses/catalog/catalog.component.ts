@@ -7,10 +7,17 @@ import { catchError } from 'rxjs/operators';
 import { ContentRepository } from '@core/domain/repositories/content.repository';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 
+export interface MasterclassLesson {
+  num: number;
+  title: string;
+  subtitle?: string;
+  duration?: string;
+}
+
 export interface MasterclassItem {
   id: string;
   title: string;
-  instructor: string;
+  instructor?: string;
   instructorTitle?: string;
   instructorCompany?: string;
   instructorAva?: string;
@@ -25,7 +32,7 @@ export interface MasterclassItem {
   level?: string;
   lessonsCount?: number;
   tags?: string[];
-  lessons?: { num: number; title: string; subtitle?: string; duration?: string }[];
+  lessons?: MasterclassLesson[];
 }
 
 @Component({
@@ -65,9 +72,7 @@ export class MasterclassCatalogComponent implements OnInit {
       if (c.category) set.add(c.category);
       if (c.tags) {
         c.tags.forEach(t => {
-          if (['Distributed Systems', 'Go', 'AI', 'RAG', 'TypeScript', 'Clean Architecture', 'Frontend', 'Kafka', 'System Architecture'].some(k => t.toLowerCase().includes(k.toLowerCase()))) {
-            set.add(t);
-          }
+          if (t && t.trim()) set.add(t.trim());
         });
       }
     }
@@ -94,7 +99,7 @@ export class MasterclassCatalogComponent implements OnInit {
       list = list.filter(c =>
         c.title.toLowerCase().includes(query) ||
         c.description.toLowerCase().includes(query) ||
-        c.instructor.toLowerCase().includes(query) ||
+        (c.instructor && c.instructor.toLowerCase().includes(query)) ||
         c.category.toLowerCase().includes(query) ||
         c.tags?.some(t => t.toLowerCase().includes(query))
       );
@@ -152,19 +157,15 @@ export class MasterclassCatalogComponent implements OnInit {
 
           const liveItems: MasterclassItem[] = content.map((it, idx) => {
             const matchedMentor = mentorMap.get(it.authorId);
-            const instName = matchedMentor ? matchedMentor.name : (it.authorName || 'Staff Systems Architect');
-            const instTitle = matchedMentor ? matchedMentor.title : 'Principal Engineer';
-            const instCompany = matchedMentor ? matchedMentor.company : 'Cloud Platform';
-            const instAva = matchedMentor?.avatarUrl || it.authorAvatar || `/images/avatars/ph${(idx % 6) + 1}.jpg`;
-            const rating = matchedMentor?.rating || 4.95;
-            const reviewCount = matchedMentor?.reviewCount || 42;
+            const instName = matchedMentor ? matchedMentor.name : (it.authorName || undefined);
+            const instTitle = matchedMentor?.title || undefined;
+            const instCompany = matchedMentor?.company || undefined;
+            const instAva = matchedMentor?.avatarUrl || it.authorAvatar || undefined;
+            const rating = matchedMentor?.averageRating || matchedMentor?.rating || undefined;
+            const reviewCount = matchedMentor?.reviewCount || undefined;
 
             const primaryCat = it.tags?.[0] || it.type || 'Engineering Architecture';
-            const durMinutes = it.durationMinutes || (50 + idx * 25);
-            const durFormatted = `${Math.floor(durMinutes / 60)}h ${durMinutes % 60}m`;
-            const isAdvanced = it.tags?.some(t =>
-              ['kafka', 'distributed', 'rag', 'architecture', 'concurrency'].some(k => t.toLowerCase().includes(k))
-            );
+            const durFormatted = it.durationMinutes ? `${it.durationMinutes}m` : undefined;
 
             return {
               id: it.id,
@@ -177,19 +178,14 @@ export class MasterclassCatalogComponent implements OnInit {
               category: primaryCat,
               rating,
               reviewCount,
-              price: 95,
+              price: undefined,
               bgClass: `ph${(idx % 6) + 1}`,
               description: it.summary || it.body || '',
               duration: durFormatted,
-              level: isAdvanced ? 'Advanced Staff+' : 'Intermediate',
-              lessonsCount: 4,
+              level: undefined,
+              lessonsCount: undefined,
               tags: it.tags || [],
-              lessons: [
-                { num: 1, title: 'Architecture Blueprint & Foundational Design', subtitle: 'Core primitives, distributed semantics, and topology', duration: '25m' },
-                { num: 2, title: 'High-Throughput Production Implementation', subtitle: 'Zero-data-loss patterns, concurrency controls, and state persistence', duration: '35m' },
-                { num: 3, title: 'Failure Modes, Chaos Testing & Resiliency', subtitle: 'Handling partitioning, cascading degradation, and circuit breakers', duration: '25m' },
-                { num: 4, title: 'Production Runbook & Verification Checklist', subtitle: 'Observability alerts, SLO budgets, and operational playbooks', duration: '20m' }
-              ]
+              lessons: undefined
             };
           });
           this.classes.set(liveItems);

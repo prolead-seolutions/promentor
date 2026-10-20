@@ -1,29 +1,6 @@
 <div class="masterclasses-public-page wrap">
-  <!-- Top Trust Strip -->
-  <div class="mc-trust-strip">
-    <div class="trust-item">
-      <span class="trust-icon">★</span>
-      <span><strong>4.95 Rating</strong> across 1,400+ reviews</span>
-    </div>
-    <div class="trust-sep"></div>
-    <div class="trust-item">
-      <span class="trust-icon">🛡</span>
-      <span><strong>100% Vetted</strong> Staff &amp; Principal authors</span>
-    </div>
-    <div class="trust-sep"></div>
-    <div class="trust-item">
-      <span class="trust-icon">📦</span>
-      <span><strong>Production Code</strong> &amp; architectural blueprints included</span>
-    </div>
-    <div class="trust-sep"></div>
-    <div class="trust-item">
-      <span class="trust-icon">✨</span>
-      <span><strong>30-Day</strong> money-back guarantee</span>
-    </div>
-  </div>
-
   @if (!selectedClassDetail()) {
-    <!-- Dynamic Hero Banner for Featured Masterclass -->
+    <!-- Dynamic Hero Banner for Featured Masterclass (if items exist) -->
     @if (classes().length > 0 && activeTab() === 'browse') {
       @let hero = classes()[0];
       <section class="mc-hero-card">
@@ -31,37 +8,46 @@
         <div class="hero-grid">
           <div class="hero-content">
             <div class="hero-badge-row">
-              <span class="pill-gold"><i class="spark-dot"></i> Featured Executive Blueprint</span>
-              <span class="pill-level">{{ hero.level }}</span>
+              <span class="pill-gold"><i class="spark-dot"></i> Featured Blueprint</span>
+              @if (hero.level) {
+                <span class="pill-level">{{ hero.level }}</span>
+              }
             </div>
             <h1 class="hero-title">{{ hero.title }}</h1>
             <p class="hero-desc">{{ hero.description }}</p>
 
-            <div class="hero-meta-row">
-              <div class="instructor-snippet" (click)="goToMentorProfile(hero.authorId)">
-                <img [src]="hero.instructorAva" [alt]="hero.instructor" class="inst-avatar" />
-                <div class="inst-info">
-                  <span class="inst-name">{{ hero.instructor }}</span>
-                  <span class="inst-role">{{ hero.instructorTitle }} · {{ hero.instructorCompany }}</span>
+            @if (hero.instructor) {
+              <div class="hero-meta-row">
+                <div class="instructor-snippet" (click)="goToMentorProfile(hero.authorId)">
+                  @if (hero.instructorAva) {
+                    <img [src]="hero.instructorAva" [alt]="hero.instructor" class="inst-avatar" />
+                  }
+                  <div class="inst-info">
+                    <span class="inst-name">{{ hero.instructor }}</span>
+                    @if (hero.instructorTitle) {
+                      <span class="inst-role">{{ hero.instructorTitle }} @if (hero.instructorCompany) { · {{ hero.instructorCompany }} }</span>
+                    }
+                  </div>
                 </div>
+                @if (hero.duration) {
+                  <div class="hero-duration">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>{{ hero.duration }}</span>
+                  </div>
+                }
               </div>
-              <div class="hero-duration">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <span>{{ hero.duration }} · 4 Deep-Dive Modules</span>
-              </div>
-            </div>
+            }
 
             <div class="hero-cta-row">
               <button class="btn btn-gold" (click)="openDetail(hero.id)">
                 View Masterclass @if (hero.price) { · ${{ hero.price }} }
               </button>
               <button class="btn btn-outline-light" (click)="goToPlayer(hero.id)">
-                ▶ Preview Lesson
+                ▶ Start Learning
               </button>
-              <span class="lifetime-tag">Lifetime access &amp; repository updates</span>
             </div>
           </div>
 
@@ -71,13 +57,15 @@
                 <div class="play-pulse-btn">
                   <span>▶</span>
                 </div>
-                <span class="preview-label">Watch 2-Min Course Trailer</span>
+                <span class="preview-label">Open Player</span>
               </div>
-              <div class="preview-tags">
-                @for (tag of hero.tags?.slice(0, 3); track tag) {
-                  <span class="pv-tag">{{ tag }}</span>
-                }
-              </div>
+              @if (hero.tags && hero.tags.length > 0) {
+                <div class="preview-tags">
+                  @for (tag of hero.tags.slice(0, 3); track tag) {
+                    <span class="pv-tag">{{ tag }}</span>
+                  }
+                </div>
+              }
             </div>
           </div>
         </div>
@@ -128,7 +116,7 @@
               <input
                 type="text"
                 class="mc-search-input"
-                placeholder="Search by topic, technology (Kafka, RAG, Angular, Go...), or instructor..."
+                placeholder="Search by topic, technology, or instructor..."
                 [ngModel]="searchQuery()"
                 (ngModelChange)="searchQuery.set($event)"
               />
@@ -138,15 +126,6 @@
             </div>
 
             <div class="dropdown-filters">
-              <div class="filter-group">
-                <label class="filter-lbl">Difficulty:</label>
-                <select class="mc-select" [ngModel]="selectedLevel()" (ngModelChange)="selectedLevel.set($event)">
-                  <option value="All">All Levels</option>
-                  <option value="Intermediate">Intermediate</option>
-                  <option value="Advanced Staff+">Advanced Staff+</option>
-                </select>
-              </div>
-
               <div class="filter-group">
                 <label class="filter-lbl">Sort by:</label>
                 <select class="mc-select" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
@@ -183,7 +162,7 @@
         @if (isLoading()) {
           <div class="loading-state-card">
             <div class="spinner-gold"></div>
-            <p>Loading masterclasses from verified engineering leaders...</p>
+            <p>Loading masterclasses...</p>
           </div>
         } @else if (filteredClasses().length === 0) {
           <!-- HONEST DARK GLASSMORPHISM EMPTY STATE -->
@@ -202,14 +181,16 @@
               } @else if (selectedCategory() !== 'All') {
                 No masterclasses currently match the <strong>{{ selectedCategory() }}</strong> track.
               } @else {
-                No classes match your selected filter criteria.
+                No masterclasses are currently published.
               }
             </p>
 
             <div class="empty-actions">
-              <button class="btn btn-gold" (click)="clearFilters()">
-                Reset Filters &amp; View All ({{ classes().length }})
-              </button>
+              @if (classes().length > 0) {
+                <button class="btn btn-gold" (click)="clearFilters()">
+                  Reset Filters &amp; View All ({{ classes().length }})
+                </button>
+              }
               <button class="btn btn-outline-light" (click)="showRequestModal.set(true)">
                 Request This Topic
               </button>
@@ -224,7 +205,9 @@
                   <div class="poster-gradient" [ngClass]="item.bgClass || 'ph1'">
                     <span class="tech-icon-watermark">PRO</span>
                   </div>
-                  <span class="card-level-badge">{{ item.level }}</span>
+                  @if (item.level) {
+                    <span class="card-level-badge">{{ item.level }}</span>
+                  }
                   <button
                     type="button"
                     class="card-save-btn"
@@ -235,48 +218,65 @@
                     ♥
                   </button>
                   <div class="media-hover-overlay">
-                    <span class="quick-play-btn">▶ Preview</span>
+                    <span class="quick-play-btn">▶ Open</span>
                   </div>
                 </div>
 
                 <div class="card-body">
                   <div class="card-top-meta">
                     <span class="card-cat">{{ item.category }}</span>
-                    <span class="card-dur">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                      </svg>
-                      {{ item.duration }}
-                    </span>
+                    @if (item.duration) {
+                      <span class="card-dur">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
+                        {{ item.duration }}
+                      </span>
+                    }
                   </div>
 
                   <h3 class="card-title" (click)="openDetail(item.id)">{{ item.title }}</h3>
-                  <p class="card-desc">{{ item.description }}</p>
+                  @if (item.description) {
+                    <p class="card-desc">{{ item.description }}</p>
+                  }
 
-                  <div class="card-instructor" (click)="goToMentorProfile(item.authorId)">
-                    <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
-                    <div class="ci-details">
-                      <span class="ci-name">{{ item.instructor }}</span>
-                      <span class="ci-role">{{ item.instructorTitle }}</span>
+                  @if (item.instructor) {
+                    <div class="card-instructor" (click)="goToMentorProfile(item.authorId)">
+                      @if (item.instructorAva) {
+                        <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
+                      }
+                      <div class="ci-details">
+                        <span class="ci-name">{{ item.instructor }}</span>
+                        @if (item.instructorTitle) {
+                          <span class="ci-role">{{ item.instructorTitle }}</span>
+                        }
+                      </div>
                     </div>
-                  </div>
+                  }
 
                   <div class="card-footer-row">
-                    <div class="card-rating">
-                      <span class="star-gold">★</span>
-                      <strong>{{ item.rating }}</strong>
-                      <span class="review-count">({{ item.reviewCount }})</span>
-                    </div>
-                    <div class="card-price-tag">
-                      <span class="price-val">${{ item.price }}</span>
-                      <span class="price-sub">lifetime</span>
-                    </div>
+                    @if (item.rating) {
+                      <div class="card-rating">
+                        <span class="star-gold">★</span>
+                        <strong>{{ item.rating }}</strong>
+                        @if (item.reviewCount) {
+                          <span class="review-count">({{ item.reviewCount }})</span>
+                        }
+                      </div>
+                    } @else {
+                      <div></div>
+                    }
+                    @if (item.price) {
+                      <div class="card-price-tag">
+                        <span class="price-val">${{ item.price }}</span>
+                      </div>
+                    }
                   </div>
 
                   <div class="card-action-btns">
                     <button class="btn btn-gold btn-sm btn-block" (click)="openDetail(item.id)">
-                      View Masterclass
+                      View Details
                     </button>
                     <button class="btn btn-outline-light btn-sm" (click)="goToPlayer(item.id)">
                       ▶
@@ -312,7 +312,9 @@
                   <div class="poster-gradient" [ngClass]="item.bgClass || 'ph1'">
                     <span class="tech-icon-watermark">PRO</span>
                   </div>
-                  <span class="card-level-badge">{{ item.level }}</span>
+                  @if (item.level) {
+                    <span class="card-level-badge">{{ item.level }}</span>
+                  }
                   <button
                     type="button"
                     class="card-save-btn saved"
@@ -325,16 +327,22 @@
                 <div class="card-body">
                   <span class="card-cat">{{ item.category }}</span>
                   <h3 class="card-title" (click)="openDetail(item.id)">{{ item.title }}</h3>
-                  <div class="card-instructor">
-                    <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
-                    <div class="ci-details">
-                      <span class="ci-name">{{ item.instructor }}</span>
-                      <span class="ci-role">{{ item.instructorTitle }}</span>
+                  @if (item.instructor) {
+                    <div class="card-instructor">
+                      @if (item.instructorAva) {
+                        <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
+                      }
+                      <div class="ci-details">
+                        <span class="ci-name">{{ item.instructor }}</span>
+                        @if (item.instructorTitle) {
+                          <span class="ci-role">{{ item.instructorTitle }}</span>
+                        }
+                      </div>
                     </div>
-                  </div>
+                  }
                   <div class="card-action-btns" style="margin-top:16px;">
                     <button class="btn btn-gold btn-sm btn-block" (click)="goToPlayer(item.id)">
-                      Continue Course
+                      Continue Learning
                     </button>
                   </div>
                 </div>
@@ -347,17 +355,14 @@
 
     <!-- Community Advisory Upsell Strip -->
     <section class="mc-advisory-upsell">
-      <div class="upsell-badge">1:1 High-Impact Mentorship</div>
+      <div class="upsell-badge">1:1 Mentorship</div>
       <h2 class="upsell-title">Need direct architectural review on your production system?</h2>
       <p class="upsell-desc">
-        All ProMentor masterclasses are taught by active Staff+ architects and engineering executives. Go beyond recorded blueprints and book a direct 1:1 advisory session with the instructor.
+        Connect directly with verified engineering leaders for tailored 1:1 mentorship and architectural guidance.
       </p>
       <div class="upsell-ctas">
         <a routerLink="/mentors" class="btn btn-gold">
-          Find an Executive Mentor →
-        </a>
-        <a routerLink="/pricing" class="btn btn-outline-light">
-          Compare Membership Passes
+          Find a Mentor →
         </a>
       </div>
     </section>
@@ -378,116 +383,109 @@
         <div class="detail-player-hero">
           <div class="player-poster" [ngClass]="detail.bgClass || 'ph1'">
             <button class="big-play-btn" (click)="goToPlayer(detail.id)">▶</button>
-            <span class="trailer-tag">Preview Masterclass Overview</span>
+            <span class="trailer-tag">Open Player</span>
           </div>
         </div>
 
         <div class="detail-heading-block">
           <div class="detail-meta-chips">
-            <span class="chip-gold">{{ detail.level }}</span>
-            <span class="chip-glass">{{ detail.duration }} Total Duration</span>
-            <span class="chip-glass">{{ detail.lessonsCount }} Comprehensive Modules</span>
-            <span class="chip-glass">★ {{ detail.rating }} ({{ detail.reviewCount }} reviews)</span>
+            @if (detail.level) {
+              <span class="chip-gold">{{ detail.level }}</span>
+            }
+            @if (detail.duration) {
+              <span class="chip-glass">{{ detail.duration }} Duration</span>
+            }
+            @if (detail.rating) {
+              <span class="chip-glass">★ {{ detail.rating }} @if (detail.reviewCount) { ({{ detail.reviewCount }} reviews) }</span>
+            }
           </div>
 
           <h1 class="detail-title">{{ detail.title }}</h1>
-          <p class="detail-desc">{{ detail.description }}</p>
+          @if (detail.description) {
+            <p class="detail-desc">{{ detail.description }}</p>
+          }
         </div>
 
-        <!-- Curriculum Breakdown -->
-        <div class="detail-curriculum-section">
-          <div class="section-title-row">
-            <h2 class="section-heading">Executive Curriculum &amp; Modules</h2>
-            <span class="curriculum-badge">{{ detail.duration }}</span>
-          </div>
+        <!-- Curriculum Breakdown (Only rendered if real lessons exist) -->
+        @if (detail.lessons && detail.lessons.length > 0) {
+          <div class="detail-curriculum-section">
+            <div class="section-title-row">
+              <h2 class="section-heading">Curriculum &amp; Modules</h2>
+              @if (detail.duration) {
+                <span class="curriculum-badge">{{ detail.duration }}</span>
+              }
+            </div>
 
-          <div class="curriculum-list">
-            @for (lesson of detail.lessons; track lesson.num) {
-              <div class="curriculum-row" (click)="goToPlayer(detail.id)">
-                <div class="c-num-badge">{{ lesson.num }}</div>
-                <div class="c-info">
-                  <strong class="c-title">{{ lesson.title }}</strong>
-                  <span class="c-subtitle">{{ lesson.subtitle }}</span>
+            <div class="curriculum-list">
+              @for (lesson of detail.lessons; track lesson.num) {
+                <div class="curriculum-row" (click)="goToPlayer(detail.id)">
+                  <div class="c-num-badge">{{ lesson.num }}</div>
+                  <div class="c-info">
+                    <strong class="c-title">{{ lesson.title }}</strong>
+                    @if (lesson.subtitle) {
+                      <span class="c-subtitle">{{ lesson.subtitle }}</span>
+                    }
+                  </div>
+                  @if (lesson.duration) {
+                    <div class="c-dur">{{ lesson.duration }}</div>
+                  }
+                  <button class="c-play-icon" title="Open lesson">▶</button>
                 </div>
-                <div class="c-dur">{{ lesson.duration }}</div>
-                <button class="c-play-icon" title="Preview lesson">▶</button>
-              </div>
-            }
+              }
+            </div>
           </div>
-        </div>
+        }
 
         <!-- Instructor Credentials Card -->
-        <div class="detail-instructor-card">
-          <h2 class="section-heading" style="margin-bottom:16px;">Taught by Vetted Practitioner</h2>
-          <div class="instructor-dossier" (click)="goToMentorProfile(detail.authorId)">
-            <img [src]="detail.instructorAva" [alt]="detail.instructor" class="dossier-avatar" />
-            <div class="dossier-info">
-              <h3 class="dossier-name">{{ detail.instructor }}</h3>
-              <span class="dossier-title">{{ detail.instructorTitle }} · {{ detail.instructorCompany }}</span>
-              <p class="dossier-bio">
-                Active leader in production infrastructure and distributed software design. Taught hundreds of engineers advancing from Senior to Staff+ roles.
-              </p>
-              <span class="dossier-link">View Full Mentor Profile &amp; Calendar →</span>
+        @if (detail.instructor) {
+          <div class="detail-instructor-card">
+            <h2 class="section-heading" style="margin-bottom:16px;">Instructor</h2>
+            <div class="instructor-dossier" (click)="goToMentorProfile(detail.authorId)">
+              @if (detail.instructorAva) {
+                <img [src]="detail.instructorAva" [alt]="detail.instructor" class="dossier-avatar" />
+              }
+              <div class="dossier-info">
+                <h3 class="dossier-name">{{ detail.instructor }}</h3>
+                @if (detail.instructorTitle) {
+                  <span class="dossier-title">{{ detail.instructorTitle }} @if (detail.instructorCompany) { · {{ detail.instructorCompany }} }</span>
+                }
+                <span class="dossier-link">View Mentor Profile →</span>
+              </div>
             </div>
           </div>
-        </div>
+        }
       </div>
 
-      <!-- Right Aside / Purchase Panel -->
+      <!-- Right Aside Panel -->
       <aside class="detail-sidebar-col">
         <div class="purchase-box-card">
-          <div class="pb-price-row">
-            <span class="pb-amount">${{ detail.price }}</span>
-            <span class="pb-note">one-time payment · lifetime access</span>
-          </div>
-
-          <button class="btn btn-gold btn-block btn-lg" (click)="goToCheckout(detail.id)">
-            Enroll Now · Instant Access
-          </button>
-
-          <div class="pb-guarantee">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-            </svg>
-            <span>30-Day 100% Money-Back Guarantee</span>
-          </div>
-
-          <div class="pb-features-list">
-            <div class="feat-heading">WHAT'S INCLUDED:</div>
-            <div class="feat-item">
-              <span class="chk">✓</span>
-              <span>Full HD video curriculum &amp; interactive transcripts</span>
+          @if (detail.price) {
+            <div class="pb-price-row">
+              <span class="pb-amount">${{ detail.price }}</span>
+              <span class="pb-note">one-time payment</span>
             </div>
-            <div class="feat-item">
-              <span class="chk">✓</span>
-              <span>Production Git repository &amp; architectural dossiers</span>
-            </div>
-            <div class="feat-item">
-              <span class="chk">✓</span>
-              <span>Lifetime access and ongoing curriculum updates</span>
-            </div>
-            <div class="feat-item">
-              <span class="chk">✓</span>
-              <span>Official ProMentor Executive Certificate of Completion</span>
-            </div>
-            <div class="feat-item">
-              <span class="chk">✓</span>
-              <span>Employer L&amp;D receipt for 100% reimbursement</span>
-            </div>
-          </div>
+            <button class="btn btn-gold btn-block btn-lg" (click)="goToCheckout(detail.id)">
+              Enroll Now
+            </button>
+          } @else {
+            <button class="btn btn-gold btn-block btn-lg" (click)="goToPlayer(detail.id)">
+              Start Learning · Free Access
+            </button>
+          }
         </div>
 
-        <!-- 1:1 Advisory Upsell -->
-        <div class="sidebar-upsell-card">
-          <span class="upsell-pill">Direct Guidance</span>
-          <h3 class="su-title">Work 1:1 with {{ detail.instructor }}</h3>
-          <p class="su-desc">
-            Translate this masterclass blueprint directly into your organization's architectural roadmap.
-          </p>
-          <button class="btn btn-outline-light btn-block btn-sm" (click)="goToMentorProfile(detail.authorId)">
-            Book a 1:1 Session
-          </button>
-        </div>
+        @if (detail.instructor) {
+          <div class="sidebar-upsell-card">
+            <span class="upsell-pill">1:1 Mentorship</span>
+            <h3 class="su-title">Connect with {{ detail.instructor }}</h3>
+            <p class="su-desc">
+              Book a 1:1 session with the author to discuss your specific technical challenges.
+            </p>
+            <button class="btn btn-outline-light btn-block btn-sm" (click)="goToMentorProfile(detail.authorId)">
+              Book a Session
+            </button>
+          </div>
+        }
       </aside>
     </div>
   }
@@ -500,27 +498,27 @@
 
         @if (!requestSubmitted()) {
           <div class="modal-head">
-            <span class="pill-gold">Community Topic Request</span>
+            <span class="pill-gold">Topic Request</span>
             <h2 class="modal-title">Request a Masterclass Topic</h2>
             <p class="modal-desc">
-              Tell our curator team what engineering, architectural, or leadership challenge you'd like a Staff+ mentor to cover.
+              Tell us what engineering, architectural, or leadership challenge you'd like a mentor to cover.
             </p>
           </div>
 
           <div class="modal-form">
             <div class="field-wrap">
-              <label class="field-lbl">Topic or Technology Blueprint *</label>
+              <label class="field-lbl">Topic or Blueprint *</label>
               <input
                 type="text"
                 class="field-input"
-                placeholder="e.g. Multi-Tenant Kubernetes Isolation, ClickHouse OLAP, Staff RFC Writing..."
+                placeholder="e.g. Distributed Consensus in Go, RAG Pipeline Scaling..."
                 [ngModel]="requestTopic()"
                 (ngModelChange)="requestTopic.set($event)"
               />
             </div>
 
             <div class="field-wrap">
-              <label class="field-lbl">Your Email (for notification when released)</label>
+              <label class="field-lbl">Your Email (optional)</label>
               <input
                 type="email"
                 class="field-input"
@@ -535,15 +533,15 @@
               [disabled]="!requestTopic().trim()"
               (click)="submitTopicRequest()"
             >
-              Submit Topic Request
+              Submit Request
             </button>
           </div>
         } @else {
           <div class="modal-success-state">
             <div class="success-icon">✓</div>
-            <h2 class="modal-title">Topic Request Received!</h2>
+            <h2 class="modal-title">Request Received</h2>
             <p class="modal-desc">
-              Thank you for guiding our syllabus. Our engineering curators have added <strong>"{{ requestTopic() }}"</strong> to our roadmap review.
+              Thank you for your suggestion. We have noted <strong>"{{ requestTopic() }}"</strong>.
             </p>
           </div>
         }
