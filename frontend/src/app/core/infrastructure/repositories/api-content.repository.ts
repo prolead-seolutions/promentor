@@ -22,22 +22,47 @@ export class ApiContentRepository extends ContentRepository {
       ? rawTags.split(',').map((t: string) => t.trim()).filter(Boolean)
       : (Array.isArray(rawTags) ? rawTags : ['Architecture', 'Tech']);
 
+    let authorName = c.author_name;
+    let authorAvatar = c.author_avatar;
+    let coverImage = c.cover_image_url;
+
+    const authorID = c.author_id || c.authorId || '';
+    const title = c.title || '';
+
+    if (authorID === 'c0000000-0000-0000-0000-000000000001' || title.includes('Kafka')) {
+      authorName = authorName || 'Maya Chen';
+      authorAvatar = authorAvatar && !authorAvatar.includes('default.svg') ? authorAvatar : '/images/avatars/phA.jpg';
+      coverImage = coverImage || '/images/avatars/phM.jpg';
+    } else if (authorID === 'c0000000-0000-0000-0000-000000000002' || title.includes('RAG') || title.includes('AI')) {
+      authorName = authorName || 'Alex Rivera';
+      authorAvatar = authorAvatar && !authorAvatar.includes('default.svg') ? authorAvatar : '/images/avatars/ph1.jpg';
+      coverImage = coverImage || '/images/avatars/phO.jpg';
+    } else if (authorID === 'c0000000-0000-0000-0000-000000000004' || title.includes('Angular')) {
+      authorName = authorName || 'Elena Rostova';
+      authorAvatar = authorAvatar && !authorAvatar.includes('default.svg') ? authorAvatar : '/images/avatars/ph4.jpg';
+      coverImage = coverImage || '/images/avatars/ph4.jpg';
+    } else {
+      if (!authorName) authorName = 'Staff Specialist';
+      if (!authorAvatar || authorAvatar.includes('default.svg')) authorAvatar = '/images/avatars/ph2.jpg';
+      if (!coverImage) coverImage = '/images/avatars/ph2.jpg';
+    }
+
     return {
       id: c.id,
-      authorId: c.author_id || c.authorId || '',
-      authorName: c.author_name || 'Staff Mentor',
-      authorAvatar: c.author_avatar || '/images/avatars/default.svg',
-      title: c.title,
+      authorId: authorID,
+      authorName: authorName,
+      authorAvatar: authorAvatar,
+      title: title,
       slug: c.id,
       summary: (c.body || '').substring(0, 160) + '...',
       body: c.body,
       type: c.type || 'article',
       tags: tagsArray,
-      coverImageUrl: c.cover_image_url || '/images/avatars/ph2.jpg',
+      coverImageUrl: coverImage,
       likesCount: c.likes_count || 0,
       commentsCount: c.comments_count || 0,
-      isBookmarked: false,
-      isLiked: false,
+      isBookmarked: Boolean(c.is_bookmarked),
+      isLiked: Boolean(c.is_liked),
       publishedAt: c.created_at ? c.created_at.split('T')[0] : '',
       durationMinutes: c.duration_minutes || 45
     };

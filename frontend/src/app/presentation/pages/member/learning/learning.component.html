@@ -1,52 +1,264 @@
 <div class="greet">
-  <h1>Learning, tuned to your goals.</h1>
-  <p>Picked from your goals and session feedback.</p>
+  <div class="greet-text">
+    <h1>Learning & Executive Playbooks</h1>
+    <p>Curated blueprints, video teardowns, and architectural deep dives for engineering leaders.</p>
+  </div>
 </div>
 
-@if (featured(); as feat) {
-  <div class="card lc-continue">
-    <div class="lc-cont-ph">
-      <span class="ph-bg ph8"></span>
-      <button class="lc-play" type="button" aria-label="Play lesson">▶</button>
-    </div>
-    <div class="lc-cont-body">
-      <span class="mono-k">Continue watching</span>
-      <b>{{ feat.title }}</b>
-      <div class="bar" style="margin:10px 0 6px;max-width:340px">
-        <i style="width:45%"></i>
+<!-- Continue Watching Hero Banner -->
+<div class="card lc-continue card-hover">
+  <div class="lc-cont-ph">
+    <img src="/images/avatars/phM.jpg" alt="Video thumbnail" class="cont-img" />
+    <div class="cont-play-overlay">
+      <div class="play-circle">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
       </div>
-      <span style="font-size:12px;color:var(--muted)">Lesson 4 of 9 · 45% complete</span>
     </div>
-    <a routerLink="/member/masterclasses" class="btn btn-gold">Resume</a>
+  </div>
+  <div class="lc-cont-body">
+    <div class="cont-meta-row">
+      <span class="cont-badge">IN PROGRESS MASTERCLASS</span>
+      <span class="cont-time-left">38 mins remaining</span>
+    </div>
+    <h2 class="cont-title">Designing Zero-Data-Loss Kafka Streaming Pipelines at 1M+ RPS</h2>
+    <p class="cont-next-up">Next up: <b>Lesson 4 · Partition Rebalancing & MirrorMaker 2 (18m)</b></p>
+    <div class="cont-progress-wrap">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: 45%"></div>
+      </div>
+      <div class="progress-labels">
+        <span>45% complete</span>
+        <span>Lesson 4 of 9</span>
+      </div>
+    </div>
+  </div>
+  <div class="lc-cont-actions">
+    <a routerLink="/member/masterclasses" class="btn btn-gold cont-resume-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      <span>Resume lesson</span>
+    </a>
+  </div>
+</div>
+
+<!-- Search & Category Filter Bar -->
+<div class="learn-bar card">
+  <div class="learn-search">
+    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input
+      type="text"
+      class="learn-input"
+      placeholder="Search playbooks, architecture patterns, or instructors…"
+      [value]="searchQuery()"
+      (input)="onSearch($event)"
+      aria-label="Search playbooks"
+    />
+    @if (searchQuery()) {
+      <button type="button" class="clear-btn" (click)="clearSearch()" aria-label="Clear search">✕</button>
+    }
+  </div>
+
+  <div class="learn-filters">
+    @for (cat of categories; track cat) {
+      <button
+        type="button"
+        class="fchip"
+        [class.on]="selectedCategory() === cat"
+        (click)="setCategory(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+</div>
+
+<div class="panel-h">
+  <h3>Recommended for your Director case ({{ filteredCourses().length }} playbooks)</h3>
+</div>
+
+<!-- Masterclasses Grid -->
+@if (filteredCourses().length > 0) {
+  <div class="lc-grid">
+    @for (c of filteredCourses(); track c.id) {
+      <article class="lc card card-hover">
+        <div class="lc-ph">
+          <img
+            [src]="c.coverImage"
+            [alt]="c.title"
+            (error)="onImgError($event)"
+            class="lc-img"
+            loading="lazy"
+          />
+          <div class="lc-overlay"></div>
+
+          <!-- Top tags -->
+          <div class="lc-top-tags">
+            <span class="lc-cat-pill">{{ c.category }}</span>
+            <span class="lc-diff-pill">{{ c.difficulty }}</span>
+          </div>
+
+          <!-- Bookmark toggle -->
+          <button
+            type="button"
+            class="lc-fav-btn"
+            [class.active]="isBookmarked(c.id)"
+            (click)="toggleBookmark(c.id, $event)"
+            [attr.aria-label]="isBookmarked(c.id) ? 'Remove from saved' : 'Save playbook'"
+            title="Save playbook"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="isBookmarked(c.id) ? '#FF4D6D' : 'none'" [attr.stroke]="isBookmarked(c.id) ? '#FF4D6D' : '#ffffff'" stroke-width="2.2">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            </svg>
+          </button>
+
+          <!-- Hover Play Overlay -->
+          <div class="lc-play-hover">
+            <div class="play-icon-circle">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="lc-body">
+          <h4 class="lc-title" (click)="openPreview(c)">{{ c.title }}</h4>
+          <p class="lc-desc">{{ c.description }}</p>
+
+          <!-- Instructor Byline -->
+          <div class="lc-instructor">
+            <img [src]="c.instructorAvatar" [alt]="c.instructorName" (error)="onImgError($event)" class="inst-avatar" />
+            <div class="inst-meta">
+              <b class="inst-name">{{ c.instructorName }}</b>
+              <span class="inst-title">{{ c.instructorTitle }}</span>
+            </div>
+          </div>
+
+          <!-- Rating & Lessons Meta -->
+          <div class="lc-meta-row">
+            <div class="lc-rating">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22">
+                <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+              </svg>
+              <b>{{ c.rating }}</b>
+              <span>({{ c.studentsCount }})</span>
+            </div>
+            <span class="lc-lessons-count">{{ c.lessonsCount }} lessons</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="lc-actions">
+            <button type="button" class="btn btn-ghost btn-sm btn-curriculum" (click)="openPreview(c)">
+              Syllabus
+            </button>
+            <a routerLink="/member/masterclasses" class="btn btn-navy btn-sm btn-start">
+              <span>Start</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+} @else {
+  <div class="no-results card">
+    <div class="no-results-icon">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </div>
+    <h3>No playbooks found</h3>
+    <p>We couldn't find any playbooks matching "<b>{{ searchQuery() }}</b>" in the selected category.</p>
+    <button type="button" class="btn btn-navy btn-sm" (click)="clearSearch(); setCategory('All topics')">
+      Reset filters
+    </button>
   </div>
 }
 
-<div class="panel-h" style="margin-top:32px;margin-bottom:16px">
-  <h3>Recommended for your Director case</h3>
-</div>
-
-<div class="lc-grid">
-  @for (item of items(); track item.id; let i = $index) {
-    <article class="lc card card-hover">
-      <div class="lc-ph">
-        <span class="ph-bg" [ngClass]="getPhBg(i)"></span>
-        <span class="lc-cat">{{ item.tags[0] || 'Engineering' }}</span>
-      </div>
-      <div class="lc-body">
-        <b>{{ item.title }}</b>
-        <span>{{ item.authorName || 'Staff Architect' }} · 6 lessons · playbooks</span>
-        <a routerLink="/member/masterclasses" class="btn btn-ghost btn-sm btn-block" style="margin-top:12px">Open</a>
-      </div>
-    </article>
-  }
-</div>
-
+<!-- Go Deeper Upsell Banner -->
 <div class="learn-upsell card">
-  <div>
-    <span class="mono-k" style="color:var(--gold)">Go deeper</span>
-    <b style="font-weight:900;font-size:20px;display:block;margin-top:4px;color:#fff">
-      Loved a playbook? Book the mentor who wrote it.
+  <div class="upsell-copy">
+    <span class="upsell-badge">EXECUTIVE MENTORSHIP</span>
+    <b class="upsell-title">
+      Loved a playbook? Work 1-on-1 with the architect who built it.
     </b>
+    <p class="upsell-sub">
+      Book direct strategy sessions to review your architecture, unblock complex technical decisions, and get bespoke feedback.
+    </p>
   </div>
-  <a routerLink="/member/discovery" class="btn btn-gold">Find your mentor</a>
+  <a routerLink="/member/discovery" class="btn btn-gold upsell-cta">
+    <span>Find your mentor</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+      <polyline points="12 5 19 12 12 19"></polyline>
+    </svg>
+  </a>
 </div>
+
+<!-- Curriculum Preview Modal -->
+@if (selectedCourseModal(); as modal) {
+  <div class="modal-backdrop" (click)="closePreview()">
+    <div class="modal-card course-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <span class="modal-cat">{{ modal.category }} · {{ modal.difficulty }}</span>
+          <h2>{{ modal.title }}</h2>
+        </div>
+        <button type="button" class="close-btn" (click)="closePreview()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-instructor-box">
+          <img [src]="modal.instructorAvatar" [alt]="modal.instructorName" (error)="onImgError($event)" class="modal-inst-ava" />
+          <div>
+            <b>Instructor: {{ modal.instructorName }}</b>
+            <span>{{ modal.instructorTitle }}</span>
+          </div>
+          <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-ghost btn-sm book-inst-btn">
+            Book 1-on-1 with {{ modal.instructorName.split(' ')[0] }}
+          </a>
+        </div>
+
+        <div class="modal-section">
+          <h4>Playbook Syllabus ({{ modal.syllabus.length }} lessons)</h4>
+          <ul class="modal-syllabus">
+            @for (item of modal.syllabus; track item.title; let idx = $index) {
+              <li>
+                <span class="syl-num">{{ idx + 1 }}</span>
+                <span class="syl-title">{{ item.title }}</span>
+                <span class="syl-dur">{{ item.duration }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="modal-section">
+          <h4>What's Included</h4>
+          <div class="included-chips">
+            <span class="inc-chip">✓ Full 1080p Video Teardown</span>
+            <span class="inc-chip">✓ Architecture Diagrams (.drawio & PNG)</span>
+            <span class="inc-chip">✓ Production Code Repository (.ts / .go)</span>
+            <span class="inc-chip">✓ Executive Summary Checklist</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closePreview()">Close</button>
+        <a routerLink="/member/masterclasses" (click)="closePreview()" class="btn btn-navy btn-sm">
+          Start Masterclass Now →
+        </a>
+      </div>
+    </div>
+  </div>
+}
