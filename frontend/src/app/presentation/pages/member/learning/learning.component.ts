@@ -4,22 +4,19 @@ import { RouterLink } from '@angular/router';
 import { ContentRepository } from '@core/domain/repositories/content.repository';
 import { ContentItem } from '@core/domain/models/content.model';
 
-
 export interface PlaybookCourse {
   id: string;
   title: string;
   category: string;
-  difficulty: string;
-  duration: string;
-  lessonsCount: number;
-  instructorName: string;
-  instructorTitle: string;
-  instructorAvatar: string;
-  coverImage: string;
-  rating: number;
-  studentsCount: number;
+  duration?: string;
+  instructorName?: string;
+  instructorAvatar?: string;
+  coverImage?: string;
+  likesCount: number;
+  commentsCount: number;
   description: string;
-  syllabus: { title: string; duration: string }[];
+  type?: string;
+  publishedAt?: string;
   isBookmarked?: boolean;
 }
 
@@ -65,71 +62,35 @@ export class LearningComponent implements OnInit {
     this.contentRepo.browseContent(undefined, tag).subscribe({
       next: (list) => {
         if (list && list.length > 0) {
-          const mapped = list.map((item, idx) => this.mapToPlaybook(item, idx));
+          const mapped = list.map((item) => this.mapToPlaybook(item));
           this.allCourses.set(mapped);
         } else if (!tag) {
           this.allCourses.set([]);
         }
       },
-      error: () => {}
+      error: () => {
+        this.allCourses.set([]);
+      }
     });
   }
 
-  private mapToPlaybook(b: ContentItem, index: number): PlaybookCourse {
-    const rawTag = b.tags && b.tags.length > 0 ? b.tags[0] : (b.type || 'Engineering');
-    const titleLower = b.title.toLowerCase();
-
-    let instructorName = b.authorName || 'Staff Specialist';
-    let instructorTitle = 'Senior Executive Mentor';
-    let instructorAvatar = b.authorAvatar || '/images/avatars/ph1.jpg';
-    let coverImage = b.coverImageUrl || '/images/avatars/ph1.jpg';
-    let category = rawTag;
-
-    if (titleLower.includes('kafka') || titleLower.includes('streaming')) {
-      instructorName = 'Maya Chen';
-      instructorTitle = 'Staff Distributed Systems Architect · Ex-Netflix';
-      instructorAvatar = '/images/avatars/phA.jpg';
-      coverImage = '/images/avatars/phM.jpg';
-      category = 'Distributed Systems';
-    } else if (titleLower.includes('rag') || titleLower.includes('vector') || titleLower.includes('ai')) {
-      instructorName = 'Alex Rivera';
-      instructorTitle = 'Principal AI Research Engineer';
-      instructorAvatar = '/images/avatars/ph1.jpg';
-      coverImage = '/images/avatars/phO.jpg';
-      category = 'AI & ML';
-    } else if (titleLower.includes('angular') || titleLower.includes('frontend')) {
-      instructorName = 'Elena Rostova';
-      instructorTitle = 'Staff Frontend Architect · Angular Specialist';
-      instructorAvatar = '/images/avatars/ph4.jpg';
-      coverImage = '/images/avatars/ph4.jpg';
-      category = 'Frontend';
-    } else {
-      const code = index % 10;
-      coverImage = `/images/avatars/ph${code}.jpg`;
-      instructorAvatar = `/images/avatars/ph${code}.jpg`;
-    }
+  private mapToPlaybook(b: ContentItem): PlaybookCourse {
+    const rawTag = b.tags && b.tags.length > 0 ? b.tags[0] : (b.type || 'General');
 
     return {
       id: b.id,
       title: b.title,
-      category,
-      difficulty: 'Advanced · 2h',
-      duration: `${b.durationMinutes || 45}m`,
-      lessonsCount: 6,
-      instructorName,
-      instructorTitle,
-      instructorAvatar,
-      coverImage,
-      rating: 4.9,
-      studentsCount: 320 + (b.likesCount || 0) * 2,
+      category: rawTag,
+      duration: b.durationMinutes ? `${b.durationMinutes}m` : undefined,
+      instructorName: b.authorName || undefined,
+      instructorAvatar: b.authorAvatar || undefined,
+      coverImage: b.coverImageUrl || undefined,
+      likesCount: b.likesCount || 0,
+      commentsCount: b.commentsCount || 0,
       description: b.summary || b.body || '',
-      isBookmarked: b.isBookmarked || this.bookmarkedIds().has(b.id),
-      syllabus: [
-        { title: 'Core Principles & Architecture Design', duration: '15m' },
-        { title: 'Production Implementation & Scaling', duration: '20m' },
-        { title: 'Disaster Recovery & Failure Modes', duration: '18m' },
-        { title: 'Executive Summary & Action Checklist', duration: '12m' }
-      ]
+      type: b.type,
+      publishedAt: b.publishedAt,
+      isBookmarked: b.isBookmarked || this.bookmarkedIds().has(b.id)
     };
   }
 
@@ -144,7 +105,7 @@ export class LearningComponent implements OnInit {
     if (q) {
       list = list.filter(c =>
         c.title.toLowerCase().includes(q) ||
-        c.instructorName.toLowerCase().includes(q) ||
+        (c.instructorName && c.instructorName.toLowerCase().includes(q)) ||
         c.category.toLowerCase().includes(q) ||
         c.description.toLowerCase().includes(q)
       );
