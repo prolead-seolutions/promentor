@@ -1,63 +1,338 @@
 <div class="greet">
-  <h1>Your sessions.</h1>
-  <p>Reschedule or cancel free of charge up to <b>24 hours before</b>.</p>
+  <div class="greet-text">
+    <h1>Your sessions</h1>
+    <p>Reschedule or cancel free of charge up to <b>24 hours before</b> your scheduled time.</p>
+  </div>
+  <div class="greet-actions">
+    <a routerLink="/member/discovery" class="btn btn-navy btn-sm add-session-btn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      <span>Book new session</span>
+    </a>
+  </div>
 </div>
 
 <div class="stabs" role="tablist" id="sessTabs">
   <button type="button" class="stab" [class.on]="activeTab() === 'upcoming'" (click)="setTab('upcoming')">
-    Upcoming <em id="cnt-up">{{ upcomingCount() }}</em>
+    Upcoming <span class="tab-badge" id="cnt-up">{{ upcomingCount() }}</span>
   </button>
   <button type="button" class="stab" [class.on]="activeTab() === 'pending'" (click)="setTab('pending')">
-    Pending <em id="cnt-pd">{{ pendingCount() }}</em>
+    Pending <span class="tab-badge" id="cnt-pd">{{ pendingCount() }}</span>
   </button>
   <button type="button" class="stab" [class.on]="activeTab() === 'past'" (click)="setTab('past')">
-    Past <em>{{ pastCount() }}</em>
+    Past <span class="tab-badge">{{ pastCount() }}</span>
   </button>
   <button type="button" class="stab" [class.on]="activeTab() === 'cancelled'" (click)="setTab('cancelled')">
-    Cancelled <em id="cnt-cx">{{ cancelledCount() }}</em>
+    Cancelled <span class="tab-badge" id="cnt-cx">{{ cancelledCount() }}</span>
   </button>
 </div>
 
-<div class="card" id="sessList">
+<div class="sess-container" id="sessList">
   @if (filteredSessions().length === 0) {
-    <div class="slist-empty">
+    <div class="slist-empty card">
+      <div class="empty-icon">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+      </div>
       @if (activeTab() === 'cancelled') {
-        <b>Nothing cancelled</b>Good — momentum intact.
+        <h3>No cancelled sessions</h3>
+        <p>You have zero cancelled sessions. Your mentorship momentum is intact!</p>
       } @else if (activeTab() === 'pending') {
-        <b>No pending session requests</b>All session requests are up to date.
+        <h3>No pending requests</h3>
+        <p>All session bookings are confirmed and up to date.</p>
       } @else if (activeTab() === 'past') {
-        <b>No past sessions yet</b>Completed sessions and executive notes will appear here.
+        <h3>No past sessions yet</h3>
+        <p>Your completed 1-on-1 calls, executive recordings, and shared notes will appear here.</p>
+        <a routerLink="/member/discovery" class="btn btn-navy btn-sm" style="margin-top: 14px;">Browse mentors</a>
       } @else {
-        <b>Nothing here yet</b><a routerLink="/member/discovery" style="color:var(--gold);text-decoration:underline;margin-top:6px;display:inline-block">Book a session</a> to get moving.
+        <h3>No upcoming sessions scheduled</h3>
+        <p>Connect with a world-class engineer to accelerate your technical roadmap.</p>
+        <a routerLink="/member/discovery" class="btn btn-navy btn-sm" style="margin-top: 14px;">Find a mentor & book</a>
       }
     </div>
   } @else {
-    @for (s of filteredSessions(); track s.id) {
-      <div class="srow">
-        <span class="sd">{{ getDay(s) }}<small>{{ getMonth(s) }}</small></span>
-        <div class="si2">
-          <b>{{ s.mentorName || 'Executive Mentor' }} — {{ s.topic || 'Strategy Session' }}</b>
-          <span>{{ getSubtitle(s) }}</span>
-        </div>
-        <span class="pill" [ngClass]="getPillClass(s)"><i></i>{{ getPillLabel(s) }}</span>
-        <div class="sacts">
-          @if (s.status === 'scheduled' || s.status === 'confirmed') {
-            <a routerLink="/member/coach" class="btn btn-ghost btn-sm">Prepare</a>
-            @if (s.roomUrl) {
-              <a [href]="s.roomUrl" target="_blank" class="btn btn-sm" style="background:var(--gold);color:var(--navy);font-weight:700">Join room</a>
-            }
-            <button type="button" class="btn btn-sm" style="border:1px solid var(--line);color:var(--muted)" (click)="cancelSession(s)">Cancel</button>
-          } @else if (s.status === 'pending') {
-            <button type="button" class="btn btn-ghost btn-sm" (click)="confirmSession(s)">Confirm</button>
-            <button type="button" class="btn btn-sm" style="border:1px solid var(--line);color:var(--muted)" (click)="cancelSession(s)">Decline</button>
-          } @else if (s.status === 'completed') {
-            <a routerLink="/member/roadmap" class="btn btn-ghost btn-sm">View summary</a>
-            <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">Rebook</a>
-          } @else {
-            <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">Rebook</a>
-          }
-        </div>
-      </div>
-    }
+    <div class="session-list">
+      @for (s of filteredSessions(); track s.id) {
+        <article class="session-card card card-hover">
+          <div class="sc-main">
+            <!-- Calendar Date Badge -->
+            <div class="sc-date-tile">
+              <span class="sdt-dow">{{ getDayOfWeek(s) }}</span>
+              <span class="sdt-day">{{ getDay(s) }}</span>
+              <span class="sdt-mon">{{ getMonth(s) }}</span>
+            </div>
+
+            <!-- Mentor Avatar & Info -->
+            <div class="sc-mentor-info">
+              <div class="sc-mentor-row">
+                <img
+                  [src]="s.mentorAvatar"
+                  [alt]="s.mentorName"
+                  (error)="onImgError($event)"
+                  class="sc-avatar"
+                />
+                <div class="sc-mentor-meta">
+                  <div class="sc-name-row">
+                    <b class="sc-mentor-name">{{ s.mentorName }}</b>
+                    <span class="sc-verified-pill" title="Verified ProMentor Specialist">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                      </svg>
+                      Verified
+                    </span>
+                  </div>
+                  <span class="sc-mentor-title">{{ s.mentorTitle }}</span>
+                </div>
+              </div>
+
+              <!-- Session Focus & Topic -->
+              <div class="sc-topic-section">
+                <h2 class="sc-topic-title">{{ s.topic || 'Mentorship Strategy Session' }}</h2>
+                <div class="sc-time-row">
+                  <span class="sc-time-range">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    {{ getTimeRange(s) }} ({{ s.durationMinutes || 45 }}m)
+                  </span>
+
+                  <!-- Relative countdown -->
+                  @if (s.status === 'scheduled' || s.status === 'confirmed') {
+                    <span class="sc-countdown" [class.live]="getRelativeTime(s).isImminent">
+                      {{ getRelativeTime(s).label }}
+                    </span>
+                  }
+
+                  <span class="pill" [ngClass]="getPillClass(s)">
+                    <i></i>{{ getPillLabel(s) }}
+                  </span>
+                </div>
+
+                <!-- Topic Chips -->
+                <div class="sc-topics">
+                  @for (t of getSessionTopics(s); track t) {
+                    <span class="sc-topic-tag">{{ t }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="sc-footer">
+            <div class="sc-tools">
+              <!-- Add to Calendar Dropdown -->
+              @if (s.status === 'scheduled' || s.status === 'confirmed') {
+                <div class="sc-dropdown-wrap">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm sc-btn-tool"
+                    (click)="toggleCalendarMenu(s.id, $event)"
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    <span>Add to calendar</span>
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+
+                  @if (activeCalendarMenuId() === s.id) {
+                    <div class="sc-menu-popover">
+                      <button type="button" class="sc-menu-item" (click)="addToGoogleCalendar(s)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4285F4" stroke-width="2">
+                          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                          <line x1="16" y1="2" x2="16" y2="6"></line>
+                          <line x1="8" y1="2" x2="8" y2="6"></line>
+                        </svg>
+                        Google Calendar
+                      </button>
+                      <button type="button" class="sc-menu-item" (click)="downloadIcsFile(s)">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                          <polyline points="7 10 12 15 17 10"></polyline>
+                          <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Download Apple / Outlook (.ics)
+                      </button>
+                    </div>
+                  }
+                </div>
+
+                <!-- Prepare Agenda Button -->
+                <button type="button" class="btn btn-ghost btn-sm sc-btn-tool" (click)="openPrepModal(s)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                  </svg>
+                  <span>Agenda & prep</span>
+                </button>
+              }
+            </div>
+
+            <!-- Primary CTAs & More Menu -->
+            <div class="sc-actions">
+              @if (s.status === 'scheduled' || s.status === 'confirmed') {
+                @if (isRoomOpen(s)) {
+                  <a [href]="s.roomUrl" target="_blank" class="btn btn-gold btn-sm sc-join-btn live">
+                    <span class="live-pulse"></span>
+                    <span>Join room</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                  </a>
+                } @else {
+                  <a [href]="s.roomUrl" target="_blank" class="btn btn-ghost btn-sm sc-room-wait" title="Test camera & audio in room preview">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>Room opens 10m before</span>
+                  </a>
+                }
+
+                <!-- More Options Menu -->
+                <div class="sc-dropdown-wrap">
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm sc-more-btn"
+                    (click)="toggleOptionsMenu(s.id, $event)"
+                    aria-label="More options"
+                  >
+                    ⋯
+                  </button>
+
+                  @if (activeOptionsMenuId() === s.id) {
+                    <div class="sc-menu-popover right">
+                      <a routerLink="/member/discovery" class="sc-menu-item">
+                        Reschedule session
+                      </a>
+                      <button type="button" class="sc-menu-item text-danger" (click)="promptCancelSession(s)">
+                        Cancel session
+                      </button>
+                    </div>
+                  }
+                </div>
+              } @else if (s.status === 'pending') {
+                <button type="button" class="btn btn-navy btn-sm" (click)="confirmSession(s)">Confirm booking</button>
+                <button type="button" class="btn btn-ghost btn-sm text-danger" (click)="promptCancelSession(s)">Decline</button>
+              } @else if (s.status === 'completed') {
+                <a routerLink="/member/roadmap" class="btn btn-ghost btn-sm">View executive summary</a>
+                <a routerLink="/member/discovery" class="btn btn-navy btn-sm">Book follow-up</a>
+              } @else {
+                <a routerLink="/member/discovery" class="btn btn-navy btn-sm">Rebook mentor</a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
   }
 </div>
+
+<!-- Session Preparation Drawer / Modal -->
+@if (selectedPrepSession(); as prep) {
+  <div class="modal-backdrop" (click)="closePrepModal()">
+    <div class="modal-card prep-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Session preparation</h2>
+          <p>{{ prep.topic }} with <b>{{ prep.mentorName }}</b></p>
+        </div>
+        <button type="button" class="close-btn" (click)="closePrepModal()" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="prep-section">
+          <h4>Suggested 45-min Agenda</h4>
+          <ul class="prep-agenda">
+            <li>
+              <span class="ag-time">00–05m</span>
+              <div><b>Warm-up & Context</b> Alignment on recent progress and roadmap milestones.</div>
+            </li>
+            <li>
+              <span class="ag-time">05–30m</span>
+              <div><b>Deep Dive & Review</b> Technical architecture, code review, or problem solving.</div>
+            </li>
+            <li>
+              <span class="ag-time">30–40m</span>
+              <div><b>Strategic Feedback</b> Concrete recommendations from {{ prep.mentorName }}.</div>
+            </li>
+            <li>
+              <span class="ag-time">40–45m</span>
+              <div><b>Action Plan & Next Steps</b> Commitments and deliverables for the next sprint.</div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="prep-section">
+          <h4>Pre-Session Checklist</h4>
+          <div class="prep-checklist">
+            <label class="check-item">
+              <input type="checkbox" checked />
+              <span>Camera & microphone tested</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" checked />
+              <span>Have 2–3 specific questions ready</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" />
+              <span>Link to GitHub repository / architecture diagram open</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="prep-box">
+          <div class="pb-header">
+            <b>ProMentor AI Assistant Prompt</b>
+            <a routerLink="/member/coach" (click)="closePrepModal()" class="pb-link">Open Coach →</a>
+          </div>
+          <p class="pb-desc">
+            Use your ProMentor Coach to simulate mock questions and sharpen your talking points before the call.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-navy btn-sm" (click)="closePrepModal()">Done</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Cancel Confirmation Dialog -->
+@if (sessionToCancel(); as cSess) {
+  <div class="modal-backdrop" (click)="closeCancelModal()">
+    <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>Cancel session?</h2>
+        <button type="button" class="close-btn" (click)="closeCancelModal()" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to cancel your session with <b>{{ cSess.mentorName }}</b> on <b>{{ getDay(cSess) }} {{ getMonth(cSess) }}</b>?</p>
+        <p class="text-muted" style="font-size: 13px;">
+          As per our policy, cancellations made more than 24 hours in advance are 100% refunded or credited to your account.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeCancelModal()">Keep session</button>
+        <button type="button" class="btn btn-sm btn-danger" (click)="confirmCancelSession()">Confirm cancellation</button>
+      </div>
+    </div>
+  </div>
+}
+

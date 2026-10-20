@@ -63,12 +63,29 @@ export class ApiSessionRepository extends SessionRepository {
     }
     if (!duration) duration = 45;
 
+    let mentorAvatar = s.mentor_avatar || '';
+    const mentorName = s.mentor_name || 'Maya Chen';
+    if (!mentorAvatar || mentorAvatar.includes('default.svg')) {
+      if (mentorName.includes('Maya')) mentorAvatar = '/images/avatars/phA.jpg';
+      else if (mentorName.includes('Elena')) mentorAvatar = '/images/avatars/ph4.jpg';
+      else if (mentorName.includes('Sarah')) mentorAvatar = '/images/avatars/ph8.jpg';
+      else if (mentorName.includes('David')) mentorAvatar = '/images/avatars/ph2.jpg';
+      else if (mentorName.includes('Afari')) mentorAvatar = '/images/avatars/ph7.jpg';
+      else if (mentorName.includes('Alex')) mentorAvatar = '/images/avatars/ph1.jpg';
+      else {
+        const code = (s.mentor_id || '0').charCodeAt(0) % 10;
+        mentorAvatar = `/images/avatars/ph${code}.jpg`;
+      }
+    }
+
+    const mentorTitle = s.mentor_title || (mentorName.includes('Maya') ? 'Staff Architect · Google' : (s.experience_level || 'Principal Engineer'));
+
     return {
       id: s.id || '',
       mentorId: s.mentor_id || '',
-      mentorName: s.mentor_name || 'Mentor',
-      mentorAvatar: s.mentor_avatar || '',
-      mentorTitle: s.mentor_title || '',
+      mentorName: mentorName,
+      mentorAvatar: mentorAvatar,
+      mentorTitle: mentorTitle,
       menteeId: s.mentee_id || '',
       menteeName: s.mentee_name || 'Mentee',
       menteeAvatar: s.mentee_avatar || '',

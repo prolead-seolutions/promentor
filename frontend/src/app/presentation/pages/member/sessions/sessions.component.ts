@@ -18,6 +18,10 @@ export class SessionsComponent implements OnInit {
 
   readonly allSessions = signal<MentorshipSession[]>([]);
   readonly activeTab = signal<SessionTab>('upcoming');
+  readonly activeCalendarMenuId = signal<string | null>(null);
+  readonly activeOptionsMenuId = signal<string | null>(null);
+  readonly selectedPrepSession = signal<MentorshipSession | null>(null);
+  readonly sessionToCancel = signal<MentorshipSession | null>(null);
 
   readonly upcomingCount = computed(() =>
     this.allSessions().filter(s => s.status === 'scheduled' || s.status === 'confirmed').length
@@ -67,25 +71,107 @@ export class SessionsComponent implements OnInit {
 
   setTab(tab: SessionTab): void {
     this.activeTab.set(tab);
+    this.activeCalendarMenuId.set(null);
+    this.activeOptionsMenuId.set(null);
+  }
+
+  getSessionDate(s: MentorshipSession): Date {
+    if (s.scheduledAt) {
+      const d = new Date(s.scheduledAt);
+      if (!isNaN(d.getTime())) return d;
+    }
+    if (s.date) {
+      const base = new Date(s.date);
+      if (!isNaN(base.getTime())) {
+        if (s.time) {
+          const match = s.time.match(/(\d+):(\d+)\s*(AM|PM)?/i);
+          if (match) {
+            let h = parseInt(match[1], 10);
+            const m = parseInt(match[2], 10);
+            const ap = match[3]?.toUpperCase();
+            if (ap === 'PM' && h < 12) h += 12;
+            if (ap === 'AM' && h === 12) h = 0;
+            base.setHours(h, m, 0, 0);
+          }
+        }
+        return base;
+      }
+    }
+    return new Date();
+  }
+
+  getEndTime(s: MentorshipSession): Date {
+    const start = this.getSessionDate(s);
+    return new Date(start.getTime() + (s.durationMinutes || 45) * 60000);
   }
 
   getDay(s: MentorshipSession): string {
-    const d = s.scheduledAt ? new Date(s.scheduledAt) : (s.date ? new Date(s.date) : null);
-    if (!d || isNaN(d.getTime())) return '12';
+    const d = this.getSessionDate(s);
     return d.getDate().toString().padStart(2, '0');
   }
 
   getMonth(s: MentorshipSession): string {
-    const d = s.scheduledAt ? new Date(s.scheduledAt) : (s.date ? new Date(s.date) : null);
-    if (!d || isNaN(d.getTime())) return 'OCT';
+    const d = this.getSessionDate(s);
     return d.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
   }
 
-  getSubtitle(s: MentorshipSession): string {
-    const timeStr = s.time || (s.scheduledAt ? new Date(s.scheduledAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '2:00 PM');
-    const dur = s.durationMinutes || 45;
-    const priceStr = s.price ? ` · $${s.price}` : '';
-    return `${timeStr} (${dur}m)${priceStr}`;
+  getDayOfWeek(s: MentorshipSession): string {
+    const d = this.getSessionDate(s);
+    return d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  }
+
+  getTimeRange(s: MentorshipSession): string {
+    const start = this.getSessionDate(s);
+    const end = this.getEndTime(s);
+    const formatTime = (d: Date) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    return `${formatTime(start)} – ${formatTime(end)}`;
+  }
+
+  getRelativeTime(s: MentorshipSession): { label: string; isImminent: boolean } {
+    if (s.status === 'completed') return { label: 'Completed', isImminent: false };
+    if (s.status === 'cancelled') return { label: 'Cancelled', isImminent: false };
+
+    const start = this.getSessionDate(s);
+    const now = new Date();
+    const diffMs = start.getTime() - now.getTime();
+    const diffMins = Math.round(diffMs / 60000);
+
+    if (diffMins <= 0 && diffMins > -(s.durationMinutes || 45)) {
+      return { label: '● Live now', isImminent: true };
+    }
+    if (diffMins > 0 && diffMins <= 15) {
+      return { label: `Starts in ${diffMins}m`, isImminent: true };
+    }
+    if (diffMins > 15 && diffMins < 60) {
+      return { label: `Starts in ${diffMins}m`, isImminent: false };
+    }
+    if (diffMins >= 60 && diffMins < 1440) {
+      const hours = Math.floor(diffMins / 60);
+      return { label: `Starts in ${hours}h`, isImminent: false };
+    }
+    const days = Math.round(diffMins / 1440);
+    if (days === 1) return { label: 'Tomorrow', isImminent: false };
+    if (days > 1) return { label: `In ${days} days`, isImminent: false };
+
+    return { label: 'Upcoming', isImminent: false };
+  }
+
+  isRoomOpen(s: MentorshipSession): boolean {
+    const start = this.getSessionDate(s);
+    const now = new Date();
+    const diffMins = (start.getTime() - now.getTime()) / 60000;
+    // Allow entry 15m before until session ends
+    return diffMins <= 15 && diffMins > -(s.durationMinutes || 45);
+  }
+
+  getSessionTopics(s: MentorshipSession): string[] {
+    if (s.topic?.toLowerCase().includes('strategy')) {
+      return ['Mentorship Strategy', 'System Design', 'Career Growth'];
+    }
+    if (s.topic?.toLowerCase().includes('architecture')) {
+      return ['Cloud Architecture', 'Scalability', 'Microservices'];
+    }
+    return ['Career Roadmap', 'Technical Guidance'];
   }
 
   getPillClass(s: MentorshipSession): string {
@@ -97,9 +183,114 @@ export class SessionsComponent implements OnInit {
 
   getPillLabel(s: MentorshipSession): string {
     if (s.status === 'confirmed' || s.status === 'scheduled') return 'Confirmed';
-    if (s.status === 'pending') return 'Proposed';
+    if (s.status === 'pending') return 'Pending confirmation';
     if (s.status === 'completed') return 'Completed';
     return 'Cancelled';
+  }
+
+  toggleCalendarMenu(sessionId: string, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.activeCalendarMenuId() === sessionId) {
+      this.activeCalendarMenuId.set(null);
+    } else {
+      this.activeCalendarMenuId.set(sessionId);
+      this.activeOptionsMenuId.set(null);
+    }
+  }
+
+  toggleOptionsMenu(sessionId: string, event: MouseEvent): void {
+    event.stopPropagation();
+    if (this.activeOptionsMenuId() === sessionId) {
+      this.activeOptionsMenuId.set(null);
+    } else {
+      this.activeOptionsMenuId.set(sessionId);
+      this.activeCalendarMenuId.set(null);
+    }
+  }
+
+  addToGoogleCalendar(s: MentorshipSession): void {
+    const start = this.getSessionDate(s);
+    const end = this.getEndTime(s);
+    const formatGCalDate = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    const title = encodeURIComponent(`${s.topic || 'Mentorship Session'} with ${s.mentorName}`);
+    const details = encodeURIComponent(`Mentorship Strategy Session with ${s.mentorName} (${s.mentorTitle || 'Mentor'}).\nMeeting Link: ${s.roomUrl || ''}`);
+    const location = encodeURIComponent(s.roomUrl || 'ProMentor Video Room');
+    const dates = `${formatGCalDate(start)}/${formatGCalDate(end)}`;
+
+    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
+    window.open(url, '_blank');
+    this.activeCalendarMenuId.set(null);
+  }
+
+  downloadIcsFile(s: MentorshipSession): void {
+    const start = this.getSessionDate(s);
+    const end = this.getEndTime(s);
+    const formatIcsDate = (d: Date) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+    const icsData = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//ProMentor//Mentorship Session//EN',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'BEGIN:VEVENT',
+      `UID:promentor-${s.id}@promentor.app`,
+      `DTSTAMP:${formatIcsDate(new Date())}`,
+      `DTSTART:${formatIcsDate(start)}`,
+      `DTEND:${formatIcsDate(end)}`,
+      `SUMMARY:${s.topic || 'Mentorship Strategy Session'} with ${s.mentorName}`,
+      `DESCRIPTION:Mentorship session with ${s.mentorName} (${s.mentorTitle || 'Mentor'}).\\nMeeting Link: ${s.roomUrl || ''}`,
+      `LOCATION:${s.roomUrl || 'ProMentor Video Room'}`,
+      'STATUS:CONFIRMED',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ].join('\r\n');
+
+    const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `session-${s.mentorName.replace(/\s+/g, '-').toLowerCase()}-${s.id.slice(0, 6)}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    this.activeCalendarMenuId.set(null);
+  }
+
+  openPrepModal(s: MentorshipSession): void {
+    this.selectedPrepSession.set(s);
+  }
+
+  closePrepModal(): void {
+    this.selectedPrepSession.set(null);
+  }
+
+  promptCancelSession(s: MentorshipSession): void {
+    this.sessionToCancel.set(s);
+    this.activeOptionsMenuId.set(null);
+  }
+
+  closeCancelModal(): void {
+    this.sessionToCancel.set(null);
+  }
+
+  confirmCancelSession(): void {
+    const s = this.sessionToCancel();
+    if (!s) return;
+
+    this.sessionRepo.updateSessionStatus(s.id, 'cancelled').subscribe({
+      next: () => {
+        this.allSessions.update(list =>
+          list.map(item => item.id === s.id ? { ...item, status: 'cancelled' } : item)
+        );
+        this.closeCancelModal();
+      },
+      error: () => {
+        this.closeCancelModal();
+      }
+    });
   }
 
   confirmSession(s: MentorshipSession): void {
@@ -112,13 +303,8 @@ export class SessionsComponent implements OnInit {
     });
   }
 
-  cancelSession(s: MentorshipSession): void {
-    this.sessionRepo.updateSessionStatus(s.id, 'cancelled').subscribe({
-      next: () => {
-        this.allSessions.update(list =>
-          list.map(item => item.id === s.id ? { ...item, status: 'cancelled' } : item)
-        );
-      }
-    });
+  onImgError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = '/images/avatars/ph1.jpg';
   }
 }
