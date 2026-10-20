@@ -115,17 +115,34 @@
       @if (activeTab === 'agenda') {
         <div class="rpanel on" data-rpanel="agenda">
           <div class="mono-k" style="margin-bottom:12px;color:var(--gold)">Live Session Outcomes</div>
-          @for (item of agendaItems; track item.id) {
-            <div 
-              class="agenda-i" 
-              [class.done]="item.completed"
-              (click)="toggleAgendaItem(item)"
-              style="cursor:pointer"
-            >
-              <span [style.background]="item.completed ? 'var(--ok)' : 'rgba(255,255,255,0.2)'"></span>
-              {{ item.title }}
-            </div>
+          @if (agendaItems.length === 0) {
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5">
+              No agenda items set for this session yet. Add talking points below to track key goals and outcomes with your mentor.
+            </p>
+          } @else {
+            @for (item of agendaItems; track item.id) {
+              <div 
+                class="agenda-i" 
+                [class.done]="item.completed"
+                (click)="toggleAgendaItem(item)"
+                style="cursor:pointer"
+              >
+                <span [style.background]="item.completed ? 'var(--ok)' : 'rgba(255,255,255,0.2)'"></span>
+                {{ item.title }}
+              </div>
+            }
           }
+
+          <div class="agenda-add-form" style="display:flex;gap:8px;margin-top:14px">
+            <input 
+              class="input" 
+              style="padding:8px 10px;font-size:12.5px" 
+              placeholder="Add talking point or goal…" 
+              [(ngModel)]="newAgendaTitle" 
+              (keyup.enter)="addAgendaItem()" 
+            />
+            <button type="button" class="btn btn-navy btn-sm" (click)="addAgendaItem()">+ Add</button>
+          </div>
         </div>
       }
 

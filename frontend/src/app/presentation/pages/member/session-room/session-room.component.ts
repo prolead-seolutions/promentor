@@ -69,7 +69,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   private notesDebounceTimer: any;
 
   // Code Workspace
-  codeContent = `# ProMentor Interactive Workspace\ndef evaluate_promotion_case(achievements, skip_level_support):\n    impact_score = len(achievements) * 1.5\n    return {\n        "ready_for_director": impact_score >= 4.0 and skip_level_support,\n        "recommendation": "Lead next cycle reorg proposal"\n    }\n\nprint(evaluate_promotion_case(["Rebuilt Platform", "Cut P99 by 40%"], True))`;
+  codeContent = `# ProMentor Collaborative Workspace\n# Write code, system designs, or algorithms together in real-time\n\n`;
   codeLanguage = 'python';
   codeOutput = '';
   codeRunning = false;
@@ -78,12 +78,8 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   timerDisplay = '45:00';
   private timerInterval: any;
 
-  agendaItems: AgendaItem[] = [
-    { id: '1', title: 'Where the case stands today', completed: true },
-    { id: '2', title: 'Pressure-test the one-pager', completed: false },
-    { id: '3', title: 'Rehearse the "why now?" answer', completed: false },
-    { id: '4', title: 'Commitments for next two weeks', completed: false }
-  ];
+  agendaItems: AgendaItem[] = [];
+  newAgendaTitle = '';
 
   chatMessages: ChatMessage[] = [
     { id: 1, sender: 'System', text: 'End-to-end encrypted session room connected.', isThem: true }
@@ -189,7 +185,43 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
         },
         error: () => {}
       });
+
+      // 4. Load Live Agenda
+      this.api.get<any>(`/sessions/${this.session.id}/agenda`).subscribe({
+        next: (res) => {
+          if (res?.items && Array.isArray(res.items)) {
+            this.agendaItems = res.items.map((it: any) => ({
+              id: it.id || String(Math.random()),
+              title: it.title,
+              completed: Boolean(it.completed)
+            }));
+          } else {
+            this.agendaItems = [];
+          }
+        },
+        error: () => {
+          this.agendaItems = [];
+        }
+      });
     }
+  }
+
+  addAgendaItem(): void {
+    const title = this.newAgendaTitle.trim();
+    if (!title) return;
+    const newItem: AgendaItem = {
+      id: 'ag_' + Date.now(),
+      title,
+      completed: false
+    };
+    this.agendaItems.push(newItem);
+    this.newAgendaTitle = '';
+
+    const payload = {
+      title: 'Session Agenda',
+      items: this.agendaItems.map(it => ({ title: it.title, completed: it.completed }))
+    };
+    this.api.post(`/sessions/${this.sessionId}/agenda`, payload).subscribe({ error: () => {} });
   }
 
   onNotesChange(): void {

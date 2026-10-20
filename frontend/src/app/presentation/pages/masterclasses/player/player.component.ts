@@ -3,8 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
+import { ContentRepository } from '@core/domain/repositories/content.repository';
 
-interface PlayerLesson {
+export interface PlayerLesson {
   num: number;
   title: string;
   duration: string;
@@ -21,74 +22,33 @@ interface PlayerLesson {
 })
 export class MasterclassPlayerComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly contentRepo = inject(ContentRepository);
+  private readonly api = inject(ApiClient);
 
-  classTitle = 'The Promotion Case Playbook';
-  currentLessonIndex = signal<number>(2); // Default to lesson 3 like prototype
-  completedIndices = signal<number[]>([0, 1]);
+  classTitle = signal<string>('Masterclass');
+  currentClassId = signal<string>('');
+  currentLessonIndex = signal<number>(0);
+  completedIndices = signal<number[]>([]);
 
   isPlaying = signal<boolean>(false);
-  progressPct = signal<number>(42);
-  currentTimeSec = signal<number>(724); // 12:04
+  progressPct = signal<number>(0);
+  currentTimeSec = signal<number>(0);
   speed = signal<number>(1);
   captionsOn = signal<boolean>(false);
-  lessonNotes = 'Lead section two with the org gap, not my title.';
+  lessonNotes = '';
 
   private timerInterval: any = null;
 
-  lessons: PlayerLesson[] = [
-    {
-      num: 1,
-      title: 'The promotion myth',
-      duration: '14:20',
-      desc: 'Why great work isn’t enough. Understanding how calibration committees and leadership evaluate IC performance.',
-      resources: [{ name: 'Calibration-Cheat-Sheet.pdf', url: '#' }]
-    },
-    {
-      num: 2,
-      title: 'Find the org gap',
-      duration: '22:10',
-      desc: 'Position yourself as the fix. Map the business risks your management is worried about and align your initiative to resolve them.',
-      resources: [{ name: 'Org-Gap-Matrix.xlsx', url: '#' }]
-    },
-    {
-      num: 3,
-      title: 'Build the one-pager',
-      duration: '28:40',
-      desc: 'Section by section, we build the case document — problem, your fit, the ask. Follow along with the template in resources.',
-      resources: [
-        { name: 'One-Pager-Template.docx', url: '#' },
-        { name: 'Scope-Step-Slide.key', url: '#' }
-      ]
-    },
-    {
-      num: 4,
-      title: 'The "why now" answer',
-      duration: '19:05',
-      desc: 'Rehearse the hard question: why should the company promote you now rather than next quarter? Craft your urgency narrative.',
-      resources: [{ name: 'Urgency-Framework.pdf', url: '#' }]
-    },
-    {
-      num: 5,
-      title: 'The manager conversation',
-      duration: '24:30',
-      desc: 'Scripts and role-play for your 1:1. How to get your manager to co-author and advocate for your promotion packet.',
-      resources: [{ name: '1-on-1-Conversation-Script.docx', url: '#' }]
-    },
-    {
-      num: 6,
-      title: 'Handling a no',
-      duration: '21:15',
-      desc: 'Turn a delay or budget rejection into a documented commitment for the next cycle with clear milestones.',
-      resources: [{ name: 'Commitment-Agreement-Template.docx', url: '#' }]
-    }
-  ];
+  lessons = signal<PlayerLesson[]>([]);
 
-  currentLesson = computed(() => this.lessons[this.currentLessonIndex()]);
+  currentLesson = computed(() => this.lessons()[this.currentLessonIndex()] || null);
 
   completedLessonCount = computed(() => this.completedIndices().length);
 
   completedPct = computed(() => {
-    return Math.round((this.completedIndices().length / this.lessons.length) * 100);
+    const total = this.lessons().length;
+    if (total === 0) return 0;
+    return Math.round((this.completedIndices().length / total) * 100);
   });
 
   currentTimeFormatted = computed(() => {
@@ -101,10 +61,35 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
       const id = params.get('id');
-      if (id && id.includes('kafka')) {
-        this.classTitle = 'Kafka Streaming Pipelines at 1M+ RPS';
-      } else if (id && id.includes('rag')) {
-        this.classTitle = 'Production RAG: Multi-Vector Retrieval';
+      if (id) {
+        this.currentClassId.set(id);
+        try {
+          const savedNotes = localStorage.getItem(`pm_notes_${id}`);
+          if (savedNotes) this.lessonNotes = savedNotes;
+
+          const savedCompleted = localStorage.getItem(`pm_completed_${id}`);
+          if (savedCompleted) this.completedIndices.set(JSON.parse(savedCompleted));
+        } catch {}
+
+        this.contentRepo.getContentById(id).subscribe({
+          next: (item) => {
+            if (item) {
+              this.classTitle.set(item.title);
+              const dur = item.durationMinutes ? `${item.durationMinutes}:00` : '20:00';
+              const nameClean = item.title.replace(/[^a-zA-Z0-9]/g, '-');
+              this.lessons.set([
+                {
+                  num: 1,
+                  title: item.title,
+                  duration: dur,
+                  desc: item.summary || item.body || '',
+                  resources: [{ name: `${nameClean}-Blueprint.md`, url: '#' }]
+                }
+              ]);
+            }
+          },
+          error: () => {}
+        });
       }
     });
   }
@@ -120,7 +105,7 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
     if (this.isPlaying()) {
       this.timerInterval = setInterval(() => {
         this.currentTimeSec.update(s => s + 1);
-        this.progressPct.update(p => Math.min(100, p + 0.1));
+        this.progressPct.update(p => Math.min(100, p + 0.2));
       }, 1000);
     } else {
       if (this.timerInterval) clearInterval(this.timerInterval);
@@ -157,24 +142,39 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
     return this.completedIndices().includes(idx);
   }
 
-  private readonly api = inject(ApiClient);
-  currentClassId = 'the-promotion-case-playbook';
+  onNotesChange(): void {
+    const id = this.currentClassId();
+    if (id) {
+      try {
+        localStorage.setItem(`pm_notes_${id}`, this.lessonNotes);
+      } catch {}
+    }
+  }
 
   markCompleteAndNext(): void {
     const idx = this.currentLessonIndex();
     if (!this.completedIndices().includes(idx)) {
-      this.completedIndices.update(list => [...list, idx]);
+      this.completedIndices.update(list => {
+        const nextList = [...list, idx];
+        const id = this.currentClassId();
+        if (id) {
+          try {
+            localStorage.setItem(`pm_completed_${id}`, JSON.stringify(nextList));
+          } catch {}
+        }
+        return nextList;
+      });
     }
 
-    // Persist lesson progress to backend
-    this.api.post(`/analytics/content/${this.currentClassId}/view`, {
-      lessonIndex: idx,
-      completedAt: new Date().toISOString()
-    }).subscribe({
-      error: () => {}
-    });
+    const classId = this.currentClassId();
+    if (classId) {
+      this.api.post(`/analytics/content/${classId}/view`, {
+        lessonIndex: idx,
+        completedAt: new Date().toISOString()
+      }).subscribe({ error: () => {} });
+    }
 
-    if (idx < this.lessons.length - 1) {
+    if (idx < this.lessons().length - 1) {
       this.currentLessonIndex.set(idx + 1);
       this.currentTimeSec.set(0);
       this.progressPct.set(0);
@@ -182,7 +182,8 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
   }
 
   downloadResource(name: string): void {
-    const content = `PROMENTOR OPERATOR FRAMEWORK RESOURCE\nAsset: ${name}\nMasterclass: ${this.classTitle}\n\nKey Action Items:\n1. Lead with the organization gap before discussing titles.\n2. Quantify 12-month business risk and platform latency metrics.\n3. Co-author the promotion proposal with skip-level stakeholders.`;
+    const cur = this.currentLesson();
+    const content = `# PROMENTOR PLAYBOOK RESOURCE\n\nTitle: ${cur?.title || this.classTitle()}\nAsset: ${name}\n\n## Overview\n${cur?.desc || ''}\n`;
     const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');

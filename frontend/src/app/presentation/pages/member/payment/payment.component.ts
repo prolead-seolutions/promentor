@@ -41,9 +41,9 @@ export class PaymentComponent implements OnInit {
   };
 
   selectedTab: 'card' | 'paypal' = 'card';
-  cardNumber = '•••• •••• •••• 4242';
-  expiry = '12/28';
-  cvc = '888';
+  cardNumber = '';
+  expiry = '';
+  cvc = '';
   country = 'United States';
 
   basePrice = 95;
@@ -122,15 +122,7 @@ export class PaymentComponent implements OnInit {
         }
       },
       error: () => {
-        // Fallback demo coupon
-        if (code === 'WELCOME20' || code === 'PRO20') {
-          this.couponApplied = true;
-          this.couponDiscount = Math.round(this.basePrice * 0.2);
-          this.sessionTotal = Math.max(1, this.basePrice - this.couponDiscount);
-          this.couponMessage.set('Coupon applied: 20% discount!');
-        } else {
-          this.couponMessage.set('Invalid or expired promo code.');
-        }
+        this.couponMessage.set('Unable to validate promo code.');
       }
     });
   }
@@ -141,9 +133,6 @@ export class PaymentComponent implements OnInit {
 
     const intent = this.store.bookingIntent();
     const mentorId = intent?.mentorId || this.mentor.id;
-    const sessionDate = intent?.date || new Date().toISOString().split('T')[0];
-    const startTime = '14:00';
-    const endTime = '14:45';
     const topic = intent?.topic || this.bookingTopic;
 
     // 1. Create real session in PostgreSQL database
@@ -170,34 +159,15 @@ export class PaymentComponent implements OnInit {
             this.processing = false;
             this.router.navigate(['/member/confirmed']);
           },
-          error: () => {
-            // Even if payment gateway webhook is mocked, proceed with confirmed session
+          error: (err) => {
             this.processing = false;
-            this.router.navigate(['/member/confirmed']);
+            this.errorMessage.set(err?.message || 'Payment processing failed. Please try again.');
           }
         });
       },
-      error: () => {
-        // Create local confirmed fallback session if offline
-        const fallbackSess: MentorshipSession = {
-          id: 'sess_' + Date.now(),
-          mentorId,
-          mentorName: this.mentor.name,
-          mentorTitle: this.mentor.title,
-          mentorAvatar: this.mentor.avatarUrl,
-          menteeId: this.store.currentUser()?.id || 'me',
-          menteeName: this.store.currentUser()?.name || 'Jordan Miles',
-          date: sessionDate,
-          time: intent?.time || '2:00 PM',
-          durationMinutes: 45,
-          status: 'confirmed',
-          price: this.sessionTotal,
-          topic
-        };
-        this.store.confirmedSession.set(fallbackSess);
-        this.store.activeSession.set(fallbackSess);
+      error: (err) => {
         this.processing = false;
-        this.router.navigate(['/member/confirmed']);
+        this.errorMessage.set(err?.message || 'Failed to book session. Please try again.');
       }
     });
   }
