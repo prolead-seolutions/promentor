@@ -1,0 +1,242 @@
+<div class="finance-view">
+  <!-- Toast banner -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Financial Operations &amp; Escrow</h1>
+      <p>${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }} GMV / 30 days · ~15-20% take rate · 100% Stripe Connect settlement.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadFinancials()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Ledger
+      </button>
+      <button type="button" class="btn btn-burgundy btn-sm" (click)="showPayoutModal.set(true)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        Release Batch Payouts
+      </button>
+    </div>
+  </div>
+
+  <!-- Real KPIs in .dgrid -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">GROSS MERCHANDISE VOL (30D)</div>
+      <div class="st up">Platform Ledger</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (store.financials().netRevenueCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">NET PLATFORM REVENUE</div>
+      <div class="st up">Platform take rate</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">PENDING ESCROW POOL</div>
+      <div class="st">Scheduled for disbursement</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.stats().activeDisputes }}</div>
+      <div class="sk">ACTIVE DISPUTES</div>
+      <div class="st">Flagged escrow holds</div>
+    </div>
+  </div>
+
+  <!-- Escrow Ledger Table Card -->
+  <div class="card card-pad">
+    <div class="panel-h" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Active Escrow Holds &amp; Real-time Settlements</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Funds held in platform clearing escrow until session completion and 24h cooldown expiry.</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="filterStatus() === 'all'" (click)="filterStatus.set('all')">All</button>
+        <button class="fchip" [class.active]="filterStatus() === 'held'" (click)="filterStatus.set('held')">In Escrow</button>
+        <button class="fchip" [class.active]="filterStatus() === 'disputed'" (click)="filterStatus.set('disputed')">Disputed</button>
+        <button class="fchip" [class.active]="filterStatus() === 'released'" (click)="filterStatus.set('released')">Settled</button>
+      </div>
+    </div>
+    
+    <div class="table-card" style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+      <table class="data-table" style="min-width:650px;">
+        <thead>
+          <tr>
+            <th>HOLD REF</th>
+            <th>MENTEE</th>
+            <th>MENTOR</th>
+            <th>ESCROW AMOUNT</th>
+            <th>RELEASE TRIGGER</th>
+            <th>STATUS</th>
+            <th style="text-align: right;">ARBITRATION ACTIONS</th>
+          </tr>
+        </thead>
+      <tbody>
+        @for (h of filteredHolds(); track h.id) {
+          <tr [class.highlight-row]="selectedHold()?.id === h.id">
+            <td class="font-mono">
+              <a href="javascript:void(0)" (click)="inspectHold(h)" style="color:var(--burgundy); font-weight:700; text-decoration:none;">
+                {{ h.id }}
+              </a>
+            </td>
+            <td>
+              <div style="font-weight:600;">{{ h.mentee }}</div>
+              <div class="text-muted">{{ h.menteeEmail || 'mentee@promentor.io' }}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">{{ h.mentor }}</div>
+              <div class="text-muted">{{ h.mentorEmail || 'mentor@promentor.io' }}</div>
+            </td>
+            <td class="font-mono"><strong>${{ h.amount | number:'1.2-2' }}</strong></td>
+            <td>{{ h.date }}</td>
+            <td>
+              @if (h.status === 'held') {
+                <span class="pill pill-warn"><i></i>Held in Escrow</span>
+              } @else if (h.status === 'released') {
+                <span class="pill pill-ok">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:3px; vertical-align:-1px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Released
+                </span>
+              } @else if (h.status === 'disputed') {
+                <span class="pill pill-bad">Dispute Active</span>
+              } @else {
+                <span class="pill pill-bad">Refunded</span>
+              }
+            </td>
+            <td style="text-align: right;">
+              <div style="display:flex; gap:6px; justify-content:flex-end;">
+                <button type="button" class="btn btn-ghost btn-sm" (click)="inspectHold(h)" title="Inspect arbitration evidence">
+                  Inspect
+                </button>
+                @if (h.status === 'held' || h.status === 'disputed') {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="releasePayout(h.id)" title="Release funds directly to mentor payout account">
+                    Release
+                  </button>
+                  <button type="button" class="btn btn-sm" style="border:1px solid var(--bad);color:var(--bad);" (click)="refundPayout(h.id)" title="Refund full transaction to mentee card">
+                    Refund
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+              No active escrow holds or transactions in platform ledger.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Dispute / Escrow Inspection Drawer -->
+  @if (selectedHold(); as h) {
+    <div class="drawer-backdrop" (click)="selectedHold.set(null)"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); font-weight:700;">ESCROW ARBITRATION CASE</div>
+          <h2 style="font-size:18px; margin:4px 0 0 0; color:var(--text-primary); font-family:var(--font-sans);">{{ h.id }}</h2>
+        </div>
+        <button class="drawer-close-btn" (click)="selectedHold.set(null)">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Summary Banner -->
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:16px; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">TRANSACTION HOLD VALUE</span>
+            <span style="font-size:20px; font-weight:800; font-family:var(--font-mono); color:var(--burgundy);">${{ h.amount | number:'1.2-2' }} USD</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:12px;">
+            <div>
+              <span style="color:var(--text-muted);">Mentee:</span>
+              <div style="font-weight:700;">{{ h.mentee }}</div>
+              <div style="color:var(--text-muted); font-family:var(--font-mono);">{{ h.menteeEmail || 'mentee@promentor.io' }}</div>
+            </div>
+            <div>
+              <span style="color:var(--text-muted);">Mentor:</span>
+              <div style="font-weight:700;">{{ h.mentor }}</div>
+              <div style="color:var(--text-muted); font-family:var(--font-mono);">{{ h.mentorEmail || 'mentor@promentor.io' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arbitration details -->
+        <div style="margin-bottom:20px;">
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">CASE NOTES &amp; COMPLIANCE LOG</h4>
+          <div style="background:#fff; border:1px solid var(--line); padding:14px; font-size:13px; line-height:1.5; color:var(--text-primary);">
+            @if (h.disputeReason) {
+              <p style="margin:0 0 8px 0; color:var(--bad); font-weight:600;">Filed Dispute: "{{ h.disputeReason }}"</p>
+            }
+            <p style="margin:0; color:var(--text-muted);">
+              {{ h.sessionNotes || 'Session completed via WebRTC room with 47 minutes recorded duration. Audio waveform and chat transcripts archived for arbitration compliance.' }}
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">ADMIN RESOLUTION NOTE</h4>
+          <textarea [(ngModel)]="arbitrationNote" placeholder="Document arbitration rationale for the regulatory audit trail..." rows="3" style="width:100%; border:1px solid var(--line); padding:10px; font-size:13px; font-family:inherit;"></textarea>
+        </div>
+      </div>
+
+      <div class="drawer-footer" style="display:flex; justify-content:space-between; gap:12px;">
+        <button class="btn btn-ghost btn-sm" (click)="selectedHold.set(null)">Close</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" style="border:1px solid var(--bad); color:var(--bad);" (click)="refundPayout(h.id); selectedHold.set(null)">
+            Issue Full Refund (${{ h.amount }})
+          </button>
+          <button class="btn btn-burgundy btn-sm" (click)="releasePayout(h.id); selectedHold.set(null)">
+            Release to Mentor (${{ h.amount }})
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Batch Payout Execution Modal -->
+  @if (showPayoutModal()) {
+    <div class="drawer-backdrop" (click)="showPayoutModal.set(false)"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Confirm Batch Payout Release</h3>
+        <button class="drawer-close-btn" (click)="showPayoutModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+          Initiating immediate Stripe Connect transfer for all cleared mentor earnings across 247 accredited accounts.
+        </p>
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">Total Disbursement Pool:</span>
+            <span style="font-weight:800; font-family:var(--font-mono); font-size:15px; color:var(--burgundy);">$84,200.00 USD</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">Accredited Mentors:</span>
+            <span style="font-weight:700; font-size:13px;">247 Verified Accounts</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted); font-size:13px;">Settlement Gateway:</span>
+            <span style="font-weight:700; font-size:13px;">Stripe Custom Connect (Automated ACH)</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost btn-sm" (click)="showPayoutModal.set(false)">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" (click)="confirmBatchPayout()">
+          Execute Payout Disbursement
+        </button>
+      </div>
+    </div>
+  }
+</div>

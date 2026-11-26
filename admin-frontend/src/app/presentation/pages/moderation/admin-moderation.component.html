@@ -1,0 +1,335 @@
+<div class="moderation-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Trust &amp; Safety</h1>
+      <p>{{ pendingModeration().length }} open reports · content moderation and fraud alerts.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Flags
+      </button>
+    </div>
+  </div>
+
+  <!-- Real KPIs from backend -->
+  <div class="mod-kpis" style="margin-bottom: 20px;">
+    <div class="mod-kpi">
+      <b>{{ pendingModeration().length }}</b>
+      <span>OPEN REPORTS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.fraudAlerts().length }}</b>
+      <span>RISK ALERTS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().activeDisputes }}</b>
+      <span>ACTIVE DISPUTES</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.contentModeration().length }}</b>
+      <span>TOTAL FLAGGED</span>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs matching fchips in card -->
+  <div class="card card-pad" style="margin-bottom: 20px; padding: 12px 18px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="fchip" [class.on]="activeTab() === 'content'" (click)="switchTab('content')">
+        Flagged Content Queue ({{ pendingModeration().length }})
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'fraud'" (click)="switchTab('fraud')">
+        Fraud &amp; Risk Detection ({{ store.fraudAlerts().length }})
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'strikes'" (click)="switchTab('strikes')">
+        User Sanctions &amp; Strikes
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'disputes'" (click)="switchTab('disputes')">
+        Disputes Arbitration ({{ disputes().length }})
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'verifications'" (click)="switchTab('verifications')">
+        ID Verifications ({{ verifications().length }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab 1: Content Moderation -->
+  @if (activeTab() === 'content') {
+    <div class="content-tab">
+      <div class="filter-row">
+        <div class="filter-pills">
+          <button class="pill" [class.active]="selectedStatus() === 'pending'" (click)="filterStatus('pending')">Pending Review</button>
+          <button class="pill" [class.active]="selectedStatus() === 'approved'" (click)="filterStatus('approved')">Approved &amp; Cleared</button>
+          <button class="pill" [class.active]="selectedStatus() === 'removed'" (click)="filterStatus('removed')">Removed / Taken Down</button>
+          <button class="pill" [class.active]="selectedStatus() === 'all'" (click)="filterStatus('all')">All History</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="mod-table">
+          <thead>
+            <tr>
+              <th>CONTENT ID</th>
+              <th>TYPE</th>
+              <th>FLAG REASON</th>
+              <th>CONTENT SNIPPET</th>
+              <th>STATUS</th>
+              <th>REPORTED</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of pendingModeration(); track item.id) {
+              <tr>
+                <td><span class="mono-id">{{ item.id | slice:0:8 }}...</span></td>
+                <td>
+                  <span class="badge" [class.badge-blue]="item.contentType === 'review'" [class.badge-burgundy]="item.contentType === 'chat_message'" [class.badge-gold]="item.contentType === 'mentor_bio'">
+                    {{ item.contentType }}
+                  </span>
+                </td>
+                <td>
+                  <span class="flag-reason-tag">{{ item.flagReason || item.reason }}</span>
+                </td>
+                <td class="snippet-cell">
+                  <p class="snippet-text">"{{ item.snippet || item.contentSnippet }}"</p>
+                </td>
+                <td>
+                  <span class="badge" 
+                    [class.badge-gold]="item.status === 'pending'"
+                    [class.badge-emerald]="item.status === 'approved'"
+                    [class.badge-burgundy]="item.status === 'removed'">
+                    {{ item.status }}
+                  </span>
+                </td>
+                <td><span class="time-meta">{{ item.createdAt | date:'short' }}</span></td>
+                <td>
+                  @if (item.status === 'pending') {
+                    <div class="action-btn-group">
+                      <button class="btn btn-outline btn-sm action-approve" (click)="approveContent(item)">
+                        Approve
+                      </button>
+                      <button class="btn btn-burgundy btn-sm action-remove" (click)="removeContent(item)">
+                        Remove
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="mono-meta">Resolved</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-cell">
+                  <span class="empty-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <p>No content items currently require moderation in this view.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 2: Fraud & Risk Alerts -->
+  @if (activeTab() === 'fraud') {
+    <div class="fraud-tab">
+      <div class="table-card">
+        <table class="mod-table">
+          <thead>
+            <tr>
+              <th>ALERT ID</th>
+              <th>USER ID</th>
+              <th>RISK SCORE</th>
+              <th>TRIGGER SIGNALS</th>
+              <th>DETECTED</th>
+              <th>ENFORCEMENT</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of store.fraudAlerts(); track alert.id) {
+              <tr>
+                <td><span class="mono-id">{{ alert.id | slice:0:8 }}...</span></td>
+                <td><span class="mono-id">{{ alert.userId | slice:0:8 }}...</span></td>
+                <td>
+                  <div class="risk-score-pill" [class.risk-high]="(alert.riskScore || 0) >= 75" [class.risk-medium]="(alert.riskScore || 0) >= 40 && (alert.riskScore || 0) < 75" [class.risk-low]="(alert.riskScore || 0) < 40">
+                    <span class="score-num">{{ alert.riskScore || 0 }}</span> / 100
+                  </div>
+                </td>
+                <td>
+                  <div class="reasons-list">
+                    @for (r of alert.reasons; track r) {
+                      <span class="reason-tag">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        {{ r }}
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td><span class="time-meta">{{ alert.createdAt | date:'short' }}</span></td>
+                <td>
+                  <button class="btn btn-burgundy btn-sm" (click)="shadowbanUser(alert.userId)">
+                    Shadowban Account
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">
+                  <span class="empty-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                  <p>Zero high-risk fraud alerts detected across the platform.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 3: Sanctions & Strike Issuer -->
+  @if (activeTab() === 'strikes') {
+    <div class="strikes-tab">
+      <div class="sanctions-card">
+        <div class="card-header">
+          <h3>Issue Governance Strike or Sanction</h3>
+          <p>Applies enforcement penalties to accounts violating the ProMentor Code of Conduct.</p>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="form-field">
+              <label>Target User ID or Email</label>
+              <input 
+                type="text" 
+                class="input-field" 
+                placeholder="UUID or email address" 
+                [ngModel]="targetUserId()" 
+                (ngModelChange)="targetUserId.set($event)"
+              />
+            </div>
+
+            <div class="form-field">
+              <label>Sanction Severity Level</label>
+              <select class="input-field" [ngModel]="strikeSeverity()" (ngModelChange)="strikeSeverity.set($event)">
+                <option value="warning">Formal Written Warning (Zero penalty)</option>
+                <option value="strike_1">Strike 1: 7-Day Session Booking Suspension</option>
+                <option value="strike_2">Strike 2: 30-Day Platform Lockout</option>
+                <option value="permanent_ban">Strike 3: Permanent Account Ban &amp; Escrow Freeze</option>
+              </select>
+            </div>
+
+            <div class="form-field full-span">
+              <label>Violation Rationale &amp; Documentation</label>
+              <textarea 
+                class="input-field textarea-field" 
+                rows="3" 
+                [ngModel]="strikeReason()" 
+                (ngModelChange)="strikeReason.set($event)"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-burgundy" [disabled]="!targetUserId().trim()" (click)="issueUserStrike()">
+              Apply Enforcement Sanction
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 4: Disputes Arbitration -->
+  @if (activeTab() === 'disputes') {
+    <div class="table-card">
+      <table class="mod-table">
+        <thead>
+          <tr>
+            <th>DISPUTE ID</th>
+            <th>SESSION ID</th>
+            <th>REASON</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (d of disputes(); track d.id) {
+            <tr>
+              <td><span class="mono-id">{{ d.id | slice:0:8 }}...</span></td>
+              <td><span class="mono-id">{{ (d.session_id || d.sessionId) | slice:0:8 }}...</span></td>
+              <td>{{ d.reason }}</td>
+              <td><span class="badge badge-gold">{{ d.status }}</span></td>
+              <td>
+                @if (d.status === 'open') {
+                  <div class="action-btn-group">
+                    <button class="btn btn-outline btn-sm" (click)="arbitrateDispute(d.id, 'resolved_mentee', 0)">Rule Mentee</button>
+                    <button class="btn btn-outline btn-sm" (click)="arbitrateDispute(d.id, 'resolved_mentor', 0)">Rule Mentor</button>
+                    <button class="btn btn-burgundy btn-sm" (click)="arbitrateDispute(d.id, 'dismissed', 0)">Dismiss</button>
+                  </div>
+                } @else {
+                  <span class="time-meta">Resolved</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" style="text-align:center; padding: 24px;">No disputes in queue.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Tab 5: Identity Verifications -->
+  @if (activeTab() === 'verifications') {
+    <div class="table-card">
+      <table class="mod-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>USER ID</th>
+            <th>DOC TYPE</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of verifications(); track v.id) {
+            <tr>
+              <td><span class="mono-id">{{ v.id | slice:0:8 }}...</span></td>
+              <td><span class="mono-id">{{ (v.user_id || v.userId) | slice:0:8 }}...</span></td>
+              <td>{{ v.doc_type || v.docType }}</td>
+              <td><span class="badge badge-gold">{{ v.status }}</span></td>
+              <td>
+                @if (v.status === 'pending') {
+                  <div class="action-btn-group">
+                    <button class="btn btn-outline btn-sm" (click)="reviewVerification(v.id, 'approved')">Approve</button>
+                    <button class="btn btn-burgundy btn-sm" (click)="reviewVerification(v.id, 'rejected')">Reject</button>
+                  </div>
+                } @else {
+                  <span class="time-meta">{{ v.status }}</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="5" style="text-align:center; padding: 24px;">No identity verifications pending.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

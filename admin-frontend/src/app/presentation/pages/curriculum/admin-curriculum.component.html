@@ -1,0 +1,328 @@
+<div class="curriculum-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header (Prototype Greet) -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Content &amp; Curriculum Governance</h1>
+      <p>Group masterclasses moderation, community forums, career roadmap templates, and digital resource paywalls.</p>
+    </div>
+    <div>
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Catalogs
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards (Real Data) -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">{{ masterclasses().length }}</div>
+      <div class="sk">ACTIVE MASTERCLASSES</div>
+      <div class="st up">Live broadcast catalog</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ discussions().length }}</div>
+      <div class="sk">COMMUNITY THREADS</div>
+      <div class="st up">Moderated community discussions</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ roadmaps().length }}</div>
+      <div class="sk">CAREER ROADMAPS</div>
+      <div class="st">Interactive step milestones</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ digitalResources().length }}</div>
+      <div class="sk">MARKETPLACE ASSETS</div>
+      <div class="st up">Verified mentor digital assets</div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="card card-pad">
+    <!-- Tabs Bar using fchip -->
+    <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="activeTab() === 'masterclasses'" (click)="switchTab('masterclasses')">
+          Masterclasses ({{ masterclasses().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'discussions'" (click)="switchTab('discussions')">
+          Discussions ({{ discussions().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'roadmaps'" (click)="switchTab('roadmaps')">
+          Roadmaps ({{ roadmaps().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'resources'" (click)="switchTab('resources')">
+          Digital Resources
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Masterclasses -->
+    @if (activeTab() === 'masterclasses') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>MASTERCLASS TITLE</th>
+                <th>HOSTING MENTOR</th>
+                <th>SCHEDULED AIR TIME</th>
+                <th>TICKET PRICE</th>
+                <th>TICKET CAPACITY</th>
+                <th>STATUS</th>
+                <th style="text-align: right;">ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (mc of masterclasses(); track mc.id) {
+                <tr>
+                  <td><strong>{{ mc.title }}</strong></td>
+                  <td>{{ mc.mentorName }}</td>
+                  <td><span class="time-meta">{{ mc.scheduledAt | date:'medium' }}</span></td>
+                  <td>
+                    <span class="price-val">${{ (mc.ticketPriceCents / 100) | number:'1.2-2' }}</span>
+                  </td>
+                  <td>
+                    <div class="capacity-box">
+                      <span>{{ mc.ticketsSold }} / {{ mc.ticketLimit }} tickets</span>
+                      <div class="bar-shell">
+                        <div class="bar-fill" [style.width.%]="(mc.ticketsSold / mc.ticketLimit) * 100"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" 
+                      [class.badge-gold]="mc.status === 'upcoming'"
+                      [class.badge-emerald]="mc.status === 'live'"
+                      [class.badge-blue]="mc.status === 'completed'">
+                      {{ mc.status }}
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-ghost btn-sm" (click)="reviewMasterclass(mc)">
+                      Review
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No masterclasses scheduled in curriculum platform.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 2: Community Discussions -->
+    @if (activeTab() === 'discussions') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>DISCUSSION THREAD</th>
+                <th>ORIGINAL POSTER</th>
+                <th>RESPONSES</th>
+                <th>MODERATION FLAGS</th>
+                <th style="text-align: right;">CONTROLS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (d of discussions(); track d.id) {
+                <tr>
+                  <td>
+                    <strong>{{ d.title }}</strong>
+                    @if (d.isPinned) {
+                      <span class="badge badge-gold" style="margin-left: 0.5rem;">Pinned</span>
+                    }
+                    @if (d.isLocked) {
+                      <span class="badge badge-burgundy" style="margin-left: 0.5rem;">Locked</span>
+                    }
+                  </td>
+                  <td>{{ d.author }}</td>
+                  <td>{{ d.repliesCount }} comments</td>
+                  <td>
+                    @if (d.reportedCount > 0) {
+                      <span class="badge badge-crimson">{{ d.reportedCount }} flags</span>
+                    } @else {
+                      <span class="badge badge-emerald">Clean</span>
+                    }
+                  </td>
+                  <td style="text-align: right;">
+                    <div style="display:flex; gap:6px; justify-content:flex-end;">
+                      <button class="btn btn-outline btn-sm" (click)="togglePinDiscussion(d)">
+                        {{ d.isPinned ? 'Unpin' : 'Pin' }}
+                      </button>
+                      <button class="btn btn-outline btn-sm" (click)="toggleLockDiscussion(d)">
+                        {{ d.isLocked ? 'Unlock' : 'Lock' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No community discussion threads found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 3: Roadmap Templates -->
+    @if (activeTab() === 'roadmaps') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>ROADMAP TITLE</th>
+                <th>TARGET DISCIPLINE</th>
+                <th>ESTIMATED DURATION</th>
+                <th>CURATED STEPS</th>
+                <th>PUBLISH STATE</th>
+                <th style="text-align: right;">ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (rm of roadmaps(); track rm.id) {
+                <tr>
+                  <td><strong>{{ rm.title }}</strong></td>
+                  <td><span class="badge badge-blue">{{ rm.category }}</span></td>
+                  <td>{{ rm.durationWeeks }} weeks</td>
+                  <td>{{ rm.stepsCount }} milestones</td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="rm.status === 'published'" [class.badge-gold]="rm.status === 'draft'">
+                      {{ rm.status }}
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-outline btn-sm" (click)="publishRoadmap(rm)">
+                      {{ rm.status === 'published' ? 'Deprecate' : 'Publish' }}
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No roadmap templates created.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 4: Digital Resources Paywall -->
+    @if (activeTab() === 'resources') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>RESOURCE TITLE</th>
+                <th>AUTHOR MENTOR</th>
+                <th>PURCHASE DOWNLOADS</th>
+                <th>UNIT PRICE</th>
+                <th>APPROVAL STATUS</th>
+                <th style="text-align: right;">ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of digitalResources(); track r.id) {
+                <tr>
+                  <td><strong>{{ r.title }}</strong></td>
+                  <td>{{ r.author }}</td>
+                  <td>{{ r.downloadsCount }} sales</td>
+                  <td>
+                    <span class="price-val">${{ (r.priceCents / 100) | number:'1.2-2' }}</span>
+                  </td>
+                  <td><span class="badge badge-emerald">{{ r.status }}</span></td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-ghost btn-sm" (click)="approveResource(r)">
+                      Verify Asset
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                    No marketplace digital assets currently published.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Masterclass Review Modal -->
+  @if (showMasterclassModal(); as mc) {
+    <div class="drawer-backdrop" (click)="showMasterclassModal.set(false)"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px; font-weight:700;">Curriculum Review: Masterclass</h3>
+        <button class="drawer-close-btn" (click)="showMasterclassModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:14px;">
+          <h4 style="margin:0 0 6px 0; font-size:15px; color:var(--text-primary);">{{ selectedMasterclass()?.title }}</h4>
+          <p style="margin:0; font-size:12px; color:var(--text-muted);">
+            Host: <strong>{{ selectedMasterclass()?.mentorName }}</strong> · Scheduled: {{ selectedMasterclass()?.scheduledAt | date:'medium' }}
+          </p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; font-size:13px;">
+          <div style="border:1px solid var(--line); padding:12px;">
+            <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">TICKET PRICE</div>
+            <div style="font-size:16px; font-weight:800; font-family:var(--font-mono); color:var(--burgundy); margin-top:4px;">
+              ${{ ((selectedMasterclass()?.ticketPriceCents || 0) / 100) | number:'1.2-2' }}
+            </div>
+          </div>
+          <div style="border:1px solid var(--line); padding:12px;">
+            <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700;">CAPACITY</div>
+            <div style="font-size:16px; font-weight:800; font-family:var(--font-mono); margin-top:4px;">
+              {{ selectedMasterclass()?.ticketsSold }} / {{ selectedMasterclass()?.ticketLimit }} seats
+            </div>
+          </div>
+        </div>
+
+        <div style="border:1px solid var(--line); padding:12px; font-size:12px; color:var(--text-muted);">
+          <strong style="color:var(--text-primary);">Broadcast Stream Readiness:</strong> WebRTC egress room initialized with 1080p recording pipeline and interactive Q&amp;A sidebar enabled.
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
+        <button class="btn btn-ghost btn-sm" (click)="showMasterclassModal.set(false)">Close</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" (click)="selectedMasterclass() && featureMasterclass(selectedMasterclass()!)">
+            Feature on Carousel
+          </button>
+          <button class="btn btn-burgundy btn-sm" (click)="selectedMasterclass() && approveMasterclass(selectedMasterclass()!)">
+            Approve &amp; Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

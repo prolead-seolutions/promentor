@@ -1,89 +1,190 @@
 <div class="admin-layout">
-  <!-- Executive Burgundy Sidebar -->
-  <aside class="admin-sidebar">
+  <!-- Mobile Sidebar Backdrop Overlay -->
+  @if (mobileNavOpen()) {
+    <div class="sidebar-backdrop" (click)="closeMobileNav()"></div>
+  }
+
+  <!-- Prototype Burgundy Admin Sidebar (.snav-a) -->
+  <aside class="admin-sidebar" [class.mobile-open]="mobileNavOpen()">
     <div class="sidebar-brand">
       <div class="brand-crest">
         <span>PM</span>
       </div>
       <div class="brand-text">
-        <h2>ProMentor</h2>
-        <span class="mono-k">GOVERNANCE CONSOLE</span>
+        <h2>promentor</h2>
       </div>
-    </div>
-
-    <!-- Live Platform Pulse -->
-    <div class="cluster-status-card">
-      <div class="pulse-row">
-        <span class="pulse-indicator"></span>
-        <span class="cluster-label">CLUSTER HEALTHY</span>
-      </div>
-      <div class="status-metrics">
-        <span>DB: {{ store.systemHealth().dbLatencyMs }}ms</span>
-        <span>·</span>
-        <span>Uptime: 99.98%</span>
-      </div>
+      <button type="button" class="mobile-close-btn" (click)="closeMobileNav()" aria-label="Close navigation">
+        ✕
+      </button>
     </div>
 
     <!-- Navigation Menu -->
     <nav class="sidebar-nav">
-      <div class="nav-section-title">COMMAND &amp; CONTROL</div>
-      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon">&#9638;</span>
-        <span>Executive Overview</span>
+      <div class="nav-section-title">CONSOLE</div>
+      <a routerLink="/dashboard" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+        </span>
+        <span>Overview</span>
       </a>
-      <a routerLink="/users" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon">&#9874;</span>
-        <span>User Governance</span>
-        <span class="nav-counter">{{ store.stats().totalUsers }}</span>
+      <a routerLink="/users" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </span>
+        <span>Members</span>
       </a>
-      <a routerLink="/finance" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon">&#9830;</span>
-        <span>Escrow &amp; Finance</span>
+      <a routerLink="/applications" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+        </span>
+        <span>Applications</span>
+        @if (store.pendingApplicationsCount() > 0) {
+          <span class="nav-counter">{{ store.pendingApplicationsCount() }}</span>
+        }
+      </a>
+      <a routerLink="/sessions-ops" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14"></rect></svg>
+        </span>
+        <span>Sessions</span>
+      </a>
+      <a routerLink="/finance" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+        </span>
+        <span>Transactions</span>
       </a>
 
-      <div class="nav-section-title">SECURITY &amp; SYSTEM</div>
-      <a routerLink="/audit" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon">&#9782;</span>
-        <span>Audit Trail &amp; Logs</span>
+      <div class="nav-section-title">GOVERNANCE</div>
+      <a routerLink="/moderation" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        </span>
+        <span>Trust &amp; Safety</span>
+        @if (store.contentModeration().length > 0) {
+          <span class="nav-counter">{{ store.contentModeration().length }}</span>
+        }
       </a>
-      <a routerLink="/flags" routerLinkActive="active" class="nav-item">
-        <span class="nav-icon">&#9881;</span>
+      <a routerLink="/curriculum" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        </span>
+        <span>Content</span>
+      </a>
+      <a routerLink="/system" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8"></rect><rect x="2" y="14" width="20" height="8"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+        </span>
+        <span>System</span>
+      </a>
+
+      <div class="nav-section-title">INTELLIGENCE &amp; B2B</div>
+      <a routerLink="/ai-governance" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path></svg>
+        </span>
+        <span>AI Studio</span>
+      </a>
+      <a routerLink="/enterprise" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M3 7v14M21 7v14M6 7V3h12v4M9 11h2M9 15h2M13 11h2M13 15h2"></path></svg>
+        </span>
+        <span>Enterprise B2B</span>
+      </a>
+      <a routerLink="/marketing" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+        </span>
+        <span>Marketing</span>
+      </a>
+      <a routerLink="/flags" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+        </span>
         <span>Feature Flags</span>
-        <span class="nav-pill-active">Live</span>
+      </a>
+      <a routerLink="/audit" routerLinkActive="active" class="nav-item" (click)="closeMobileNav()">
+        <span class="nav-icon">
+          <svg class="nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </span>
+        <span>Audit Trail</span>
       </a>
     </nav>
 
-    <!-- Sidebar Footer -->
+    <!-- Sidebar Footer matching prototype .sn-foot -->
     <div class="sidebar-footer">
       <div class="admin-user-info">
-        <div class="admin-avatar">SA</div>
+        <div class="admin-avatar">PM</div>
         <div class="user-text">
-          <strong>Super Admin</strong>
-          <span>admin&#64;promentor.io</span>
+          <strong>Admin Console</strong>
+          <span>Trust &amp; Operations</span>
         </div>
       </div>
-      <span class="version-tag">Go API v2.4.0</span>
+      <button type="button" class="btn-logout" (click)="logout()" title="Sign out of console">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+      </button>
     </div>
   </aside>
 
   <!-- Main View Area -->
   <div class="admin-main">
-    <!-- Top Bar -->
+    <!-- Top Bar matching prototype .stop -->
     <header class="admin-topbar">
       <div class="topbar-left">
-        <span class="env-badge">PRODUCTION DB</span>
-        <span class="breadcrumb-separator">/</span>
-        <span class="breadcrumb-current">Management Hub</span>
+        <button type="button" class="mobile-menu-btn" (click)="toggleMobileNav()" aria-label="Toggle navigation">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <span class="crumb">Admin / <b>Console</b></span>
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="btn btn-outline btn-sm" (click)="store.refreshAll()">
-          &#8635; Refresh Live Telemetry
+        <!-- Status indicator matching prototype .avail-flag -->
+        <span class="avail-flag">
+          <i></i>
+          All systems normal
+        </span>
+
+        <!-- Light / Dark Mode Toggle Button -->
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm theme-toggle-btn"
+          (click)="toggleTheme()"
+          [title]="theme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+        >
+          @if (theme() === 'dark') {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <span>Light</span>
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span>Dark</span>
+          }
         </button>
-        <div class="connection-pill">
-          <span class="conn-dot"></span>
-          <span>PostgreSQL :5432</span>
-        </div>
+
+        <!-- Refresh Telemetry Button -->
+        <button type="button" class="btn btn-ghost btn-sm refresh-btn" (click)="store.refreshAll()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6"></path>
+            <path d="M1 20v-6h6"></path>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span>Refresh</span>
+        </button>
       </div>
     </header>
 

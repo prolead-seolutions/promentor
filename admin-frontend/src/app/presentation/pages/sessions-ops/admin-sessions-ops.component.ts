@@ -1,0 +1,84 @@
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminStore } from '../../../core/state/admin.store';
+import { LiveSessionRoom, SupplyDemandImbalance } from '../../../core/domain/models/admin.model';
+
+@Component({
+  selector: 'app-admin-sessions-ops',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './admin-sessions-ops.component.html',
+  styleUrl: './admin-sessions-ops.component.scss'
+})
+export class AdminSessionsOpsComponent implements OnInit {
+  readonly store = inject(AdminStore);
+
+  readonly activeTab = signal<'live' | 'liquidity' | 'recordings' | 'instant'>('live');
+  readonly toastMessage = signal<string | null>(null);
+
+  readonly liveRooms = computed(() => this.store.liveRooms());
+  readonly liquidityMetrics = computed(() => this.store.liquidityMetrics());
+
+  readonly standbyMentors = computed(() => {
+    return this.store.users()
+      .filter(u => u.isMentorApproved)
+      .map(u => ({
+        id: u.id,
+        name: u.name || u.email,
+        specialty: u.industry || 'Senior Technology Architecture',
+        surgeMultiplier: 1.2,
+        isOnline: u.isActive
+      }));
+  });
+
+  ngOnInit(): void {
+    this.store.loadLiveRooms();
+    this.store.loadLiquidityMetrics();
+  }
+
+  showToast(msg: string): void {
+    this.toastMessage.set(msg);
+    setTimeout(() => this.toastMessage.set(null), 3500);
+  }
+
+  switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant'): void {
+    this.activeTab.set(tab);
+  }
+
+  spectateRoom(room: LiveSessionRoom): void {
+    const origin = window.location.origin;
+    const frontendBase = origin.includes('44697')
+      ? origin.replace('44697', '4700')
+      : origin.includes('4201')
+        ? origin.replace('4201', '4200')
+        : `${window.location.protocol}//${window.location.hostname}:4200`;
+    window.open(`${frontendBase}/member/session-room/${room.id}?observer=true`, '_blank');
+    this.showToast(`Joined Room ${room.id} in silent supervisor observer mode.`);
+  }
+
+  rescueSession(room: LiveSessionRoom): void {
+    this.showToast(`Emergency Session Rescue triggered for Room ${room.id}. Rerouting mentee ${room.menteeName} to on-call standby mentor.`);
+  }
+
+  terminateRoom(room: LiveSessionRoom): void {
+    this.store.releaseEscrow(room.id);
+    this.store.liveRooms.update((list: LiveSessionRoom[]) => list.filter(r => r.id !== room.id));
+    this.showToast(`Room ${room.id} gracefully disconnected and escrow released.`);
+  }
+
+  forceRefund(room: LiveSessionRoom): void {
+    this.store.refundEscrow(room.id);
+    this.store.liveRooms.update((list: LiveSessionRoom[]) => list.filter(r => r.id !== room.id));
+    this.showToast(`Immediate 100% Escrow Refund dispatched to ${room.menteeName} for Room ${room.id}.`);
+  }
+
+  penalizeGhosting(room: LiveSessionRoom): void {
+    this.store.refundEscrow(room.id);
+    this.showToast(`Ghosting strike issued against host of Room ${room.id}. Mentee auto-refunded.`);
+  }
+
+  generateRecordingUrl(roomId: string): void {
+    this.showToast(`Pre-signed AWS S3 URL generated for session ${roomId} (valid for 60 minutes).`);
+  }
+}

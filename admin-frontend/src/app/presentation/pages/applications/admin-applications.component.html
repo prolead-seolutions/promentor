@@ -1,0 +1,330 @@
+<div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+  <div>
+    <h1>Mentor applications</h1>
+    <p>{{ store.pendingApplicationsCount() }} pending · review identity, experience, and references.</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadMentorApplications()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+      Refresh Queue
+    </button>
+  </div>
+</div>
+
+@if (actionSuccessMsg()) {
+  <div class="pill pill-ok" style="margin-bottom:14px; width:100%; padding:10px 14px;">
+    <i></i> {{ actionSuccessMsg() }}
+  </div>
+}
+
+<!-- Real KPIs from backend -->
+<div class="mod-kpis" style="margin-bottom:20px;">
+  <div class="mod-kpi">
+    <b>{{ store.pendingApplicationsCount() }}</b>
+    <span>PENDING</span>
+  </div>
+  <div class="mod-kpi">
+    <b>{{ store.mentorApplications().length }}</b>
+    <span>TOTAL APPLICANTS</span>
+  </div>
+  <div class="mod-kpi">
+    <b>{{ store.stats().totalUsers | number }}</b>
+    <span>TOTAL MEMBERS</span>
+  </div>
+  <div class="mod-kpi">
+    <b>{{ store.stats().totalMentors | number }}</b>
+    <span>ACTIVE MENTORS</span>
+  </div>
+</div>
+
+<!-- Queue Filter Bar matching mod-bar and fchips -->
+<div class="card card-pad" style="margin-bottom: 20px;">
+  <div class="mod-bar" style="margin-bottom: 0;">
+    <div class="disc-search">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/></svg>
+      <input
+        type="text"
+        placeholder="Search applicant name, email, or experience..."
+        [ngModel]="searchQuery()"
+        (ngModelChange)="searchQuery.set($event)"
+        class="disc-inp"
+      />
+    </div>
+
+    <div style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <button type="button" class="fchip" [class.on]="selectedStatus() === 'pending'" (click)="filterStatus('pending')">
+        Pending ({{ store.pendingApplicationsCount() }})
+      </button>
+      <button type="button" class="fchip" [class.on]="selectedStatus() === 'approved'" (click)="filterStatus('approved')">
+        Approved
+      </button>
+      <button type="button" class="fchip" [class.on]="selectedStatus() === 'rejected'" (click)="filterStatus('rejected')">
+        Rejected
+      </button>
+      <button type="button" class="fchip" [class.on]="selectedStatus() === 'all'" (click)="filterStatus('all')">
+        All
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Applications Table -->
+<div class="table-card">
+  @if (filteredApplications().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+      </div>
+      <h3>No mentor applications found</h3>
+      <p>There are no applications matching the current filter status.</p>
+    </div>
+  } @else {
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Applicant</th>
+          <th>Role / Expertise</th>
+          <th>Submission Date</th>
+          <th>Status</th>
+          <th>External Links</th>
+          <th style="text-align:right">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (app of filteredApplications(); track app.id) {
+          <tr>
+            <td>
+              <div class="user-cell">
+                <span class="user-avatar">{{ (app.applicant_name || app.applicant_email || 'M').charAt(0).toUpperCase() }}</span>
+                <div>
+                  <strong>{{ app.applicant_name || 'Mentor Candidate' }}</strong>
+                  <span class="user-email">{{ app.applicant_email || app.user_id }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="exp-cell">
+                <span>{{ app.experience_summary || 'Executive Practitioner' }}</span>
+              </div>
+            </td>
+            <td>
+              <span class="date-text">{{ app.created_at | date:'mediumDate' }}</span>
+            </td>
+            <td>
+              @if (app.status === 'approved') {
+                <span class="pill pill-success">Approved</span>
+              } @else if (app.status === 'rejected') {
+                <span class="pill pill-danger">Rejected</span>
+              } @else {
+                <span class="pill pill-warning">Pending Review</span>
+              }
+            </td>
+            <td>
+              <div class="links-cell">
+                @if (app.linkedin_url) {
+                  <a [href]="app.linkedin_url" target="_blank" class="ext-link" rel="noopener">
+                    LinkedIn
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:3px; vertical-align:-1px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                }
+                @if (app.resume_url) {
+                  <a [href]="app.resume_url" target="_blank" class="ext-link" rel="noopener">
+                    Credentials
+                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:3px; vertical-align:-1px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                  </a>
+                }
+              </div>
+            </td>
+            <td style="text-align:right">
+              <button
+                type="button"
+                class="btn btn-navy btn-sm"
+                (click)="openReviewModal(app)"
+              >
+                Review &amp; Decide
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
+
+<!-- Prototype S43: Dedicated Application Review Screen -->
+@if (selectedApp(); as app) {
+  <div class="modal-backdrop" (click)="closeReviewModal()" style="display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="card card-pad" (click)="$event.stopPropagation()" style="width:100%; max-width:960px; max-height:92vh; overflow-y:auto; border:1px solid var(--border-subtle); background:var(--bg-card); box-shadow:0 12px 32px rgba(0,0,0,0.2);">
+      
+      <!-- S43 Top Header -->
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border-subtle-2);">
+        <div>
+          <span class="mono-k" style="font-size:10.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--muted); font-weight:700; display:block; margin-bottom:4px;">
+            ADMIN / APPLICATION REVIEW
+          </span>
+          <h2 style="font-size:22px; font-weight:900; margin:0; letter-spacing:-0.02em; color:var(--text-primary);">
+            Review candidate: {{ app.applicant_name || app.fullName || app.applicant_email || 'Mentor Candidate' }}
+          </h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeReviewModal()">
+          &larr; Back to applications
+        </button>
+      </div>
+
+      <div class="dgrid-2" style="gap:22px;">
+        <!-- Left Column: Verification Evidence -->
+        <div style="display:flex; flex-direction:column;">
+          <!-- Candidate Header -->
+          <div class="mwho2">
+            <div class="user-avatar-circle" style="width:48px; height:48px; font-size:17px; background:var(--gold-tint); color:#8A6410;">
+              {{ (app.applicant_name ? app.applicant_name[0] : (app.fullName ? app.fullName[0] : (app.applicant_email ? app.applicant_email[0] : 'M'))) | uppercase }}
+            </div>
+            <div>
+              <b style="font-size:16px;">{{ app.applicant_name || app.fullName || app.applicant_email || 'Mentor Candidate' }}</b>
+              <span style="font-size:12.5px; color:var(--text-muted); display:block;">{{ app.experience_summary || app.jobTitle || 'Domain Practitioner' }}</span>
+              <span class="font-mono text-muted" style="font-size:11.5px;">{{ app.applicant_email || 'No email on record' }}</span>
+            </div>
+          </div>
+
+          <!-- Submitted Verification Credentials / Documents -->
+          <div class="mono-k" style="font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:16px 0 8px;">
+            Submitted Verification Documents &amp; Evidence
+          </div>
+
+          @if (app.resume_url) {
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px; background:var(--bg-card-subtle); border:1px solid var(--border-subtle); margin-bottom:12px; flex-wrap:wrap; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue); flex-shrink:0;">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+                <div>
+                  <strong style="font-size:13px; color:var(--text-primary); display:block;">Government ID / Credential Document</strong>
+                  <span class="font-mono text-muted" style="font-size:11.5px;">{{ app.resume_url }}</span>
+                </div>
+              </div>
+              <a [href]="getCredentialUrl(app.resume_url)" target="_blank" rel="noopener" class="btn btn-navy btn-sm">
+                Inspect Document &rarr;
+              </a>
+            </div>
+          } @else {
+            <div style="padding:12px 14px; background:rgba(248,113,113,0.06); border:1px solid rgba(248,113,113,0.25); color:var(--bad); font-size:12.5px; margin-bottom:12px;">
+              ⚠️ No Government ID or credential document was attached with this application.
+            </div>
+          }
+
+          @if (app.linkedin_url) {
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 14px; background:var(--bg-card-subtle); border:1px solid var(--border-subtle); margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue); flex-shrink:0;">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+                <div>
+                  <strong style="font-size:13px; color:var(--text-primary); display:block;">LinkedIn Professional Profile</strong>
+                  <span class="font-mono text-muted" style="font-size:11.5px;">{{ app.linkedin_url }}</span>
+                </div>
+              </div>
+              <a [href]="app.linkedin_url" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">
+                Open Profile &rarr;
+              </a>
+            </div>
+          }
+
+          <!-- Motivation Statement -->
+          <div class="mono-k" style="font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin:6px 0 8px;">
+            Candidate Motivation Statement
+          </div>
+          <div style="padding:14px; background:var(--bg-card-subtle); border:1px solid var(--border-subtle); font-size:13px; line-height:1.55; color:var(--text-primary); margin-bottom:16px;">
+            {{ app.motivation || 'No motivation statement submitted by applicant.' }}
+          </div>
+
+          <!-- Reviewer Notes Input -->
+          <div class="mono-k" style="font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px;">
+            Reviewer Accreditation Notes &amp; Audit Trail
+          </div>
+          <textarea
+            class="disc-inp"
+            style="width:100%; border:1px solid var(--border-subtle); padding:10px 14px; min-height:75px; font-size:13px;"
+            placeholder="Add permanent accreditation note (e.g. Identity verified via passport, 10+ yrs VP experience confirmed)…"
+            [ngModel]="reviewNote()"
+            (ngModelChange)="reviewNote.set($event)"
+          ></textarea>
+        </div>
+
+        <!-- Right Column: Decision Checklist & Actions -->
+        <aside style="display:flex; flex-direction:column; gap:14px;">
+          <div class="card card-pad" style="border:1px solid var(--border-subtle); padding:16px;">
+            <div class="mono-k" style="font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:10px;">
+              Accreditation Checklist
+            </div>
+            <div class="dec-check" style="display:flex; flex-direction:column; gap:8px;">
+              <label class="check" style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                <input type="checkbox" [checked]="checkIdentity()" (change)="checkIdentity.set(!checkIdentity())">
+                <span>Identity &amp; ID Document Authenticated</span>
+              </label>
+              <label class="check" style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                <input type="checkbox" [checked]="checkExpertise()" (change)="checkExpertise.set(!checkExpertise())">
+                <span>Domain Experience Validated</span>
+              </label>
+              <label class="check" style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+                <input type="checkbox" [checked]="checkReferences()" (change)="checkReferences.set(!checkReferences())">
+                <span>Standards &amp; References Cleared</span>
+              </label>
+            </div>
+          </div>
+
+          @if (app.status === 'approved') {
+            <div class="pill pill-ok" style="width:100%; justify-content:center; padding:12px;">
+              <i></i> Verified &amp; Approved Mentor
+            </div>
+          } @else if (app.status === 'rejected') {
+            <div class="pill pill-bad" style="width:100%; justify-content:center; padding:12px;">
+              <i></i> Application Declined
+            </div>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-navy btn-lg btn-block"
+              style="padding:13px; font-weight:700; font-size:13.5px;"
+              [disabled]="isReviewing() || !checkIdentity() || !checkExpertise()"
+              (click)="approveApplication(app)"
+            >
+              {{ isReviewing() ? 'Certifying Mentor...' : 'Approve & Certify Mentor' }}
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-ghost btn-block"
+              style="padding:11px; font-size:13px;"
+              [disabled]="isReviewing()"
+              (click)="requestMoreInfo(app)"
+            >
+              Request More Information
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-block"
+              style="padding:11px; font-size:13px; border:1px solid var(--bad); color:var(--bad);"
+              [disabled]="isReviewing()"
+              (click)="rejectApplication(app)"
+            >
+              Decline Application
+            </button>
+          }
+
+          <div class="card card-pad quiet-card">
+            <div class="mono-k" style="font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px;">
+              Audit Trail Guarantee
+            </div>
+            <p style="font-size:11.5px; color:var(--text-muted); margin:0; line-height:1.5;">
+              Every accreditation decision is signed with your admin session, timestamp, and verification evidence snapshot.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+}

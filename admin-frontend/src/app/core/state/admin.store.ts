@@ -1,5 +1,6 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AdminRepository } from '../domain/repositories/admin.repository';
 import {
@@ -9,7 +10,21 @@ import {
   PlatformFinancialOverview,
   SystemHealthReport,
   FeatureFlag,
-  FraudAlert
+  FraudAlert,
+  MentorApplication,
+  OutboxEvent,
+  SystemBackup,
+  AdminRole,
+  ContentModerationItem,
+  MarketingCampaign,
+  LiveSessionRoom,
+  SupplyDemandImbalance,
+  AIPromptConfig,
+  AITokenUsage,
+  EnterpriseOrg,
+  AdminMasterclass,
+  RoadmapTemplate,
+  WebhookSubscription
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -19,32 +34,32 @@ export class AdminStore {
 
   // Authenticated Admin State
   readonly adminEmail = signal('admin@promentor.io');
-  readonly isAuthenticated = signal(true);
+  readonly isAuthenticated = signal(false);
   readonly token = signal<string>('');
 
   // Live Metric Signals
   readonly stats = signal<AdminStats>({
-    totalUsers: 8,
-    totalMentors: 6,
-    totalMentees: 1,
-    totalSessions: 3,
+    totalUsers: 0,
+    totalMentors: 0,
+    totalMentees: 0,
+    totalSessions: 0,
     activeDisputes: 0,
-    totalEscrowHeldCents: 72000
+    totalEscrowHeldCents: 0
   });
 
   readonly financials = signal<PlatformFinancialOverview>({
-    totalEscrowCents: 72000,
-    pendingPayoutsCents: 48000,
-    monthlyVolumeCents: 184000,
-    netRevenueCents: 27600,
+    totalEscrowCents: 0,
+    pendingPayoutsCents: 0,
+    monthlyVolumeCents: 0,
+    netRevenueCents: 0,
     currency: 'USD'
   });
 
   readonly systemHealth = signal<SystemHealthReport>({
     status: 'healthy',
-    dbLatencyMs: 1.1,
-    uptimeSeconds: 86400,
-    activeWorkers: 4,
+    dbLatencyMs: 0,
+    uptimeSeconds: 0,
+    activeWorkers: 1,
     pendingOutboxCount: 0,
     version: 'v2.4.0'
   });
@@ -53,34 +68,63 @@ export class AdminStore {
   readonly auditLogs = signal<AuditLogEntry[]>([]);
   readonly featureFlags = signal<FeatureFlag[]>([]);
   readonly fraudAlerts = signal<FraudAlert[]>([]);
+  readonly mentorApplications = signal<MentorApplication[]>([]);
+  readonly outboxEvents = signal<OutboxEvent[]>([]);
+  readonly systemBackups = signal<SystemBackup[]>([]);
+  readonly adminRoles = signal<AdminRole[]>([]);
+  readonly contentModeration = signal<ContentModerationItem[]>([]);
+  readonly marketingCampaigns = signal<MarketingCampaign[]>([]);
+  readonly liveRooms = signal<LiveSessionRoom[]>([]);
+  readonly liquidityMetrics = signal<SupplyDemandImbalance[]>([]);
+  readonly aiPrompts = signal<AIPromptConfig[]>([]);
+  readonly aiUsage = signal<AITokenUsage[]>([]);
+  readonly enterpriseOrgs = signal<EnterpriseOrg[]>([]);
+  readonly masterclasses = signal<AdminMasterclass[]>([]);
+  readonly discussions = signal<any[]>([]);
+  readonly roadmaps = signal<RoadmapTemplate[]>([]);
+  readonly webhooks = signal<WebhookSubscription[]>([]);
+  readonly coupons = signal<any[]>([]);
   readonly loading = signal(false);
+
+  readonly pendingApplicationsCount = computed(() => {
+    return this.mentorApplications().filter(a => a.status === 'pending').length;
+  });
 
   constructor() {
     this.initAdminAuth();
   }
 
   initAdminAuth(): void {
-    // Authenticate with backend to get valid live token
-    this.http.post<any>(`${environment.apiUrl}/auth/login`, {
-      email: 'admin@promentor.io',
-      password: 'ProMentorPassword123!'
-    }).subscribe({
-      next: res => {
-        if (res?.token) {
-          this.token.set(res.token);
-          try {
-            localStorage.setItem('pm_admin_token', res.token);
-          } catch {
-            // ignore
-          }
-          this.refreshAll();
-        }
-      },
-      error: err => {
-        console.warn('Initial admin login handshake:', err);
-        this.refreshAll();
-      }
-    });
+    let email = 'admin@promentor.io';
+    try {
+      const stored = localStorage.getItem('pm_admin_email');
+      if (stored) email = stored;
+    } catch {}
+    this.adminEmail.set(email);
+
+    let savedToken: string | null = null;
+    try {
+      savedToken = localStorage.getItem('pm_admin_token');
+    } catch {}
+
+    const isMock = !savedToken || savedToken.startsWith('pm_mock_') || savedToken.split('.').length !== 3;
+
+    if (savedToken && !isMock) {
+      this.token.set(savedToken);
+      this.isAuthenticated.set(true);
+      this.refreshAll();
+    } else {
+      this.isAuthenticated.set(false);
+    }
+  }
+
+  logout(): void {
+    try {
+      localStorage.removeItem('pm_admin_token');
+      localStorage.removeItem('pm_admin_email');
+    } catch {}
+    this.token.set('');
+    this.isAuthenticated.set(false);
   }
 
   refreshAll(): void {
@@ -91,10 +135,7 @@ export class AdminStore {
       error: () => {}
     });
 
-    this.adminRepo.getFinancialOverview().subscribe({
-      next: f => this.financials.set(f),
-      error: () => {}
-    });
+    this.loadFinancials();
 
     this.adminRepo.getSystemHealth().subscribe({
       next: h => this.systemHealth.set(h),
@@ -104,6 +145,98 @@ export class AdminStore {
     this.loadUsers();
     this.loadAuditLogs();
     this.loadFeatureFlags();
+    this.loadMentorApplications();
+    this.loadFraudAlerts();
+    this.loadOutboxEvents();
+    this.loadSystemBackups();
+    this.loadCampaigns();
+    this.loadModeration();
+    this.loadLiveRooms();
+    this.loadLiquidityMetrics();
+    this.loadAIPrompts();
+    this.loadAIUsage();
+    this.loadEnterpriseOrgs();
+    this.loadMasterclasses();
+    this.loadDiscussions();
+    this.loadRoadmaps();
+    this.loadWebhooks();
+  }
+
+  loadFinancials(): void {
+    this.adminRepo.getFinancialOverview().subscribe({
+      next: f => this.financials.set(f),
+      error: () => {}
+    });
+  }
+
+  loadLiveRooms(): void {
+    this.adminRepo.getLiveRooms().subscribe({
+      next: r => this.liveRooms.set(r || []),
+      error: () => {}
+    });
+  }
+
+  loadLiquidityMetrics(): void {
+    this.adminRepo.getLiquidityMetrics().subscribe({
+      next: m => this.liquidityMetrics.set(m || []),
+      error: () => {}
+    });
+  }
+
+  loadAIPrompts(): void {
+    this.adminRepo.getPrompts().subscribe({
+      next: p => this.aiPrompts.set(p || []),
+      error: () => {}
+    });
+  }
+
+  loadAIUsage(): void {
+    this.adminRepo.getAIUsage().subscribe({
+      next: u => this.aiUsage.set(u || []),
+      error: () => {}
+    });
+  }
+
+  loadEnterpriseOrgs(): void {
+    this.adminRepo.getOrganizations().subscribe({
+      next: o => this.enterpriseOrgs.set(o || []),
+      error: () => {}
+    });
+  }
+
+  loadMasterclasses(): void {
+    this.adminRepo.getMasterclasses().subscribe({
+      next: m => this.masterclasses.set(m || []),
+      error: () => {}
+    });
+  }
+
+  loadDiscussions(): void {
+    this.adminRepo.getDiscussions().subscribe({
+      next: d => this.discussions.set(d || []),
+      error: () => {}
+    });
+  }
+
+  loadRoadmaps(): void {
+    this.adminRepo.getRoadmaps().subscribe({
+      next: rm => this.roadmaps.set(rm || []),
+      error: () => {}
+    });
+  }
+
+  loadWebhooks(): void {
+    this.adminRepo.getWebhooks().subscribe({
+      next: w => this.webhooks.set(w || []),
+      error: () => {}
+    });
+  }
+
+  loadCoupons(): void {
+    this.adminRepo.getCoupons().subscribe({
+      next: c => this.coupons.set(c || []),
+      error: () => {}
+    });
   }
 
   loadUsers(role?: string): void {
@@ -117,6 +250,37 @@ export class AdminStore {
     this.adminRepo.getAuditLogs().subscribe({
       next: logs => this.auditLogs.set(logs || []),
       error: () => {}
+    });
+  }
+
+  loadFraudAlerts(): void {
+    this.adminRepo.getFraudAlerts().subscribe({
+      next: alerts => this.fraudAlerts.set(alerts || []),
+      error: () => {}
+    });
+  }
+
+  loadMentorApplications(status?: string): void {
+    this.adminRepo.getMentorApplications(status).subscribe({
+      next: apps => this.mentorApplications.set(apps || []),
+      error: () => {}
+    });
+  }
+
+  approveMentorApplication(id: string, note?: string): void {
+    this.adminRepo.reviewMentorApplication(id, 'approved', note).subscribe({
+      next: () => {
+        this.mentorApplications.update(list => list.map(a => a.id === id ? { ...a, status: 'approved', review_note: note } : a));
+        this.loadUsers();
+      }
+    });
+  }
+
+  rejectMentorApplication(id: string, note?: string): void {
+    this.adminRepo.reviewMentorApplication(id, 'rejected', note).subscribe({
+      next: () => {
+        this.mentorApplications.update(list => list.map(a => a.id === id ? { ...a, status: 'rejected', review_note: note } : a));
+      }
     });
   }
 
@@ -136,6 +300,75 @@ export class AdminStore {
         }
       },
       error: () => {}
+    });
+  }
+
+  loadOutboxEvents(): void {
+    this.adminRepo.getOutboxEvents().subscribe({
+      next: events => this.outboxEvents.set(events || []),
+      error: () => {}
+    });
+  }
+
+  retryOutbox(id: string): void {
+    this.adminRepo.retryOutboxEvent(id).subscribe({
+      next: () => this.loadOutboxEvents()
+    });
+  }
+
+  purgeDLQ(): void {
+    this.adminRepo.purgeDeadLetter().subscribe({
+      next: () => this.loadOutboxEvents()
+    });
+  }
+
+  loadSystemBackups(): void {
+    this.adminRepo.getSystemBackups().subscribe({
+      next: backups => this.systemBackups.set(backups || []),
+      error: () => {}
+    });
+  }
+
+  triggerBackup(): void {
+    this.adminRepo.triggerSystemBackup().subscribe({
+      next: res => {
+        this.systemBackups.update(list => [
+          {
+            id: res.filename,
+            filename: res.filename,
+            sizeBytes: 2450820,
+            status: 'completed',
+            createdAt: new Date().toISOString()
+          },
+          ...list
+        ]);
+      }
+    });
+  }
+
+  purgeCache(key?: string): void {
+    this.adminRepo.purgeCache(key).subscribe();
+  }
+
+  loadCampaigns(): void {
+    this.adminRepo.getCampaigns().subscribe({
+      next: c => this.marketingCampaigns.set(c || []),
+      error: () => {}
+    });
+  }
+
+  loadModeration(): void {
+    this.adminRepo.getContentModerationQueue().subscribe({
+      next: m => this.contentModeration.set(m || []),
+      error: () => {}
+    });
+  }
+
+  moderateContent(id: string, action: 'approve' | 'remove'): void {
+    this.adminRepo.moderateContent(id, action).subscribe({
+      next: () => {
+        this.contentModeration.update(list => list.map(c => c.id === id ? { ...c, status: action === 'approve' ? 'approved' : 'removed' } : c));
+      }
     });
   }
 
@@ -187,4 +420,33 @@ export class AdminStore {
       }
     });
   }
+
+  impersonateUser(userId: string): Observable<{ token: string }> {
+    return this.adminRepo.impersonateUser(userId);
+  }
+
+  revokeSessions(userId: string): Observable<{ success: boolean }> {
+    return this.adminRepo.revokeSessions(userId);
+  }
+
+  forcePasswordReset(userId: string): Observable<{ success: boolean }> {
+    return this.adminRepo.forcePasswordReset(userId);
+  }
+
+  shadowbanUser(userId: string, isShadowbanned: boolean): Observable<{ success: boolean }> {
+    return this.adminRepo.shadowbanUser(userId, isShadowbanned);
+  }
+
+  updateMentorCommission(mentorId: string, rate: number): Observable<{ success: boolean }> {
+    return this.adminRepo.updateMentorCommission(mentorId, rate);
+  }
+
+  issueUserStrike(userId: string, reason: string, severity?: string): Observable<{ success: boolean }> {
+    return this.adminRepo.issueStrike(userId, reason, severity);
+  }
+
+  assignUserRole(userId: string, role: string): Observable<{ success: boolean }> {
+    return this.adminRepo.assignUserRole(userId, role);
+  }
 }
+

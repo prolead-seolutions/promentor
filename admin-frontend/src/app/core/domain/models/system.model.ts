@@ -1,0 +1,74 @@
+export interface SystemHealthReport {
+  status: 'healthy' | 'degraded' | 'maintenance';
+  dbLatencyMs: number;
+  uptimeSeconds: number;
+  activeWorkers: number;
+  pendingOutboxCount: number;
+  version: string;
+}
+
+export interface SecurityPolicy {
+  mfaEnforcedForAdmins: boolean;
+  sessionTimeoutMinutes: number;
+  maxFailedLoginAttempts: number;
+  passwordMinLength: number;
+}
+
+export interface FeatureFlag {
+  key: string;
+  description: string;
+  enabled: boolean;
+  rolloutPercentage: number;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  action: string;
+  actorId?: string;
+  actorEmail: string;
+  targetResource: string;
+  targetType?: string;
+  targetId?: string;
+  ipAddress: string;
+  createdAt: string;
+  timestamp?: string;
+  details?: Record<string, any>;
+}
+
+export interface OutboxEvent {
+  id: string;
+  topic?: string;
+  eventType?: string;
+  aggregateType?: string;
+  aggregateId?: string;
+  payloadJson?: string;
+  status: 'pending' | 'published' | 'processed' | 'failed' | 'dead_letter';
+  retryCount: number;
+  lastError?: string;
+  createdAt: string;
+}
+
+export interface SystemBackup {
+  id: string;
+  filename: string;
+  sizeBytes: number;
+  status: 'completed' | 'in_progress' | 'failed';
+  createdAt: string;
+}
+
+export interface BroadcastAnnouncement {
+  id?: string;
+  title: string;
+  message: string;
+  targetRole?: string;
+  createdAt?: string;
+}
+
+export interface WebhookSubscription {
+  id: string;
+  endpointUrl: string;
+  events: string[];
+  status: 'active' | 'failing' | 'paused';
+  lastDeliveryAt: string;
+  successRatePercent: number;
+}

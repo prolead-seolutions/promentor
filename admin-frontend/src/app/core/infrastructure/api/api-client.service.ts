@@ -6,6 +6,7 @@ import { environment } from '../../../../environments/environment';
 export interface RequestOptions {
   headers?: HttpHeaders | { [header: string]: string | string[] };
   params?: HttpParams | { [param: string]: string | number | boolean | ReadonlyArray<string | number | boolean> };
+  responseType?: any;
 }
 
 @Injectable({ providedIn: 'root' })

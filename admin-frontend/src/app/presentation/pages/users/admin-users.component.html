@@ -1,126 +1,333 @@
 <div class="users-view">
-  <!-- Header -->
-  <div class="view-header">
-    <div>
-      <span class="mono-k">MEMBERSHIP &amp; ACCESS CONTROL</span>
-      <h1>User Directory &amp; <span class="serif-i text-burgundy">governance.</span></h1>
-      <p>Direct live moderation across all PostgreSQL user records and mentor certifications.</p>
-    </div>
+  <!-- Prototype Greeting / Header -->
+  <div class="greet">
+    <h1>Members</h1>
+    <p>{{ store.stats().totalUsers | number }} active · manage accounts, roles, and status.</p>
+  </div>
 
-    <div class="filter-pills">
-      <button type="button" class="pill" [class.active]="selectedRole() === 'all'" (click)="onFilterRole('all')">
-        All Users ({{ store.users().length }})
-      </button>
-      <button type="button" class="pill" [class.active]="selectedRole() === 'mentor'" (click)="onFilterRole('mentor')">
-        Mentors ({{ store.stats().totalMentors }})
-      </button>
-      <button type="button" class="pill" [class.active]="selectedRole() === 'mentee'" (click)="onFilterRole('mentee')">
-        Mentees ({{ store.stats().totalMentees }})
-      </button>
-      <button type="button" class="pill" [class.active]="selectedRole() === 'admin'" (click)="onFilterRole('admin')">
-        Admins
-      </button>
+  <!-- Real Platform KPIs from backend -->
+  <div class="mod-kpis">
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalUsers | number }}</b>
+      <span>TOTAL MEMBERS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalMentors | number }}</b>
+      <span>MENTORS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalMentees | number }}</b>
+      <span>MENTEES</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalSessions | number }}</b>
+      <span>SESSIONS</span>
     </div>
   </div>
 
-  <!-- Search & Action Bar -->
-  <div class="search-bar-wrap">
-    <div class="search-input-box">
-      <span class="search-icon">&#9906;</span>
-      <input
-        type="text"
-        placeholder="Filter by name, email, or domain..."
-        [value]="searchQuery()"
-        (input)="searchQuery.set($any($event.target).value)"
-      />
-    </div>
-    <div class="action-info">
-      <span>Showing {{ filteredUsers().length }} accounts</span>
-    </div>
-  </div>
+  <!-- Prototype Main Module Card -->
+  <div class="card card-pad">
+    <div class="mod-bar">
+      <div class="disc-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/>
+          <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/>
+        </svg>
+        <input
+          class="disc-inp"
+          placeholder="Search records…"
+          [value]="searchQuery()"
+          (input)="searchQuery.set($any($event.target).value)"
+        />
+      </div>
 
-  <!-- Users Data Table -->
-  <div class="table-card">
-    <table class="users-table">
-      <thead>
-        <tr>
-          <th>User</th>
-          <th>Role</th>
-          <th>Domain / Industry</th>
-          <th>Account Status</th>
-          <th>Mentor Verification</th>
-          <th style="text-align: right;">Moderation Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (u of filteredUsers(); track u.id) {
-          <tr>
-            <td>
-              <div class="user-meta">
-                <div class="user-avatar-circle" [class.avatar-mentor]="u.role === 'mentor'" [class.avatar-admin]="u.role === 'admin'">
-                  {{ (u.firstName ? u.firstName[0] : u.email[0]) | uppercase }}
-                </div>
-                <div>
-                  <strong>{{ u.firstName ? (u.firstName + ' ' + (u.lastName || '')) : u.email.split('@')[0] }}</strong>
-                  <span class="user-email font-mono">{{ u.email }}</span>
-                </div>
-              </div>
-            </td>
-            <td>
-              @if (u.role === 'admin') {
-                <span class="badge badge-burgundy">Super Admin</span>
-              } @else if (u.role === 'mentor') {
-                <span class="badge badge-gold">Verified Mentor</span>
-              } @else {
-                <span class="badge badge-blue">Mentee</span>
-              }
-            </td>
-            <td>
-              <span class="user-ind">{{ u.industry || 'General Platform' }}</span>
-            </td>
-            <td>
-              @if (u.isActive) {
-                <span class="badge badge-emerald">&#10003; Active</span>
-              } @else {
-                <span class="badge badge-burgundy">&#10005; Suspended</span>
-              }
-            </td>
-            <td>
-              @if (u.role === 'mentor') {
-                @if (u.isMentorApproved) {
-                  <button type="button" class="toggle-btn verified" (click)="store.toggleMentorApproval(u.id, true)">
-                    &#10003; Approved
-                  </button>
-                } @else {
-                  <button type="button" class="toggle-btn pending" (click)="store.toggleMentorApproval(u.id, false)">
-                    + Approve
-                  </button>
-                }
-              } @else {
-                <span class="text-muted">N/A</span>
-              }
-            </td>
-            <td style="text-align: right;">
-              <div class="actions-group">
-                <button
-                  type="button"
-                  class="action-btn"
-                  [title]="u.isActive ? 'Suspend User' : 'Activate User'"
-                  (click)="store.toggleUserActive(u.id, u.isActive)"
-                >
-                  {{ u.isActive ? 'Suspend' : 'Activate' }}
-                </button>
-              </div>
-            </td>
-          </tr>
-        } @empty {
-          <tr>
-            <td colspan="6" class="empty-cell">
-              No matching accounts found.
-            </td>
-          </tr>
-        }
-      </tbody>
-    </table>
+      <div style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button class="fchip" [class.on]="selectedRole() === 'all'" (click)="onFilterRole('all')">All</button>
+        <button class="fchip" [class.on]="selectedRole() === 'mentor'" (click)="onFilterRole('mentor')">Mentors</button>
+        <button class="fchip" [class.on]="selectedRole() === 'mentee'" (click)="onFilterRole('mentee')">Mentees</button>
+        <button class="fchip" [class.on]="selectedRole() === 'admin'" (click)="onFilterRole('admin')">Admins</button>
+        <button class="btn btn-ghost btn-sm" (click)="onFilterRole('all')">Filter</button>
+        <button class="btn btn-ghost btn-sm">Export</button>
+      </div>
+    </div>
+
+    <!-- Prototype Rows List -->
+    <div class="mod-table">
+      @for (u of filteredUsers(); track u.id) {
+        <div class="mrow">
+          <div class="mmain">
+            <div class="user-avatar-circle" [class.avatar-mentor]="u.role === 'mentor'" [class.avatar-admin]="u.role === 'admin'">
+              {{ (u.name ? u.name[0] : (u.firstName ? u.firstName[0] : u.email[0])) | uppercase }}
+            </div>
+            <div>
+              <b>{{ u.name || (u.firstName ? (u.firstName + ' ' + (u.lastName || '')) : u.email.split('@')[0]) }}</b>
+              <span>{{ u.industry || (u.role === 'mentor' ? 'Domain Expert' : (u.role === 'admin' ? 'Super Admin' : (u.role === 'mentee' ? 'Mentee' : (u.role | titlecase)))) }}@if (u.role === 'mentor') { · <span [style.color]="u.isMentorApproved ? 'var(--ok)' : 'var(--warn)'" [style.fontWeight]="600">{{ u.isMentorApproved ? '✓ Verified' : '⏳ Pending Accreditation' }}</span>}@if (u.sessionsCount) { · {{ u.sessionsCount }} {{ u.sessionsCount === 1 ? 'session' : 'sessions' }}}</span>
+            </div>
+          </div>
+
+          <span class="pill mcell" [class.pill-ok]="u.isActive" [class.pill-warn]="!u.isActive">
+            <i></i>
+            {{ u.isActive ? 'ACTIVE' : 'AT RISK' }}
+          </span>
+
+          <button type="button" class="btn btn-ghost btn-sm mact" (click)="openUserDrawer(u)">
+            Open
+          </button>
+        </div>
+      } @empty {
+        <div class="empty-state">
+          No records found matching query.
+        </div>
+      }
+    </div>
   </div>
 </div>
+
+<!-- Operational Member Drawer -->
+@if (selectedUser(); as user) {
+  <div class="drawer-backdrop" (click)="closeUserDrawer()">
+    <div class="drawer-panel" (click)="$event.stopPropagation()">
+      <div class="drawer-head">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="user-avatar-circle" [class.avatar-mentor]="user.role === 'mentor'" style="width:40px; height:40px; font-size:15px;">
+            {{ (user.name ? user.name[0] : (user.firstName ? user.firstName[0] : user.email[0])) | uppercase }}
+          </div>
+          <div>
+            <h3>{{ user.name || (user.firstName ? (user.firstName + ' ' + (user.lastName || '')) : user.email) }}</h3>
+            <span>{{ user.email }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeUserDrawer()" aria-label="Close">
+          ✕
+        </button>
+      </div>
+
+      <!-- Action Toast Banner -->
+      @if (actionToast()) {
+        <div class="pill pill-ok" style="margin: 16px 24px 0 24px; padding: 10px 14px; width:auto;">
+          <i></i> {{ actionToast() }}
+        </div>
+      }
+
+      <div class="drawer-body">
+        <!-- Status & Role Banner -->
+        <div class="card card-pad" style="background:var(--paper); padding:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span class="mono-k" style="font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700;">ACCOUNT STATUS</span>
+            <span class="pill" [class.pill-ok]="user.isActive" [class.pill-bad]="!user.isActive">
+              <i></i> {{ user.isActive ? 'ACTIVE' : 'SUSPENDED' }}
+            </span>
+          </div>
+
+          <div style="display:flex; gap:8px;">
+            <button
+              type="button"
+              class="btn btn-sm btn-block"
+              [class.btn-navy]="!user.isActive"
+              [style.border]="user.isActive ? '1px solid var(--bad)' : 'none'"
+              [style.color]="user.isActive ? 'var(--bad)' : '#fff'"
+              [disabled]="isProcessing()"
+              (click)="toggleActive(user)"
+            >
+              {{ user.isActive ? 'Suspend Account' : 'Reactivate Account' }}
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-block"
+              [disabled]="isProcessing()"
+              (click)="impersonate(user)"
+              title="Authenticate and open session as this user"
+            >
+              Impersonate
+            </button>
+          </div>
+        </div>
+
+        <!-- Role & Privilege Management -->
+        <div class="card card-pad">
+          <div class="mono-k" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:10px;">ROLE &amp; PRIVILEGES</div>
+          <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button
+              type="button"
+              class="fchip"
+              [class.on]="user.role === 'mentee'"
+              [disabled]="isProcessing()"
+              (click)="changeRole(user, 'mentee')"
+            >
+              Mentee
+            </button>
+            <button
+              type="button"
+              class="fchip"
+              [class.on]="user.role === 'mentor'"
+              [disabled]="isProcessing()"
+              (click)="changeRole(user, 'mentor')"
+            >
+              Mentor
+            </button>
+            <button
+              type="button"
+              class="fchip"
+              [class.on]="user.role === 'admin'"
+              [disabled]="isProcessing()"
+              (click)="changeRole(user, 'admin')"
+            >
+              Admin
+            </button>
+          </div>
+
+          @if (user.role === 'mentor') {
+            <div style="padding-top:12px; border-top:1px solid var(--border-subtle-2);">
+              <label style="font-size:11.5px; font-weight:600; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:6px;">
+                Platform Take Rate Commission (%)
+              </label>
+              <div style="display:flex; gap:8px;">
+                <input
+                  type="number"
+                  class="disc-inp"
+                  style="border:1px solid var(--border-subtle); padding:6px 10px; max-width:90px;"
+                  [ngModel]="commissionOverride()"
+                  (ngModelChange)="commissionOverride.set($event)"
+                />
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="isProcessing()" (click)="saveCommission(user)">
+                  Save Override
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Mentor Accreditation & Verification Review -->
+        @if (user.role === 'mentor' || getUserApplication(user.id)) {
+          <div class="card card-pad" style="border:1px solid var(--border-subtle); background:var(--bg-card);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div class="mono-k" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700;">
+                MENTOR ACCREDITATION &amp; REVIEW
+              </div>
+              <span class="pill" [class.pill-ok]="user.isMentorApproved" [class.pill-warn]="!user.isMentorApproved">
+                <i></i> {{ user.isMentorApproved ? 'VERIFIED' : 'PENDING REVIEW' }}
+              </span>
+            </div>
+
+            @if (getUserApplication(user.id); as app) {
+              <div style="background:var(--paper); padding:12px 14px; margin-bottom:12px; border:1px solid var(--border-subtle-2); font-size:12.5px;">
+                <div style="margin-bottom:6px;">
+                  <strong style="color:var(--text-primary);">Application Status:</strong>
+                  <span class="badge" [class.badge-emerald]="app.status === 'approved'" [class.badge-gold]="app.status === 'pending'" style="margin-left:6px;">
+                    {{ app.status | uppercase }}
+                  </span>
+                </div>
+                @if (app.experience_summary) {
+                  <div style="color:var(--text-muted); margin-bottom:6px;">
+                    <strong style="color:var(--text-primary);">Experience:</strong> {{ app.experience_summary }}
+                  </div>
+                }
+                @if (app.motivation) {
+                  <div style="color:var(--text-muted); margin-bottom:8px;">
+                    <strong style="color:var(--text-primary);">Motivation:</strong> {{ app.motivation }}
+                  </div>
+                }
+                @if (app.resume_url) {
+                  <div style="margin-top:8px;">
+                    <a [href]="getCredentialUrl(app.resume_url)" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                      Inspect Uploaded ID / Credential Document &rarr;
+                    </a>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div style="padding:10px 12px; background:var(--paper); color:var(--text-muted); font-size:12px; margin-bottom:12px;">
+                Direct mentor account with no standalone onboarding ticket attached.
+              </div>
+            }
+
+            <div style="display:flex; gap:8px;">
+              <button
+                type="button"
+                class="btn btn-sm btn-block"
+                [class.btn-navy]="!user.isMentorApproved"
+                [class.btn-ghost]="user.isMentorApproved"
+                [disabled]="isProcessing()"
+                (click)="toggleMentorApproval(user)"
+              >
+                {{ user.isMentorApproved ? 'Revoke Mentor Accreditation' : '✓ Approve & Accredit Mentor' }}
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Security & Session Interventions -->
+        <div class="card card-pad">
+          <div class="mono-k" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:12px;">SECURITY &amp; ACCESS SAFEGUARDS</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <strong style="font-size:13px; color:var(--text-primary); display:block;">Active Sessions</strong>
+                <span style="font-size:11.5px; color:var(--muted);">Terminate all active JWT refresh tokens</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" [disabled]="isProcessing()" (click)="revokeSessions(user)">
+                Revoke All
+              </button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-subtle-2);">
+              <div>
+                <strong style="font-size:13px; color:var(--text-primary); display:block;">Password Reset</strong>
+                <span style="font-size:11.5px; color:var(--muted);">Send force reset security link</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" [disabled]="isProcessing()" (click)="forcePasswordReset(user)">
+                Send Reset
+              </button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border-subtle-2);">
+              <div>
+                <strong style="font-size:13px; color:var(--text-primary); display:block;">Shadowban Protocol</strong>
+                <span style="font-size:11.5px; color:var(--muted);">Hide profile from public search indexing</span>
+              </div>
+              <button type="button" class="btn btn-ghost btn-sm" [disabled]="isProcessing()" (click)="toggleShadowban(user)">
+                {{ user.isShadowbanned ? 'Un-Shadowban' : 'Shadowban' }}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disciplinary Governance & Strikes -->
+        <div class="card card-pad">
+          <div class="mono-k" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:10px;">DISCIPLINARY STRIKE LOGGING</div>
+          <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Three recorded strikes will automatically trigger a 14-day booking suspension.</p>
+          <div style="display:flex; gap:8px;">
+            <input
+              type="text"
+              class="disc-inp"
+              style="border:1px solid var(--border-subtle); padding:8px 12px; flex:1;"
+              placeholder="Strike reason (e.g. Session ghosting, no-show)"
+              [ngModel]="strikeReason()"
+              (ngModelChange)="strikeReason.set($event)"
+            />
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="isProcessing() || !strikeReason().trim()" (click)="issueStrike(user)">
+              Issue Strike
+            </button>
+          </div>
+        </div>
+
+        <!-- Metadata & Identifiers -->
+        <div class="quiet-card">
+          <div class="mono-k" style="font-size:10px; letter-spacing:0.14em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px;">METADATA AUDIT</div>
+          <div style="font-size:11.5px; color:var(--muted); display:flex; flex-direction:column; gap:4px; font-family:var(--font-mono);">
+            <div>User ID: {{ user.id }}</div>
+            <div>Joined: {{ user.createdAt | date:'mediumDate' }}</div>
+            <div>Industry: {{ user.industry || 'Not specified' }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeUserDrawer()">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+}

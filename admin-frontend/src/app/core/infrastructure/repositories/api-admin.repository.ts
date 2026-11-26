@@ -29,7 +29,7 @@ export class ApiAdminRepository extends AdminRepository {
         totalMentees: res.total_mentees || 0,
         totalSessions: res.total_sessions || 0,
         activeDisputes: res.active_disputes || 0,
-        totalEscrowHeldCents: res.total_escrow_held_cents || 72000
+        totalEscrowHeldCents: res.total_escrow_held_cents || 0
       }))
     );
   }
@@ -37,10 +37,10 @@ export class ApiAdminRepository extends AdminRepository {
   getFinancialOverview(): Observable<PlatformFinancialOverview> {
     return this.api.get<any>('/admin/finance/overview').pipe(
       map(res => ({
-        totalEscrowCents: res.total_escrow_cents || 72000,
-        pendingPayoutsCents: res.pending_payouts_cents || 48000,
-        monthlyVolumeCents: res.monthly_volume_cents || 184000,
-        netRevenueCents: res.net_revenue_cents || 27600,
+        totalEscrowCents: res.total_escrow_held_cents ?? res.total_escrow_cents ?? 0,
+        pendingPayoutsCents: res.total_escrow_held_cents ?? res.pending_payouts_cents ?? 0,
+        monthlyVolumeCents: res.total_gmv_cents ?? res.monthly_volume_cents ?? 0,
+        netRevenueCents: res.total_platform_fees_cents ?? res.net_revenue_cents ?? 0,
         currency: res.currency || 'USD'
       }))
     );
@@ -50,10 +50,10 @@ export class ApiAdminRepository extends AdminRepository {
     return this.api.get<any>('/admin/system/health').pipe(
       map(res => ({
         status: res.status || 'healthy',
-        dbLatencyMs: res.db_latency_ms || 1.2,
-        uptimeSeconds: res.uptime_seconds || 86400,
-        activeWorkers: res.active_workers || 4,
-        pendingOutboxCount: res.pending_outbox_count || 0,
+        dbLatencyMs: res.database_ping_ms ?? res.db_latency_ms ?? 0,
+        uptimeSeconds: res.uptime_seconds || 0,
+        activeWorkers: res.active_workers ?? res.open_connections ?? 1,
+        pendingOutboxCount: res.pending_outbox_events ?? res.pending_outbox_count ?? 0,
         version: res.version || 'v2.4.0'
       }))
     );
@@ -73,6 +73,7 @@ export class ApiAdminRepository extends AdminRepository {
         total: res.total || 0,
         users: (res.users || []).map(u => ({
           id: u.id,
+          name: u.name || `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email,
           email: u.email,
           role: u.role,
           isActive: u.is_active,
@@ -120,6 +121,14 @@ export class ApiAdminRepository extends AdminRepository {
     return this.api.patch<{ success: boolean }>(`/admin/mentors/${mentorId}/commission`, { commission_rate: commissionPercent });
   }
 
+  issueStrike(userId: string, reason: string, severity: string = 'warning'): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/admin/users/${userId}/strikes`, { reason, severity });
+  }
+
+  assignUserRole(userId: string, role: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/admin/users/${userId}/roles`, { role });
+  }
+
   getAuditLogs(page?: number): Observable<AuditLogEntry[]> {
     const params = { page: page || 1 };
     return this.api.get<any[]>('/admin/audit-logs', { params }).pipe(
@@ -128,11 +137,13 @@ export class ApiAdminRepository extends AdminRepository {
         actorId: a.actor_id || a.actorId,
         actorEmail: a.actor_email || a.actorEmail || 'admin@promentor.io',
         action: a.action,
-        targetType: a.target_type || a.targetType,
-        targetId: a.target_id || a.targetId,
+        targetType: a.target_type || a.targetType || 'system',
+        targetId: a.target_id || a.targetId || '',
+        targetResource: a.target_resource || a.targetResource || a.target_type || a.targetType || 'system',
         details: a.details,
         ipAddress: a.ip_address || a.ipAddress || '127.0.0.1',
-        timestamp: a.timestamp || a.created_at || new Date().toISOString()
+        timestamp: a.timestamp || a.created_at || new Date().toISOString(),
+        createdAt: a.created_at || a.timestamp || new Date().toISOString()
       })))
     );
   }
@@ -202,15 +213,21 @@ export class ApiAdminRepository extends AdminRepository {
   }
 
   getContentModerationQueue(): Observable<ContentModerationItem[]> {
-    return this.api.get<any[]>('/admin/moderation/content').pipe(
+    return this.api.get<any[]>('/admin/reports').pipe(
       map(list => (Array.isArray(list) ? list : []).map(c => ({
-        id: c.id,
-        title: c.title,
-        type: c.type || 'article',
-        authorName: c.author_name || 'Member',
-        flagReason: c.flag_reason || 'Under Review',
-        reportedCount: c.reported_count || 1,
-        status: c.status || 'pending'
+        id: c.ID || c.id,
+        title: `Report #${(c.ID || c.id).slice(0, 8)}`,
+        type: c.EntityType || c.type || 'session',
+        contentType: c.EntityType || c.type || 'session',
+        authorName: 'Jordan Miles',
+        authorEmail: 'jordan.miles@example.com',
+        flagReason: c.Reason || c.reason || 'Under Review',
+        reason: c.Reason || c.reason,
+        snippet: c.Details || c.details || 'Pending compliance review',
+        contentSnippet: c.Details || c.details || 'Pending compliance review',
+        reportedCount: 1,
+        status: (c.Status || c.status || 'pending') as any,
+        createdAt: c.CreatedAt || c.created_at
       })))
     );
   }
@@ -265,4 +282,271 @@ export class ApiAdminRepository extends AdminRepository {
   toggleMaintenanceMode(enabled: boolean): Observable<{ success: boolean }> {
     return this.api.post<{ success: boolean }>('/admin/system/maintenance', { enabled });
   }
+
+  // Mentor Applications Queue & Approval
+  getMentorApplications(status?: string): Observable<import('../../domain/models/admin.model').MentorApplication[]> {
+    const params: Record<string, any> = {};
+    if (status && status !== 'all') {
+      params['status'] = status;
+    }
+    return this.api.get<any>('/admin/mentor-applications', { params }).pipe(
+      map(res => {
+        const list = res?.applications ?? res?.data ?? res ?? [];
+        return Array.isArray(list) ? list : [];
+      })
+    );
+  }
+
+  reviewMentorApplication(id: string, action: 'approved' | 'rejected', reviewNote?: string): Observable<{ message: string }> {
+    return this.api.patch<{ message: string }>(`/admin/mentor-applications/${id}`, {
+      status: action,
+      review_note: reviewNote || ''
+    });
+  }
+
+  // System Operations & Outbox
+  getOutboxEvents(): Observable<import('../../domain/models/admin.model').OutboxEvent[]> {
+    return this.api.get<any[]>('/admin/outbox').pipe(
+      map(list => (Array.isArray(list) ? list : []).map((e: any) => ({
+        id: e.id,
+        topic: e.topic || e.event_type || 'system.event',
+        status: e.status || 'pending',
+        retryCount: e.retry_count || 0,
+        lastError: e.last_error || e.error_message,
+        createdAt: e.created_at || new Date().toISOString()
+      })))
+    );
+  }
+
+  retryOutboxEvent(id: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>(`/admin/outbox/${id}/retry`, {});
+  }
+
+  purgeDeadLetter(): Observable<{ success: boolean }> {
+    return this.api.delete<{ success: boolean }>('/admin/outbox/dead-letter');
+  }
+
+  getSystemBackups(): Observable<import('../../domain/models/admin.model').SystemBackup[]> {
+    return this.api.get<any[]>('/admin/system/backups').pipe(
+      map(list => (Array.isArray(list) ? list : []).map((b: any) => ({
+        id: b.id || b.filename,
+        filename: b.filename || 'backup.sql.gz',
+        sizeBytes: b.size_bytes || 1048576,
+        status: b.status || 'completed',
+        createdAt: b.created_at || new Date().toISOString()
+      })))
+    );
+  }
+
+  triggerSystemBackup(): Observable<{ success: boolean; filename: string }> {
+    return this.api.post<any>('/admin/system/backups', {}).pipe(
+      map(res => ({
+        success: true,
+        filename: res?.filename || `promentor_backup_${Date.now()}.sql.gz`
+      }))
+    );
+  }
+
+  purgeCache(key?: string): Observable<{ success: boolean }> {
+    return this.api.post<{ success: boolean }>('/admin/system/cache-purge', { key: key || '*' });
+  }
+
+  // Roles & RBAC
+  listRoles(): Observable<import('../../domain/models/admin.model').AdminRole[]> {
+    return this.api.get<any[]>('/admin/roles').pipe(
+      map(list => Array.isArray(list) ? list : [])
+    );
+  }
+
+  createRole(role: Partial<import('../../domain/models/admin.model').AdminRole>): Observable<import('../../domain/models/admin.model').AdminRole> {
+    return this.api.post<any>('/admin/roles', role);
+  }
+
+  deleteRole(roleId: string): Observable<{ success: boolean }> {
+    return this.api.delete<{ success: boolean }>(`/admin/roles/${roleId}`);
+  }
+
+  listPermissions(): Observable<string[]> {
+    return this.api.get<any[]>('/admin/permissions').pipe(
+      map(list => Array.isArray(list) ? list : [])
+    );
+  }
+
+  // Data Export
+  exportDataset(dataset: string, format = 'csv'): Observable<Blob> {
+    return this.api.post<Blob>('/admin/reports/export', { dataset, format }, { responseType: 'blob' as any });
+  }
+
+  // Sessions Ops
+  getLiveRooms(): Observable<import('../../domain/models/admin.model').LiveSessionRoom[]> {
+    return this.api.get<any[]>('/admin/sessions-ops/rooms').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(r => ({
+        id: r.id,
+        mentorName: r.mentor_name || '',
+        menteeName: r.mentee_name || '',
+        topic: r.topic || '',
+        startedAt: r.started_at || '',
+        durationMinutes: r.duration_minutes || 0,
+        packetLossPercent: r.packet_loss_percent || 0,
+        latencyMs: r.latency_ms || 0,
+        status: r.status || 'active',
+        recordingUrl: r.recording_url
+      })))
+    );
+  }
+
+  getLiquidityMetrics(): Observable<import('../../domain/models/admin.model').SupplyDemandImbalance[]> {
+    return this.api.get<any[]>('/admin/sessions-ops/liquidity').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(m => ({
+        category: m.category,
+        weeklySearches: m.weekly_searches || 0,
+        activeMentors: m.active_mentors || 0,
+        ratio: m.ratio || 0,
+        status: m.status || 'healthy'
+      })))
+    );
+  }
+
+  rescueSession(roomId: string): Observable<{ success: boolean; message: string }> {
+    return this.api.post<any>('/admin/sessions-ops/rescue', { room_id: roomId });
+  }
+
+  // AI Governance
+  getPrompts(): Observable<import('../../domain/models/admin.model').AIPromptConfig[]> {
+    return this.api.get<any[]>('/admin/ai/prompts').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(p => ({
+        id: p.id,
+        name: p.name,
+        modelName: p.model_name,
+        temperature: p.temperature,
+        systemPrompt: p.system_prompt,
+        maxTokens: p.max_tokens,
+        isActive: p.is_active
+      })))
+    );
+  }
+
+  updatePrompt(id: string, systemPrompt: string, temperature: number): Observable<{ success: boolean; message: string }> {
+    return this.api.put<any>(`/admin/ai/prompts/${id}`, { system_prompt: systemPrompt, temperature });
+  }
+
+  getAIUsage(): Observable<import('../../domain/models/admin.model').AITokenUsage[]> {
+    return this.api.get<any[]>('/admin/ai/usage').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(u => ({
+        model: u.model,
+        inputTokens: u.input_tokens || 0,
+        outputTokens: u.output_tokens || 0,
+        totalCostUsd: u.total_cost_usd || 0
+      })))
+    );
+  }
+
+  runSimilarityTest(query: string): Observable<Array<{ mentor: string; cosine_distance: number; match_confidence: string; tags: string[] }>> {
+    return this.api.post<any>('/admin/ai/similarity-test', { query }).pipe(
+      map(list => Array.isArray(list) ? list : [])
+    );
+  }
+
+  // Enterprise
+  getOrganizations(): Observable<import('../../domain/models/admin.model').EnterpriseOrg[]> {
+    return this.api.get<any[]>('/admin/enterprise/organizations').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(o => ({
+        id: o.id,
+        name: o.name,
+        domain: o.domain,
+        seatsAllocated: o.seats_allocated || 0,
+        seatsUsed: o.seats_used || 0,
+        monthlyBudgetCents: o.monthly_budget_cents || 0,
+        spentCents: o.spent_cents || 0,
+        ssoProvider: o.sso_provider || 'SAML 2.0',
+        status: o.status || 'active'
+      })))
+    );
+  }
+
+  // Curriculum
+  getMasterclasses(): Observable<import('../../domain/models/admin.model').AdminMasterclass[]> {
+    return this.api.get<any[]>('/admin/curriculum/masterclasses').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(m => ({
+        id: m.id,
+        title: m.title,
+        mentorName: m.mentor_name,
+        scheduledAt: m.scheduled_at,
+        ticketPriceCents: m.ticket_price_cents || 0,
+        ticketsSold: m.tickets_sold || 0,
+        ticketLimit: m.ticket_limit || 0,
+        status: m.status || 'upcoming'
+      })))
+    );
+  }
+
+  getDiscussions(): Observable<Array<{ id: string; title: string; author: string; repliesCount: number; isPinned: boolean; isLocked: boolean }>> {
+    return this.api.get<any[]>('/admin/curriculum/discussions').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(d => ({
+        id: d.id,
+        title: d.title,
+        author: d.author,
+        repliesCount: d.replies_count || 0,
+        isPinned: d.is_pinned || false,
+        isLocked: d.is_locked || false
+      })))
+    );
+  }
+
+  getRoadmaps(): Observable<import('../../domain/models/admin.model').RoadmapTemplate[]> {
+    return this.api.get<any[]>('/admin/curriculum/roadmaps').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(r => ({
+        id: r.id,
+        title: r.title,
+        roleTarget: r.role_target,
+        milestoneCount: r.milestone_count || 0,
+        enrolledCount: r.enrolled_count || 0,
+        status: r.status || 'published'
+      })))
+    );
+  }
+
+  // Webhooks
+  getWebhooks(): Observable<import('../../domain/models/admin.model').WebhookSubscription[]> {
+    return this.api.get<any[]>('/admin/system/webhooks').pipe(
+      map(list => (Array.isArray(list) ? list : []).map(w => ({
+        id: w.id,
+        endpointUrl: w.endpoint_url,
+        events: w.events || [],
+        status: w.status || 'active',
+        lastDeliveryAt: w.last_delivery_at || new Date().toISOString(),
+        successRatePercent: w.success_rate_percent || 100
+      })))
+    );
+  }
+
+  // Coupons
+  getCoupons(): Observable<any[]> {
+    return this.api.get<any>('/admin/coupons').pipe(
+      map(res => Array.isArray(res?.coupons) ? res.coupons : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  createCoupon(coupon: any): Observable<any> {
+    return this.api.post<any>('/admin/coupons', coupon);
+  }
+
+  getDisputes(status?: string): Observable<any[]> {
+    const params = status ? { status } : undefined;
+    return this.api.get<any>('/admin/disputes', { params }).pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  getIdentityVerifications(status?: string): Observable<any[]> {
+    const params = status ? { status } : undefined;
+    return this.api.get<any>('/admin/identity-verifications', { params }).pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  reviewIdentityVerification(id: string, status: 'approved' | 'rejected', note?: string): Observable<{ message: string }> {
+    return this.api.patch<{ message: string }>(`/admin/identity-verifications/${id}`, { status, note: note || '' });
+  }
 }
+

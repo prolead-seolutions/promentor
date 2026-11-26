@@ -1,0 +1,288 @@
+.marketing-view {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.toast-banner {
+  background: rgba(48, 164, 108, 0.2);
+  border: 1px solid rgba(48, 164, 108, 0.4);
+  color: #4cd98b;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: 0 !important;
+}
+
+.view-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0.35rem 0;
+  }
+
+  .text-burgundy {
+    color: var(--burgundy-glow);
+  }
+
+  p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    max-width: 650px;
+  }
+}
+
+.tabs-bar {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1.5rem;
+
+  .tab-btn {
+    padding: 0.75rem 1.25rem;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.15s ease;
+    border-radius: 0 !important;
+
+    &:hover {
+      color: #fff;
+    }
+
+    &.active {
+      color: #fff;
+      border-bottom-color: var(--burgundy-glow);
+      background: rgba(224, 49, 100, 0.05);
+    }
+
+    .tab-badge {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.45rem;
+      font-size: 0.72rem;
+      color: var(--text-primary);
+      border-radius: 0 !important;
+    }
+  }
+}
+
+.create-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 1.5rem;
+  border-radius: 0 !important;
+
+  .card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+
+    h3 {
+      font-size: 1.05rem;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    p {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+  }
+
+  .card-body {
+    padding: 1.25rem 1.5rem;
+
+    .form-row {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-end;
+
+      @media (max-width: 800px) {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        flex: 1;
+
+        label {
+          font-family: var(--font-mono);
+          font-size: 0.7rem;
+          letter-spacing: 0.05em;
+          color: var(--text-muted);
+        }
+
+        .input-field {
+          background: rgba(0, 0, 0, 0.3);
+          border: 1px solid var(--border-subtle);
+          color: #fff;
+          padding: 0.55rem 0.85rem;
+          font-size: 0.85rem;
+          outline: none;
+          border-radius: 0 !important;
+
+          &:focus {
+            border-color: var(--burgundy-glow);
+          }
+        }
+      }
+
+      .btn-align {
+        flex: 0 0 auto;
+      }
+    }
+  }
+}
+
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  overflow-x: auto;
+  border-radius: 0 !important;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+
+  th {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+  }
+
+  td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+
+  tr:hover td {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .coupon-code-pill {
+    background: rgba(229, 169, 60, 0.15);
+    border: 1px dashed rgba(229, 169, 60, 0.4);
+    color: var(--gold-accent);
+    padding: 0.25rem 0.65rem;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-radius: 0 !important;
+  }
+
+  .usage-meter {
+    width: 180px;
+
+    .meter-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 0.3rem;
+      border-radius: 0 !important;
+
+      .meter-fill {
+        height: 100%;
+        background: var(--burgundy-glow);
+        border-radius: 0 !important;
+      }
+    }
+
+    .usage-text {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+  }
+
+  .time-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .price-val {
+    font-weight: 700;
+    color: #fff;
+    font-size: 0.95rem;
+  }
+
+  .price-unit {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-left: 0.25rem;
+  }
+
+  .floor-adjuster {
+    display: flex;
+    gap: 0.35rem;
+
+    .btn-step {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 0.2rem 0.5rem;
+      font-size: 0.72rem;
+      cursor: pointer;
+      border-radius: 0 !important;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+      }
+    }
+  }
+
+  .btn-toggle {
+    background: rgba(48, 164, 108, 0.15);
+    border: 1px solid rgba(48, 164, 108, 0.3);
+    color: #4cd98b;
+    padding: 0.25rem 0.65rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    font-weight: 500;
+    border-radius: 0 !important;
+
+    &.btn-deactivate {
+      background: rgba(224, 49, 100, 0.15);
+      border-color: rgba(224, 49, 100, 0.3);
+      color: #ff6b8b;
+    }
+  }
+
+  .empty-cell {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+
+    .empty-icon {
+      font-size: 1.8rem;
+      color: var(--burgundy-glow);
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+  }
+}

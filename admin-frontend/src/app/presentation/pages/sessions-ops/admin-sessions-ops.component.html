@@ -1,0 +1,274 @@
+<div class="sessions-ops-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Sessions</h1>
+      <p>{{ store.stats().totalSessions | number }} recorded · real-time room health and dispute resolution.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 4px; vertical-align: -1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Poll Live Rooms
+      </button>
+    </div>
+  </div>
+
+  <!-- Real KPIs from backend -->
+  <div class="mod-kpis" style="margin-bottom: 20px;">
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalSessions | number }}</b>
+      <span>TOTAL SESSIONS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ liveRooms().length }}</b>
+      <span>LIVE ROOMS</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().activeDisputes }}</b>
+      <span>DISPUTES</span>
+    </div>
+    <div class="mod-kpi">
+      <b>{{ store.stats().totalMentors | number }}</b>
+      <span>MENTORS</span>
+    </div>
+  </div>
+
+  <!-- Tabs Bar -->
+  <div class="card card-pad" style="margin-bottom: 20px; padding: 12px 18px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="fchip" [class.on]="activeTab() === 'live'" (click)="switchTab('live')">
+        Live Active Rooms ({{ liveRooms().length }})
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'liquidity'" (click)="switchTab('liquidity')">
+        Supply &amp; Demand Liquidity
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'instant'" (click)="switchTab('instant')">
+        Instant Booking Queue
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'recordings'" (click)="switchTab('recordings')">
+        Session Recording Vault
+      </button>
+    </div>
+  </div>
+
+  <!-- Tab 1: Live Active Rooms -->
+  @if (activeTab() === 'live') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>ROOM ID</th>
+              <th>MENTOR</th>
+              <th>MENTEE</th>
+              <th>TOPIC</th>
+              <th>QUALITY TELEMETRY</th>
+              <th>STATUS</th>
+              <th>DISPATCH CONTROLS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (room of liveRooms(); track room.id) {
+              <tr>
+                <td><span class="mono-id">{{ room.id }}</span></td>
+                <td><strong>{{ room.mentorName }}</strong></td>
+                <td>{{ room.menteeName }}</td>
+                <td class="topic-cell">{{ room.topic }}</td>
+                <td>
+                  <div class="telemetry-pill">
+                    <span [class.text-emerald]="room.latencyMs < 60" [class.text-amber]="room.latencyMs >= 60 && room.latencyMs < 100" [class.text-crimson]="room.latencyMs >= 100">
+                      {{ room.latencyMs }}ms ping
+                    </span>
+                    <span>·</span>
+                    <span [class.text-emerald]="room.packetLossPercent < 1" [class.text-crimson]="room.packetLossPercent >= 1">
+                      {{ room.packetLossPercent }}% loss
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge" 
+                    [class.badge-emerald]="room.status === 'active'"
+                    [class.badge-gold]="room.status === 'reconnecting'"
+                    [class.badge-burgundy]="room.status === 'flagged'">
+                    {{ room.status }}
+                  </span>
+                </td>
+                <td>
+                  <div class="btn-group" style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-ghost btn-sm" (click)="spectateRoom(room)" title="Join room as silent observer">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      Spectate
+                    </button>
+                    <button class="btn btn-outline btn-sm" (click)="rescueSession(room)" title="Re-route mentee to on-call mentor">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Rescue
+                    </button>
+                    <button class="btn btn-outline btn-sm text-crimson" (click)="forceRefund(room)" title="Cancel session and refund mentee immediately">
+                      Force Refund
+                    </button>
+                    <button class="btn btn-burgundy btn-sm" (click)="terminateRoom(room)">
+                      Release Call
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No live session video rooms currently active.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 2: Supply & Demand Liquidity -->
+  @if (activeTab() === 'liquidity') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>CATEGORY / TOPIC</th>
+              <th>WEEKLY SEARCH VOLUME</th>
+              <th>ACTIVE MENTORS</th>
+              <th>SEARCH-TO-MENTOR RATIO</th>
+              <th>LIQUIDITY HEALTH</th>
+              <th>ACQUISITION ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of liquidityMetrics(); track m.category) {
+              <tr>
+                <td><strong>{{ m.category }}</strong></td>
+                <td>{{ m.weeklySearches }} searches</td>
+                <td>{{ m.activeMentors }} verified mentors</td>
+                <td>
+                  <span class="mono-ratio">{{ m.ratio }}:1</span>
+                </td>
+                <td>
+                  <span class="badge" 
+                    [class.badge-burgundy]="m.status === 'critical'"
+                    [class.badge-gold]="m.status === 'underserved'"
+                    [class.badge-emerald]="m.status === 'healthy'">
+                    {{ m.status }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-outline btn-sm" (click)="showToast('Targeted LinkedIn outbound recruitment campaign queued for ' + m.category)">
+                    Trigger Mentor Inbound Campaign
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No marketplace category imbalances detected. Supply and demand are balanced.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 3: Instant Booking Flash Queue -->
+  @if (activeTab() === 'instant') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>MENTOR</th>
+              <th>DOMAIN SPECIALTY</th>
+              <th>INSTANT SURGE RATE</th>
+              <th>STANDBY STATUS</th>
+              <th>ADMIN CONTROLS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (sm of standbyMentors(); track sm.id) {
+              <tr>
+                <td><strong>{{ sm.name }}</strong></td>
+                <td>{{ sm.specialty }}</td>
+                <td>
+                  <span class="badge badge-gold">{{ sm.surgeMultiplier }}x Surge Rate</span>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="sm.isOnline" [class.badge-muted]="!sm.isOnline">
+                    {{ sm.isOnline ? 'Online Ready' : 'Standby Offline' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn btn-outline btn-sm" (click)="showToast('Ping sent to ' + sm.name + ' to confirm availability')">
+                    Ping Mentor
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No mentors currently on instant booking standby.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 4: Recording Vault -->
+  @if (activeTab() === 'recordings') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>SESSION ID</th>
+              <th>TOPIC</th>
+              <th>STORAGE PROVIDER</th>
+              <th>RETENTION POLICY</th>
+              <th>ACCESS URL</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (room of liveRooms(); track room.id) {
+              <tr>
+                <td><span class="mono-id">{{ room.id }}</span></td>
+                <td>{{ room.topic }}</td>
+                <td><span class="badge badge-blue">AWS S3 (Encrypted AES-256)</span></td>
+                <td>30 Days Rolling Purge</td>
+                <td>
+                  <button class="btn btn-burgundy btn-sm" (click)="generateRecordingUrl(room.id)">
+                    Generate Signed Download URL
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No archived session recordings found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

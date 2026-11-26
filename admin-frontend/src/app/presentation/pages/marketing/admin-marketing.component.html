@@ -1,0 +1,260 @@
+<div class="marketing-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header (Prototype Greet) -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end;">
+    <div>
+      <h1>Marketing &amp; Promotions</h1>
+      <p>Discount coupons, targeted mentor acquisition campaigns, and algorithmic category session pricing floors.</p>
+    </div>
+    <div>
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Sync Analytics
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards (.dgrid format) -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">{{ coupons().length }}</div>
+      <div class="sk">ACTIVE PROMO VOUCHERS</div>
+      <div class="st up">Auto-deducted at Stripe checkout</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.marketingCampaigns().length }}</div>
+      <div class="sk">GROWTH CAMPAIGNS</div>
+      <div class="st up">Referral &amp; onboarding drip</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">PLATFORM GMV (30D)</div>
+      <div class="st up">Platform volume</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ totalCouponRedemptions() | number }}</div>
+      <div class="sk">COUPON REDEMPTIONS</div>
+      <div class="st">Vouchers claimed</div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="card card-pad">
+    <!-- Tabs Navigation using fchip -->
+    <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="activeTab() === 'coupons'" (click)="switchTab('coupons')">
+          Promotional Codes ({{ coupons().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'campaigns'" (click)="switchTab('campaigns')">
+          Growth Campaigns ({{ store.marketingCampaigns().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'pricing'" (click)="switchTab('pricing')">
+          Category Pricing Floors
+        </button>
+      </div>
+    </div>
+
+  <!-- Tab 1: Coupons -->
+  @if (activeTab() === 'coupons') {
+    <div class="tab-content">
+      <!-- Create Coupon Box -->
+      <div class="create-card">
+        <div class="card-header">
+          <h3>Create New Promotional Discount Code</h3>
+          <p>Discounts are automatically deducted from the platform commission without impacting mentor earnings.</p>
+        </div>
+        <div class="card-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>COUPON CODE</label>
+              <input 
+                type="text" 
+                class="input-field" 
+                placeholder="e.g. VIP2026" 
+                [ngModel]="newCode()" 
+                (ngModelChange)="newCode.set($event)"
+              />
+            </div>
+            <div class="form-group">
+              <label>DISCOUNT PERCENTAGE (%)</label>
+              <input 
+                type="number" 
+                class="input-field" 
+                min="5" 
+                max="90" 
+                [ngModel]="newDiscount()" 
+                (ngModelChange)="newDiscount.set($event)"
+              />
+            </div>
+            <div class="form-group">
+              <label>REDEMPTION LIMIT</label>
+              <input 
+                type="number" 
+                class="input-field" 
+                min="1" 
+                [ngModel]="newMaxUses()" 
+                (ngModelChange)="newMaxUses.set($event)"
+              />
+            </div>
+            <div class="form-group btn-align">
+              <button class="btn btn-burgundy" [disabled]="!newCode().trim()" (click)="createCoupon()">
+                Publish Coupon
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coupons Table -->
+      <div class="table-card">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th>COUPON CODE</th>
+              <th>DISCOUNT</th>
+              <th>USAGE VELOCITY</th>
+              <th>EXPIRATION</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of coupons(); track c.id) {
+              <tr>
+                <td>
+                  <span class="coupon-code-pill">{{ c.code }}</span>
+                </td>
+                <td><strong>{{ c.discountPercent }}% OFF</strong></td>
+                <td>
+                  <div class="usage-meter">
+                    <div class="meter-bar">
+                      <div class="meter-fill" [style.width.%]="(c.usedCount / c.maxUses) * 100"></div>
+                    </div>
+                    <span class="usage-text">{{ c.usedCount }} / {{ c.maxUses }} redeemed</span>
+                  </div>
+                </td>
+                <td><span class="time-meta">{{ c.expiresAt | date:'mediumDate' }}</span></td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="c.isActive" [class.badge-muted]="!c.isActive">
+                    {{ c.isActive ? 'Active' : 'Disabled' }}
+                  </span>
+                </td>
+                <td>
+                  <button class="btn-toggle" [class.btn-deactivate]="c.isActive" (click)="toggleCoupon(c)">
+                    {{ c.isActive ? 'Disable Code' : 'Enable Code' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No promotional coupon codes active. Create one above to launch a promotion.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 2: Campaigns -->
+  @if (activeTab() === 'campaigns') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th>CAMPAIGN NAME</th>
+              <th>TARGET AUDIENCE</th>
+              <th>BUDGET (USD)</th>
+              <th>IMPRESSIONS</th>
+              <th>CONVERSIONS</th>
+              <th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (camp of store.marketingCampaigns(); track camp.id) {
+              <tr>
+                <td><strong>{{ camp.name }}</strong></td>
+                <td><span class="mono-meta">{{ camp.targetAudience }}</span></td>
+                <td>${{ (camp.budgetUsd) | number:'1.2-2' }}</td>
+                <td>{{ camp.impressions | number }}</td>
+                <td>
+                  <span class="badge badge-emerald">
+                    {{ camp.conversions | number }} Bookings
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="camp.status === 'active'" [class.badge-gold]="camp.status === 'paused'">
+                    {{ camp.status }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-cell">
+                  <span class="empty-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                  </span>
+                  <p>No active marketing campaigns running at this moment.</p>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 3: Category Pricing Rules -->
+  @if (activeTab() === 'pricing') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="market-table">
+          <thead>
+            <tr>
+              <th>EXPERTISE CATEGORY</th>
+              <th>SESSION FLOOR PRICE</th>
+              <th>RECOMMENDED MARKET RATE</th>
+              <th>PLATFORM TAKE RATE</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (rule of pricingRules(); track rule.category) {
+              <tr>
+                <td><strong>{{ rule.category }}</strong></td>
+                <td>
+                  <span class="price-val">${{ (rule.minSessionFloorCents / 100) | number:'1.2-2' }}</span>
+                  <span class="price-unit">/ session min</span>
+                </td>
+                <td>${{ (rule.recommendedRateCents / 100) | number:'1.2-2' }}</td>
+                <td>
+                  <span class="badge badge-burgundy">{{ rule.platformTakeRatePercent }}% Take</span>
+                </td>
+                <td>
+                  <div class="floor-adjuster">
+                    <button class="btn-step" (click)="updateFloor(rule, -1000)">-$10</button>
+                    <button class="btn-step" (click)="updateFloor(rule, 1000)">+$10</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+  </div>
+</div>

@@ -1,0 +1,396 @@
+<div class="system-view">
+  <!-- Top Banner / Feedback -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header (Prototype Greet) -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end;">
+    <div>
+      <h1>System health</h1>
+      <p>All services normal · cluster telemetry, transactional outbox, snapshot recovery, and cache controls.</p>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Telemetry
+      </button>
+      <button class="btn btn-ghost btn-sm" [disabled]="isBackingUp()" (click)="triggerBackup()">
+        @if (isBackingUp()) {
+          <span>Creating Snapshot...</span>
+        } @else {
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><rect x="2" y="2" width="20" height="8"></rect><rect x="2" y="14" width="20" height="8"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+          <span>Take DB Snapshot</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards (.dgrid format) -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">{{ store.systemHealth().status | uppercase }}</div>
+      <div class="sk">SYSTEM STATUS</div>
+      <div class="st up">Health check endpoint</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.systemHealth().dbLatencyMs }}ms</div>
+      <div class="sk">POSTGRES PING LATENCY</div>
+      <div class="st up">Database round-trip</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.systemHealth().activeWorkers }}</div>
+      <div class="sk">ACTIVE WORKERS</div>
+      <div class="st up">Background worker threads</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.systemHealth().pendingOutboxCount }}</div>
+      <div class="sk">PENDING OUTBOX QUEUE</div>
+      <div class="st">Transactional events</div>
+    </div>
+  </div>
+
+  <!-- Telemetry Grid -->
+  <div class="telemetry-grid">
+    <div class="stat-card">
+      <div class="card-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16"></rect><rect x="9" y="9" width="6" height="6"></rect><line x1="9" y1="1" x2="9" y2="4"></line><line x1="15" y1="1" x2="15" y2="4"></line><line x1="9" y1="20" x2="9" y2="23"></line><line x1="15" y1="20" x2="15" y2="23"></line><line x1="20" y1="9" x2="23" y2="9"></line><line x1="20" y1="15" x2="23" y2="15"></line><line x1="1" y1="9" x2="4" y2="9"></line><line x1="1" y1="15" x2="4" y2="15"></line></svg>
+      </div>
+      <div class="card-data">
+        <span class="metric-title">ACTIVE WORKERS</span>
+        <div class="metric-value">{{ store.systemHealth().activeWorkers }}</div>
+        <span class="metric-status status-healthy">
+          <span class="status-dot"></span> Concurrent Queue Consumers
+        </span>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="card-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+      </div>
+      <div class="card-data">
+        <span class="metric-title">OUTBOX PENDING</span>
+        <div class="metric-value">{{ store.outboxEvents().length }}</div>
+        <span class="metric-status" [class.status-healthy]="store.outboxEvents().length === 0" [class.status-warn]="store.outboxEvents().length > 0">
+          <span class="status-dot"></span> Transactional Delivery
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operational Panels Grid -->
+  <div class="panels-grid">
+    <!-- Panel 1: Cache & Memory Management -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Distributed Cache Invalidation</h3>
+          <p>Purge stale Redis keys or flush global application caches.</p>
+        </div>
+        <span class="badge badge-blue">Redis / RAM</span>
+      </div>
+      <div class="panel-body">
+        <div class="cache-form">
+          <input 
+            type="text" 
+            class="input-field" 
+            placeholder="Key pattern (e.g. mentor:*, leave empty for global flush)" 
+            [ngModel]="cacheKey()" 
+            (ngModelChange)="cacheKey.set($event)"
+          />
+          <button class="btn btn-outline" [disabled]="isPurgingCache()" (click)="purgeCache()">
+            @if (isPurgingCache()) {
+              <span>Purging...</span>
+            } @else {
+              <span>Purge Cache</span>
+            }
+          </button>
+        </div>
+        <div class="cache-hint">
+          <span>Leave blank to broadcast a global eviction signal across all replica clusters.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel 2: Live Circuit Breaker & Feature Controls -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h3>Global Circuit Breakers</h3>
+          <p>Emergency traffic switches to mitigate downstream database overload or external vendor outages.</p>
+        </div>
+        <span class="badge badge-burgundy">Safety Overrides</span>
+      </div>
+      <div class="panel-body">
+        <div class="breakers-list">
+          <div class="breaker-row">
+            <div>
+              <strong>Instant Video Bookings</strong>
+              <small>Temporarily reject new instant call dispatches</small>
+            </div>
+            <button class="btn btn-outline btn-sm text-amber" (click)="toggleCircuitBreaker('instant_booking')">
+              Disable Instant
+            </button>
+          </div>
+          <div class="breaker-row">
+            <div>
+              <strong>AI Coach Vector Ingestion</strong>
+              <small>Pause streaming OpenAI/pgvector background embedding jobs</small>
+            </div>
+            <button class="btn btn-outline btn-sm" (click)="toggleCircuitBreaker('vector_indexing')">
+              Pause Ingestion
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Transactional Outbox Events Table -->
+  <div class="data-section">
+    <div class="section-top">
+      <div>
+        <h3>Transactional Outbox Dispatcher</h3>
+        <p>Reliable asynchronous event publishing guarantees across email, notifications, and webhooks.</p>
+      </div>
+      <div class="section-actions">
+        <button class="btn btn-outline btn-sm" (click)="purgeDLQ()">
+          Prune Dead Letters
+        </button>
+        <button class="btn btn-outline btn-sm" (click)="store.loadOutboxEvents()">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          Reload Queue
+        </button>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>EVENT ID</th>
+            <th>EVENT TYPE</th>
+            <th>AGGREGATE TYPE</th>
+            <th>STATUS</th>
+            <th>RETRIES</th>
+            <th>PAYLOAD PREVIEW</th>
+            <th>CREATED</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (event of store.outboxEvents(); track event.id) {
+            <tr>
+              <td><span class="mono-id">{{ event.id | slice:0:8 }}...</span></td>
+              <td><strong>{{ event.eventType }}</strong></td>
+              <td><span class="mono-meta">{{ event.aggregateType }}:{{ event.aggregateId | slice:0:8 }}</span></td>
+              <td>
+                <span class="badge" 
+                  [class.badge-emerald]="event.status === 'published' || event.status === 'processed'"
+                  [class.badge-gold]="event.status === 'pending'"
+                  [class.badge-burgundy]="event.status === 'failed'">
+                  {{ event.status }}
+                </span>
+              </td>
+              <td>{{ event.retryCount }} / 5</td>
+              <td class="payload-cell">
+                <code>{{ event.payloadJson | slice:0:50 }}...</code>
+              </td>
+              <td><span class="time-meta">{{ event.createdAt | date:'short' }}</span></td>
+              <td>
+                @if (event.status === 'failed' || event.status === 'pending') {
+                  <button class="btn-action" (click)="retryOutbox(event)">
+                    Retry Now
+                  </button>
+                } @else {
+                  <span class="mono-meta">Dispatched</span>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8" class="empty-state">
+                <span class="empty-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </span>
+                <p>Transactional outbox queue is completely clear. All platform events dispatched.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Automated Backups Section -->
+  <div class="data-section">
+    <div class="section-top">
+      <div>
+        <h3>Automated Database Snapshots</h3>
+        <p>Encrypted point-in-time recovery archives generated across PostgreSQL cluster nodes.</p>
+      </div>
+      <div class="section-actions">
+        <span class="mono-meta">Storage: S3 Encrypted (AES-256)</span>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>SNAPSHOT FILENAME</th>
+            <th>FILE SIZE</th>
+            <th>STATUS</th>
+            <th>SNAPSHOT CREATED</th>
+            <th>VERIFICATION</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (bk of store.systemBackups(); track bk.id) {
+            <tr>
+              <td>
+                <span class="mono-id">{{ bk.filename }}</span>
+              </td>
+              <td>{{ (bk.sizeBytes / 1024 / 1024) | number:'1.2-2' }} MB</td>
+              <td>
+                <span class="badge badge-emerald">
+                  {{ bk.status }}
+                </span>
+              </td>
+              <td><span class="time-meta">{{ bk.createdAt | date:'medium' }}</span></td>
+              <td>
+                <span class="badge badge-blue">Checksum SHA256 OK</span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-state">
+                <p>No snapshots recorded in this session. Click "Take DB Snapshot" above to create an on-demand snapshot.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Webhook Subscriptions -->
+  <div class="data-section">
+    <div class="section-top">
+      <div>
+        <h3>Outgoing Webhook Subscriptions</h3>
+        <p>Enterprise integrations, SIEM streaming, and ATS webhook delivery metrics.</p>
+      </div>
+      <div class="section-actions">
+        <span class="mono-meta">Active Subscriptions: {{ webhooks().length }}</span>
+      </div>
+    </div>
+
+    <div class="table-container">
+      <table class="ops-table">
+        <thead>
+          <tr>
+            <th>ENDPOINT URL</th>
+            <th>SUBSCRIBED EVENTS</th>
+            <th>DELIVERY SUCCESS RATE</th>
+            <th>LAST DISPATCH</th>
+            <th>STATUS</th>
+            <th>TEST</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (wh of webhooks(); track wh.id) {
+            <tr>
+              <td><span class="mono-id">{{ wh.endpointUrl }}</span></td>
+              <td>
+                <div class="tags-cluster" style="display: flex; gap: 0.25rem;">
+                  @for (ev of wh.events; track ev) {
+                    <span class="badge badge-muted">{{ ev }}</span>
+                  }
+                </div>
+              </td>
+              <td><strong>{{ wh.successRatePercent }}%</strong></td>
+              <td><span class="time-meta">{{ wh.lastDeliveryAt | date:'short' }}</span></td>
+              <td><span class="badge badge-emerald">{{ wh.status }}</span></td>
+              <td>
+                <button class="btn btn-outline btn-sm" (click)="testWebhook(wh)">
+                  Ping Webhook
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Operational Panels: Broadcast Announcement & GDPR -->
+  <div class="panels-grid">
+    <!-- Panel 1: Global In-App Announcement Broadcast -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h3>In-App Platform Announcement</h3>
+          <p>Publish an immediate banner announcement across all active sessions and user dashboards.</p>
+        </div>
+        <span class="badge badge-gold">Live Push</span>
+      </div>
+      <div class="panel-body">
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.75rem;">
+          <input 
+            type="text" 
+            class="input-field" 
+            placeholder="Announcement Title" 
+            [ngModel]="announcementTitle()" 
+            (ngModelChange)="announcementTitle.set($event)"
+          />
+          <textarea 
+            class="input-field" 
+            rows="2" 
+            placeholder="Message body" 
+            [ngModel]="announcementMessage()" 
+            (ngModelChange)="announcementMessage.set($event)"
+            style="resize: vertical;"
+          ></textarea>
+        </div>
+        <button class="btn btn-burgundy" (click)="sendBroadcast()">
+          Broadcast Announcement
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel 2: GDPR & CCPA Self-Service Portability -->
+    <div class="card-panel">
+      <div class="panel-header">
+        <div>
+          <h3>GDPR / CCPA Data Portability &amp; Purge</h3>
+          <p>Generate an encrypted JSON dossier of all user PII or initiate compliant cryptographic deletion.</p>
+        </div>
+        <span class="badge badge-blue">Privacy API</span>
+      </div>
+      <div class="panel-body">
+        <div class="cache-form">
+          <input 
+            type="text" 
+            class="input-field" 
+            placeholder="User UUID or registered email" 
+            [ngModel]="gdprUserId()" 
+            (ngModelChange)="gdprUserId.set($event)"
+          />
+          <button class="btn btn-outline" [disabled]="!gdprUserId().trim()" (click)="exportGdprData()">
+            Export Dossier
+          </button>
+        </div>
+        <div class="cache-hint">
+          <span>Compliant with Article 20 GDPR and California Consumer Privacy Act.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

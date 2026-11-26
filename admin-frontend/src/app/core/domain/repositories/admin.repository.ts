@@ -11,8 +11,22 @@ import {
   EscrowHold,
   ContentModerationItem,
   PricingRule,
-  MarketingCampaign
-} from '../models/admin.model';
+  MarketingCampaign,
+  MentorApplication,
+  OutboxEvent,
+  SystemBackup,
+  AdminRole,
+  LiveSessionRoom,
+  SupplyDemandImbalance,
+  AIPromptConfig,
+  AITokenUsage,
+  EnterpriseOrg,
+  AdminMasterclass,
+  RoadmapTemplate,
+  WebhookSubscription
+} from '../models';
+
+export * from './index';
 
 export abstract class AdminRepository {
   // Statistics & Metrics
@@ -30,6 +44,8 @@ export abstract class AdminRepository {
   abstract forcePasswordReset(userId: string): Observable<{ success: boolean }>;
   abstract gdprEraseUser(userId: string): Observable<{ success: boolean }>;
   abstract updateMentorCommission(mentorId: string, commissionPercent: number): Observable<{ success: boolean }>;
+  abstract issueStrike(userId: string, reason: string, severity?: string): Observable<{ success: boolean }>;
+  abstract assignUserRole(userId: string, role: string): Observable<{ success: boolean }>;
 
   // Audit & Security
   abstract getAuditLogs(page?: number): Observable<AuditLogEntry[]>;
@@ -47,6 +63,9 @@ export abstract class AdminRepository {
   abstract refundEscrow(sessionId: string): Observable<{ success: boolean }>;
   abstract batchProcessPayouts(): Observable<{ processedCount: number; totalCents: number }>;
   abstract arbitrateDispute(disputeId: string, ruling: string, refundCents: number): Observable<{ success: boolean }>;
+  abstract getDisputes(status?: string): Observable<any[]>;
+  abstract getIdentityVerifications(status?: string): Observable<any[]>;
+  abstract reviewIdentityVerification(id: string, status: 'approved' | 'rejected', note?: string): Observable<{ message: string }>;
   abstract getContentModerationQueue(): Observable<ContentModerationItem[]>;
   abstract moderateContent(contentId: string, action: 'approve' | 'remove'): Observable<{ success: boolean }>;
 
@@ -56,8 +75,53 @@ export abstract class AdminRepository {
   abstract deletePricingRule(id: string): Observable<{ success: boolean }>;
   abstract getCampaigns(): Observable<MarketingCampaign[]>;
   abstract createCampaign(campaign: Partial<MarketingCampaign>): Observable<MarketingCampaign>;
+  abstract getCoupons(): Observable<any[]>;
+  abstract createCoupon(coupon: any): Observable<any>;
 
   // Broadcast & Maintenance
   abstract broadcastAnnouncement(title: string, message: string, targetRole?: string): Observable<{ success: boolean }>;
   abstract toggleMaintenanceMode(enabled: boolean): Observable<{ success: boolean }>;
+
+  // Mentor Applications Queue & Approval
+  abstract getMentorApplications(status?: string): Observable<MentorApplication[]>;
+  abstract reviewMentorApplication(id: string, action: 'approved' | 'rejected', reviewNote?: string): Observable<{ message: string }>;
+
+  // System Operations & Outbox
+  abstract getOutboxEvents(): Observable<OutboxEvent[]>;
+  abstract retryOutboxEvent(id: string): Observable<{ success: boolean }>;
+  abstract purgeDeadLetter(): Observable<{ success: boolean }>;
+  abstract getSystemBackups(): Observable<SystemBackup[]>;
+  abstract triggerSystemBackup(): Observable<{ success: boolean; filename: string }>;
+  abstract purgeCache(key?: string): Observable<{ success: boolean }>;
+
+  // Sessions Ops
+  abstract getLiveRooms(): Observable<LiveSessionRoom[]>;
+  abstract getLiquidityMetrics(): Observable<SupplyDemandImbalance[]>;
+  abstract rescueSession(roomId: string): Observable<{ success: boolean; message: string }>;
+
+  // AI Governance
+  abstract getPrompts(): Observable<AIPromptConfig[]>;
+  abstract updatePrompt(id: string, systemPrompt: string, temperature: number): Observable<{ success: boolean; message: string }>;
+  abstract getAIUsage(): Observable<AITokenUsage[]>;
+  abstract runSimilarityTest(query: string): Observable<Array<{ mentor: string; cosine_distance: number; match_confidence: string; tags: string[] }>>;
+
+  // Enterprise
+  abstract getOrganizations(): Observable<EnterpriseOrg[]>;
+
+  // Curriculum
+  abstract getMasterclasses(): Observable<AdminMasterclass[]>;
+  abstract getDiscussions(): Observable<Array<{ id: string; title: string; author: string; repliesCount: number; isPinned: boolean; isLocked: boolean }>>;
+  abstract getRoadmaps(): Observable<RoadmapTemplate[]>;
+
+  // Webhooks
+  abstract getWebhooks(): Observable<WebhookSubscription[]>;
+
+  // Roles & RBAC
+  abstract listRoles(): Observable<AdminRole[]>;
+  abstract createRole(role: Partial<AdminRole>): Observable<AdminRole>;
+  abstract deleteRole(roleId: string): Observable<{ success: boolean }>;
+  abstract listPermissions(): Observable<string[]>;
+
+  // Data Export
+  abstract exportDataset(dataset: string, format?: string): Observable<Blob>;
 }

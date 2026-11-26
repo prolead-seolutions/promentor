@@ -1,192 +1,195 @@
 <div class="dash-view">
-  <!-- Header -->
-  <div class="dash-heading">
+  <!-- Prototype Greeting / Header -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
     <div>
-      <span class="mono-k">TELEMETRY &amp; PLATFORM GOVERNANCE</span>
-      <h1>Executive Platform <span class="serif-i text-burgundy">overview.</span></h1>
-      <p class="dash-sub">Live governance controls, PostgreSQL connection status, and transaction escrow monitor.</p>
+      <h1>Platform health.</h1>
+      <p>Last 30 days · everything running normally across all services.</p>
     </div>
-
-    <div class="dash-actions">
-      <button type="button" class="btn btn-burgundy" (click)="store.processBatchPayouts()">
-        &#9889; Batch Release Payouts
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-navy btn-sm" (click)="openPayoutDialog()">
+        Release Payouts
       </button>
-      <a routerLink="/users" class="btn btn-outline">
-        Review Users &rarr;
+      <a routerLink="/users" class="btn btn-ghost btn-sm">
+        Members &rarr;
       </a>
     </div>
   </div>
 
-  <!-- Primary Metric Cards -->
-  <div class="metrics-grid">
-    <div class="metric-card">
-      <div class="mc-head">
-        <span class="mc-title">TOTAL REGISTERED USERS</span>
-        <span class="badge badge-blue">Realtime DB</span>
-      </div>
-      <div class="mc-value">{{ store.stats().totalUsers }}</div>
-      <div class="mc-foot">
-        <span class="mc-sub text-emerald">&#8593; Active accounts in PostgreSQL</span>
-      </div>
+  <!-- Real 4 Stat Cards in Row -->
+  <div class="dgrid">
+    <div class="card stat card-hover">
+      <span class="sv">{{ store.stats().totalUsers | number }}</span>
+      <span class="sk">Active members</span>
+      <span class="st up">Live from database</span>
     </div>
-
-    <div class="metric-card">
-      <div class="mc-head">
-        <span class="mc-title">APPROVED MENTORS</span>
-        <span class="badge badge-emerald">Verified</span>
-      </div>
-      <div class="mc-value text-gold">{{ store.stats().totalMentors }}</div>
-      <div class="mc-foot">
-        <span class="mc-sub">100% background vetted</span>
-      </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ store.stats().totalMentors | number }}</span>
+      <span class="sk">Active mentors</span>
+      <span class="st up">Verified mentors</span>
     </div>
-
-    <div class="metric-card">
-      <div class="mc-head">
-        <span class="mc-title">ACTIVE MENTEES</span>
-        <span class="badge badge-muted">Growth Tier</span>
-      </div>
-      <div class="mc-value">{{ store.stats().totalMentees }}</div>
-      <div class="mc-foot">
-        <span class="mc-sub">Enrolled in 1-on-1 tracks</span>
-      </div>
+    <div class="card stat card-hover">
+      <span class="sv">{{ store.stats().totalSessions | number }}</span>
+      <span class="sk">Booked Sessions</span>
+      <span class="st up">Platform bookings</span>
     </div>
-
-    <div class="metric-card">
-      <div class="mc-head">
-        <span class="mc-title">TOTAL SESSIONS</span>
-        <span class="badge badge-burgundy">Live Sessions</span>
-      </div>
-      <div class="mc-value text-crimson">{{ store.stats().totalSessions }}</div>
-      <div class="mc-foot">
-        <span class="mc-sub">Zero dispute rate</span>
-      </div>
+    <div class="card stat card-hover">
+      <span class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</span>
+      <span class="sk">GMV Volume</span>
+      <span class="st up">Realtime Escrow</span>
     </div>
   </div>
 
-  <!-- Two Column Grid: Financial Escrow & System Health -->
-  <div class="content-split-grid">
-    <!-- Left: Financial Escrow Overview -->
-    <div class="panel-card">
-      <div class="panel-head">
-        <div>
-          <span class="mono-k">ESCROW &amp; SETTLEMENTS</span>
+  <!-- Two Column Grid matching .dgrid-2 -->
+  <div class="dgrid-2">
+    <!-- Left Column: Application queue -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Application queue</h3>
+        <a routerLink="/applications" class="see">Open all {{ store.pendingApplicationsCount() }}</a>
+      </div>
+
+      <div class="adm-list">
+        @for (app of store.mentorApplications().slice(0, 4); track app.id) {
+          <div class="adm-row" routerLink="/applications">
+            <div class="user-avatar-circle avatar-mentor">
+              {{ ((app.fullName || app.applicant_name) ? (app.fullName || app.applicant_name)![0] : 'M') | uppercase }}
+            </div>
+            <div class="si">
+              <b>{{ app.fullName || app.applicant_name }} · {{ app.jobTitle || app.experience_summary || 'Mentor Candidate' }}</b>
+              <span>{{ app.motivation ? (app.motivation.slice(0, 55) + '...') : 'Identity verified · references pending' }}</span>
+            </div>
+            <span class="btn btn-blue btn-sm" style="margin-left:auto;">Review</span>
+          </div>
+        } @empty {
+          <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 13px;">
+            No pending mentor applications in queue.
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Right Column: Needs attention & Treasury -->
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <!-- Needs attention (Exact Prototype) -->
+      <div class="card card-pad">
+        <div class="panel-h">
+          <h3>Needs attention</h3>
+        </div>
+        <div class="att-row">
+          <span class="att-q" [class.bad]="store.contentModeration().length > 0" [class.ok]="store.contentModeration().length === 0"></span>
+          <div>
+            <b>{{ store.contentModeration().length }} safety reports open</b>
+            <span>Compliance triage queue</span>
+          </div>
+          <a class="btn btn-ghost btn-sm" style="margin-left:auto;" routerLink="/moderation">View</a>
+        </div>
+        <div class="att-row">
+          <span class="att-q" [class.warn]="store.masterclasses().length > 0" [class.ok]="store.masterclasses().length === 0"></span>
+          <div>
+            <b>{{ store.masterclasses().length }} masterclasses in catalog</b>
+            <span>Broadcast scheduling</span>
+          </div>
+          <a class="btn btn-ghost btn-sm" style="margin-left:auto;" routerLink="/curriculum">View</a>
+        </div>
+        <div class="att-row">
+          <span class="att-q ok"></span>
+          <div>
+            <b>Escrow pool active</b>
+            <span>${{ (store.financials().totalEscrowCents / 100) | number:'1.2-2' }} secured</span>
+          </div>
+          <a class="btn btn-ghost btn-sm" style="margin-left:auto;" routerLink="/finance">View</a>
+        </div>
+      </div>
+
+      <!-- Treasury & Escrow Ledger -->
+      <div class="card card-pad">
+        <div class="panel-h">
           <h3>Treasury &amp; Escrow Ledger</h3>
-        </div>
-        <span class="badge badge-gold">Multi-Currency</span>
-      </div>
-
-      <div class="fin-breakdown">
-        <div class="fin-stat">
-          <span class="fin-lbl">HELD IN SECURE ESCROW</span>
-          <span class="fin-val">${{ (store.financials().totalEscrowCents / 100) | number:'1.2-2' }}</span>
-          <span class="fin-sub">Guaranteed by smart dispute contract</span>
+          <a routerLink="/finance" class="see">Finance &rarr;</a>
         </div>
 
-        <div class="fin-stat">
-          <span class="fin-lbl">PENDING MENTOR PAYOUTS</span>
-          <span class="fin-val text-emerald">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.2-2' }}</span>
-          <span class="fin-sub">Ready for automated ACH release</span>
-        </div>
-
-        <div class="fin-stat">
-          <span class="fin-lbl">MONTHLY GROSS VOLUME</span>
-          <span class="fin-val">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.2-2' }}</span>
-          <span class="fin-sub">Platform GMV across bookings</span>
-        </div>
-
-        <div class="fin-stat">
-          <span class="fin-lbl">NET TAKE REVENUE (15%)</span>
-          <span class="fin-val text-gold">${{ (store.financials().netRevenueCents / 100) | number:'1.2-2' }}</span>
-          <span class="fin-sub">Platform fee retained after splits</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Right: Cluster Health & Background Workers -->
-    <div class="panel-card">
-      <div class="panel-head">
-        <div>
-          <span class="mono-k">INFRASTRUCTURE TELEMETRY</span>
-          <h3>Daemon &amp; Database Health</h3>
-        </div>
-        <span class="badge badge-emerald">Optimal</span>
-      </div>
-
-      <div class="health-indicators">
-        <div class="hi-row">
-          <span class="hi-label">PostgreSQL 16 Connection:</span>
-          <span class="hi-status text-emerald">&#10003; Connected (port 5432)</span>
-        </div>
-        <div class="hi-row">
-          <span class="hi-label">Query Execution Latency:</span>
-          <span class="hi-status font-mono">{{ store.systemHealth().dbLatencyMs }} ms avg</span>
-        </div>
-        <div class="hi-row">
-          <span class="hi-label">Background Outbox Worker:</span>
-          <span class="hi-status text-emerald">&#9679; {{ store.systemHealth().activeWorkers }} concurrent workers active</span>
-        </div>
-        <div class="hi-row">
-          <span class="hi-label">Transactional Outbox Queue:</span>
-          <span class="hi-status font-mono">{{ store.systemHealth().pendingOutboxCount }} pending events</span>
-        </div>
-        <div class="hi-row">
-          <span class="hi-label">API Gateway Status:</span>
-          <span class="hi-status font-mono">http://localhost:8080 (Go Chi router)</span>
+        <div class="fin-breakdown">
+          <div class="fin-stat">
+            <span class="fin-lbl">HELD IN SECURE ESCROW</span>
+            <span class="fin-val">${{ (store.financials().totalEscrowCents / 100) | number:'1.2-2' }}</span>
+          </div>
+          <div class="fin-stat">
+            <span class="fin-lbl">PENDING MENTOR PAYOUTS</span>
+            <span class="fin-val" style="color:var(--ok);">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.2-2' }}</span>
+          </div>
+          <div class="fin-stat">
+            <span class="fin-lbl">NET TAKE REVENUE (15%)</span>
+            <span class="fin-val" style="color:var(--blue);">${{ (store.financials().netRevenueCents / 100) | number:'1.2-2' }}</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Recent Audit Logs Section -->
-  <div class="panel-card full-width">
-    <div class="panel-head">
-      <div>
-        <span class="mono-k">SECURITY AUDIT TRAIL</span>
-        <h3>Recent Administrative Actions &amp; System Events</h3>
-      </div>
-      <a routerLink="/audit" class="panel-link">View Full Audit Log &rarr;</a>
-    </div>
+  <!-- Batch Payout Execution Dialog -->
+  @if (showPayoutModal()) {
+    <div class="modal-backdrop" (click)="closePayoutDialog()" style="display:flex; align-items:center; justify-content:center; padding:20px;">
+      <div class="card card-pad" (click)="$event.stopPropagation()" style="width:100%; max-width:540px; background:var(--bg-card); border:1px solid var(--border-subtle); box-shadow:0 12px 32px rgba(0,0,0,0.2);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border-subtle-2);">
+          <div>
+            <span class="mono-k" style="font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; display:block;">
+              TREASURY DISBURSEMENT
+            </span>
+            <h3 style="margin:2px 0 0; font-size:18px; font-weight:800; color:var(--text-primary);">
+              Release Batch Payouts
+            </h3>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closePayoutDialog()">✕</button>
+        </div>
 
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Timestamp</th>
-            <th>Actor</th>
-            <th>Action</th>
-            <th>Target Type</th>
-            <th>IP Address</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="font-mono">2026-10-17 14:28:41</td>
-            <td><strong>admin&#64;promentor.io</strong></td>
-            <td><span class="badge badge-emerald">mentor.verified</span></td>
-            <td>Maya Chen (m_maya)</td>
-            <td class="font-mono">127.0.0.1</td>
-            <td><span class="text-emerald">&#10003; Success</span></td>
-          </tr>
-          <tr>
-            <td class="font-mono">2026-10-17 14:28:41</td>
-            <td><strong>admin&#64;promentor.io</strong></td>
-            <td><span class="badge badge-emerald">mentor.verified</span></td>
-            <td>Alex Rivera (m_alex)</td>
-            <td class="font-mono">127.0.0.1</td>
-            <td><span class="text-emerald">&#10003; Success</span></td>
-          </tr>
-          <tr>
-            <td class="font-mono">2026-10-17 13:49:21</td>
-            <td><strong>system.auth</strong></td>
-            <td><span class="badge badge-blue">user.registered</span></td>
-            <td>jordan.miles&#64;acme.tech</td>
-            <td class="font-mono">127.0.0.1</td>
-            <td><span class="text-emerald">&#10003; Success</span></td>
-          </tr>
-        </tbody>
-      </table>
+        @if (payoutSuccess()) {
+          <div class="pill pill-ok" style="margin-bottom:16px; padding:12px 16px; width:100%;">
+            <i></i> {{ payoutSuccess() }}
+          </div>
+        } @else {
+          <p style="font-size:13.5px; color:var(--text-primary); line-height:1.5; margin-bottom:16px;">
+            You are about to initiate automated escrow disbursements to all mentors with cleared balances and active Stripe Connect accounts.
+          </p>
+
+          <div class="card card-pad" style="background:var(--paper); padding:16px; margin-bottom:16px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--text-muted);">Disbursement Pool:</span>
+              <strong style="color:var(--ok);">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.2-2' }}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px;">
+              <span style="color:var(--text-muted);">Eligible Mentors:</span>
+              <strong>{{ store.stats().totalMentors }} verified accounts</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:13px;">
+              <span style="color:var(--text-muted);">Execution Protocol:</span>
+              <span class="font-mono" style="font-size:11.5px; color:var(--blue);">Stripe Connect Transfer (ACH)</span>
+            </div>
+          </div>
+
+          <div class="card card-pad quiet-card" style="margin-bottom:20px;">
+            <div class="mono-k" style="font-size:10px; letter-spacing:0.16em; text-transform:uppercase; color:var(--muted); font-weight:700; margin-bottom:6px;">
+              Compliance Log
+            </div>
+            <p style="font-size:11.5px; color:var(--text-muted); margin:0;">
+              This transaction is signed by your admin key, recorded in the audit ledger, and triggers payout receipt emails.
+            </p>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="closePayoutDialog()">
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-navy btn-sm"
+              [disabled]="isProcessingPayout()"
+              (click)="confirmBatchPayout()"
+            >
+              {{ isProcessingPayout() ? 'Transmitting Payouts...' : 'Confirm & Release Payouts' }}
+            </button>
+          </div>
+        }
+      </div>
     </div>
-  </div>
+  }
 </div>

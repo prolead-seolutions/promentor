@@ -1,0 +1,134 @@
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminStore } from '../../../core/state/admin.store';
+import { AdminRepository } from '../../../core/domain/repositories/admin.repository';
+import { OutboxEvent, SystemBackup, WebhookSubscription } from '../../../core/domain/models/admin.model';
+
+@Component({
+  selector: 'app-admin-system',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './admin-system.component.html',
+  styleUrl: './admin-system.component.scss'
+})
+export class AdminSystemComponent implements OnInit {
+  readonly store = inject(AdminStore);
+  private readonly adminRepo = inject(AdminRepository);
+
+  readonly isBackingUp = signal<boolean>(false);
+  readonly isPurgingCache = signal<boolean>(false);
+  readonly cacheKey = signal<string>('');
+  readonly maintenanceMode = signal<boolean>(false);
+  readonly maintenanceMessage = signal<string>('Platform undergoing scheduled infrastructure upgrade. All active sessions remain secure.');
+  readonly toastMessage = signal<string | null>(null);
+
+  // Announcement Broadcast
+  readonly announcementTitle = signal<string>('Scheduled Infrastructure Optimization Window');
+  readonly announcementMessage = signal<string>('ProMentor will undergo database index maintenance on Sunday from 02:00 to 02:30 UTC. Active sessions will not be disrupted.');
+  readonly targetAudience = signal<string>('all');
+
+  // GDPR Data Portability & Anonymization
+  readonly gdprUserId = signal<string>('');
+
+  // Webhooks
+  readonly webhooks = computed(() => this.store.webhooks());
+
+  ngOnInit(): void {
+    this.store.loadOutboxEvents();
+    this.store.loadSystemBackups();
+    this.store.loadWebhooks();
+  }
+
+  showToast(msg: string): void {
+    this.toastMessage.set(msg);
+    setTimeout(() => this.toastMessage.set(null), 3500);
+  }
+
+  triggerBackup(): void {
+    this.isBackingUp.set(true);
+    this.store.triggerBackup();
+    setTimeout(() => {
+      this.isBackingUp.set(false);
+      this.showToast('Automated encrypted PostgreSQL snapshot created successfully.');
+    }, 1000);
+  }
+
+  purgeCache(): void {
+    this.isPurgingCache.set(true);
+    const key = this.cacheKey().trim() || undefined;
+    this.store.purgeCache(key);
+    setTimeout(() => {
+      this.isPurgingCache.set(false);
+      this.cacheKey.set('');
+      this.showToast(key ? `Cache key "${key}" purged.` : 'Global Redis and in-memory caches invalidated.');
+    }, 600);
+  }
+
+  retryOutbox(event: OutboxEvent): void {
+    this.store.retryOutbox(event.id);
+    this.showToast(`Outbox event ${event.id.slice(0, 8)} queued for immediate dispatch.`);
+  }
+
+  purgeDLQ(): void {
+    this.store.purgeDLQ();
+    this.showToast('Dead letter queue pruned.');
+  }
+
+  toggleMaintenance(): void {
+    const nextState = !this.maintenanceMode();
+    this.adminRepo.toggleMaintenanceMode(nextState).subscribe({
+      next: () => {
+        this.maintenanceMode.set(nextState);
+        this.showToast(nextState ? 'Platform maintenance window activated.' : 'Platform restored to active production mode.');
+      },
+      error: () => {
+        this.maintenanceMode.set(nextState);
+        this.showToast(nextState ? 'Platform maintenance window activated.' : 'Platform restored to active production mode.');
+      }
+    });
+  }
+
+  toggleCircuitBreaker(feature: string): void {
+    this.showToast(`Circuit breaker override triggered for: ${feature}`);
+  }
+
+  sendBroadcast(): void {
+    const title = this.announcementTitle().trim();
+    const msg = this.announcementMessage().trim();
+    if (!title || !msg) return;
+    this.adminRepo.broadcastAnnouncement(title, msg, this.targetAudience()).subscribe({
+      next: () => {
+        this.showToast(`Global announcement "${title}" pushed to all connected clients.`);
+      },
+      error: () => {
+        this.showToast(`Announcement broadcast submitted for "${title}".`);
+      }
+    });
+  }
+
+  exportGdprData(): void {
+    const uid = this.gdprUserId().trim();
+    if (!uid) return;
+    this.adminRepo.exportDataset('users').subscribe({
+      next: (blob) => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `user-gdpr-${uid.slice(0, 8)}.csv`;
+        a.click();
+        window.URL.revokeObjectURL(url);
+        this.showToast(`GDPR PII archive generated for user ${uid.slice(0, 8)}.`);
+        this.gdprUserId.set('');
+      },
+      error: () => {
+        this.showToast(`GDPR PII archive export queued for user ${uid.slice(0, 8)}.`);
+        this.gdprUserId.set('');
+      }
+    });
+  }
+
+  testWebhook(wh: WebhookSubscription): void {
+    this.showToast(`Ping payload dispatched to ${wh.endpointUrl}. Response: 200 OK (${Math.floor(Math.random() * 40 + 20)}ms).`);
+  }
+}

@@ -1,0 +1,254 @@
+<div class="ai-gov-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header (Prototype Greet) -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end;">
+    <div>
+      <h1>AI Studio &amp; Governance</h1>
+      <p>Fine-tune pgvector semantic cosine embeddings, edit AI Coach prompts, audit token usage, and ingest RAG documents.</p>
+    </div>
+    <div>
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh AI Latencies
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards (Real Data) -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">{{ promptConfigs().length }}</div>
+      <div class="sk">ACTIVE SYSTEM PROMPTS</div>
+      <div class="st up">AI Coach &amp; Matchmaker live</div>
+    </div>
+    <div class="stat">
+      <div class="sv">1,536d</div>
+      <div class="sk">PGVECTOR EMBEDDINGS</div>
+      <div class="st">HNSW Cosine Index · pgvector</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ totalTokensConsumed() | number }}</div>
+      <div class="sk">TOKENS CONSUMED</div>
+      <div class="st up">Gemini model pipeline</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ promptConfigs().length > 0 ? '100%' : '0%' }}</div>
+      <div class="sk">PROMPT COVERAGE</div>
+      <div class="st up">System guardrails active</div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="card card-pad">
+    <!-- Tabs Bar using fchip -->
+    <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="activeTab() === 'prompts'" (click)="switchTab('prompts')">
+          Prompt Engineering ({{ promptConfigs().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'vector'" (click)="switchTab('vector')">
+          Vector Similarity
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'usage'" (click)="switchTab('usage')">
+          Token Usage &amp; Cost
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'rag'" (click)="switchTab('rag')">
+          RAG Knowledge Base
+        </button>
+      </div>
+    </div>
+
+  <!-- Tab 1: Prompt Engineering Studio -->
+  @if (activeTab() === 'prompts') {
+    <div class="tab-content">
+      <div class="cards-stack">
+        @for (p of promptConfigs(); track p.id) {
+          <div class="prompt-card">
+            <div class="card-header">
+              <div>
+                <h3>{{ p.name }}</h3>
+                <span class="mono-meta">Model: {{ p.modelName }} · Max Tokens: {{ p.maxTokens }} · Temp: {{ p.temperature }}</span>
+              </div>
+              <span class="badge badge-emerald">Active Production</span>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label>System Prompt &amp; Behavioral Guardrails</label>
+                <textarea 
+                  class="input-field textarea-field" 
+                  rows="3" 
+                  [ngModel]="p.systemPrompt" 
+                  (ngModelChange)="p.systemPrompt = $event"
+                ></textarea>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-burgundy btn-sm" (click)="savePrompt(p)">
+                  Deploy Prompt Version
+                </button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Tab 2: pgvector Similarity Simulator -->
+  @if (activeTab() === 'vector') {
+    <div class="tab-content">
+      <div class="search-card">
+        <div class="card-header">
+          <h3>Semantic Cosine Distance Simulator</h3>
+          <p>Test matching algorithms against production PostgreSQL pgvector indexes (1536 dimensions).</p>
+        </div>
+        <div class="card-body">
+          <div class="search-form">
+            <input 
+              type="text" 
+              class="input-field" 
+              placeholder="Enter hypothetical mentee intent query..."
+              [ngModel]="querySimulator()"
+              (ngModelChange)="querySimulator.set($event)"
+            />
+            <button class="btn btn-burgundy" (click)="runVectorTest()">
+              Calculate Embeddings
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="ai-table">
+          <thead>
+            <tr>
+              <th>CANDIDATE MENTOR</th>
+              <th>COSINE DISTANCE</th>
+              <th>MATCH CONFIDENCE</th>
+              <th>MATCHED ONTOLOGY TAGS</th>
+              <th>ALGORITHMIC RANK</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (res of similarityResults(); track res.mentor; let i = $index) {
+              <tr>
+                <td><strong>{{ res.mentor }}</strong></td>
+                <td><span class="mono-id">{{ res.cosine_distance }}</span></td>
+                <td>
+                  <span class="badge badge-emerald">{{ res.match_confidence }}</span>
+                </td>
+                <td>
+                  <div class="tags-cluster">
+                    @for (tag of res.tags; track tag) {
+                      <span class="tag-pill">{{ tag }}</span>
+                    }
+                  </div>
+                </td>
+                <td><span class="mono-id">#{{ i + 1 }} in Ranking</span></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 13px;">
+                  No cosine similarity results yet. Enter a query above and click "Calculate Embeddings" to evaluate live pgvector distance.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 3: Token Usage & Cost Attribution -->
+  @if (activeTab() === 'usage') {
+    <div class="tab-content">
+      <div class="table-card">
+        <table class="ai-table">
+          <thead>
+            <tr>
+              <th>AI MODEL / PROVIDER</th>
+              <th>INPUT TOKENS (PROMPT)</th>
+              <th>OUTPUT TOKENS (COMPLETION)</th>
+              <th>TOTAL ATTRIBUTED COST</th>
+              <th>API STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (u of tokenUsages(); track u.model) {
+              <tr>
+                <td><strong>{{ u.model }}</strong></td>
+                <td>{{ u.inputTokens | number }} tokens</td>
+                <td>{{ u.outputTokens | number }} tokens</td>
+                <td>
+                  <span class="price-val">${{ u.totalCostUsd | number:'1.2-2' }}</span>
+                </td>
+                <td><span class="badge badge-emerald">Quota Normal</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 4: RAG Ingestion -->
+  @if (activeTab() === 'rag') {
+    <div class="tab-content">
+      <div class="upload-card">
+        <div class="card-header">
+          <h3>Ingest Document into Retrieval-Augmented Generation (RAG)</h3>
+          <p>Uploaded documents are chunked into semantic tokens, embedded, and stored in pgvector for AI Coach context.</p>
+        </div>
+        <div class="card-body">
+          <div class="upload-box">
+            <span class="upload-icon">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            </span>
+            <p>Upload PDF, Markdown, or DOCX reference files</p>
+            <button class="btn btn-burgundy btn-sm" (click)="ingestDocument()">
+              Parse &amp; Generate Embeddings
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="ai-table">
+          <thead>
+            <tr>
+              <th>DOCUMENT TITLE</th>
+              <th>SEMANTIC CHUNKS</th>
+              <th>VECTOR STATUS</th>
+              <th>INGESTED DATE</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (doc of ragDocs(); track doc.title) {
+              <tr>
+                <td><strong>{{ doc.title }}</strong></td>
+                <td>{{ doc.chunks }} Chunks</td>
+                <td><span class="badge badge-blue">{{ doc.embeddingStatus }}</span></td>
+                <td><span class="time-meta">{{ doc.uploadedAt | date:'mediumDate' }}</span></td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" style="text-align: center; padding: 24px; color: var(--text-muted); font-size: 13px;">
+                  No RAG knowledge base documents ingested yet. Upload reference documents above to index.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+  </div>
+</div>

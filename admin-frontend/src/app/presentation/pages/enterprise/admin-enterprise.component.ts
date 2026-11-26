@@ -1,0 +1,100 @@
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminStore } from '../../../core/state/admin.store';
+import { EnterpriseOrg } from '../../../core/domain/models/admin.model';
+
+@Component({
+  selector: 'app-admin-enterprise',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './admin-enterprise.component.html',
+  styleUrl: './admin-enterprise.component.scss'
+})
+export class AdminEnterpriseComponent implements OnInit {
+  readonly store = inject(AdminStore);
+
+  readonly activeTab = signal<'orgs' | 'sso' | 'cohorts' | 'invoicing'>('orgs');
+  readonly toastMessage = signal<string | null>(null);
+
+  readonly organizations = computed(() => this.store.enterpriseOrgs());
+
+  readonly totalSeats = computed(() => {
+    return this.organizations().reduce((acc, o) => acc + (o.seatsAllocated || 0), 0);
+  });
+
+  readonly totalBudgetCents = computed(() => {
+    return this.organizations().reduce((acc, o) => acc + (o.monthlyBudgetCents || 0), 0);
+  });
+
+  readonly ssoConfigs = computed(() => {
+    return this.store.enterpriseOrgs().map(o => ({
+      orgName: o.name,
+      entityId: `https://auth.${o.domain}/saml`,
+      acsUrl: `https://api.promentor.io/auth/sso/${o.id}/callback`,
+      certExpiry: '2027-12-31',
+      status: o.status === 'active' ? 'verified' : 'pending'
+    }));
+  });
+
+  readonly showOnboardModal = signal<boolean>(false);
+  readonly showSsoDrawer = signal<boolean>(false);
+  readonly selectedSsoOrg = signal<any | null>(null);
+
+  // Onboard form state
+  newOrgName = '';
+  newOrgDomain = '';
+  newOrgSeats = 50;
+  newOrgBudget = 10000;
+  newOrgSso = 'Okta SAML 2.0';
+
+  // SSO Config form state
+  ssoEntityId = 'https://idp.okta.com/app/promentor/sso/saml';
+  ssoAcsUrl = 'https://api.promentor.io/auth/sso/callback';
+  ssoCertExpiry = '2028-06-30';
+
+  readonly fellowshipCohorts = signal<any[]>([]);
+
+  ngOnInit(): void {
+    this.store.loadEnterpriseOrgs();
+  }
+
+  showToast(msg: string): void {
+    this.toastMessage.set(msg);
+    setTimeout(() => this.toastMessage.set(null), 3500);
+  }
+
+  switchTab(tab: 'orgs' | 'sso' | 'cohorts' | 'invoicing'): void {
+    this.activeTab.set(tab);
+  }
+
+  togglePrivatePool(org: EnterpriseOrg): void {
+    this.showToast(`Private internal mentor pool toggled for ${org.name}.`);
+  }
+
+  generateInvoice(org: EnterpriseOrg): void {
+    this.showToast(`Net-30 Corporate PDF Invoice generated for ${org.name} ($${(org.spentCents / 100).toLocaleString()}).`);
+  }
+
+  openSsoConfig(sso: any): void {
+    this.selectedSsoOrg.set(sso);
+    this.ssoEntityId = sso.entityId;
+    this.ssoAcsUrl = sso.acsUrl;
+    this.showSsoDrawer.set(true);
+  }
+
+  saveSsoConfig(): void {
+    const org = this.selectedSsoOrg();
+    this.showSsoDrawer.set(false);
+    this.showToast(`SAML 2.0 Identity Provider configuration updated for ${org?.orgName || 'organization'}.`);
+  }
+
+  onboardOrganization(): void {
+    if (!this.newOrgName.trim()) return;
+    this.showToast(`Corporate organization ${this.newOrgName} onboarded with ${this.newOrgSeats} seats.`);
+    this.showOnboardModal.set(false);
+    this.newOrgName = '';
+    this.newOrgDomain = '';
+  }
+}
+

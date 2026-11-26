@@ -1,0 +1,338 @@
+<div class="enterprise-view">
+  <!-- Toast Notification -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <!-- View Header -->
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Enterprise B2B Governance</h1>
+      <p>Multi-tenant organization seat allocation, SAML 2.0 / Okta SSO, fellowship cohorts, and Net-30 invoicing.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Ledgers
+      </button>
+      <button class="btn btn-burgundy btn-sm" (click)="showOnboardModal.set(true)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        Onboard Enterprise Client
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Cards (Real Data) -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">{{ organizations().length }}</div>
+      <div class="sk">ENTERPRISE CLIENTS</div>
+      <div class="st up">Active corporate contracts</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ totalSeats() | number }}</div>
+      <div class="sk">PROVISIONED SEATS</div>
+      <div class="st up">Allocated client seats</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (totalBudgetCents() / 100) | number:'1.0-0' }}</div>
+      <div class="sk">MONTHLY ENTERPRISE BUDGET</div>
+      <div class="st up">Net-30 invoicing contracts</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ organizations().length }}</div>
+      <div class="sk">SSO INTEGRATIONS</div>
+      <div class="st">SAML 2.0 / Okta / Azure AD</div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <div class="card card-pad">
+    <!-- Tabs Bar using fchip -->
+    <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="activeTab() === 'orgs'" (click)="switchTab('orgs')">
+          Organizations ({{ organizations().length }})
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'sso'" (click)="switchTab('sso')">
+          SAML 2.0 &amp; SCIM
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'cohorts'" (click)="switchTab('cohorts')">
+          Fellowship Cohorts
+        </button>
+        <button class="fchip" [class.active]="activeTab() === 'invoicing'" (click)="switchTab('invoicing')">
+          Net-30 Invoices
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 1: Organizations -->
+    @if (activeTab() === 'orgs') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>ORGANIZATION</th>
+                <th>AUTHORIZED DOMAIN</th>
+                <th>SEAT UTILIZATION</th>
+                <th>MONTHLY BUDGET POOL</th>
+                <th>SPEND TO DATE</th>
+                <th>SSO AUTH</th>
+                <th style="text-align: right;">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (org of organizations(); track org.id) {
+                <tr>
+                  <td><strong>{{ org.name }}</strong></td>
+                  <td><span class="mono-meta">&#64;{{ org.domain }}</span></td>
+                  <td>
+                    <div class="utilization-box">
+                      <span>{{ org.seatsUsed }} / {{ org.seatsAllocated }} seats</span>
+                      <div class="bar-shell">
+                        <div class="bar-fill" [style.width.%]="(org.seatsUsed / org.seatsAllocated) * 100"></div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>${{ (org.monthlyBudgetCents / 100) | number:'1.2-2' }}</td>
+                  <td>
+                    <span class="price-val">${{ (org.spentCents / 100) | number:'1.2-2' }}</span>
+                  </td>
+                  <td><span class="badge badge-blue">{{ org.ssoProvider }}</span></td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-outline btn-sm" (click)="togglePrivatePool(org)">
+                      Private Pool
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                    No enterprise client organizations onboarded yet. Click "Onboard Enterprise Client" to add one.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 2: SSO & SCIM Portals -->
+    @if (activeTab() === 'sso') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>ORGANIZATION</th>
+                <th>IDP ENTITY ID</th>
+                <th>ASSERTION CONSUMER SERVICE (ACS)</th>
+                <th>X.509 CERTIFICATE EXPIRY</th>
+                <th>CONNECTION</th>
+                <th style="text-align: right;">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sso of ssoConfigs(); track sso.orgName) {
+                <tr>
+                  <td><strong>{{ sso.orgName }}</strong></td>
+                  <td><span class="mono-meta">{{ sso.entityId }}</span></td>
+                  <td><span class="mono-id">{{ sso.acsUrl }}</span></td>
+                  <td>{{ sso.certExpiry | date:'mediumDate' }}</td>
+                  <td><span class="badge badge-emerald"><span style="display:inline-block;width:6px;height:6px;background:currentColor;margin-right:5px;vertical-align:1px;"></span>SAML Ready</span></td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-ghost btn-sm" (click)="openSsoConfig(sso)">
+                      Configure SSO
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                    No SSO configurations active. Add an enterprise client to configure SAML / SCIM.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 3: Fellowship Cohorts -->
+    @if (activeTab() === 'cohorts') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>SCHOLARSHIP / COHORT TRACK</th>
+                <th>SPONSOR FOUNDATION</th>
+                <th>SCHOLARS ENROLLED</th>
+                <th>SESSIONS REDEEMED</th>
+                <th>REMAINING GRANT STIPEND</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cohort of fellowshipCohorts(); track cohort.name) {
+                <tr>
+                  <td><strong>{{ cohort.name }}</strong></td>
+                  <td>{{ cohort.sponsor }}</td>
+                  <td>{{ cohort.scholarsCount }} fellows</td>
+                  <td>{{ cohort.sessionsCompleted }} sessions completed</td>
+                  <td>
+                    <span class="price-val">${{ (cohort.stipendRemainingCents / 100) | number:'1.2-2' }}</span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                    No fellowship cohorts active at this time.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <!-- Tab 4: Invoicing & Billing -->
+    @if (activeTab() === 'invoicing') {
+      <div class="tab-content">
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>CLIENT BILLING ENTITY</th>
+                <th>PAYMENT TERMS</th>
+                <th>CURRENT MONTH OUTSTANDING</th>
+                <th>REMITTANCE ROUTING</th>
+                <th style="text-align: right;">EXPORT</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (org of organizations(); track org.id) {
+                <tr>
+                  <td><strong>{{ org.name }}</strong></td>
+                  <td>Net-30 Monthly Consolidated</td>
+                  <td>
+                    <span class="price-val">${{ (org.spentCents / 100) | number:'1.2-2' }}</span>
+                  </td>
+                  <td>Wire / ACH Transfer</td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-burgundy btn-sm" (click)="generateInvoice(org)">
+                      Download PDF Invoice
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                    No pending corporate invoices.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Onboard Organization Modal -->
+  @if (showOnboardModal()) {
+    <div class="drawer-backdrop" (click)="showOnboardModal.set(false)"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px; font-weight:700;">Onboard Corporate Organization</h3>
+        <button class="drawer-close-btn" (click)="showOnboardModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Company Legal Name</label>
+          <input type="text" [(ngModel)]="newOrgName" placeholder="e.g. Acme Technologies Inc." style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Corporate Email Domain</label>
+          <input type="text" [(ngModel)]="newOrgDomain" placeholder="e.g. acme.com" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Seat License Count</label>
+            <input type="number" [(ngModel)]="newOrgSeats" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Monthly Budget ($)</label>
+            <input type="number" [(ngModel)]="newOrgBudget" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Identity Federation Provider</label>
+          <select [(ngModel)]="newOrgSso" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;">
+            <option>Okta SAML 2.0</option>
+            <option>Microsoft Entra ID (Azure AD)</option>
+            <option>Google Workspace SAML</option>
+            <option>OneLogin SAML 2.0</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button class="btn btn-ghost btn-sm" (click)="showOnboardModal.set(false)">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" (click)="onboardOrganization()">Provision Organization</button>
+      </div>
+    </div>
+  }
+
+  <!-- Configure SSO Sliding Drawer -->
+  @if (showSsoDrawer()) {
+    <div class="drawer-backdrop" (click)="showSsoDrawer.set(false)"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); font-weight:700;">IDENTITY FEDERATION</div>
+          <h2 style="font-size:18px; margin:4px 0 0 0; color:var(--text-primary); font-family:var(--font-sans);">SAML 2.0 / SCIM Configuration</h2>
+        </div>
+        <button class="drawer-close-btn" (click)="showSsoDrawer.set(false)">✕</button>
+      </div>
+
+      <div class="drawer-body" style="display:flex; flex-direction:column; gap:16px;">
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:14px;">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:4px;">ORGANIZATION</div>
+          <div style="font-size:16px; font-weight:700; color:var(--text-primary);">{{ selectedSsoOrg()?.orgName }}</div>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">IdP Entity ID (Issuer URI)</label>
+          <input type="text" [(ngModel)]="ssoEntityId" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:var(--font-mono);" />
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Assertion Consumer Service (ACS) URL</label>
+          <input type="text" [(ngModel)]="ssoAcsUrl" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:var(--font-mono);" />
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">X.509 Signing Certificate Expiry</label>
+          <input type="date" [(ngModel)]="ssoCertExpiry" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+        </div>
+
+        <div style="background:#fff; border:1px solid var(--line); padding:12px; font-size:12px; color:var(--text-muted);">
+          <strong style="color:var(--text-primary);">Automatic SCIM 2.0 Provisioning:</strong> Changes made in your enterprise identity provider (Okta/Entra ID) will automatically synchronize member roles and seat allocation.
+        </div>
+      </div>
+
+      <div class="drawer-footer" style="display:flex; justify-content:space-between; gap:10px;">
+        <button class="btn btn-ghost btn-sm" (click)="showSsoDrawer.set(false)">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" (click)="saveSsoConfig()">Save SAML 2.0 Configuration</button>
+      </div>
+    </div>
+  }
+</div>
