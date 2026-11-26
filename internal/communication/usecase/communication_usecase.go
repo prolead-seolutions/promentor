@@ -2,15 +2,16 @@ package usecase
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"promentor/internal/communication/domain"
 	sessionDomain "promentor/internal/session/domain"
 	"promentor/pkg/config"
+	"promentor/pkg/sanitize"
 )
 
 type communicationUsecase struct {
@@ -26,10 +27,22 @@ func NewCommunicationUsecase(r domain.CommunicationRepository, sr sessionDomain.
 }
 
 func (u *communicationUsecase) SendMessage(ctx context.Context, senderID string, req *domain.SendMessageRequest) (*domain.Message, error) {
+	if req.ReceiverID == "" {
+		return nil, errors.New("receiver_id is required")
+	}
+	if senderID == req.ReceiverID {
+		return nil, errors.New("cannot send a direct message to yourself")
+	}
+
+	cleanContent := sanitize.HTML(req.Content)
+	if strings.TrimSpace(cleanContent) == "" && strings.TrimSpace(req.AttachmentURL) == "" {
+		return nil, errors.New("message content or attachment is required")
+	}
+
 	msg := &domain.Message{
 		SenderID:       senderID,
 		ReceiverID:     req.ReceiverID,
-		Content:        req.Content,
+		Content:        cleanContent,
 		AttachmentURL:  req.AttachmentURL,
 		AttachmentType: req.AttachmentType,
 	}
@@ -85,17 +98,34 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 	}
 
 	domainBase := config.Get("VIDEO_DOMAIN", "meet.promentor.internal")
+	videoAppID := config.Get("VIDEO_APP_ID", "promentor")
+	videoSecret := config.Get("VIDEO_APP_SECRET", config.Get("JWT_SECRET", "local-dev-video-secret"))
 
-	hashPayload := fmt.Sprintf("%s:%s:%d", sessionID, userID, time.Now().Unix()/3600)
-	h := sha256.Sum256([]byte(hashPayload))
-	token := hex.EncodeToString(h[:])
+	now := time.Now().UTC()
+	jwtToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"aud":  "jitsi",
+		"iss":  videoAppID,
+		"sub":  domainBase,
+		"room": sessionID,
+		"iat":  now.Unix(),
+		"exp":  now.Add(2 * time.Hour).Unix(),
+		"context": map[string]interface{}{
+			"user": map[string]interface{}{
+				"id": userID,
+			},
+		},
+	})
+	signedToken, err := jwtToken.SignedString([]byte(videoSecret))
+	if err != nil {
+		return nil, fmt.Errorf("failed to sign video room token: %w", err)
+	}
 
-	roomURL := fmt.Sprintf("https://%s/%s?jwt=%s", domainBase, sessionID, token)
+	roomURL := fmt.Sprintf("https://%s/%s?jwt=%s", domainBase, sessionID, signedToken)
 
 	return &domain.VideoRoomCredentials{
 		RoomID:   sessionID,
 		RoomURL:  roomURL,
-		Token:    token,
+		Token:    signedToken,
 		Provider: "webrtc_jitsi",
 	}, nil
 }

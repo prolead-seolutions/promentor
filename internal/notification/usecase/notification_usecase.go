@@ -1,11 +1,15 @@
 package usecase
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
+	"net/http"
 	"time"
 
 	"promentor/internal/notification/domain"
+	"promentor/pkg/config"
 )
 
 type NotificationUsecase struct {
@@ -37,7 +41,65 @@ func (u *NotificationUsecase) Send(ctx context.Context, userID, notifType, title
 	if err := u.notifRepo.Create(ctx, n); err != nil {
 		return nil, err
 	}
+
+	// Best-effort asynchronous Web Push dispatch when VAPID / push relay is configured
+	if config.Get("VAPID_PUBLIC_KEY", "") != "" || config.Get("PUSH_RELAY_URL", "") != "" {
+		go u.dispatchPush(userID, n)
+	}
 	return n, nil
+}
+
+func (u *NotificationUsecase) dispatchPush(userID string, n *domain.Notification) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	subs, err := u.notifRepo.GetPushSubscriptions(ctx, userID)
+	if err != nil || len(subs) == 0 {
+		return
+	}
+
+	payload, err := json.Marshal(map[string]interface{}{
+		"title": n.Title,
+		"body":  n.Message,
+		"type":  n.Type,
+		"data":  n.Data,
+	})
+	if err != nil {
+		return
+	}
+
+	relayURL := config.Get("PUSH_RELAY_URL", "")
+	client := &http.Client{Timeout: 4 * time.Second}
+	for _, sub := range subs {
+		target := sub.Endpoint
+		body := payload
+		if relayURL != "" {
+			target = relayURL
+			if wrapped, mErr := json.Marshal(map[string]interface{}{
+				"endpoint": sub.Endpoint,
+				"p256dh":   sub.P256dhKey,
+				"auth":     sub.AuthKey,
+				"payload":  json.RawMessage(payload),
+			}); mErr == nil {
+				body = wrapped
+			}
+		}
+		req, rErr := http.NewRequestWithContext(ctx, http.MethodPost, target, bytes.NewReader(body))
+		if rErr != nil {
+			continue
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("TTL", "3600")
+		resp, doErr := client.Do(req)
+		if doErr != nil {
+			continue
+		}
+		resp.Body.Close()
+		// Clean up expired/unsubscribed push endpoints per RFC 8030
+		if resp.StatusCode == http.StatusNotFound || resp.StatusCode == http.StatusGone {
+			_ = u.notifRepo.DeletePushSubscription(ctx, userID, sub.Endpoint)
+		}
+	}
 }
 
 func (u *NotificationUsecase) GetUserNotifications(ctx context.Context, userID string, limit, offset int) ([]*domain.Notification, int64, error) {

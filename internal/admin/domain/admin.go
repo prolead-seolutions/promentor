@@ -6,10 +6,12 @@ import (
 )
 
 type PlatformStats struct {
-	TotalUsers    int `json:"total_users"`
-	TotalMentors  int `json:"total_mentors"`
-	TotalMentees  int `json:"total_mentees"`
-	TotalSessions int `json:"total_sessions"`
+	TotalUsers           int   `json:"total_users"`
+	TotalMentors         int   `json:"total_mentors"`
+	TotalMentees         int   `json:"total_mentees"`
+	TotalSessions        int   `json:"total_sessions"`
+	ActiveDisputes       int   `json:"active_disputes"`
+	TotalEscrowHeldCents int64 `json:"total_escrow_held_cents"`
 }
 
 type AdminUserItem struct {

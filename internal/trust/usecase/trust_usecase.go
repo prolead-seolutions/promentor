@@ -41,6 +41,10 @@ func (u *trustUsecase) GetIDVerificationStatus(ctx context.Context, userID strin
 	return u.repo.GetIDVerificationByUserID(ctx, userID)
 }
 
+func (u *trustUsecase) ListIDVerifications(ctx context.Context, status string) ([]models.IdentityVerification, error) {
+	return u.repo.ListIDVerifications(ctx, status)
+}
+
 func (u *trustUsecase) ReviewIDVerification(ctx context.Context, adminID, ivID, status, note string) error {
 	if status != "approved" && status != "rejected" {
 		return errors.New("invalid status: must be approved or rejected")
@@ -72,6 +76,14 @@ func (u *trustUsecase) OpenDispute(ctx context.Context, userID string, input dom
 
 func (u *trustUsecase) GetDispute(ctx context.Context, id string) (*models.Dispute, error) {
 	return u.repo.GetDisputeByID(ctx, id)
+}
+
+func (u *trustUsecase) ListDisputes(ctx context.Context, status string) ([]models.Dispute, error) {
+	return u.repo.ListDisputes(ctx, status)
+}
+
+func (u *trustUsecase) ListUserDisputes(ctx context.Context, userID string) ([]models.Dispute, error) {
+	return u.repo.ListUserDisputes(ctx, userID)
 }
 
 func (u *trustUsecase) ResolveDispute(ctx context.Context, adminID, disputeID string, input domain.ResolveDisputeInput) error {

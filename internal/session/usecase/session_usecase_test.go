@@ -35,6 +35,9 @@ func (m *mockSessionRepo) IsWithinAvailability(ctx context.Context, mentorID str
 func (m *mockSessionRepo) GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error) {
 	return m.count, nil
 }
+func (m *mockSessionRepo) GetMentorTimezone(ctx context.Context, mentorID string) (string, error) {
+	return "UTC", nil
+}
 func (m *mockSessionRepo) BookSession(ctx context.Context, s *domain.Session) error {
 	s.ID = "sess-123"
 	return nil
@@ -161,12 +164,14 @@ func TestGetCalendarICS(t *testing.T) {
 }
 
 func TestRescheduleSession(t *testing.T) {
+	futureOldDate := time.Now().UTC().AddDate(0, 0, 7).Format("2006-01-02")
+	futureNewDate := time.Now().UTC().AddDate(0, 0, 8).Format("2006-01-02")
 	mockRepo := &mockSessionRepo{
 		session: &domain.Session{
 			ID:          "sess-123",
 			MenteeID:    "mentee-1",
 			MentorID:    "mentor-1",
-			SessionDate: "2026-09-15",
+			SessionDate: futureOldDate,
 			StartTime:   "14:00:00",
 			EndTime:     "15:00:00",
 			Status:      "scheduled",
@@ -175,7 +180,7 @@ func TestRescheduleSession(t *testing.T) {
 
 	uc := NewSessionUsecase(mockRepo, nil)
 	newSess, err := uc.RescheduleSession(context.Background(), "sess-123", "mentee-1", "mentee", &domain.RescheduleSessionRequest{
-		NewSessionDate: "2026-09-16",
+		NewSessionDate: futureNewDate,
 		NewStartTime:   "16:00:00",
 		NewEndTime:     "17:00:00",
 		Reason:         "conflict",
@@ -183,8 +188,8 @@ func TestRescheduleSession(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if newSess.SessionDate != "2026-09-16" {
-		t.Errorf("expected date 2026-09-16, got %s", newSess.SessionDate)
+	if newSess.SessionDate != futureNewDate {
+		t.Errorf("expected date %s, got %s", futureNewDate, newSess.SessionDate)
 	}
 }
 
@@ -213,5 +218,43 @@ func TestSession_NotesAndVectorSearch(t *testing.T) {
 	searchRes, err := uc.SearchSessionNotes(ctx, "sess-123", "mentor-1", "indexing")
 	if err != nil || len(searchRes) == 0 {
 		t.Fatalf("expected search results, got %v", searchRes)
+	}
+}
+
+func TestUpdateSessionStatus_OverlapPreventsApproval(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:          "sess-pending-1",
+			MenteeID:    "mentee-1",
+			MentorID:    "mentor-1",
+			SessionDate: "2026-12-01",
+			StartTime:   "10:00:00",
+			EndTime:     "11:00:00",
+			Status:      "pending",
+		},
+		hasOverlap: true, // Another session was already booked in this slot
+	}
+
+	uc := NewSessionUsecase(mockRepo, nil)
+	ctx := context.Background()
+
+	// Attempting to approve (status -> "scheduled") should be rejected due to overlap
+	_, err := uc.UpdateSessionStatus(ctx, "sess-pending-1", "mentor-1", "mentor", &domain.UpdateSessionStatusRequest{
+		Status: "scheduled",
+	})
+	if err != domain.ErrDoubleBooking {
+		t.Fatalf("expected ErrDoubleBooking, got: %v", err)
+	}
+
+	// But declining/cancelling should succeed without checking overlap
+	mockRepo.hasOverlap = true
+	res, err := uc.UpdateSessionStatus(ctx, "sess-pending-1", "mentor-1", "mentor", &domain.UpdateSessionStatusRequest{
+		Status: "cancelled",
+	})
+	if err != nil {
+		t.Fatalf("unexpected error on cancel: %v", err)
+	}
+	if res.Status != "cancelled" {
+		t.Fatalf("expected status cancelled, got %s", res.Status)
 	}
 }

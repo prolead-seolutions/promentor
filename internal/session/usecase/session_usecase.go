@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -9,7 +10,9 @@ import (
 
 	paymentDomain "promentor/internal/payment/domain"
 	"promentor/internal/session/domain"
+	"promentor/pkg/cache"
 	"promentor/pkg/models"
+	"promentor/pkg/stripe"
 	"promentor/pkg/vector"
 )
 
@@ -26,6 +29,11 @@ func NewSessionUsecase(r domain.SessionRepository, pr paymentDomain.PaymentRepos
 }
 
 func (u *sessionUsecase) SetAvailability(ctx context.Context, mentorID string, req *domain.SetAvailabilityRequest) (*domain.Availability, error) {
+	// Invalidate cache on availability update
+	if c := cache.Default(); c != nil {
+		_ = c.Delete(ctx, "mentor:avail:"+mentorID)
+	}
+
 	if len(req.Slots) > 0 {
 		for _, s := range req.Slots {
 			if s.StartTime >= s.EndTime {
@@ -60,7 +68,29 @@ func (u *sessionUsecase) SetAvailability(ctx context.Context, mentorID string, r
 }
 
 func (u *sessionUsecase) GetAvailability(ctx context.Context, mentorID string) ([]domain.Availability, error) {
-	return u.repo.GetAvailability(ctx, mentorID)
+	cacheKey := "mentor:avail:" + mentorID
+	c := cache.Default()
+	if c != nil {
+		if cached, ok := c.Get(ctx, cacheKey); ok {
+			var result []domain.Availability
+			if err := json.Unmarshal([]byte(cached), &result); err == nil {
+				return result, nil
+			}
+		}
+	}
+
+	avail, err := u.repo.GetAvailability(ctx, mentorID)
+	if err != nil {
+		return nil, err
+	}
+
+	if c != nil && len(avail) > 0 {
+		if data, err := json.Marshal(avail); err == nil {
+			_ = c.Set(ctx, cacheKey, string(data), 60*time.Second)
+		}
+	}
+
+	return avail, nil
 }
 
 func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier string, req *domain.BookSessionRequest) (*domain.Session, error) {
@@ -100,7 +130,39 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 	}
 
 	dayOfWeek := int(parsedDate.Weekday())
-	isAvailable, err := u.repo.IsWithinAvailability(ctx, req.MentorID, dayOfWeek, req.StartTime, req.EndTime)
+	checkStartTime := req.StartTime
+	checkEndTime := req.EndTime
+
+	mentorTz, _ := u.repo.GetMentorTimezone(ctx, req.MentorID)
+	reqTz := req.Timezone
+	if reqTz == "" {
+		reqTz = "UTC"
+	}
+	if mentorTz != "" && reqTz != "" && mentorTz != reqTz {
+		if reqLoc, err1 := time.LoadLocation(reqTz); err1 == nil {
+			if mentorLoc, err2 := time.LoadLocation(mentorTz); err2 == nil {
+				startLayout := "15:04:05"
+				if len(req.StartTime) == 5 {
+					startLayout = "15:04"
+				}
+				endLayout := "15:04:05"
+				if len(req.EndTime) == 5 {
+					endLayout = "15:04"
+				}
+				startParsed, errStart := time.ParseInLocation("2006-01-02 "+startLayout, req.SessionDate+" "+req.StartTime, reqLoc)
+				endParsed, errEnd := time.ParseInLocation("2006-01-02 "+endLayout, req.SessionDate+" "+req.EndTime, reqLoc)
+				if errStart == nil && errEnd == nil {
+					mentorStart := startParsed.In(mentorLoc)
+					mentorEnd := endParsed.In(mentorLoc)
+					dayOfWeek = int(mentorStart.Weekday())
+					checkStartTime = mentorStart.Format("15:04:05")
+					checkEndTime = mentorEnd.Format("15:04:05")
+				}
+			}
+		}
+	}
+
+	isAvailable, err := u.repo.IsWithinAvailability(ctx, req.MentorID, dayOfWeek, checkStartTime, checkEndTime)
 	if err == nil && !isAvailable {
 		availabilities, _ := u.repo.GetAvailability(ctx, req.MentorID)
 		if len(availabilities) > 0 {
@@ -126,6 +188,9 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 		capacity = 1
 	}
 
+	bookingStatus := "pending_approval"
+	sessionStatus := "pending"
+
 	s := &domain.Session{
 		MenteeID:      menteeID,
 		MentorID:      req.MentorID,
@@ -133,8 +198,12 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 		StartTime:     req.StartTime,
 		EndTime:       req.EndTime,
 		Timezone:      timezone,
+		Status:        sessionStatus,
+		BookingStatus: bookingStatus,
 		Capacity:      capacity,
 		BufferMinutes: req.BufferMinutes,
+		Topic:         req.Topic,
+		Notes:         req.Notes,
 		MeetingLink:   fmt.Sprintf("https://meet.promentor.internal/%s-%d", menteeID[:8], time.Now().Unix()),
 	}
 
@@ -260,6 +329,16 @@ func (u *sessionUsecase) UpdateSessionStatus(ctx context.Context, sessionID, req
 		return nil, domain.ErrInvalidStatus
 	}
 
+	if req.Status == "scheduled" && s.Status != "scheduled" {
+		overlap, err := u.repo.HasOverlap(ctx, s.MentorID, s.SessionDate, s.StartTime, s.EndTime, s.ID)
+		if err != nil {
+			return nil, err
+		}
+		if overlap {
+			return nil, domain.ErrDoubleBooking
+		}
+	}
+
 	var cancelledAt *time.Time
 	var refundCents int64
 
@@ -269,13 +348,32 @@ func (u *sessionUsecase) UpdateSessionStatus(ctx context.Context, sessionID, req
 
 		// Enforce cancellation policy
 		policy, err := u.repo.GetCancellationPolicy(ctx, s.MentorID)
+		refundPercent := 100
 		if err == nil && policy != nil {
 			sessionDateTime, parseErr := time.Parse("2006-01-02 15:04:05", fmt.Sprintf("%s %s", s.SessionDate, s.StartTime))
+			if parseErr != nil {
+				sessionDateTime, parseErr = time.Parse("2006-01-02 15:04", fmt.Sprintf("%s %s", s.SessionDate, s.StartTime))
+			}
 			if parseErr == nil {
 				hoursUntil := sessionDateTime.Sub(now).Hours()
 				if hoursUntil >= float64(policy.NoticeHours) {
-					// eligible for full/configured refund
-					refundCents = 100 // flagged as refund eligible
+					if policy.RefundPercentage > 0 {
+						refundPercent = policy.RefundPercentage
+					}
+				} else {
+					refundPercent = 0
+				}
+			}
+		}
+
+		if u.paymentRepo != nil {
+			if payment, pErr := u.paymentRepo.GetPaymentBySessionID(ctx, sessionID); pErr == nil && payment != nil {
+				if payment.Status == "held_in_escrow" && refundPercent > 0 {
+					refundCents = (payment.AmountCents * int64(refundPercent)) / 100
+					if strings.HasPrefix(payment.PaymentIntentID, "pi_") && !strings.Contains(payment.PaymentIntentID, "mock") {
+						_ = stripe.IssueRefund(ctx, payment.PaymentIntentID, refundCents)
+					}
+					_ = u.paymentRepo.UpdatePaymentStatus(ctx, payment.ID, "refunded")
 				}
 			}
 		}
@@ -302,16 +400,71 @@ func (u *sessionUsecase) RescheduleSession(ctx context.Context, sessionID, reque
 		return nil, domain.ErrInvalidStatus
 	}
 
+	parsedDate, err := time.Parse("2006-01-02", req.NewSessionDate)
+	if err != nil {
+		return nil, errors.New("invalid new_session_date (format must be YYYY-MM-DD)")
+	}
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+	if parsedDate.Before(today) {
+		return nil, errors.New("cannot reschedule a session to the past")
+	}
+
+	dayOfWeek := int(parsedDate.Weekday())
+	checkStartTime := req.NewStartTime
+	checkEndTime := req.NewEndTime
+
+	mentorTz, _ := u.repo.GetMentorTimezone(ctx, oldSession.MentorID)
+	reqTz := req.Timezone
+	if reqTz == "" {
+		reqTz = oldSession.Timezone
+		if reqTz == "" {
+			reqTz = "UTC"
+		}
+	}
+	if mentorTz != "" && reqTz != "" && mentorTz != reqTz {
+		if reqLoc, err1 := time.LoadLocation(reqTz); err1 == nil {
+			if mentorLoc, err2 := time.LoadLocation(mentorTz); err2 == nil {
+				startLayout := "15:04:05"
+				if len(req.NewStartTime) == 5 {
+					startLayout = "15:04"
+				}
+				endLayout := "15:04:05"
+				if len(req.NewEndTime) == 5 {
+					endLayout = "15:04"
+				}
+				startParsed, errStart := time.ParseInLocation("2006-01-02 "+startLayout, req.NewSessionDate+" "+req.NewStartTime, reqLoc)
+				endParsed, errEnd := time.ParseInLocation("2006-01-02 "+endLayout, req.NewSessionDate+" "+req.NewEndTime, reqLoc)
+				if errStart == nil && errEnd == nil {
+					mentorStart := startParsed.In(mentorLoc)
+					mentorEnd := endParsed.In(mentorLoc)
+					dayOfWeek = int(mentorStart.Weekday())
+					checkStartTime = mentorStart.Format("15:04:05")
+					checkEndTime = mentorEnd.Format("15:04:05")
+				}
+			}
+		}
+	}
+
+	isAvailable, err := u.repo.IsWithinAvailability(ctx, oldSession.MentorID, dayOfWeek, checkStartTime, checkEndTime)
+	if err == nil && !isAvailable {
+		availabilities, _ := u.repo.GetAvailability(ctx, oldSession.MentorID)
+		if len(availabilities) > 0 {
+			return nil, domain.ErrOutsideAvailability
+		}
+	}
+
 	newSession := &domain.Session{
-		MenteeID:         oldSession.MenteeID,
-		MentorID:         oldSession.MentorID,
-		SessionDate:      req.NewSessionDate,
-		StartTime:        req.NewStartTime,
-		EndTime:          req.NewEndTime,
-		Timezone:         req.Timezone,
-		MeetingLink:      oldSession.MeetingLink,
+		MenteeID:          oldSession.MenteeID,
+		MentorID:          oldSession.MentorID,
+		SessionDate:       req.NewSessionDate,
+		StartTime:         req.NewStartTime,
+		EndTime:           req.NewEndTime,
+		Timezone:          req.Timezone,
+		MeetingLink:       oldSession.MeetingLink,
 		RescheduledFromID: sessionID,
-		RescheduleReason: req.Reason,
+		RescheduleReason:  req.Reason,
+		Topic:             oldSession.Topic,
+		Notes:             oldSession.Notes,
 	}
 
 	if err := u.repo.RescheduleSession(ctx, sessionID, newSession); err != nil {

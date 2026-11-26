@@ -9,6 +9,7 @@ import (
 
 var (
 	ErrPaymentNotFound      = errors.New("payment not found")
+	ErrPaymentForbidden     = errors.New("you are not authorized to manage escrow for this payment")
 	ErrSubscriptionNotFound = errors.New("subscription not found")
 	ErrInsufficientBalance  = errors.New("insufficient released balance for payout")
 	ErrInvalidCoupon        = errors.New("invalid or expired coupon code")
@@ -222,6 +223,33 @@ type CheckoutSessionResponse struct {
 	ClientSecret      string `json:"client_secret,omitempty"`
 }
 
+// ConnectAccountStatus represents mentor's Stripe Connect onboarding & payout readiness.
+type ConnectAccountStatus struct {
+	Connected        bool   `json:"connected"`
+	AccountID        string `json:"account_id,omitempty"`
+	ChargesEnabled   bool   `json:"charges_enabled"`
+	PayoutsEnabled   bool   `json:"payouts_enabled"`
+	DetailsSubmitted bool   `json:"details_submitted"`
+	OnboardURL       string `json:"onboard_url,omitempty"`
+	DashboardURL     string `json:"dashboard_url,omitempty"`
+}
+
+// SetupIntentResponse holds client_secret for Stripe Elements to save card directly to Stripe.
+type SetupIntentResponse struct {
+	ClientSecret   string `json:"client_secret"`
+	PublishableKey string `json:"publishable_key,omitempty"`
+}
+
+// PaymentMethodDTO holds non-sensitive sanitized card representation from Stripe.
+type PaymentMethodDTO struct {
+	ID        string `json:"id"`
+	Brand     string `json:"brand"`
+	Last4     string `json:"last4"`
+	ExpMonth  int64  `json:"exp_month"`
+	ExpYear   int64  `json:"exp_year"`
+	IsDefault bool   `json:"is_default"`
+}
+
 type PaymentRepository interface {
 	CreatePayment(ctx context.Context, p *Payment) error
 	GetPaymentByID(ctx context.Context, id string) (*Payment, error)
@@ -235,6 +263,9 @@ type PaymentRepository interface {
 	SaveSubscription(ctx context.Context, sub *Subscription) error
 	GetSubscription(ctx context.Context, userID string) (*Subscription, error)
 	CreatePayout(ctx context.Context, p *Payout) error
+	CreatePayoutAtomic(ctx context.Context, p *Payout) error
+	UpdatePayoutStatus(ctx context.Context, payoutID, status string) error
+	UpdatePayoutStatusWithTransfer(ctx context.Context, payoutID, status, transferID string) error
 	GetPayoutsByMentor(ctx context.Context, mentorID string) ([]Payout, error)
 
 	// Coupons
@@ -256,6 +287,8 @@ type PaymentRepository interface {
 	SetExchangeRate(ctx context.Context, currency string, rate float64) error
 
 	// Webhook Idempotency
+	// Webhook Idempotency
+	IsWebhookProcessed(ctx context.Context, eventID string) (bool, error)
 	RecordProcessedWebhook(ctx context.Context, eventID, source string) (bool, error)
 
 	// Creator Memberships & Surge Rules
@@ -273,6 +306,10 @@ type PaymentRepository interface {
 	ListUserContracts(ctx context.Context, userID, role string) ([]models.MilestoneContract, error)
 	SubmitMilestoneProof(ctx context.Context, milestoneID, proofURL string) error
 	ReleaseMilestonePayment(ctx context.Context, milestoneID string) error
+
+	// Profiles & Stripe Accounts
+	GetProfileByUserID(ctx context.Context, userID string) (*models.Profile, error)
+	UpdateProfileStripeInfo(ctx context.Context, userID, stripeCustomerID, stripeConnectAccountID string, chargesEnabled, payoutsEnabled, onboarded bool) error
 }
 
 
@@ -281,8 +318,8 @@ type PaymentUsecase interface {
 	HandleWebhook(ctx context.Context, req *WebhookEventRequest, signature string) error
 	GetPayment(ctx context.Context, id string) (*Payment, error)
 	GetUserPayments(ctx context.Context, userID, role string) ([]Payment, error)
-	ReleaseEscrow(ctx context.Context, sessionID string) error
-	RefundEscrow(ctx context.Context, sessionID string) error
+	ReleaseEscrow(ctx context.Context, sessionID, requesterID, role string) error
+	RefundEscrow(ctx context.Context, sessionID, requesterID, role string) error
 	GetMentorEarnings(ctx context.Context, mentorID string) (*MentorEarningsSummary, error)
 	GetMenteeExpenditure(ctx context.Context, menteeID string) (*MenteeExpenditureSummary, error)
 	GetMentorAnalytics(ctx context.Context, mentorID string) (*MentorRevenueAnalytics, error)
@@ -294,6 +331,16 @@ type PaymentUsecase interface {
 
 	// Stripe Checkout
 	CreateCheckoutSession(ctx context.Context, menteeID string, req *CreateCheckoutSessionRequest) (*CheckoutSessionResponse, error)
+
+	// Stripe Connect for Mentors
+	CreateConnectAccount(ctx context.Context, mentorID, returnURL, refreshURL string) (*ConnectAccountStatus, error)
+	GetConnectStatus(ctx context.Context, mentorID string) (*ConnectAccountStatus, error)
+	GetConnectDashboardURL(ctx context.Context, mentorID string) (string, error)
+
+	// Stripe SetupIntent & Zero-Card Payment Methods
+	CreateSetupIntent(ctx context.Context, userID, email, name string) (*SetupIntentResponse, error)
+	ListPaymentMethods(ctx context.Context, userID string) ([]PaymentMethodDTO, error)
+	DeletePaymentMethod(ctx context.Context, userID, pmID string) error
 
 	// Coupons & Gifting & Referrals
 	CreateCoupon(ctx context.Context, req *CreateCouponRequest) (*Coupon, error)

@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 	"time"
 
 	"promentor/internal/user/domain"
@@ -294,7 +296,7 @@ func (r *postgresUserRepository) CreatePasswordResetToken(ctx context.Context, t
 
 func (r *postgresUserRepository) GetPasswordResetToken(ctx context.Context, tokenHash string) (*domain.PasswordResetToken, error) {
 	var m models.PasswordResetToken
-	err := r.db.WithContext(ctx).Where("token_hash = ?", tokenHash).First(&m).Error
+	err := r.db.WithContext(ctx).Where("token_hash = ? AND used_at IS NULL AND expires_at > ?", tokenHash, time.Now().UTC()).First(&m).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, domain.ErrInvalidResetToken
@@ -372,12 +374,20 @@ func (r *postgresUserRepository) SetMFA(ctx context.Context, userID, secret stri
 
 func (r *postgresUserRepository) DeleteUser(ctx context.Context, userID string) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		if err := tx.Where("user_id = ?", userID).Delete(&models.Profile{}).Error; err != nil {
+		_ = tx.Where("user_id = ?", userID).Delete(&models.Profile{}).Error
+		_ = tx.Where("user_id = ?", userID).Delete(&models.RefreshToken{}).Error
+		_ = tx.Where("user_id = ?", userID).Delete(&models.PasswordResetToken{}).Error
+		_ = tx.Where("user_id = ?", userID).Delete(&models.EmailVerificationToken{}).Error
+
+		anonymizedEmail := fmt.Sprintf("anonymized_%s@deleted.local", userID)
+		if err := tx.Model(&models.User{}).Where("id = ?", userID).Updates(map[string]interface{}{
+			"email":      anonymizedEmail,
+			"is_active":  false,
+			"updated_at": time.Now().UTC(),
+		}).Error; err != nil {
 			return err
 		}
-		if err := tx.Where("user_id = ?", userID).Delete(&models.RefreshToken{}).Error; err != nil {
-			return err
-		}
+
 		return tx.Where("id = ?", userID).Delete(&models.User{}).Error
 	})
 }
@@ -398,7 +408,7 @@ func (r *postgresUserRepository) CreateRefreshToken(ctx context.Context, token *
 
 func (r *postgresUserRepository) GetRefreshToken(ctx context.Context, tokenHash string) (*domain.RefreshToken, error) {
 	var m models.RefreshToken
-	err := r.db.WithContext(ctx).Where("token_hash = ?", tokenHash).First(&m).Error
+	err := r.db.WithContext(ctx).Where("token_hash = ? AND expires_at > ?", tokenHash, time.Now().UTC()).First(&m).Error
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, domain.ErrInvalidRefreshToken
@@ -531,7 +541,16 @@ func (r *postgresUserRepository) ListApplications(ctx context.Context, status st
 	}
 	res := make([]domain.MentorApplication, len(rows))
 	for i, m := range rows {
-		res[i] = *modelToApp(&m)
+		app := modelToApp(&m)
+		var u models.User
+		if err := r.db.WithContext(ctx).Select("email").Where("id = ?", m.UserID).First(&u).Error; err == nil {
+			app.ApplicantEmail = u.Email
+		}
+		var p models.Profile
+		if err := r.db.WithContext(ctx).Select("first_name, last_name").Where("user_id = ?", m.UserID).First(&p).Error; err == nil {
+			app.ApplicantName = strings.TrimSpace(p.FirstName + " " + p.LastName)
+		}
+		res[i] = *app
 	}
 	return res, nil
 }

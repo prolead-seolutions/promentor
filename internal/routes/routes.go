@@ -88,9 +88,42 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 	r.Use(httprate.LimitByIP(100, 1*time.Minute))
 
 	// CORS configuration
-	allowedOrigins := strings.Split(config.Get("ALLOWED_ORIGINS", "*"), ",")
+	rawOrigins := config.Get("ALLOWED_ORIGINS", "*")
+	appEnv := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
+	isProdEnv := appEnv == "production" || appEnv == "prod" || appEnv == "staging"
+	var allowedOrigins []string
+	for _, o := range strings.Split(rawOrigins, ",") {
+		trimmed := strings.TrimSpace(o)
+		if trimmed != "" {
+			allowedOrigins = append(allowedOrigins, trimmed)
+		}
+	}
+
 	r.Use(cors.Handler(cors.Options{
-		AllowedOrigins:   allowedOrigins,
+		AllowOriginFunc: func(r *http.Request, origin string) bool {
+			if origin == "" {
+				return true
+			}
+			if !isProdEnv && (rawOrigins == "*" || rawOrigins == "") {
+				return true
+			}
+			for _, ao := range allowedOrigins {
+				if ao == "*" && !isProdEnv {
+					return true
+				}
+				if ao == origin {
+					return true
+				}
+				if !isProdEnv && (strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:")) &&
+					(strings.HasPrefix(ao, "http://localhost:") || strings.HasPrefix(ao, "http://127.0.0.1:")) {
+					return true
+				}
+			}
+			if !isProdEnv && (strings.HasPrefix(origin, "http://localhost:") || strings.HasPrefix(origin, "http://127.0.0.1:")) {
+				return true
+			}
+			return false
+		},
 		AllowedMethods:   []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
 		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type", "X-CSRF-Token", "X-API-Key", "Idempotency-Key", "X-Request-ID", "X-Correlation-ID"},
 		ExposedHeaders:   []string{"Link", "X-Request-ID", "X-Correlation-ID", "X-Cache"},
@@ -101,6 +134,9 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 	// Modern HTTP Security & Correlation Headers
 	r.Use(middleware.SecurityHeaders)
 	r.Use(middleware.CorrelationID)
+
+	// Enforce platform maintenance mode on non-admin traffic
+	r.Use(middleware.MaintenanceMode)
 
 	// Idempotency guarantee for mutating requests carrying Idempotency-Key
 	r.Use(middleware.Idempotency)
@@ -206,6 +242,9 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Use(middleware.APIKeyAuthMiddleware(deps.DeveloperUsecase))
 		}
 
+		// ── Public Platform Config & Feature Flags ───────────────────────────
+		r.With(middleware.CacheControl(30)).Get("/config/flags", adminH.GetPublicFeatureFlags)
+
 		// ── SCIM 2.0 Enterprise Directory Sync ───────────────────────────────
 		r.Route("/scim/v2", func(r chi.Router) {
 			r.Use(middleware.AuthRequired)
@@ -213,7 +252,10 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Get("/Users", scimH.ListUsers)
 			r.Post("/Users", scimH.CreateUser)
 			r.Get("/Users/{id}", scimH.GetUser)
+			r.Patch("/Users/{id}", scimH.PatchUser)
 			r.Delete("/Users/{id}", scimH.DeleteUser)
+			r.Get("/ServiceProviderConfig", scimH.GetServiceProviderConfig)
+			r.Get("/Schemas", scimH.GetSchemas)
 		})
 
 		// ── Auth ─────────────────────────────────────────────────────────────
@@ -232,6 +274,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/oauth/{provider}/callback", userH.OAuthCallback)
 				r.Get("/oauth/{provider}/config", userH.GetOAuthConfig)
 				r.Post("/oauth/{provider}", userH.OAuthLogin)
+				r.Post("/oauth/exchange", userH.ExchangeOAuthCode)
 				r.Post("/passkey/login-challenge", userH.GeneratePasskeyLoginOptions)
 				r.Post("/passkey/login", userH.VerifyPasskeyLogin)
 			})
@@ -240,6 +283,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Group(func(r chi.Router) {
 				r.Use(middleware.AuthRequired)
 				r.Post("/logout", userH.Logout)
+				r.Post("/switch-role", userH.SwitchRole)
 				r.Post("/change-password", userH.ChangePassword)
 				r.Post("/mfa/setup", userH.SetupMFA)
 				r.With(authLimiter.Limit).Post("/mfa/verify", userH.VerifyMFA)
@@ -293,9 +337,20 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.CacheControl(300)).Get("/badges", matchH.ListBadges)
 			r.Post("/guided-search", matchH.GuidedGoalSearch)
 
+			// Skill trees & study circles aliases under /match
+			r.Get("/skill-trees", matchH.ListSkillTrees)
+			r.Get("/skill-trees/{id}", matchH.GetSkillTree)
+			r.Get("/study-circles", matchH.ListStudyCircles)
+
 			// Authenticated match interactions
 			r.Group(func(r chi.Router) {
 				r.Use(middleware.AuthRequired)
+				r.Patch("/skill-trees/{id}/nodes/{nodeID}", matchH.UpdateNodeProgress)
+				r.Post("/skill-trees/{id}/nodes/{nodeID}", matchH.UpdateNodeProgress)
+				r.Post("/study-circles/{id}/join", matchH.JoinStudyCircle)
+				r.Post("/study-circles/{id}/leave", matchH.LeaveStudyCircle)
+				r.Delete("/study-circles/{id}/leave", matchH.LeaveStudyCircle)
+
 				// Favorites: all authenticated roles
 				r.With(middleware.RequirePermission(middleware.Perm_Match_Favorite)).Post("/mentors/{id}/favorite", matchH.AddFavorite)
 				r.With(middleware.RequirePermission(middleware.Perm_Match_Favorite)).Delete("/mentors/{id}/favorite", matchH.RemoveFavorite)
@@ -347,10 +402,12 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 
 		r.Route("/disputes", func(r chi.Router) {
 			r.Use(middleware.AuthRequired)
-			// Disputes: all roles can open and view disputes
+			// Disputes: all roles can open and view their own disputes
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_OpenDispute)).Post("/", trustH.OpenDispute)
+			r.With(middleware.RequirePermission(middleware.Perm_Trust_OpenDispute)).Get("/", trustH.ListMyDisputes)
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_OpenDispute)).Get("/{id}", trustH.GetDispute)
-			r.With(middleware.RequirePermission(middleware.Perm_Trust_OpenDispute)).Patch("/{id}", trustH.ResolveDispute)
+			// Resolving disputes is strictly restricted to authorized admin/support/compliance roles
+			r.With(middleware.RequireAnyRole("admin", "super_admin", "support_agent", "compliance_officer")).Patch("/{id}", trustH.ResolveDispute)
 		})
 
 		r.Route("/reports", func(r chi.Router) {
@@ -429,6 +486,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			// Manage sessions: all roles (mentor & mentee can cancel/reschedule)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Patch("/{id}/status", sessionH.UpdateSessionStatus)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/reschedule", sessionH.RescheduleSession)
+			r.Get("/calendar/feed.ics", sessionH.GetCalendarFeed)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/calendar.ics", sessionH.GetCalendarICS)
 
 			// Group Sessions: mentee or admin can join
@@ -442,28 +500,39 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/goals", sessionH.GetGoals)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/goals/{goalID}/score", sessionH.ScoreGoal)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/notes", sessionH.SaveNote)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Put("/{id}/notes", sessionH.SaveNote)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/notes", sessionH.GetNotes)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/notes/search", sessionH.SearchSessionNotes)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/notes/search", sessionH.SearchSessionNotes)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/key-moments", sessionH.GetSessionKeyMoments)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/moments", sessionH.GetSessionKeyMoments)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/{id}/ai-summary", sessionH.GenerateAISummary)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/ai-summary/convert-goals", sessionH.ConvertAISummaryToGoals)
 
 			// Quick Feedback: all session participants
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/quick-feedback", sessionH.SubmitQuickFeedback)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/quick-feedback", sessionH.GetQuickFeedback)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/feedback", sessionH.SubmitQuickFeedback)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/feedback", sessionH.GetQuickFeedback)
 
 			// Recording Consent: all session participants
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_SetConsent)).Post("/{id}/recording-consent", trustH.SetRecordingConsent)
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_SetConsent)).Get("/{id}/recording-consent", trustH.GetRecordingConsent)
 
-			// Mentor Availability & Policy: mentor or admin only
+			// Mentor Availability & Policy
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Post("/availability", sessionH.SetAvailability)
-			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Get("/availability", sessionH.GetAvailability)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Put("/availability", sessionH.SetAvailability)
+			r.Get("/availability", sessionH.GetAvailability)
+			r.Get("/mentors/{mentorID}/availability", sessionH.GetAvailability)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetPolicy)).Post("/cancellation-policy", sessionH.SetCancellationPolicy)
 			r.Get("/cancellation-policy/{mentorID}", sessionH.GetCancellationPolicy)
+			r.Get("/mentors/{mentorID}/cancellation-policy", sessionH.GetCancellationPolicy)
 
 			// ── In-Session Collaboration: Agendas & Shared Workspace ──────────
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/agenda", sessionH.SaveAgenda)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/agenda", sessionH.GetAgenda)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Patch("/{id}/agenda/{itemID}/complete", sessionH.CompleteAgendaItem)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Patch("/{id}/agenda/items/{itemID}", sessionH.CompleteAgendaItem)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Put("/{id}/workspace", sessionH.SaveWorkspace)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/workspace", sessionH.GetWorkspace)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/workspace/run", sessionH.ExecuteCodeInWorkspace)
@@ -474,6 +543,23 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			// ── Co-Mentoring Revenue Splits ──────────────────────────────────
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/co-mentor", retainerH.SetCoMentorSplit)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/co-mentor", retainerH.GetCoMentorSplit)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Put("/{id}/co-mentors", retainerH.SetCoMentorSplit)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/co-mentors", retainerH.GetCoMentorSplit)
+
+			// ── Session Completion & Direct Payment ───────────────────────────
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/complete", sessionH.CompleteSession)
+			r.With(middleware.RequirePermission(middleware.Perm_Payments_MakePayment)).Post("/{id}/pay", paymentH.ProcessSessionPayment)
+		})
+
+		// ── Mentor Scheduling & Profile Settings ──────────────────────────────
+		r.Route("/mentor", func(r chi.Router) {
+			r.Use(middleware.AuthRequired)
+			r.Get("/availability", sessionH.GetAvailability)
+			r.Post("/availability", sessionH.SetAvailability)
+			r.Put("/availability", sessionH.SetAvailability)
+			r.Get("/cancellation-policy", sessionH.GetCancellationPolicy)
+			r.Post("/cancellation-policy", sessionH.SetCancellationPolicy)
+			r.Put("/cancellation-policy", sessionH.SetCancellationPolicy)
 		})
 
 		// ── Communication & Messaging ────────────────────────────────────────
@@ -520,6 +606,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Get("/history", paymentH.GetUserPayments)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Get("/{id}", paymentH.GetPayment)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Get("/{id}/invoice.pdf", paymentH.DownloadInvoicePDF)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Post("/{id}/reimbursement-packet", paymentH.GenerateEmployerReimbursementPacket)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Get("/invoices/{id}", paymentH.GetInvoice)
 				// Escrow: all roles (release/refund own session)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Post("/escrow/{sessionID}/release", paymentH.ReleaseEscrow)
@@ -533,9 +620,17 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewEarnings)).Get("/mentor/earnings", paymentH.GetMentorEarnings)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewEarnings)).Get("/mentor/analytics", paymentH.GetMentorAnalytics)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewEarnings)).Get("/dashboard/mentor", paymentH.GetMentorDashboard)
-				// Payout request: mentor or admin
+				// Payout request & Stripe Connect: mentor or admin
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_RequestPayout)).Post("/mentor/payout", paymentH.RequestPayout)
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_RequestPayout)).Get("/mentor/payouts", paymentH.GetPayouts)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_RequestPayout)).Post("/mentor/connect/onboard", paymentH.OnboardStripeConnect)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_RequestPayout)).Get("/mentor/connect/status", paymentH.GetConnectStatus)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_RequestPayout)).Get("/mentor/connect/dashboard", paymentH.GetConnectDashboard)
+
+				// Zero-card storage: SetupIntent and PaymentMethods directly via Stripe
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Post("/setup-intent", paymentH.CreateSetupIntent)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Get("/payment-methods", paymentH.ListPaymentMethods)
+				r.With(middleware.RequirePermission(middleware.Perm_Payments_ViewOwn)).Delete("/payment-methods/{id}", paymentH.DeletePaymentMethod)
 
 				// Subscriptions: mentee or admin
 				r.With(middleware.RequirePermission(middleware.Perm_Payments_Subscribe)).Post("/subscriptions", paymentH.Subscribe)
@@ -607,6 +702,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Post("/", matchH.CreateStudyCircle)
 				r.Post("/{id}/join", matchH.JoinStudyCircle)
 				r.Post("/{id}/leave", matchH.LeaveStudyCircle)
+				r.Delete("/{id}/leave", matchH.LeaveStudyCircle)
 			})
 		})
 
@@ -648,6 +744,10 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Delete("/{id}/comments/{commentID}", contentH.DeleteComment)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Post("/{id}/flag", contentH.FlagContent)
 
+				// Masterclass / Course Enrollments & Progress
+				r.Post("/{id}/enroll", contentH.EnrollContent)
+				r.Post("/{id}/lessons/{lessonID}/complete", contentH.CompleteLesson)
+
 				// Series: mentor or admin only
 				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Post("/series", contentH.CreateSeries)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Post("/series/{id}/items", contentH.AddSeriesItem)
@@ -664,6 +764,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Post("/questions", contentH.AskQuestion)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Post("/questions/{id}/answers", contentH.AnswerQuestion)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Patch("/questions/{id}/answers/{answerID}/accept", contentH.AcceptAnswer)
+				r.With(middleware.RequirePermission(middleware.Perm_Content_Interact)).Post("/questions/{id}/answers/{answerID}/accept", contentH.AcceptAnswer)
 
 				// Assessments under content
 				r.Route("/assessments", func(r chi.Router) {
@@ -735,103 +836,119 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 		r.Route("/admin", func(r chi.Router) {
 			r.Use(middleware.AuthRequired)
 			r.Use(middleware.RequireAnyRole("admin", "super_admin", "finance_manager", "content_moderator", "support_agent", "compliance_officer"))
+
+			// Shared read-only dashboard & user lookup for all admin staff
 			r.Get("/stats", adminH.GetStats)
 			r.Get("/users", adminH.ListUsers)
-			r.Patch("/users/{id}/status", adminH.SetUserActive)
-			r.Patch("/mentors/{id}/verify", adminH.VerifyMentor)
-			r.Get("/audit-logs", adminH.GetAuditLogs)
-			r.Get("/moderation/content", adminH.ListFlaggedContent)
-			r.Patch("/moderation/content/{id}", adminH.ResolveFlaggedContent)
-			r.Get("/moderation/reviews", adminH.ListFlaggedReviews)
-			r.Patch("/moderation/reviews/{id}", adminH.ResolveFlaggedReview)
-			r.Get("/reports", trustH.GetAdminReports)
-
-			// User Governance & Security Actions
 			r.Get("/users/{id}/timeline", adminH.GetUserTimeline)
-			r.Post("/users/{id}/impersonate", adminH.ImpersonateUser)
-			r.Post("/users/{id}/revoke-sessions", adminH.RevokeSessions)
-			r.Post("/users/{id}/force-password-reset", adminH.ForcePasswordReset)
-			r.Post("/users/{id}/gdpr-erase", adminH.GDPRDataErasure)
-			r.Post("/users/{id}/shadowban", adminH.ShadowbanUser)
-			r.Post("/users/{id}/strikes", adminH.IssueUserStrike)
 			r.Get("/users/{id}/strikes", adminH.ListUserStrikes)
-			r.Delete("/strikes/{id}", adminH.RevokeUserStrike)
-
-			// Promotional Coupons & Vouchers
-			r.Get("/coupons", adminH.ListCoupons)
-			r.Post("/coupons", adminH.CreateCoupon)
-			r.Put("/coupons/{id}", adminH.UpdateCoupon)
-			r.Delete("/coupons/{id}", adminH.DeleteCoupon)
-
-			// Mentor QA & Commission Management
-			r.Patch("/mentors/{id}/commission", adminH.UpdateCommissionRate)
 			r.Get("/mentors/{id}/quality-metrics", adminH.GetMentorQualityMetrics)
-			r.Post("/mentors/{id}/badges", adminH.AwardBadge)
-
-			// Financial & Escrow Operations
-			r.Post("/escrow/{sessionID}/release", adminH.ForceReleaseEscrow)
-			r.Post("/escrow/{sessionID}/refund", adminH.ForceRefundEscrow)
-			r.Post("/wallet/{id}/adjust", adminH.AdjustWallet)
-			r.Get("/finance/overview", adminH.GetFinancialOverview)
-			r.Post("/payouts/batch-process", adminH.BatchProcessPayouts)
-			r.Get("/tax-reports/{year}", adminH.GenerateTaxReport)
-
-			// Dispute Arbitration
-			r.Post("/disputes/{id}/arbitrate", adminH.ArbitrateDispute)
-
-			// Platform Broadcasts & Announcements
-			r.Post("/broadcasts", adminH.BroadcastAnnouncement)
-
-			// Dynamic Feature Flags & Security Policies
-			r.Get("/feature-flags", adminH.ListFeatureFlags)
-			r.Put("/feature-flags/{key}", adminH.SetFeatureFlag)
-			r.Get("/security/policy", adminH.GetSecurityPolicy)
-			r.Put("/security/policy", adminH.UpdateSecurityPolicy)
-
-			// Compliance Data Export
-			r.Post("/reports/export", adminH.ExportDataset)
-
-			// Category Pricing Rules
-			r.Get("/pricing-rules", adminH.ListCategoryPricingRules)
-			r.Post("/pricing-rules", adminH.SaveCategoryPricingRule)
-			r.Delete("/pricing-rules/{id}", adminH.DeleteCategoryPricingRule)
-
-			// Marketing Campaigns
-			r.Get("/campaigns", adminH.ListMarketingCampaigns)
-			r.Post("/campaigns", adminH.CreateMarketingCampaign)
-
-			// Fraud & Risk Alerts
-			r.Get("/security/fraud-alerts", adminH.ListFraudAlerts)
-			r.Post("/security/fraud-alerts/{id}/dismiss", adminH.DismissFraudAlert)
-
-			// Marketplace Spotlights
-			r.Get("/marketplace/spotlights", adminH.ListScheduledSpotlights)
-			r.Post("/marketplace/spotlights", adminH.ScheduleSpotlightMentor)
-
-			// System Diagnostics, Ops, Backups & Outbox
 			r.Get("/system/health", adminH.GetSystemHealth)
-			r.Post("/system/maintenance", adminH.SetMaintenanceMode)
-			r.Post("/system/cache-purge", adminH.PurgeCacheKey)
-			r.Get("/system/backups", adminH.ListSystemBackups)
-			r.Post("/system/backups", adminH.TriggerSystemBackup)
-			r.Get("/outbox", adminH.ListOutboxEvents)
-			r.Delete("/outbox/dead-letter", adminH.PurgeDeadLetterEvents)
-			r.Post("/outbox/{id}/retry", adminH.RetryOutboxEvent)
 
-			// Dynamic RBAC & Role Management
-			r.Get("/roles", adminH.ListRoles)
-			r.Post("/roles", adminH.CreateRole)
-			r.Get("/roles/{id}", adminH.GetRole)
-			r.Put("/roles/{id}", adminH.UpdateRole)
-			r.Delete("/roles/{id}", adminH.DeleteRole)
-			r.Get("/permissions", adminH.ListAllPermissions)
-			r.Post("/users/{id}/roles", adminH.AssignUserRole)
-			r.Delete("/users/{id}/roles/{roleID}", adminH.RevokeUserRole)
-			r.Get("/users/{id}/roles", adminH.GetUserRoles)
+			// Content Moderation, Curriculum & Trust Reports
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin", "content_moderator", "support_agent", "compliance_officer"))
+				r.Get("/moderation/content", adminH.ListFlaggedContent)
+				r.Patch("/moderation/content/{id}", adminH.ResolveFlaggedContent)
+				r.Get("/moderation/reviews", adminH.ListFlaggedReviews)
+				r.Patch("/moderation/reviews/{id}", adminH.ResolveFlaggedReview)
+				r.Get("/reports", trustH.GetAdminReports)
+				r.Post("/users/{id}/shadowban", adminH.ShadowbanUser)
+				r.Post("/users/{id}/strikes", adminH.IssueUserStrike)
+				r.Delete("/strikes/{id}", adminH.RevokeUserStrike)
+				r.Get("/curriculum/masterclasses", adminH.ListCurriculumMasterclasses)
+				r.Get("/curriculum/discussions", adminH.ListCurriculumDiscussions)
+				r.Get("/curriculum/roadmaps", adminH.ListCurriculumRoadmaps)
+			})
 
-			// Mentor Applications Review Queue
-			r.Get("/mentor-applications", userH.ListMentorApplications)
-			r.Patch("/mentor-applications/{id}", userH.ReviewMentorApplication)
+			// Support, Disputes, Identity Verification, Mentor Applications & Live Sessions Ops
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin", "support_agent", "compliance_officer"))
+				r.Patch("/users/{id}/status", adminH.SetUserActive)
+				r.Patch("/mentors/{id}/verify", adminH.VerifyMentor)
+				r.Post("/mentors/{id}/badges", adminH.AwardBadge)
+				r.Post("/users/{id}/revoke-sessions", adminH.RevokeSessions)
+				r.Post("/users/{id}/force-password-reset", adminH.ForcePasswordReset)
+				r.Get("/disputes", trustH.ListAdminDisputes)
+				r.Post("/disputes/{id}/arbitrate", adminH.ArbitrateDispute)
+				r.Get("/identity-verifications", trustH.ListIDVerifications)
+				r.Patch("/identity-verifications/{id}", trustH.ReviewIDVerification)
+				r.Get("/mentor-applications", userH.ListMentorApplications)
+				r.Patch("/mentor-applications/{id}", userH.ReviewMentorApplication)
+				r.Get("/sessions-ops/rooms", adminH.ListLiveSessionRooms)
+				r.Get("/sessions-ops/liquidity", adminH.ListSupplyDemandLiquidity)
+				r.Post("/sessions-ops/rescue", adminH.RescueSession)
+			})
+
+			// Financial, Escrow, Payouts, Coupons & Pricing Operations
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin", "finance_manager"))
+				r.Get("/coupons", adminH.ListCoupons)
+				r.Post("/coupons", adminH.CreateCoupon)
+				r.Put("/coupons/{id}", adminH.UpdateCoupon)
+				r.Delete("/coupons/{id}", adminH.DeleteCoupon)
+				r.Patch("/mentors/{id}/commission", adminH.UpdateCommissionRate)
+				r.Post("/escrow/{sessionID}/release", adminH.ForceReleaseEscrow)
+				r.Post("/escrow/{sessionID}/refund", adminH.ForceRefundEscrow)
+				r.Post("/wallet/{id}/adjust", adminH.AdjustWallet)
+				r.Get("/finance/overview", adminH.GetFinancialOverview)
+				r.Post("/payouts/batch-process", adminH.BatchProcessPayouts)
+				r.Get("/pricing-rules", adminH.ListCategoryPricingRules)
+				r.Post("/pricing-rules", adminH.SaveCategoryPricingRule)
+				r.Delete("/pricing-rules/{id}", adminH.DeleteCategoryPricingRule)
+			})
+
+			// Compliance, Audit Logs, Tax Reports, GDPR & Fraud Alerts
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin", "compliance_officer", "finance_manager"))
+				r.Get("/audit-logs", adminH.GetAuditLogs)
+				r.Get("/tax-reports/{year}", adminH.GenerateTaxReport)
+				r.Post("/reports/export", adminH.ExportDataset)
+			})
+
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin", "compliance_officer"))
+				r.Post("/users/{id}/gdpr-erase", adminH.GDPRDataErasure)
+				r.Get("/security/policy", adminH.GetSecurityPolicy)
+				r.Put("/security/policy", adminH.UpdateSecurityPolicy)
+				r.Get("/security/fraud-alerts", adminH.ListFraudAlerts)
+				r.Post("/security/fraud-alerts/{id}/dismiss", adminH.DismissFraudAlert)
+			})
+
+			// High-Privilege Platform Administration (admin / super_admin only)
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.RequireAnyRole("admin", "super_admin"))
+				r.Post("/users/{id}/impersonate", adminH.ImpersonateUser)
+				r.Post("/broadcasts", adminH.BroadcastAnnouncement)
+				r.Get("/feature-flags", adminH.ListFeatureFlags)
+				r.Put("/feature-flags/{key}", adminH.SetFeatureFlag)
+				r.Get("/campaigns", adminH.ListMarketingCampaigns)
+				r.Post("/campaigns", adminH.CreateMarketingCampaign)
+				r.Get("/marketplace/spotlights", adminH.ListScheduledSpotlights)
+				r.Post("/marketplace/spotlights", adminH.ScheduleSpotlightMentor)
+				r.Post("/system/maintenance", adminH.SetMaintenanceMode)
+				r.Post("/system/cache-purge", adminH.PurgeCacheKey)
+				r.Get("/system/backups", adminH.ListSystemBackups)
+				r.Post("/system/backups", adminH.TriggerSystemBackup)
+				r.Get("/outbox", adminH.ListOutboxEvents)
+				r.Delete("/outbox/dead-letter", adminH.PurgeDeadLetterEvents)
+				r.Post("/outbox/{id}/retry", adminH.RetryOutboxEvent)
+				r.Get("/roles", adminH.ListRoles)
+				r.Post("/roles", adminH.CreateRole)
+				r.Get("/roles/{id}", adminH.GetRole)
+				r.Put("/roles/{id}", adminH.UpdateRole)
+				r.Delete("/roles/{id}", adminH.DeleteRole)
+				r.Get("/permissions", adminH.ListAllPermissions)
+				r.Post("/users/{id}/roles", adminH.AssignUserRole)
+				r.Delete("/users/{id}/roles/{roleID}", adminH.RevokeUserRole)
+				r.Get("/users/{id}/roles", adminH.GetUserRoles)
+				r.Get("/ai/prompts", adminH.ListAIPrompts)
+				r.Put("/ai/prompts/{id}", adminH.UpdateAIPrompt)
+				r.Get("/ai/usage", adminH.GetAIUsage)
+				r.Post("/ai/similarity-test", adminH.RunSimilarityTest)
+				r.Get("/enterprise/organizations", adminH.ListEnterpriseOrganizations)
+				r.Get("/system/webhooks", adminH.ListSystemWebhooks)
+			})
 		})
 	})
 }

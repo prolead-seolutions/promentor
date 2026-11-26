@@ -65,16 +65,27 @@ func (r *postgresMarketplaceRepo) GetCreditsByUserID(ctx context.Context, userID
 }
 
 func (r *postgresMarketplaceRepo) DeductCredit(ctx context.Context, userID, mentorID string) error {
-	var credit models.SessionCredit
-	err := r.db.WithContext(ctx).
-		Where("user_id = ? AND mentor_id = ? AND credits_used < credits_total AND (expires_at IS NULL OR expires_at > ?)", userID, mentorID, time.Now()).
-		Order("expires_at ASC").
-		First(&credit).Error
-	if err != nil {
-		return errors.New("no valid credits available for this mentor")
-	}
-	credit.CreditsUsed++
-	return r.db.WithContext(ctx).Save(&credit).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var credit models.SessionCredit
+		err := tx.
+			Where("user_id = ? AND mentor_id = ? AND credits_used < credits_total AND (expires_at IS NULL OR expires_at > ?)", userID, mentorID, time.Now().UTC()).
+			Order("expires_at ASC").
+			First(&credit).Error
+		if err != nil {
+			return errors.New("no valid credits available for this mentor")
+		}
+
+		res := tx.Model(&models.SessionCredit{}).
+			Where("id = ? AND credits_used < credits_total", credit.ID).
+			UpdateColumn("credits_used", gorm.Expr("credits_used + 1"))
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("no valid credits available for this mentor")
+		}
+		return nil
+	})
 }
 
 func (r *postgresMarketplaceRepo) JoinWaitlist(ctx context.Context, menteeID, mentorID string) (*models.MentorWaitlist, error) {

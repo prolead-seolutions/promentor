@@ -14,10 +14,13 @@ import (
 	"time"
 
 	"promentor/internal/communication/domain"
+	"promentor/pkg/auth"
 	"promentor/pkg/config"
+	"promentor/pkg/db"
 	"promentor/pkg/logger"
 	"promentor/pkg/metrics"
 	"promentor/pkg/middleware"
+	"promentor/pkg/models"
 	"promentor/pkg/respond"
 
 	"github.com/go-chi/chi/v5"
@@ -481,6 +484,38 @@ func (h *CommunicationHandler) ServeFile(w http.ResponseWriter, r *http.Request)
 		respond.BadRequest(w, "invalid filename")
 		return
 	}
+
+	// Non-avatar uploads are private attachments and require authentication
+	if !strings.HasPrefix(filename, "avatar_") {
+		tokenStr := ""
+		authHeader := r.Header.Get("Authorization")
+		if authHeader != "" && strings.HasPrefix(authHeader, "Bearer ") {
+			tokenStr = strings.TrimPrefix(authHeader, "Bearer ")
+		} else if qToken := r.URL.Query().Get("token"); qToken != "" {
+			tokenStr = qToken
+		} else if cookie, err := r.Cookie("token"); err == nil && cookie.Value != "" {
+			tokenStr = cookie.Value
+		}
+
+		if tokenStr == "" {
+			respond.Unauthorized(w, "authentication required to access private attachments")
+			return
+		}
+		claims, err := auth.ValidateToken(tokenStr)
+		if err != nil || claims == nil {
+			respond.Unauthorized(w, "invalid or expired token")
+			return
+		}
+
+		if claims.Role != "admin" && claims.Role != "super_admin" {
+			isUploader := strings.HasPrefix(filename, claims.UserID+"_") || strings.HasPrefix(filename, "id_verify_"+claims.UserID+"_")
+			if !isUploader && !h.isAttachmentAuthorized(r.Context(), filename, claims.UserID) {
+				respond.Forbidden(w, "access denied: you are not authorized to view this attachment")
+				return
+			}
+		}
+	}
+
 	uploadDir := config.Get("UPLOAD_DIR", "./uploads")
 	filePath := filepath.Join(uploadDir, filepath.Clean(filename))
 	if _, err := os.Stat(filePath); os.IsNotExist(err) {
@@ -494,6 +529,17 @@ func (h *CommunicationHandler) ServeFile(w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Content-Disposition", fmt.Sprintf("inline; filename=%q", filepath.Base(filename)))
 
 	http.ServeFile(w, r, filePath)
+}
+
+func (h *CommunicationHandler) isAttachmentAuthorized(ctx context.Context, filename, userID string) bool {
+	if db.DB == nil {
+		return false
+	}
+	var count int64
+	err := db.DB.WithContext(ctx).Model(&models.Message{}).
+		Where("attachment_url LIKE ? AND (sender_id = ? OR receiver_id = ?)", "%"+filename, userID, userID).
+		Count(&count).Error
+	return err == nil && count > 0
 }
 
 var upgrader = websocket.Upgrader{

@@ -225,6 +225,9 @@ func (h *MatchHandler) GetFavorites(w http.ResponseWriter, r *http.Request) {
 func (h *MatchHandler) GetMentorCalendar(w http.ResponseWriter, r *http.Request) {
 	mentorID := chi.URLParam(r, "mentorID")
 	if mentorID == "" {
+		mentorID = chi.URLParam(r, "id")
+	}
+	if mentorID == "" {
 		respond.BadRequest(w, "mentorID is required")
 		return
 	}

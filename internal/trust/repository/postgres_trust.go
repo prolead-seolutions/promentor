@@ -45,6 +45,16 @@ func (r *postgresTrustRepo) GetIDVerificationByUserID(ctx context.Context, userI
 	return &iv, nil
 }
 
+func (r *postgresTrustRepo) ListIDVerifications(ctx context.Context, status string) ([]models.IdentityVerification, error) {
+	var list []models.IdentityVerification
+	q := r.db.WithContext(ctx)
+	if status != "" {
+		q = q.Where("status = ?", status)
+	}
+	err := q.Order("created_at DESC").Find(&list).Error
+	return list, err
+}
+
 func (r *postgresTrustRepo) UpdateIDVerificationStatus(ctx context.Context, id, status, reviewNote, reviewedBy string) error {
 	now := time.Now()
 	return r.db.WithContext(ctx).Model(&models.IdentityVerification{}).
@@ -69,6 +79,22 @@ func (r *postgresTrustRepo) GetDisputeByID(ctx context.Context, id string) (*mod
 		return nil, err
 	}
 	return &d, nil
+}
+
+func (r *postgresTrustRepo) ListDisputes(ctx context.Context, status string) ([]models.Dispute, error) {
+	var list []models.Dispute
+	q := r.db.WithContext(ctx)
+	if status != "" {
+		q = q.Where("status = ?", status)
+	}
+	err := q.Order("created_at DESC").Find(&list).Error
+	return list, err
+}
+
+func (r *postgresTrustRepo) ListUserDisputes(ctx context.Context, userID string) ([]models.Dispute, error) {
+	var list []models.Dispute
+	err := r.db.WithContext(ctx).Where("opened_by = ?", userID).Order("created_at DESC").Find(&list).Error
+	return list, err
 }
 
 func (r *postgresTrustRepo) ResolveDispute(ctx context.Context, id, status, adminNote, resolvedBy string, refundCents int64) error {

@@ -37,6 +37,16 @@ func (m *mockTrustRepo) GetIDVerificationByUserID(ctx context.Context, userID st
 	return nil, nil
 }
 
+func (m *mockTrustRepo) ListIDVerifications(ctx context.Context, status string) ([]models.IdentityVerification, error) {
+	var list []models.IdentityVerification
+	for _, iv := range m.verifications {
+		if status == "" || iv.Status == status {
+			list = append(list, *iv)
+		}
+	}
+	return list, nil
+}
+
 func (m *mockTrustRepo) UpdateIDVerificationStatus(ctx context.Context, id, status, reviewNote, reviewedBy string) error {
 	for _, iv := range m.verifications {
 		if iv.ID == id {
@@ -60,6 +70,26 @@ func (m *mockTrustRepo) GetDisputeByID(ctx context.Context, id string) (*models.
 		return d, nil
 	}
 	return nil, nil
+}
+
+func (m *mockTrustRepo) ListDisputes(ctx context.Context, status string) ([]models.Dispute, error) {
+	var list []models.Dispute
+	for _, d := range m.disputes {
+		if status == "" || d.Status == status {
+			list = append(list, *d)
+		}
+	}
+	return list, nil
+}
+
+func (m *mockTrustRepo) ListUserDisputes(ctx context.Context, userID string) ([]models.Dispute, error) {
+	var list []models.Dispute
+	for _, d := range m.disputes {
+		if d.OpenedBy == userID {
+			list = append(list, *d)
+		}
+	}
+	return list, nil
 }
 
 func (m *mockTrustRepo) ResolveDispute(ctx context.Context, id, status, adminNote, resolvedBy string, refundCents int64) error {

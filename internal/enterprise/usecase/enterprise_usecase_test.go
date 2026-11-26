@@ -130,7 +130,19 @@ func (m *mockEnterpriseRepo) CreateSCIMUser(ctx context.Context, req *domain.Cre
 }
 
 func (m *mockEnterpriseRepo) GetSCIMUser(ctx context.Context, id string) (*domain.SCIMUserResource, error) {
-	return &domain.SCIMUserResource{ID: id, UserName: "user@enterprise.com"}, nil
+	return &domain.SCIMUserResource{ID: id, UserName: "user@enterprise.com", Active: true}, nil
+}
+
+func (m *mockEnterpriseRepo) PatchSCIMUser(ctx context.Context, id string, req *domain.SCIMPatchRequest) (*domain.SCIMUserResource, error) {
+	active := true
+	for _, op := range req.Operations {
+		if op.Path == "active" {
+			if b, ok := op.Value.(bool); ok {
+				active = b
+			}
+		}
+	}
+	return &domain.SCIMUserResource{ID: id, UserName: "user@enterprise.com", Active: active}, nil
 }
 
 func (m *mockEnterpriseRepo) DeleteSCIMUser(ctx context.Context, id string) error {
@@ -206,5 +218,36 @@ func TestLearningPathFlow(t *testing.T) {
 	}
 	if adv.StepsCompleted != 1 {
 		t.Errorf("expected 1 step completed, got %d", adv.StepsCompleted)
+	}
+}
+
+func TestSCIMFlow(t *testing.T) {
+	repo := newMockEnterpriseRepo()
+	uc := usecase.NewEnterpriseUsecase(repo)
+	ctx := context.Background()
+
+	// ServiceProviderConfig & Schemas discovery
+	cfg := uc.GetSCIMServiceProviderConfig()
+	if !cfg.Patch.Supported {
+		t.Errorf("expected SCIM patch supported to be true")
+	}
+	schemas := uc.GetSCIMSchemas()
+	if schemas == nil {
+		t.Errorf("expected schemas discovery response")
+	}
+
+	// Patch user active = false
+	patchReq := &domain.SCIMPatchRequest{
+		Schemas: []string{"urn:ietf:params:scim:api:messages:2.0:PatchOp"},
+		Operations: []domain.SCIMPatchOperation{
+			{Op: "replace", Path: "active", Value: false},
+		},
+	}
+	res, err := uc.PatchSCIMUser(ctx, "user-1", patchReq)
+	if err != nil {
+		t.Fatalf("patch scim user failed: %v", err)
+	}
+	if res.Active {
+		t.Errorf("expected user to be deactivated, got active=true")
 	}
 }

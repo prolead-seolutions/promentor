@@ -27,10 +27,12 @@ func NewPostgresAdminRepository(db *gorm.DB) domain.AdminRepository {
 
 func (r *postgresAdminRepository) GetPlatformStats(ctx context.Context) (*domain.PlatformStats, error) {
 	type result struct {
-		TotalUsers    int64
-		TotalMentors  int64
-		TotalMentees  int64
-		TotalSessions int64
+		TotalUsers           int64
+		TotalMentors         int64
+		TotalMentees         int64
+		TotalSessions        int64
+		ActiveDisputes       int64
+		TotalEscrowHeldCents int64
 	}
 
 	var res result
@@ -39,17 +41,21 @@ func (r *postgresAdminRepository) GetPlatformStats(ctx context.Context) (*domain
 			COUNT(*) AS total_users,
 			COUNT(*) FILTER (WHERE role = 'mentor') AS total_mentors,
 			COUNT(*) FILTER (WHERE role = 'mentee') AS total_mentees,
-			(SELECT COUNT(*) FROM sessions) AS total_sessions
+			(SELECT COUNT(*) FROM sessions) AS total_sessions,
+			(SELECT COUNT(*) FROM escrow_holds WHERE status = 'disputed') AS active_disputes,
+			(SELECT COALESCE(SUM(amount), 0) FROM escrow_holds WHERE status = 'held') AS total_escrow_held_cents
 		`).Scan(&res).Error
 	if err != nil {
 		return nil, err
 	}
 
 	return &domain.PlatformStats{
-		TotalUsers:    int(res.TotalUsers),
-		TotalMentors:  int(res.TotalMentors),
-		TotalMentees:  int(res.TotalMentees),
-		TotalSessions: int(res.TotalSessions),
+		TotalUsers:           int(res.TotalUsers),
+		TotalMentors:         int(res.TotalMentors),
+		TotalMentees:         int(res.TotalMentees),
+		TotalSessions:        int(res.TotalSessions),
+		ActiveDisputes:       int(res.ActiveDisputes),
+		TotalEscrowHeldCents: res.TotalEscrowHeldCents,
 	}, nil
 }
 
@@ -140,6 +146,21 @@ func (r *postgresAdminRepository) VerifyMentor(ctx context.Context, mentorID str
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Model(&models.Profile{}).Where("user_id = ?", mentorID).Update("is_mentor_approved", isApproved).Error; err != nil {
 			return err
+		}
+
+		if isApproved {
+			_ = tx.Model(&models.User{}).Where("id = ?", mentorID).Update("role", "mentor").Error
+			_ = tx.Model(&models.MentorApplication{}).Where("user_id = ? AND status = 'pending'", mentorID).Updates(map[string]interface{}{
+				"status":      "approved",
+				"reviewed_at": time.Now().UTC(),
+				"review_note": "Approved by administrator verification",
+			}).Error
+		} else {
+			_ = tx.Model(&models.MentorApplication{}).Where("user_id = ? AND status = 'pending'", mentorID).Updates(map[string]interface{}{
+				"status":      "rejected",
+				"reviewed_at": time.Now().UTC(),
+				"review_note": "Verification revoked by administrator",
+			}).Error
 		}
 
 		title := "Mentor Profile Approved"

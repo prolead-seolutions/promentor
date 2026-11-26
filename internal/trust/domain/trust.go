@@ -39,10 +39,13 @@ type RecordingConsentStatus struct {
 type TrustRepository interface {
 	CreateOrUpdateIDVerification(ctx context.Context, iv *models.IdentityVerification) error
 	GetIDVerificationByUserID(ctx context.Context, userID string) (*models.IdentityVerification, error)
+	ListIDVerifications(ctx context.Context, status string) ([]models.IdentityVerification, error)
 	UpdateIDVerificationStatus(ctx context.Context, id, status, reviewNote, reviewedBy string) error
 
 	CreateDispute(ctx context.Context, dispute *models.Dispute) error
 	GetDisputeByID(ctx context.Context, id string) (*models.Dispute, error)
+	ListDisputes(ctx context.Context, status string) ([]models.Dispute, error)
+	ListUserDisputes(ctx context.Context, userID string) ([]models.Dispute, error)
 	ResolveDispute(ctx context.Context, id, status, adminNote, resolvedBy string, refundCents int64) error
 
 	SetRecordingConsent(ctx context.Context, sessionID, userID string, consented bool) error
@@ -56,10 +59,13 @@ type TrustRepository interface {
 type TrustUsecase interface {
 	SubmitIDVerification(ctx context.Context, userID string, input SubmitIDVerificationInput) (*models.IdentityVerification, error)
 	GetIDVerificationStatus(ctx context.Context, userID string) (*models.IdentityVerification, error)
+	ListIDVerifications(ctx context.Context, status string) ([]models.IdentityVerification, error)
 	ReviewIDVerification(ctx context.Context, adminID, ivID, status, note string) error
 
 	OpenDispute(ctx context.Context, userID string, input OpenDisputeInput) (*models.Dispute, error)
 	GetDispute(ctx context.Context, id string) (*models.Dispute, error)
+	ListDisputes(ctx context.Context, status string) ([]models.Dispute, error)
+	ListUserDisputes(ctx context.Context, userID string) ([]models.Dispute, error)
 	ResolveDispute(ctx context.Context, adminID, disputeID string, input ResolveDisputeInput) error
 
 	SetRecordingConsent(ctx context.Context, sessionID, userID string, consented bool) error

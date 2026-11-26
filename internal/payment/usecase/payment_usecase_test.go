@@ -114,6 +114,27 @@ func (m *mockPaymentRepo) CreatePayout(ctx context.Context, p *domain.Payout) er
 	return nil
 }
 
+func (m *mockPaymentRepo) CreatePayoutAtomic(ctx context.Context, p *domain.Payout) error {
+	summary, err := m.GetMentorEarnings(ctx, p.MentorID)
+	if err != nil {
+		return err
+	}
+	if p.AmountCents > summary.AvailablePayoutCents {
+		return domain.ErrInsufficientBalance
+	}
+	p.ID = "payout-123"
+	m.payouts[p.MentorID] = append(m.payouts[p.MentorID], *p)
+	return nil
+}
+
+func (m *mockPaymentRepo) UpdatePayoutStatus(ctx context.Context, payoutID, status string) error {
+	return nil
+}
+
+func (m *mockPaymentRepo) UpdatePayoutStatusWithTransfer(ctx context.Context, payoutID, status, transferID string) error {
+	return nil
+}
+
 func (m *mockPaymentRepo) GetPayoutsByMentor(ctx context.Context, mentorID string) ([]domain.Payout, error) {
 	return m.payouts[mentorID], nil
 }
@@ -171,6 +192,13 @@ func (m *mockPaymentRepo) GetExchangeRate(ctx context.Context, currency string) 
 func (m *mockPaymentRepo) SetExchangeRate(ctx context.Context, currency string, rate float64) error {
 	return nil
 }
+func (m *mockPaymentRepo) IsWebhookProcessed(ctx context.Context, eventID string) (bool, error) {
+	if eventID == "" {
+		return false, nil
+	}
+	return m.processedEvents[eventID], nil
+}
+
 func (m *mockPaymentRepo) RecordProcessedWebhook(ctx context.Context, eventID, source string) (bool, error) {
 	if eventID == "" {
 		return true, nil
@@ -219,6 +247,16 @@ func (m *mockPaymentRepo) SubmitMilestoneProof(ctx context.Context, milestoneID,
 	return nil
 }
 func (m *mockPaymentRepo) ReleaseMilestonePayment(ctx context.Context, milestoneID string) error {
+	return nil
+}
+func (m *mockPaymentRepo) GetProfileByUserID(ctx context.Context, userID string) (*models.Profile, error) {
+	return &models.Profile{
+		UserID:                 userID,
+		StripeCustomerID:       "cus_test123",
+		StripeConnectAccountID: "acct_test123",
+	}, nil
+}
+func (m *mockPaymentRepo) UpdateProfileStripeInfo(ctx context.Context, userID, stripeCustomerID, stripeConnectAccountID string, chargesEnabled, payoutsEnabled, onboarded bool) error {
 	return nil
 }
 
@@ -405,8 +443,13 @@ func TestReleaseAndRefundEscrow(t *testing.T) {
 	repo.payments[p.ID] = p
 	repo.sessionPay[p.SessionID] = p
 
+	// Mentor cannot unilaterally release their own escrow
+	if err := uc.ReleaseEscrow(ctx, "sess-escrow-1", "mentor-1", "mentor"); err != domain.ErrPaymentForbidden {
+		t.Fatalf("expected ErrPaymentForbidden when mentor tries to release escrow, got %v", err)
+	}
+
 	// Release Escrow
-	err := uc.ReleaseEscrow(ctx, "sess-escrow-1")
+	err := uc.ReleaseEscrow(ctx, "sess-escrow-1", "mentee-1", "mentee")
 	if err != nil {
 		t.Fatalf("ReleaseEscrow failed: %v", err)
 	}
@@ -428,7 +471,7 @@ func TestReleaseAndRefundEscrow(t *testing.T) {
 	repo.payments[p2.ID] = p2
 	repo.sessionPay[p2.SessionID] = p2
 
-	err = uc.RefundEscrow(ctx, "sess-escrow-2")
+	err = uc.RefundEscrow(ctx, "sess-escrow-2", "mentee-1", "mentee")
 	if err != nil {
 		t.Fatalf("RefundEscrow failed: %v", err)
 	}
@@ -543,3 +586,28 @@ func TestCouponsAndGifting(t *testing.T) {
 		t.Errorf("expected redeemed gift")
 	}
 }
+
+func TestStripeConnectAndPaymentMethods(t *testing.T) {
+	repo := newMockPaymentRepo()
+	uc := NewPaymentUsecase(repo)
+	ctx := context.Background()
+
+	// Get Connect Status with existing Stripe account
+	status, err := uc.GetConnectStatus(ctx, "mentor-1")
+	if err != nil {
+		t.Fatalf("GetConnectStatus error: %v", err)
+	}
+	if status == nil {
+		t.Fatalf("expected non-nil status")
+	}
+
+	// List Payment Methods (falls back gracefully without live stripe key in test)
+	pms, err := uc.ListPaymentMethods(ctx, "mentee-1")
+	if err != nil {
+		t.Fatalf("ListPaymentMethods error: %v", err)
+	}
+	if pms == nil {
+		t.Errorf("expected non-nil pms slice")
+	}
+}
+

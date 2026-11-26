@@ -52,11 +52,17 @@ type Session struct {
 	IsRecurring        bool       `json:"is_recurring"`
 	RecurringGroupID   string     `json:"recurring_group_id,omitempty"`
 	GoalStatus         string     `json:"goal_status,omitempty"`
+	Topic              string     `json:"topic,omitempty"`
+	Notes              string     `json:"notes,omitempty"`
 	MentorName         string     `json:"mentor_name,omitempty"`
 	MentorAvatar       string     `json:"mentor_avatar,omitempty"`
 	MentorTitle        string     `json:"mentor_title,omitempty"`
 	MenteeName         string     `json:"mentee_name,omitempty"`
 	MenteeAvatar       string     `json:"mentee_avatar,omitempty"`
+	MenteeTitle        string     `json:"mentee_title,omitempty"`
+	MenteeCompany      string     `json:"mentee_company,omitempty"`
+	MenteeBio          string     `json:"mentee_bio,omitempty"`
+	MenteeEmail        string     `json:"mentee_email,omitempty"`
 	CreatedAt          time.Time  `json:"created_at"`
 	UpdatedAt          time.Time  `json:"updated_at"`
 }
@@ -139,6 +145,8 @@ type BookSessionRequest struct {
 	Timezone      string `json:"timezone,omitempty"`
 	Capacity      int    `json:"capacity,omitempty"`
 	BufferMinutes int    `json:"buffer_minutes,omitempty"`
+	Topic         string `json:"topic,omitempty"`
+	Notes         string `json:"notes,omitempty"`
 }
 
 type BookRecurringRequest struct {
@@ -203,6 +211,7 @@ type SessionRepository interface {
 	HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error)
 	IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error)
 	GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error)
+	GetMentorTimezone(ctx context.Context, mentorID string) (string, error)
 	BookSession(ctx context.Context, s *Session) error
 	GetUserSessions(ctx context.Context, userID, role string, opts ListOptions) ([]Session, error)
 	GetSessionByID(ctx context.Context, id string) (*Session, error)

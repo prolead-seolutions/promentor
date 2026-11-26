@@ -100,6 +100,34 @@ func (h *SCIMHandler) GetUser(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewEncoder(w).Encode(user)
 }
 
+// PatchUser godoc
+// @Summary      SCIM 2.0 Patch User
+// @Description  Standard SCIM 2.0 user attribute update (e.g. active status, email, name)
+// @Tags         scim
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id   path     string                 true "User ID"
+// @Param        body body     domain.SCIMPatchRequest true "SCIM Patch Request"
+// @Success      200  {object} domain.SCIMUserResource
+// @Router       /scim/v2/Users/{id} [patch]
+func (h *SCIMHandler) PatchUser(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	var req domain.SCIMPatchRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.Error(w, http.StatusBadRequest, "invalid SCIM Patch JSON payload")
+		return
+	}
+	user, err := h.uc.PatchSCIMUser(r.Context(), id, &req)
+	if err != nil {
+		respond.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	w.Header().Set("Content-Type", "application/scim+json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(user)
+}
+
 // DeleteUser godoc
 // @Summary      SCIM 2.0 De-provision User
 // @Description  Standard SCIM 2.0 user de-activation
@@ -116,4 +144,34 @@ func (h *SCIMHandler) DeleteUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// GetServiceProviderConfig godoc
+// @Summary      SCIM 2.0 Service Provider Configuration
+// @Description  Discovery endpoint specifying supported SCIM 2.0 features
+// @Tags         scim
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} domain.SCIMServiceProviderConfig
+// @Router       /scim/v2/ServiceProviderConfig [get]
+func (h *SCIMHandler) GetServiceProviderConfig(w http.ResponseWriter, r *http.Request) {
+	cfg := h.uc.GetSCIMServiceProviderConfig()
+	w.Header().Set("Content-Type", "application/scim+json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(cfg)
+}
+
+// GetSchemas godoc
+// @Summary      SCIM 2.0 Schemas
+// @Description  Discovery endpoint describing supported SCIM 2.0 resource schemas
+// @Tags         scim
+// @Security     BearerAuth
+// @Produce      json
+// @Success      200 {object} interface{}
+// @Router       /scim/v2/Schemas [get]
+func (h *SCIMHandler) GetSchemas(w http.ResponseWriter, r *http.Request) {
+	schemas := h.uc.GetSCIMSchemas()
+	w.Header().Set("Content-Type", "application/scim+json")
+	w.WriteHeader(http.StatusOK)
+	_ = json.NewEncoder(w).Encode(schemas)
 }

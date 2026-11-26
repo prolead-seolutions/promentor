@@ -98,6 +98,50 @@ type CreateSCIMUserRequest struct {
 	Active *bool `json:"active"`
 }
 
+type SCIMPatchOperation struct {
+	Op    string      `json:"op"`
+	Path  string      `json:"path,omitempty"`
+	Value interface{} `json:"value"`
+}
+
+type SCIMPatchRequest struct {
+	Schemas    []string             `json:"schemas"`
+	Operations []SCIMPatchOperation `json:"Operations"`
+}
+
+type SCIMServiceProviderConfig struct {
+	Schemas          []string `json:"schemas"`
+	DocumentationURI string   `json:"documentationUri,omitempty"`
+	Patch            struct {
+		Supported bool `json:"supported"`
+	} `json:"patch"`
+	Bulk struct {
+		Supported      bool `json:"supported"`
+		MaxOperations  int  `json:"maxOperations"`
+		MaxPayloadSize int  `json:"maxPayloadSize"`
+	} `json:"bulk"`
+	Filter struct {
+		Supported  bool `json:"supported"`
+		MaxResults int  `json:"maxResults"`
+	} `json:"filter"`
+	ChangePassword struct {
+		Supported bool `json:"supported"`
+	} `json:"changePassword"`
+	Sort struct {
+		Supported bool `json:"supported"`
+	} `json:"sort"`
+	Etag struct {
+		Supported bool `json:"supported"`
+	} `json:"etag"`
+	AuthenticationSchemes []struct {
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		SpecURI     string `json:"specUri"`
+		Type        string `json:"type"`
+		Primary     bool   `json:"primary"`
+	} `json:"authenticationSchemes"`
+}
+
 type EnterpriseRepository interface {
 	CreateOrganisation(ctx context.Context, org *models.Organisation) error
 	GetOrganisationByID(ctx context.Context, id string) (*models.Organisation, error)
@@ -123,6 +167,7 @@ type EnterpriseRepository interface {
 	ListSCIMUsers(ctx context.Context, limit, offset int) ([]SCIMUserResource, int, error)
 	CreateSCIMUser(ctx context.Context, req *CreateSCIMUserRequest) (*SCIMUserResource, error)
 	GetSCIMUser(ctx context.Context, id string) (*SCIMUserResource, error)
+	PatchSCIMUser(ctx context.Context, id string, req *SCIMPatchRequest) (*SCIMUserResource, error)
 	DeleteSCIMUser(ctx context.Context, id string) error
 }
 
@@ -148,5 +193,8 @@ type EnterpriseUsecase interface {
 	ListSCIMUsers(ctx context.Context, limit, offset int) (*SCIMListResponse, error)
 	CreateSCIMUser(ctx context.Context, req *CreateSCIMUserRequest) (*SCIMUserResource, error)
 	GetSCIMUser(ctx context.Context, id string) (*SCIMUserResource, error)
+	PatchSCIMUser(ctx context.Context, id string, req *SCIMPatchRequest) (*SCIMUserResource, error)
 	DeleteSCIMUser(ctx context.Context, id string) error
+	GetSCIMServiceProviderConfig() *SCIMServiceProviderConfig
+	GetSCIMSchemas() interface{}
 }

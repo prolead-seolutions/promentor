@@ -100,8 +100,13 @@ func (r *postgresSessionRepository) GetAvailability(ctx context.Context, mentorI
 func (r *postgresSessionRepository) HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error) {
 	var count int64
 	q := r.db.WithContext(ctx).Model(&models.Session{}).
-		Where("mentor_id = ? AND session_date = ? AND status = 'scheduled'", mentorID, sessionDate).
-		Where("start_time < ? AND end_time > ?", endTime, startTime)
+		Where("mentor_id = ? AND session_date = ? AND status = 'scheduled'", mentorID, sessionDate)
+
+	if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+		q = q.Where("start_time::time < ?::time AND end_time::time > ?::time", endTime, startTime)
+	} else {
+		q = q.Where("start_time < ? AND end_time > ?", endTime, startTime)
+	}
 
 	if excludeSessionID != "" {
 		q = q.Where("id != ?", excludeSessionID)
@@ -113,10 +118,16 @@ func (r *postgresSessionRepository) HasOverlap(ctx context.Context, mentorID, se
 
 func (r *postgresSessionRepository) IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error) {
 	var count int64
-	err := r.db.WithContext(ctx).Model(&models.Availability{}).
-		Where("mentor_id = ? AND day_of_week = ?", mentorID, dayOfWeek).
-		Where("start_time <= ? AND end_time >= ?", startTime, endTime).
-		Count(&count).Error
+	q := r.db.WithContext(ctx).Model(&models.Availability{}).
+		Where("mentor_id = ? AND day_of_week = ?", mentorID, dayOfWeek)
+
+	if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+		q = q.Where("start_time::time <= ?::time AND end_time::time >= ?::time", startTime, endTime)
+	} else {
+		q = q.Where("start_time <= ? AND end_time >= ?", startTime, endTime)
+	}
+
+	err := q.Count(&count).Error
 	return count > 0, err
 }
 
@@ -133,43 +144,107 @@ func (r *postgresSessionRepository) GetMonthlySessionCount(ctx context.Context, 
 	return count, err
 }
 
+func (r *postgresSessionRepository) GetMentorTimezone(ctx context.Context, mentorID string) (string, error) {
+	var prof models.Profile
+	err := r.db.WithContext(ctx).Where("user_id = ?", mentorID).First(&prof).Error
+	if err != nil {
+		return "UTC", err
+	}
+	if prof.Timezone == "" {
+		return "UTC", nil
+	}
+	return prof.Timezone, nil
+}
+
 func (r *postgresSessionRepository) BookSession(ctx context.Context, s *domain.Session) error {
 	capacity := s.Capacity
 	if capacity <= 0 {
 		capacity = 1
 	}
+	status := s.Status
+	if status == "" {
+		if s.IsInstantBook {
+			status = "scheduled"
+		} else {
+			status = "pending"
+		}
+	}
 	bookingStatus := s.BookingStatus
 	if bookingStatus == "" {
-		bookingStatus = "confirmed"
+		if s.IsInstantBook {
+			bookingStatus = "confirmed"
+		} else {
+			bookingStatus = "pending_approval"
+		}
 	}
-	m := &models.Session{
-		MenteeID:         s.MenteeID,
-		MentorID:         s.MentorID,
-		SessionDate:      s.SessionDate,
-		StartTime:        s.StartTime,
-		EndTime:          s.EndTime,
-		Timezone:         s.Timezone,
-		MeetingLink:      s.MeetingLink,
-		Capacity:         capacity,
-		BufferMinutes:    s.BufferMinutes,
-		IsRecurring:      s.IsRecurring,
-		RecurringGroupID: s.RecurringGroupID,
-		Status:           "scheduled",
-		BookingStatus:    bookingStatus,
-		IsInstantBook:    s.IsInstantBook,
-		IsIntro:          s.IsIntro,
-		IntroRateCents:   s.IntroRateCents,
-	}
-	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
-		return err
-	}
-	s.ID = m.ID
-	s.Status = m.Status
-	s.BookingStatus = m.BookingStatus
-	s.Capacity = m.Capacity
-	s.CreatedAt = m.CreatedAt
-	s.UpdatedAt = m.UpdatedAt
-	return nil
+
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+			lockKey := fmt.Sprintf("%s:%s", s.MentorID, s.SessionDate)
+			if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", lockKey).Error; err != nil {
+				return err
+			}
+		}
+
+		var overlapCount int64
+		qOverlap := tx.Model(&models.Session{}).
+			Where("mentor_id = ? AND session_date = ? AND status = 'scheduled'", s.MentorID, s.SessionDate)
+
+		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+			qOverlap = qOverlap.Where("start_time::time < ?::time AND end_time::time > ?::time", s.EndTime, s.StartTime)
+		} else {
+			qOverlap = qOverlap.Where("start_time < ? AND end_time > ?", s.EndTime, s.StartTime)
+		}
+
+		err := qOverlap.Count(&overlapCount).Error
+		if err != nil {
+			return err
+		}
+		if overlapCount > 0 {
+			return domain.ErrDoubleBooking
+		}
+
+		var rescheduledFromID *string
+		if s.RescheduledFromID != "" {
+			rescheduledFromID = &s.RescheduledFromID
+		}
+		var recurringGroupID *string
+		if s.RecurringGroupID != "" {
+			recurringGroupID = &s.RecurringGroupID
+		}
+
+		m := &models.Session{
+			MenteeID:          s.MenteeID,
+			MentorID:          s.MentorID,
+			SessionDate:       s.SessionDate,
+			StartTime:         s.StartTime,
+			EndTime:           s.EndTime,
+			Timezone:          s.Timezone,
+			MeetingLink:       s.MeetingLink,
+			Capacity:          capacity,
+			BufferMinutes:     s.BufferMinutes,
+			IsRecurring:       s.IsRecurring,
+			RecurringGroupID:  recurringGroupID,
+			RescheduledFromID: rescheduledFromID,
+			Status:            status,
+			BookingStatus:     bookingStatus,
+			IsInstantBook:     s.IsInstantBook,
+			IsIntro:           s.IsIntro,
+			IntroRateCents:    s.IntroRateCents,
+			Topic:             s.Topic,
+			Notes:             s.Notes,
+		}
+		if err := tx.Create(m).Error; err != nil {
+			return err
+		}
+		s.ID = m.ID
+		s.Status = m.Status
+		s.BookingStatus = m.BookingStatus
+		s.Capacity = m.Capacity
+		s.CreatedAt = m.CreatedAt
+		s.UpdatedAt = m.UpdatedAt
+		return nil
+	})
 }
 
 func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID, role string, opts domain.ListOptions) ([]domain.Session, error) {
@@ -208,11 +283,18 @@ func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID,
 	}
 
 	profileMap := make(map[string]models.Profile)
+	userMap := make(map[string]models.User)
 	if len(userIDs) > 0 {
 		var profs []models.Profile
 		if err := r.db.WithContext(ctx).Where("user_id IN (?)", userIDs).Find(&profs).Error; err == nil {
 			for _, p := range profs {
 				profileMap[p.UserID] = p
+			}
+		}
+		var usrs []models.User
+		if err := r.db.WithContext(ctx).Where("id IN (?)", userIDs).Find(&usrs).Error; err == nil {
+			for _, u := range usrs {
+				userMap[u.ID] = u
 			}
 		}
 	}
@@ -221,8 +303,45 @@ func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID,
 	for _, m := range rows {
 		mentorProf := profileMap[m.MentorID]
 		menteeProf := profileMap[m.MenteeID]
+		menteeUsr := userMap[m.MenteeID]
 		mentorName := strings.TrimSpace(mentorProf.FirstName + " " + mentorProf.LastName)
+		if mentorName == "" {
+			mentorName = "Mentor"
+		}
 		menteeName := strings.TrimSpace(menteeProf.FirstName + " " + menteeProf.LastName)
+		if menteeName == "" {
+			if menteeUsr.Email != "" {
+				menteeName = strings.Split(menteeUsr.Email, "@")[0]
+			} else {
+				menteeName = "Mentee"
+			}
+		}
+
+		menteeTitle := menteeProf.ExperienceLevel
+		if menteeTitle == "" {
+			menteeTitle = "Platform Engineer"
+		}
+		menteeCompany := menteeProf.Industry
+		if menteeCompany == "" {
+			menteeCompany = "Platform Member"
+		}
+		topic := m.Topic
+		if topic == "" {
+			topic = "1:1 Mentorship Strategy Session"
+		}
+		notes := m.Notes
+		if notes == "" {
+			notes = "Focus on career progression, architectural review, and leadership roadmap."
+		}
+
+		rescheduledFromID := ""
+		if m.RescheduledFromID != nil {
+			rescheduledFromID = *m.RescheduledFromID
+		}
+		recurringGroupID := ""
+		if m.RecurringGroupID != nil {
+			recurringGroupID = *m.RecurringGroupID
+		}
 
 		result = append(result, domain.Session{
 			ID:                 m.ID,
@@ -242,18 +361,24 @@ func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID,
 			CancellationReason: m.CancellationReason,
 			CancelledAt:        m.CancelledAt,
 			RefundAmountCents:  m.RefundAmountCents,
-			RescheduledFromID:  m.RescheduledFromID,
+			RescheduledFromID:  rescheduledFromID,
 			RescheduleReason:   m.RescheduleReason,
 			Capacity:           m.Capacity,
 			BufferMinutes:      m.BufferMinutes,
 			IsRecurring:        m.IsRecurring,
-			RecurringGroupID:   m.RecurringGroupID,
+			RecurringGroupID:   recurringGroupID,
 			GoalStatus:         m.GoalStatus,
+			Topic:              topic,
+			Notes:              notes,
 			MentorName:         mentorName,
 			MentorAvatar:       mentorProf.AvatarURL,
 			MentorTitle:        mentorProf.ExperienceLevel,
 			MenteeName:         menteeName,
 			MenteeAvatar:       menteeProf.AvatarURL,
+			MenteeTitle:        menteeTitle,
+			MenteeCompany:      menteeCompany,
+			MenteeBio:          menteeProf.Bio,
+			MenteeEmail:        menteeUsr.Email,
 			CreatedAt:          m.CreatedAt,
 			UpdatedAt:          m.UpdatedAt,
 		})
@@ -271,8 +396,52 @@ func (r *postgresSessionRepository) GetSessionByID(ctx context.Context, id strin
 	}
 
 	var mentorProf, menteeProf models.Profile
+	var menteeUser models.User
 	_ = r.db.WithContext(ctx).Where("user_id = ?", m.MentorID).First(&mentorProf).Error
 	_ = r.db.WithContext(ctx).Where("user_id = ?", m.MenteeID).First(&menteeProf).Error
+	_ = r.db.WithContext(ctx).Where("id = ?", m.MenteeID).First(&menteeUser).Error
+
+	rescheduledFromID := ""
+	if m.RescheduledFromID != nil {
+		rescheduledFromID = *m.RescheduledFromID
+	}
+	recurringGroupID := ""
+	if m.RecurringGroupID != nil {
+		recurringGroupID = *m.RecurringGroupID
+	}
+
+	menteeName := strings.TrimSpace(menteeProf.FirstName + " " + menteeProf.LastName)
+	if menteeName == "" {
+		if menteeUser.Email != "" {
+			menteeName = strings.Split(menteeUser.Email, "@")[0]
+		} else {
+			menteeName = "Mentee"
+		}
+	}
+
+	mentorName := strings.TrimSpace(mentorProf.FirstName + " " + mentorProf.LastName)
+	if mentorName == "" {
+		mentorName = "Mentor"
+	}
+
+	menteeTitle := menteeProf.ExperienceLevel
+	if menteeTitle == "" {
+		menteeTitle = "Platform Engineer"
+	}
+
+	menteeCompany := menteeProf.Industry
+	if menteeCompany == "" {
+		menteeCompany = "Platform Member"
+	}
+
+	topic := m.Topic
+	if topic == "" {
+		topic = "1:1 Mentorship Strategy Session"
+	}
+	notes := m.Notes
+	if notes == "" {
+		notes = "Focus on career progression, architectural review, and leadership roadmap."
+	}
 
 	return &domain.Session{
 		ID:                 m.ID,
@@ -292,27 +461,44 @@ func (r *postgresSessionRepository) GetSessionByID(ctx context.Context, id strin
 		CancellationReason: m.CancellationReason,
 		CancelledAt:        m.CancelledAt,
 		RefundAmountCents:  m.RefundAmountCents,
-		RescheduledFromID:  m.RescheduledFromID,
+		RescheduledFromID:  rescheduledFromID,
 		RescheduleReason:   m.RescheduleReason,
 		Capacity:           m.Capacity,
 		BufferMinutes:      m.BufferMinutes,
 		IsRecurring:        m.IsRecurring,
-		RecurringGroupID:   m.RecurringGroupID,
+		RecurringGroupID:   recurringGroupID,
 		GoalStatus:         m.GoalStatus,
-		MentorName:         strings.TrimSpace(mentorProf.FirstName + " " + mentorProf.LastName),
+		Topic:              topic,
+		Notes:              notes,
+		MentorName:         mentorName,
 		MentorAvatar:       mentorProf.AvatarURL,
 		MentorTitle:        mentorProf.ExperienceLevel,
-		MenteeName:         strings.TrimSpace(menteeProf.FirstName + " " + menteeProf.LastName),
+		MenteeName:         menteeName,
 		MenteeAvatar:       menteeProf.AvatarURL,
+		MenteeTitle:        menteeTitle,
+		MenteeCompany:      menteeCompany,
+		MenteeBio:          menteeProf.Bio,
+		MenteeEmail:        menteeUser.Email,
 		CreatedAt:          m.CreatedAt,
 		UpdatedAt:          m.UpdatedAt,
 	}, nil
 }
 
 func (r *postgresSessionRepository) UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error {
+	actualStatus := status
+	bookingStatus := "confirmed"
+	if status == "scheduled" || status == "confirmed" {
+		actualStatus = "scheduled"
+		bookingStatus = "confirmed"
+	} else if status == "cancelled" {
+		actualStatus = "cancelled"
+		bookingStatus = "rejected"
+	}
+
 	updates := map[string]interface{}{
-		"status":     status,
-		"updated_at": time.Now().UTC(),
+		"status":         actualStatus,
+		"booking_status": bookingStatus,
+		"updated_at":     time.Now().UTC(),
 	}
 	if reason != "" {
 		updates["cancellation_reason"] = reason
@@ -335,8 +521,33 @@ func (r *postgresSessionRepository) UpdateSessionStatus(ctx context.Context, id,
 
 func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSessionID string, newSession *domain.Session) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+			lockKey := fmt.Sprintf("%s:%s", newSession.MentorID, newSession.SessionDate)
+			if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", lockKey).Error; err != nil {
+				return err
+			}
+		}
+
+		var overlapCount int64
+		qOverlap := tx.Model(&models.Session{}).
+			Where("mentor_id = ? AND session_date = ? AND status = 'scheduled' AND id != ?", newSession.MentorID, newSession.SessionDate, oldSessionID)
+
+		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+			qOverlap = qOverlap.Where("start_time::time < ?::time AND end_time::time > ?::time", newSession.EndTime, newSession.StartTime)
+		} else {
+			qOverlap = qOverlap.Where("start_time < ? AND end_time > ?", newSession.EndTime, newSession.StartTime)
+		}
+
+		err := qOverlap.Count(&overlapCount).Error
+		if err != nil {
+			return err
+		}
+		if overlapCount > 0 {
+			return domain.ErrDoubleBooking
+		}
+
 		now := time.Now().UTC()
-		err := tx.Model(&models.Session{}).Where("id = ?", oldSessionID).
+		err = tx.Model(&models.Session{}).Where("id = ?", oldSessionID).
 			Updates(map[string]interface{}{
 				"status":            "rescheduled",
 				"cancelled_at":      now,
@@ -347,6 +558,11 @@ func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSe
 			return err
 		}
 
+		var oldID *string
+		if oldSessionID != "" {
+			oldID = &oldSessionID
+		}
+
 		m := &models.Session{
 			MenteeID:          newSession.MenteeID,
 			MentorID:          newSession.MentorID,
@@ -355,8 +571,10 @@ func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSe
 			EndTime:           newSession.EndTime,
 			Timezone:          newSession.Timezone,
 			MeetingLink:       newSession.MeetingLink,
-			RescheduledFromID: oldSessionID,
+			RescheduledFromID: oldID,
 			RescheduleReason:  newSession.RescheduleReason,
+			Topic:             newSession.Topic,
+			Notes:             newSession.Notes,
 			Status:            "scheduled",
 		}
 		if err := tx.Create(m).Error; err != nil {
@@ -372,18 +590,43 @@ func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSe
 
 // AddParticipant for group sessions
 func (r *postgresSessionRepository) AddParticipant(ctx context.Context, p *domain.SessionParticipant) error {
-	m := &models.SessionParticipant{
-		SessionID: p.SessionID,
-		UserID:    p.UserID,
-		Status:    "registered",
-		JoinedAt:  time.Now().UTC(),
-	}
-	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
-		return err
-	}
-	p.ID = m.ID
-	p.JoinedAt = m.JoinedAt
-	return nil
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var existing models.SessionParticipant
+		err := tx.Where("session_id = ? AND user_id = ?", p.SessionID, p.UserID).First(&existing).Error
+		if err == nil {
+			p.ID = existing.ID
+			p.JoinedAt = existing.JoinedAt
+			return nil
+		}
+
+		var session models.Session
+		if err := tx.Where("id = ?", p.SessionID).First(&session).Error; err != nil {
+			return err
+		}
+
+		if session.Capacity > 0 {
+			var currentCount int64
+			if err := tx.Model(&models.SessionParticipant{}).Where("session_id = ? AND status != 'cancelled'", p.SessionID).Count(&currentCount).Error; err != nil {
+				return err
+			}
+			if int(currentCount) >= session.Capacity {
+				return domain.ErrSessionFull
+			}
+		}
+
+		m := &models.SessionParticipant{
+			SessionID: p.SessionID,
+			UserID:    p.UserID,
+			Status:    "registered",
+			JoinedAt:  time.Now().UTC(),
+		}
+		if err := tx.Create(m).Error; err != nil {
+			return err
+		}
+		p.ID = m.ID
+		p.JoinedAt = m.JoinedAt
+		return nil
+	})
 }
 
 func (r *postgresSessionRepository) GetParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {

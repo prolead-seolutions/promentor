@@ -320,6 +320,76 @@ func (r *postgresPaymentRepository) CreatePayout(ctx context.Context, p *domain.
 	return nil
 }
 
+func (r *postgresPaymentRepository) CreatePayoutAtomic(ctx context.Context, p *domain.Payout) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {
+			lockKey := fmt.Sprintf("payout:%s", p.MentorID)
+			if err := tx.Exec("SELECT pg_advisory_xact_lock(hashtext(?))", lockKey).Error; err != nil {
+				return err
+			}
+		}
+
+		var releasedEarnings int64
+		err := tx.Model(&models.Payment{}).
+			Select("COALESCE(SUM(mentor_payout_cents), 0)").
+			Where("mentor_id = ? AND status = 'released'", p.MentorID).
+			Scan(&releasedEarnings).Error
+		if err != nil {
+			return err
+		}
+
+		var totalWithdrawn int64
+		err = tx.Model(&models.Payout{}).
+			Select("COALESCE(SUM(amount_cents), 0)").
+			Where("mentor_id = ? AND status IN ('completed', 'processing', 'pending')", p.MentorID).
+			Scan(&totalWithdrawn).Error
+		if err != nil {
+			return err
+		}
+
+		availablePayout := releasedEarnings - totalWithdrawn
+		if p.AmountCents > availablePayout {
+			return domain.ErrInsufficientBalance
+		}
+
+		m := &models.Payout{
+			MentorID:          p.MentorID,
+			AmountCents:       p.AmountCents,
+			Currency:          p.Currency,
+			Status:            p.Status,
+			PayoutMethod:      p.PayoutMethod,
+			PayoutDestination: p.PayoutDestination,
+			StripeTransferID:  p.StripeTransferID,
+			CreatedAt:         time.Now().UTC(),
+		}
+		if err := tx.Create(m).Error; err != nil {
+			return err
+		}
+		p.ID = m.ID
+		p.CreatedAt = m.CreatedAt
+		return nil
+	})
+}
+
+func (r *postgresPaymentRepository) UpdatePayoutStatus(ctx context.Context, payoutID, status string) error {
+	now := time.Now().UTC()
+	updates := map[string]interface{}{"status": status}
+	if status == "completed" || status == "processing" {
+		updates["processed_at"] = &now
+	}
+	return r.db.WithContext(ctx).Model(&models.Payout{}).Where("id = ?", payoutID).Updates(updates).Error
+}
+
+func (r *postgresPaymentRepository) UpdatePayoutStatusWithTransfer(ctx context.Context, payoutID, status, transferID string) error {
+	now := time.Now().UTC()
+	updates := map[string]interface{}{
+		"status":             status,
+		"stripe_transfer_id": transferID,
+		"processed_at":       &now,
+	}
+	return r.db.WithContext(ctx).Model(&models.Payout{}).Where("id = ?", payoutID).Updates(updates).Error
+}
+
 func (r *postgresPaymentRepository) GetPayoutsByMentor(ctx context.Context, mentorID string) ([]domain.Payout, error) {
 	var rows []models.Payout
 	err := r.db.WithContext(ctx).
@@ -392,15 +462,26 @@ func (r *postgresPaymentRepository) GetCouponByCode(ctx context.Context, code st
 }
 
 func (r *postgresPaymentRepository) RecordCouponRedemption(ctx context.Context, couponID, userID, paymentID string, discountCents int64) error {
-	cr := &models.CouponRedemption{
-		CouponID:      couponID,
-		UserID:        userID,
-		PaymentID:     paymentID,
-		DiscountCents: discountCents,
-		CreatedAt:     time.Now().UTC(),
-	}
-	_ = r.db.WithContext(ctx).Model(&models.Coupon{}).Where("id = ?", couponID).UpdateColumn("uses_count", gorm.Expr("uses_count + 1"))
-	return r.db.WithContext(ctx).Create(cr).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Model(&models.Coupon{}).
+			Where("id = ? AND is_active = true AND (max_uses = 0 OR uses_count < max_uses)", couponID).
+			UpdateColumn("uses_count", gorm.Expr("uses_count + 1"))
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return domain.ErrInvalidCoupon
+		}
+
+		cr := &models.CouponRedemption{
+			CouponID:      couponID,
+			UserID:        userID,
+			PaymentID:     paymentID,
+			DiscountCents: discountCents,
+			CreatedAt:     time.Now().UTC(),
+		}
+		return tx.Create(cr).Error
+	})
 }
 
 // Gifting
@@ -544,6 +625,15 @@ func (r *postgresPaymentRepository) SetExchangeRate(ctx context.Context, currenc
 	return r.db.WithContext(ctx).Where("currency = ?", currency).
 		Assign(models.ExchangeRate{RateToUSD: rate, LastUpdated: time.Now().UTC()}).
 		FirstOrCreate(er).Error
+}
+
+func (r *postgresPaymentRepository) IsWebhookProcessed(ctx context.Context, eventID string) (bool, error) {
+	if eventID == "" {
+		return false, nil
+	}
+	var count int64
+	err := r.db.WithContext(ctx).Model(&models.ProcessedWebhookEvent{}).Where("event_id = ?", eventID).Count(&count).Error
+	return count > 0, err
 }
 
 func (r *postgresPaymentRepository) RecordProcessedWebhook(ctx context.Context, eventID, source string) (bool, error) {
@@ -705,5 +795,30 @@ func (r *postgresPaymentRepository) ReleaseMilestonePayment(ctx context.Context,
 			"approved_at": &now,
 			"released_at": &now,
 		}).Error
+}
+
+func (r *postgresPaymentRepository) GetProfileByUserID(ctx context.Context, userID string) (*models.Profile, error) {
+	var profile models.Profile
+	if err := r.db.WithContext(ctx).Where("user_id = ?", userID).First(&profile).Error; err != nil {
+		return nil, err
+	}
+	return &profile, nil
+}
+
+func (r *postgresPaymentRepository) UpdateProfileStripeInfo(ctx context.Context, userID, stripeCustomerID, stripeConnectAccountID string, chargesEnabled, payoutsEnabled, onboarded bool) error {
+	updates := map[string]interface{}{}
+	if stripeCustomerID != "" {
+		updates["stripe_customer_id"] = stripeCustomerID
+	}
+	if stripeConnectAccountID != "" {
+		updates["stripe_connect_account_id"] = stripeConnectAccountID
+	}
+	updates["stripe_connect_charges_enabled"] = chargesEnabled
+	updates["stripe_connect_payouts_enabled"] = payoutsEnabled
+	updates["stripe_connect_onboarded"] = onboarded
+
+	return r.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("user_id = ?", userID).
+		Updates(updates).Error
 }
 

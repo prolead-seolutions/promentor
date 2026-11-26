@@ -75,8 +75,11 @@ func (u *marketplaceUsecase) GetPackagesByMentor(ctx context.Context, mentorID s
 
 func (u *marketplaceUsecase) BuyPackage(ctx context.Context, menteeID, packageID string) (*models.SessionCredit, error) {
 	pkg, err := u.repo.GetPackageByID(ctx, packageID)
-	if err != nil {
+	if err != nil || !pkg.IsActive {
 		return nil, errors.New("package not found or inactive")
+	}
+	if menteeID == pkg.MentorID {
+		return nil, errors.New("cannot purchase your own package")
 	}
 
 	var expiresAt *time.Time

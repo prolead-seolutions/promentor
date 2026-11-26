@@ -10,11 +10,15 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 
 	"promentor/internal/payment/domain"
 	"promentor/pkg/config"
+	"promentor/pkg/db"
 	"promentor/pkg/middleware"
+	"promentor/pkg/models"
 	"promentor/pkg/pdf"
 	"promentor/pkg/respond"
 
@@ -60,6 +64,47 @@ func (h *PaymentHandler) ProcessPayment(w http.ResponseWriter, r *http.Request) 
 	if req.MentorID == "" {
 		respond.BadRequest(w, "mentor_id is required")
 		return
+	}
+
+	payment, err := h.PUsecase.ProcessPayment(r.Context(), menteeID, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, payment)
+}
+
+// ProcessSessionPayment godoc
+// @Summary      Process payment for a specific session
+// @Description  Processes payment for a mentorship session using session ID in path
+// @Tags         payments, sessions
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Param        id   path     string                     true "Session ID"
+// @Param        body body     domain.CreatePaymentRequest false "Payment Request"
+// @Success      201  {object} respond.StandardResponse{data=domain.Payment}
+// @Router       /sessions/{id}/pay [post]
+func (h *PaymentHandler) ProcessSessionPayment(w http.ResponseWriter, r *http.Request) {
+	menteeID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	sessionID := chi.URLParam(r, "id")
+
+	var req domain.CreatePaymentRequest
+	_ = respond.DecodeJSON(w, r, &req)
+	req.SessionID = sessionID
+
+	if req.AmountCents <= 0 {
+		req.AmountCents = 7500 // default $75 session rate
+	}
+	if req.MentorID == "" {
+		req.MentorID = "session-mentor"
+	}
+	if req.Currency == "" {
+		req.Currency = "USD"
 	}
 
 	payment, err := h.PUsecase.ProcessPayment(r.Context(), menteeID, &req)
@@ -145,6 +190,17 @@ func verifyStripeSignature(payload []byte, sigHeader, secret string) bool {
 	if timestamp == "" || signature == "" {
 		return false
 	}
+
+	ts, err := strconv.ParseInt(timestamp, 10, 64)
+	if err != nil {
+		return false
+	}
+	// Replay defense: Reject events older than 300 seconds (5 min) or more than 60s in future
+	diff := time.Now().UTC().Unix() - ts
+	if diff > 300 || diff < -60 {
+		return false
+	}
+
 	signedPayload := fmt.Sprintf("%s.%s", timestamp, string(payload))
 	mac := hmac.New(sha256.New, []byte(secret))
 	mac.Write([]byte(signedPayload))
@@ -230,10 +286,25 @@ func (h *PaymentHandler) GetUserPayments(w http.ResponseWriter, r *http.Request)
 // @Router       /payments/escrow/{sessionID}/release [post]
 func (h *PaymentHandler) ReleaseEscrow(w http.ResponseWriter, r *http.Request) {
 	sessionID := chi.URLParam(r, "sessionID")
-	if err := h.PUsecase.ReleaseEscrow(r.Context(), sessionID); err != nil {
+	userID, _ := middleware.UserIDFromCtx(r)
+	role, _ := middleware.RoleFromCtx(r)
+	if err := h.PUsecase.ReleaseEscrow(r.Context(), sessionID, userID, role); err != nil {
 		respond.BadRequest(w, err.Error())
 		return
 	}
+
+	if (role == "admin" || role == "super_admin" || role == "finance_manager") && db.DB != nil {
+		_ = db.DB.WithContext(r.Context()).Create(&models.AuditLog{
+			ActorID:    userID,
+			Action:     "admin_escrow_release",
+			TargetType: "session",
+			TargetID:   sessionID,
+			Details:    fmt.Sprintf("Admin %s released escrow for session %s", userID, sessionID),
+			IPAddress:  r.RemoteAddr,
+			CreatedAt:  time.Now().UTC(),
+		}).Error
+	}
+
 	respond.OK(w, map[string]string{"message": "escrow released successfully"})
 }
 
@@ -249,10 +320,25 @@ func (h *PaymentHandler) ReleaseEscrow(w http.ResponseWriter, r *http.Request) {
 // @Router       /payments/escrow/{sessionID}/refund [post]
 func (h *PaymentHandler) RefundEscrow(w http.ResponseWriter, r *http.Request) {
 	sessionID := chi.URLParam(r, "sessionID")
-	if err := h.PUsecase.RefundEscrow(r.Context(), sessionID); err != nil {
+	userID, _ := middleware.UserIDFromCtx(r)
+	role, _ := middleware.RoleFromCtx(r)
+	if err := h.PUsecase.RefundEscrow(r.Context(), sessionID, userID, role); err != nil {
 		respond.BadRequest(w, err.Error())
 		return
 	}
+
+	if (role == "admin" || role == "super_admin" || role == "finance_manager") && db.DB != nil {
+		_ = db.DB.WithContext(r.Context()).Create(&models.AuditLog{
+			ActorID:    userID,
+			Action:     "admin_escrow_refund",
+			TargetType: "session",
+			TargetID:   sessionID,
+			Details:    fmt.Sprintf("Admin %s refunded escrow for session %s", userID, sessionID),
+			IPAddress:  r.RemoteAddr,
+			CreatedAt:  time.Now().UTC(),
+		}).Error
+	}
+
 	respond.OK(w, map[string]string{"message": "escrow refunded successfully"})
 }
 
@@ -967,6 +1053,95 @@ func (h *PaymentHandler) DownloadInvoicePDF(w http.ResponseWriter, r *http.Reque
 	_, _ = w.Write(pdfBytes)
 }
 
+// ReimbursementPacketRequest holds employer metadata for formal corporate expense packets.
+type ReimbursementPacketRequest struct {
+	CompanyName       string `json:"company_name"`
+	EmployeeID        string `json:"employee_id"`
+	Department        string `json:"department"`
+	LearningObjective string `json:"learning_objective"`
+	ManagerName       string `json:"manager_name,omitempty"`
+}
+
+// GenerateEmployerReimbursementPacket godoc
+// @Summary      Generate formal corporate expense & reimbursement packet
+// @Description  Produces an IRS & enterprise-compliant PDF expense reimbursement report with learning objectives, tax breakdowns, and manager sign-off sections
+// @Tags         payments
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      application/pdf
+// @Param        id   path     string                     true "Payment ID"
+// @Param        body body     ReimbursementPacketRequest true "Employer expense details"
+// @Success      200  {string} string "PDF bytes"
+// @Router       /payments/{id}/reimbursement-packet [post]
+func (h *PaymentHandler) GenerateEmployerReimbursementPacket(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	payment, err := h.PUsecase.GetPayment(r.Context(), id)
+	if err != nil {
+		respond.NotFound(w, "payment not found")
+		return
+	}
+
+	var req ReimbursementPacketRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	company := req.CompanyName
+	if company == "" {
+		company = "Corporate Employer"
+	}
+	objective := req.LearningObjective
+	if objective == "" {
+		objective = "Executive Technical Mentorship & Architecture Professional Development"
+	}
+
+	invNum := payment.ID
+	if len(invNum) > 8 {
+		invNum = invNum[:8]
+	}
+
+	empInfo := fmt.Sprintf("%s (Dept: %s)", company, req.Department)
+	if req.EmployeeID != "" {
+		empInfo = fmt.Sprintf("%s | Emp ID: %s", empInfo, req.EmployeeID)
+	}
+
+	invoiceData := &pdf.InvoiceData{
+		InvoiceNumber: fmt.Sprintf("REIMB-%s", invNum),
+		IssueDate:     payment.CreatedAt,
+		DueDate:       payment.CreatedAt,
+		IssuerName:    "ProMentor Corporate Learning & Enterprise Mentorship",
+		IssuerAddress: "100 Innovation Way, Suite 400, Global Learning Division",
+		CustomerName:  empInfo,
+		CustomerEmail: "enterprise-billing@promentor.io",
+		Items: []pdf.InvoiceItem{
+			{
+				Description: fmt.Sprintf("Professional Learning Objective: %s", objective),
+				Quantity:    1,
+				UnitCents:   payment.AmountCents,
+				TotalCents:  payment.AmountCents,
+			},
+		},
+		SubtotalCents: payment.AmountCents,
+		TaxPercent:    payment.TaxRate,
+		TaxCents:      int64(float64(payment.AmountCents) * (payment.TaxRate / 100.0)),
+		TotalCents:    payment.AmountCents + int64(float64(payment.AmountCents)*(payment.TaxRate/100.0)),
+		Currency:      payment.Currency,
+		PaymentStatus: "PAID - VERIFIED FOR REIMBURSEMENT",
+		TransactionID: payment.PaymentIntentID,
+	}
+
+	pdfBytes, err := pdf.GenerateInvoicePDF(invoiceData)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=employer-reimbursement-packet-%s.pdf", invNum))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(pdfBytes)
+}
+
 // ── Milestone Escrow Contracts ───────────────────────────────────────────────
 
 // CreateContract godoc
@@ -1085,6 +1260,118 @@ func (h *PaymentHandler) ReleaseMilestone(w http.ResponseWriter, r *http.Request
 		return
 	}
 	respond.OK(w, map[string]string{"message": "milestone funds released to mentor"})
+}
+
+// OnboardStripeConnect initiates Stripe Connect onboarding for mentors.
+func (h *PaymentHandler) OnboardStripeConnect(w http.ResponseWriter, r *http.Request) {
+	mentorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	var req struct {
+		ReturnURL  string `json:"return_url"`
+		RefreshURL string `json:"refresh_url"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+
+	status, err := h.PUsecase.CreateConnectAccount(r.Context(), mentorID, req.ReturnURL, req.RefreshURL)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, status)
+}
+
+// GetConnectStatus checks the mentor's Stripe Connect onboarding status.
+func (h *PaymentHandler) GetConnectStatus(w http.ResponseWriter, r *http.Request) {
+	mentorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	status, err := h.PUsecase.GetConnectStatus(r.Context(), mentorID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, status)
+}
+
+// GetConnectDashboard returns a direct Stripe Express login link.
+func (h *PaymentHandler) GetConnectDashboard(w http.ResponseWriter, r *http.Request) {
+	mentorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	url, err := h.PUsecase.GetConnectDashboardURL(r.Context(), mentorID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"url": url})
+}
+
+// CreateSetupIntent creates a SetupIntent for securely saving a card with Stripe Elements.
+func (h *PaymentHandler) CreateSetupIntent(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	var req struct {
+		Email string `json:"email"`
+		Name  string `json:"name"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+
+	res, err := h.PUsecase.CreateSetupIntent(r.Context(), userID, req.Email, req.Name)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
+// ListPaymentMethods returns saved payment methods from Stripe for the user.
+func (h *PaymentHandler) ListPaymentMethods(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	methods, err := h.PUsecase.ListPaymentMethods(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, methods)
+}
+
+// DeletePaymentMethod detaches a payment method in Stripe.
+func (h *PaymentHandler) DeletePaymentMethod(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	pmID := chi.URLParam(r, "id")
+	if pmID == "" {
+		respond.BadRequest(w, "payment method ID is required")
+		return
+	}
+
+	if err := h.PUsecase.DeletePaymentMethod(r.Context(), userID, pmID); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "payment method removed"})
 }
 
 

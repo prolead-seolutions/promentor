@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"context"
 	"crypto/hmac"
 	"crypto/sha1"
 	"encoding/base64"
@@ -14,6 +15,7 @@ import (
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 
+	"promentor/pkg/cache"
 	"promentor/pkg/config"
 	"promentor/pkg/logger"
 	"promentor/pkg/middleware"
@@ -147,6 +149,13 @@ func (h *SignalingHub) broadcastToRoom(roomID, senderID string, msg *SignalingMe
 			}
 		}
 	}
+
+	// Multi-node relay: publish message to Redis if available
+	if cache.Default().IsRedis() {
+		go func(rID string, payload string) {
+			_ = cache.Default().Publish(context.Background(), "webrtc:"+rID, payload)
+		}(roomID, string(data))
+	}
 }
 
 // ServeSignalingWS upgrades WebRTC signaling WebSockets.
@@ -160,6 +169,12 @@ func ServeSignalingWS(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromCtx(r)
 	if !ok || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+
+	if !isUserInSession(r.Context(), roomID, userID, role) {
+		http.Error(w, "forbidden: not a participant of this session", http.StatusForbidden)
 		return
 	}
 

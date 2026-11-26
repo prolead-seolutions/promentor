@@ -1,6 +1,9 @@
 package http
 
 import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -14,6 +17,8 @@ import (
 	"time"
 
 	"promentor/internal/user/domain"
+	"promentor/pkg/auth"
+	"promentor/pkg/cache"
 	"promentor/pkg/config"
 	"promentor/pkg/middleware"
 	"promentor/pkg/respond"
@@ -25,6 +30,32 @@ import (
 // UserHandler handles HTTP requests for the user domain.
 type UserHandler struct {
 	UUsecase domain.UserUsecase
+}
+
+const oauthCodeCachePrefix = "oauth:code:"
+
+// StoreOAuthExchangeCode stores a single-use authorization code in the distributed cache with TTL.
+func StoreOAuthExchangeCode(ctx context.Context, code string, resp *domain.AuthResponse, ttl time.Duration) error {
+	data, err := json.Marshal(resp)
+	if err != nil {
+		return err
+	}
+	return cache.Default().Set(ctx, oauthCodeCachePrefix+code, string(data), ttl)
+}
+
+// ConsumeOAuthExchangeCode atomically retrieves and deletes a single-use authorization code.
+func ConsumeOAuthExchangeCode(ctx context.Context, code string) (*domain.AuthResponse, bool) {
+	val, ok := cache.Default().Get(ctx, oauthCodeCachePrefix+code)
+	if !ok || val == "" {
+		return nil, false
+	}
+	_ = cache.Default().Delete(ctx, oauthCodeCachePrefix+code)
+
+	var resp domain.AuthResponse
+	if err := json.Unmarshal([]byte(val), &resp); err != nil {
+		return nil, false
+	}
+	return &resp, true
 }
 
 func NewUserHandler(us domain.UserUsecase) *UserHandler {
@@ -115,7 +146,41 @@ func (h *UserHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	var req domain.LogoutRequest
 	_ = respond.DecodeJSON(w, r, &req)
 	_ = h.UUsecase.Logout(r.Context(), &req)
+	if authHeader := r.Header.Get("Authorization"); strings.HasPrefix(authHeader, "Bearer ") {
+		_ = auth.RevokeToken(r.Context(), strings.TrimPrefix(authHeader, "Bearer "))
+	}
 	respond.OK(w, map[string]string{"message": "logged out successfully"})
+}
+
+// SwitchRole godoc
+// @Summary      Switch active persona role
+// @Description  Switches active persona between mentee and mentor, reissuing signed tokens
+// @Tags         auth
+// @Security     BearerAuth
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  map[string]interface{}
+// @Router       /auth/switch-role [post]
+func (h *UserHandler) SwitchRole(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok || userID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	var req struct {
+		Role string `json:"role"`
+	}
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	res, err := h.UUsecase.SwitchRole(r.Context(), userID, req.Role)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
 }
 
 // OAuthLogin godoc
@@ -237,13 +302,49 @@ func (h *UserHandler) OAuthCallback(w http.ResponseWriter, r *http.Request) {
 		redirectPath = "/mentor/dashboard"
 	}
 
-	redirectURL := fmt.Sprintf("%s/login?oauth_token=%s&refresh_token=%s&redirect=%s",
+	// Generate single-use authorization code for secure token retrieval
+	codeBytes := make([]byte, 32)
+	_, _ = rand.Read(codeBytes)
+	exchangeCode := hex.EncodeToString(codeBytes)
+
+	_ = StoreOAuthExchangeCode(r.Context(), exchangeCode, resp, 60*time.Second)
+
+	redirectURL := fmt.Sprintf("%s/login?code=%s&redirect=%s",
 		frontendBase,
-		url.QueryEscape(resp.Token),
-		url.QueryEscape(resp.RefreshToken),
+		url.QueryEscape(exchangeCode),
 		url.QueryEscape(redirectPath),
 	)
 	http.Redirect(w, r, redirectURL, http.StatusTemporaryRedirect)
+}
+
+// ExchangeOAuthCode godoc
+// @Summary      Exchange temporary OAuth authorization code for tokens
+// @Description  Exchanges a single-use authorization code for an AuthResponse containing JWT tokens
+// @Tags         auth
+// @Accept       json
+// @Produce      json
+// @Success      200       {object}  domain.AuthResponse
+// @Failure      400       {object}  map[string]string
+// @Router       /auth/oauth/exchange [post]
+func (h *UserHandler) ExchangeOAuthCode(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Code string `json:"code"`
+	}
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.Code == "" {
+		respond.BadRequest(w, "code is required")
+		return
+	}
+
+	entry, ok := ConsumeOAuthExchangeCode(r.Context(), req.Code)
+	if !ok || entry == nil {
+		respond.BadRequest(w, "invalid or expired authorization code")
+		return
+	}
+
+	respond.OK(w, entry)
 }
 
 // ForgotPassword godoc
@@ -625,6 +726,32 @@ func (h *UserHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 		allowedExts := map[string]bool{".jpg": true, ".jpeg": true, ".png": true, ".webp": true, ".gif": true}
 		if !allowedExts[ext] {
 			respond.BadRequest(w, "only image files (.jpg, .jpeg, .png, .webp, .gif) are allowed")
+			return
+		}
+
+		// Read first 512 bytes to sniff and verify genuine magic bytes
+		buf := make([]byte, 512)
+		n, err := file.Read(buf)
+		if err != nil && err != io.EOF {
+			respond.BadRequest(w, "unable to inspect uploaded image content")
+			return
+		}
+		mimeType := http.DetectContentType(buf[:n])
+		allowedMIMEs := map[string]bool{
+			"image/jpeg":                true,
+			"image/png":                 true,
+			"image/webp":                true,
+			"image/gif":                 true,
+			"application/octet-stream": false,
+		}
+		if !allowedMIMEs[mimeType] {
+			respond.BadRequest(w, fmt.Sprintf("invalid image content: detected %s", mimeType))
+			return
+		}
+
+		// Reset file read pointer back to beginning
+		if _, err := file.Seek(0, io.SeekStart); err != nil {
+			respond.InternalError(w)
 			return
 		}
 

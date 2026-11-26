@@ -1,8 +1,10 @@
 package ws
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -10,16 +12,70 @@ import (
 	"github.com/gorilla/websocket"
 	"go.uber.org/zap"
 
+	"promentor/pkg/cache"
+	"promentor/pkg/config"
+	"promentor/pkg/db"
 	"promentor/pkg/logger"
 	"promentor/pkg/middleware"
+	"promentor/pkg/models"
 )
+
+func checkWebSocketOrigin(r *http.Request) bool {
+	origin := r.Header.Get("Origin")
+	if origin == "" {
+		return true // Non-browser / CLI client
+	}
+
+	rawOrigins := config.Get("ALLOWED_ORIGINS", "")
+	if rawOrigins == "*" || rawOrigins == "" {
+		env := strings.ToLower(config.Get("APP_ENV", "development"))
+		return env == "development" || env == "test" || env == ""
+	}
+
+	for _, allowed := range strings.Split(rawOrigins, ",") {
+		if strings.TrimSpace(allowed) == origin {
+			return true
+		}
+	}
+
+	singleAllowed := config.Get("ALLOWED_ORIGIN", "")
+	if singleAllowed != "" && singleAllowed == origin {
+		return true
+	}
+
+	logger.Log.Warn("rejected WebSocket connection from unapproved origin", zap.String("origin", origin))
+	return false
+}
+
+func isUserInSession(ctx context.Context, sessionID, userID, role string) bool {
+	if role == "admin" || role == "super_admin" {
+		return true
+	}
+	if db.DB == nil {
+		return true // Testing/mock mode without active db connection
+	}
+
+	var sess models.Session
+	if err := db.DB.WithContext(ctx).Select("mentor_id", "mentee_id").Where("id = ?", sessionID).First(&sess).Error; err == nil {
+		if sess.MentorID == userID || sess.MenteeID == userID {
+			return true
+		}
+	}
+
+	var count int64
+	if err := db.DB.WithContext(ctx).Model(&models.SessionParticipant{}).
+		Where("session_id = ? AND user_id = ?", sessionID, userID).
+		Count(&count).Error; err == nil && count > 0 {
+		return true
+	}
+
+	return false
+}
 
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  4096,
 	WriteBufferSize: 4096,
-	CheckOrigin: func(r *http.Request) bool {
-		return true // Configured via CORS middleware
-	},
+	CheckOrigin:     checkWebSocketOrigin,
 }
 
 // WorkspaceMessage defines live multiplayer data packets.
@@ -109,6 +165,13 @@ func (h *WorkspaceHub) run() {
 							delete(clients, c)
 						}
 					}
+
+					// Multi-node relay: publish message to Redis if available
+					if cache.Default().IsRedis() {
+						go func(sessID string, payload string) {
+							_ = cache.Default().Publish(context.Background(), "workspace:"+sessID, payload)
+						}(msg.SessionID, string(data))
+					}
 				}
 			}
 			h.mu.RUnlock()
@@ -127,6 +190,12 @@ func ServeWorkspaceWS(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromCtx(r)
 	if !ok || userID == "" {
 		http.Error(w, "unauthorized", http.StatusUnauthorized)
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+
+	if !isUserInSession(r.Context(), sessionID, userID, role) {
+		http.Error(w, "forbidden: not a participant of this session", http.StatusForbidden)
 		return
 	}
 

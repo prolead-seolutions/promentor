@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -307,6 +308,74 @@ func (r *postgresEnterpriseRepo) GetSCIMUser(ctx context.Context, id string) (*d
 		{Value: u.Email, Primary: true},
 	}
 	return res, nil
+}
+
+func (r *postgresEnterpriseRepo) PatchSCIMUser(ctx context.Context, id string, req *domain.SCIMPatchRequest) (*domain.SCIMUserResource, error) {
+	var u models.User
+	if err := r.db.WithContext(ctx).Where("id = ?", id).First(&u).Error; err != nil {
+		return nil, err
+	}
+
+	updates := make(map[string]interface{})
+	profileUpdates := make(map[string]interface{})
+
+	for _, op := range req.Operations {
+		path := strings.ToLower(strings.TrimSpace(op.Path))
+		switch path {
+		case "active":
+			if b, ok := op.Value.(bool); ok {
+				updates["is_active"] = b
+			} else if s, ok := op.Value.(string); ok {
+				updates["is_active"] = (strings.ToLower(s) == "true")
+			}
+		case "username":
+			if s, ok := op.Value.(string); ok && s != "" {
+				updates["email"] = s
+			}
+		case "name.givenname":
+			if s, ok := op.Value.(string); ok {
+				profileUpdates["first_name"] = s
+			}
+		case "name.familyname":
+			if s, ok := op.Value.(string); ok {
+				profileUpdates["last_name"] = s
+			}
+		case "":
+			if m, ok := op.Value.(map[string]interface{}); ok {
+				if act, ok := m["active"]; ok {
+					if b, ok := act.(bool); ok {
+						updates["is_active"] = b
+					} else if s, ok := act.(string); ok {
+						updates["is_active"] = (strings.ToLower(s) == "true")
+					}
+				}
+				if un, ok := m["userName"]; ok {
+					if s, ok := un.(string); ok && s != "" {
+						updates["email"] = s
+					}
+				}
+				if nameObj, ok := m["name"].(map[string]interface{}); ok {
+					if gn, ok := nameObj["givenName"].(string); ok {
+						profileUpdates["first_name"] = gn
+					}
+					if fn, ok := nameObj["familyName"].(string); ok {
+						profileUpdates["last_name"] = fn
+					}
+				}
+			}
+		}
+	}
+
+	if len(updates) > 0 {
+		if err := r.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", id).Updates(updates).Error; err != nil {
+			return nil, err
+		}
+	}
+	if len(profileUpdates) > 0 {
+		_ = r.db.WithContext(ctx).Model(&models.Profile{}).Where("user_id = ?", id).Updates(profileUpdates).Error
+	}
+
+	return r.GetSCIMUser(ctx, id)
 }
 
 func (r *postgresEnterpriseRepo) DeleteSCIMUser(ctx context.Context, id string) error {

@@ -212,6 +212,7 @@ func (m *mockMailer) SendVerificationEmail(to, token string) error      { return
 func (m *mockMailer) SendPasswordResetEmail(to, token string) error     { return nil }
 func (m *mockMailer) SendSessionReminder(to, sessionDetails string) error { return nil }
 func (m *mockMailer) SendNotificationEmail(to, subject, message string) error { return nil }
+func (m *mockMailer) VerifyConnection() error { return nil }
 
 func TestPasswordPolicyValidation(t *testing.T) {
 	tests := []struct {
@@ -348,6 +349,33 @@ func TestPasskeyLogin(t *testing.T) {
 	_, err = uc.PasskeyLogin(ctx, "nonexistent@example.com")
 	if err == nil {
 		t.Error("expected error for non-existent user, got nil")
+	}
+}
+
+func TestRegisterRoleRestricted(t *testing.T) {
+	repo := newMockUserRepo()
+	uc := &userUsecase{userRepo: repo}
+	ctx := context.Background()
+
+	// Attempting to register as admin must be rejected
+	_, err := uc.Register(ctx, &domain.RegisterRequest{
+		Email:    "hacker@example.com",
+		Password: "ValidPassword123!",
+		Role:     "admin",
+	})
+	if err == nil {
+		t.Fatal("expected error when registering with role admin, got nil")
+	}
+
+	// Attempting to register with empty role should be valid (defaults to mentee)
+	// (Note: in unit test with nil db, transaction will fail if db is called, but validation runs first)
+	_, err = uc.Register(ctx, &domain.RegisterRequest{
+		Email:    "user@example.com",
+		Password: "ValidPassword123!",
+		Role:     "super_admin",
+	})
+	if err == nil {
+		t.Fatal("expected error when registering with role super_admin, got nil")
 	}
 }
 

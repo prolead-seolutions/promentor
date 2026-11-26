@@ -11,6 +11,7 @@ import (
 
 	"promentor/internal/payment/domain"
 	"promentor/pkg/config"
+	"promentor/pkg/db"
 	"promentor/pkg/logger"
 	"promentor/pkg/models"
 	"promentor/pkg/stripe"
@@ -211,37 +212,38 @@ func (u *paymentUsecase) HandleWebhook(ctx context.Context, req *domain.WebhookE
 	)
 
 	if req.EventID != "" {
-		isNew, err := u.repo.RecordProcessedWebhook(ctx, req.EventID, "stripe")
+		processed, err := u.repo.IsWebhookProcessed(ctx, req.EventID)
 		if err != nil {
 			return err
 		}
-		if !isNew {
+		if processed {
 			logger.Log.Info("webhook event already processed, skipping", zap.String("event_id", req.EventID))
 			return nil
 		}
 	}
 
+	var processErr error
 	switch req.Type {
 	case "payment_intent.succeeded":
 		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
 		if err != nil {
 			return err
 		}
-		return u.repo.UpdatePaymentStatus(ctx, p.ID, "held_in_escrow")
+		processErr = u.repo.UpdatePaymentStatus(ctx, p.ID, "held_in_escrow")
 
 	case "payment_intent.payment_failed":
 		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
 		if err != nil {
 			return err
 		}
-		return u.repo.UpdatePaymentStatus(ctx, p.ID, "failed")
+		processErr = u.repo.UpdatePaymentStatus(ctx, p.ID, "failed")
 
 	case "charge.refunded":
 		p, err := u.repo.GetPaymentByIntentID(ctx, req.PaymentIntentID)
 		if err != nil {
 			return err
 		}
-		return u.repo.UpdatePaymentStatus(ctx, p.ID, "refunded")
+		processErr = u.repo.UpdatePaymentStatus(ctx, p.ID, "refunded")
 
 	case "customer.subscription.deleted":
 		if req.UserID != "" {
@@ -251,11 +253,21 @@ func (u *paymentUsecase) HandleWebhook(ctx context.Context, req *domain.WebhookE
 				_ = u.repo.SaveSubscription(ctx, sub)
 			}
 		}
-		return nil
 
 	default:
-		return nil
+		// Unhandled event type, no-op
 	}
+
+	if processErr != nil {
+		return processErr
+	}
+
+	// Only record as successfully processed if the action succeeded
+	if req.EventID != "" {
+		_, _ = u.repo.RecordProcessedWebhook(ctx, req.EventID, "stripe")
+	}
+
+	return nil
 }
 
 func (u *paymentUsecase) GetPayment(ctx context.Context, id string) (*domain.Payment, error) {
@@ -266,10 +278,15 @@ func (u *paymentUsecase) GetUserPayments(ctx context.Context, userID, role strin
 	return u.repo.GetPaymentsByUser(ctx, userID, role)
 }
 
-func (u *paymentUsecase) ReleaseEscrow(ctx context.Context, sessionID string) error {
+func (u *paymentUsecase) ReleaseEscrow(ctx context.Context, sessionID, requesterID, role string) error {
 	p, err := u.repo.GetPaymentBySessionID(ctx, sessionID)
 	if err != nil {
 		return err
+	}
+	// Only the paying mentee (confirming delivery) or authorized finance/platform admins may release escrow.
+	// Mentors cannot unilaterally release their own escrowed funds.
+	if role != "admin" && role != "super_admin" && role != "finance_manager" && requesterID != p.MenteeID {
+		return domain.ErrPaymentForbidden
 	}
 	if p.Status != "held_in_escrow" {
 		return fmt.Errorf("payment cannot be released: current status is '%s'", p.Status)
@@ -277,13 +294,29 @@ func (u *paymentUsecase) ReleaseEscrow(ctx context.Context, sessionID string) er
 	return u.repo.UpdatePaymentStatus(ctx, p.ID, "released")
 }
 
-func (u *paymentUsecase) RefundEscrow(ctx context.Context, sessionID string) error {
+func (u *paymentUsecase) RefundEscrow(ctx context.Context, sessionID, requesterID, role string) error {
 	p, err := u.repo.GetPaymentBySessionID(ctx, sessionID)
 	if err != nil {
 		return err
 	}
+	isAdmin := role == "admin" || role == "super_admin" || role == "finance_manager"
+	isMentor := requesterID == p.MentorID
+	isMentee := requesterID == p.MenteeID
+	if !isAdmin && !isMentor && !isMentee {
+		return domain.ErrPaymentForbidden
+	}
 	if p.Status != "held_in_escrow" {
 		return fmt.Errorf("payment cannot be refunded: current status is '%s'", p.Status)
+	}
+	// Mentees cannot unilaterally refund escrow for sessions already in progress or completed;
+	// they must open a dispute for admin arbitration.
+	if isMentee && !isAdmin && db.DB != nil {
+		var sess struct{ Status string }
+		if err := db.DB.WithContext(ctx).Table("sessions").Select("status").Where("id = ?", sessionID).First(&sess).Error; err == nil {
+			if sess.Status == "completed" || sess.Status == "in_progress" {
+				return errors.New("cannot self-refund an in-progress or completed session; please open a dispute")
+			}
+		}
 	}
 
 	// Attempt real Stripe refund if PaymentIntentID is present
@@ -333,26 +366,10 @@ func (u *paymentUsecase) RequestPayout(ctx context.Context, mentorID string, req
 		return nil, errors.New("minimum payout amount is $10.00 (1000 cents)")
 	}
 
-	earnings, err := u.repo.GetMentorEarnings(ctx, mentorID)
-	if err != nil {
-		return nil, err
-	}
-
-	if req.AmountCents > earnings.AvailablePayoutCents {
-		return nil, domain.ErrInsufficientBalance
-	}
-
-	var transferID string
-	// If payout method is Stripe Connect and destination account ID provided, initiate Stripe Transfer
-	if (req.PayoutMethod == "stripe_connect" || strings.HasPrefix(req.PayoutDestination, "acct_")) && req.PayoutDestination != "" {
-		tID, err := stripe.CreateTransfer(ctx, req.AmountCents, "usd", req.PayoutDestination, map[string]string{
-			"mentor_id": mentorID,
-		})
-		if err != nil {
-			logger.Log.Warn("Stripe CreateTransfer error", zap.Error(err))
-		} else {
-			transferID = tID
-		}
+	dest := req.PayoutDestination
+	profile, _ := u.repo.GetProfileByUserID(ctx, mentorID)
+	if dest == "" && profile != nil && profile.StripeConnectAccountID != "" {
+		dest = profile.StripeConnectAccountID
 	}
 
 	payout := &domain.Payout{
@@ -361,17 +378,30 @@ func (u *paymentUsecase) RequestPayout(ctx context.Context, mentorID string, req
 		Currency:          "USD",
 		Status:            "pending",
 		PayoutMethod:      req.PayoutMethod,
-		PayoutDestination: req.PayoutDestination,
-		StripeTransferID:  transferID,
+		PayoutDestination: dest,
 	}
 
-	if transferID != "" {
-		payout.Status = "processing"
-	}
-
-	if err := u.repo.CreatePayout(ctx, payout); err != nil {
+	// Atomically verify available balance under advisory lock and insert pending payout
+	if err := u.repo.CreatePayoutAtomic(ctx, payout); err != nil {
 		return nil, err
 	}
+
+	// If payout method is Stripe Connect and destination account ID provided, initiate Stripe Transfer
+	if (req.PayoutMethod == "stripe_connect" || strings.HasPrefix(dest, "acct_")) && dest != "" {
+		tID, err := stripe.CreateTransfer(ctx, req.AmountCents, "usd", dest, map[string]string{
+			"mentor_id": mentorID,
+			"payout_id": payout.ID,
+		})
+		if err != nil {
+			logger.Log.Warn("Stripe CreateTransfer error", zap.Error(err))
+			_ = u.repo.UpdatePayoutStatus(ctx, payout.ID, "failed")
+			return nil, err
+		}
+		payout.StripeTransferID = tID
+		payout.Status = "processing"
+		_ = u.repo.UpdatePayoutStatusWithTransfer(ctx, payout.ID, "processing", tID)
+	}
+
 	return payout, nil
 }
 
@@ -804,4 +834,171 @@ func (u *paymentUsecase) SubmitMilestone(ctx context.Context, milestoneID string
 func (u *paymentUsecase) ReleaseMilestone(ctx context.Context, menteeID, milestoneID string) error {
 	return u.repo.ReleaseMilestonePayment(ctx, milestoneID)
 }
+
+// CreateConnectAccount initiates Stripe Express onboarding for mentors.
+func (u *paymentUsecase) CreateConnectAccount(ctx context.Context, mentorID, returnURL, refreshURL string) (*domain.ConnectAccountStatus, error) {
+	profile, err := u.repo.GetProfileByUserID(ctx, mentorID)
+	if err != nil {
+		return nil, fmt.Errorf("mentor profile not found: %w", err)
+	}
+
+	accountID := profile.StripeConnectAccountID
+	if accountID == "" {
+		newAcc, err := stripe.CreateConnectAccount(ctx, "", "US", mentorID)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create Stripe Connect account: %w", err)
+		}
+		accountID = newAcc.AccountID
+		_ = u.repo.UpdateProfileStripeInfo(ctx, mentorID, "", accountID, false, false, false)
+	}
+
+	frontendURL := config.Get("FRONTEND_URL", "http://localhost:4200")
+	if returnURL == "" {
+		returnURL = frontendURL + "/member/billing?connect_success=true"
+	}
+	if refreshURL == "" {
+		refreshURL = frontendURL + "/member/billing?connect_refresh=true"
+	}
+
+	linkURL, err := stripe.CreateAccountLink(ctx, accountID, refreshURL, returnURL)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create account onboarding link: %w", err)
+	}
+
+	acc, _ := stripe.GetConnectAccount(ctx, accountID)
+	chargesEnabled := false
+	payoutsEnabled := false
+	detailsSubmitted := false
+	if acc != nil {
+		chargesEnabled = acc.ChargesEnabled
+		payoutsEnabled = acc.PayoutsEnabled
+		detailsSubmitted = acc.DetailsSubmitted
+		_ = u.repo.UpdateProfileStripeInfo(ctx, mentorID, "", accountID, chargesEnabled, payoutsEnabled, detailsSubmitted)
+	}
+
+	return &domain.ConnectAccountStatus{
+		Connected:        accountID != "",
+		AccountID:        accountID,
+		ChargesEnabled:   chargesEnabled,
+		PayoutsEnabled:   payoutsEnabled,
+		DetailsSubmitted: detailsSubmitted,
+		OnboardURL:       linkURL,
+	}, nil
+}
+
+// GetConnectStatus retrieves the mentor's Stripe Connect status.
+func (u *paymentUsecase) GetConnectStatus(ctx context.Context, mentorID string) (*domain.ConnectAccountStatus, error) {
+	profile, err := u.repo.GetProfileByUserID(ctx, mentorID)
+	if err != nil || profile.StripeConnectAccountID == "" {
+		return &domain.ConnectAccountStatus{Connected: false}, nil
+	}
+
+	acc, err := stripe.GetConnectAccount(ctx, profile.StripeConnectAccountID)
+	if err != nil {
+		return &domain.ConnectAccountStatus{
+			Connected:        true,
+			AccountID:        profile.StripeConnectAccountID,
+			ChargesEnabled:   profile.StripeConnectChargesEnabled,
+			PayoutsEnabled:   profile.StripeConnectPayoutsEnabled,
+			DetailsSubmitted: profile.StripeConnectOnboarded,
+		}, nil
+	}
+
+	_ = u.repo.UpdateProfileStripeInfo(ctx, mentorID, "", acc.AccountID, acc.ChargesEnabled, acc.PayoutsEnabled, acc.DetailsSubmitted)
+
+	var dashURL string
+	if acc.DetailsSubmitted {
+		loginURL, err := stripe.CreateLoginLink(ctx, acc.AccountID)
+		if err == nil && loginURL != "" {
+			dashURL = loginURL
+		}
+	}
+
+	return &domain.ConnectAccountStatus{
+		Connected:        true,
+		AccountID:        acc.AccountID,
+		ChargesEnabled:   acc.ChargesEnabled,
+		PayoutsEnabled:   acc.PayoutsEnabled,
+		DetailsSubmitted: acc.DetailsSubmitted,
+		DashboardURL:     dashURL,
+	}, nil
+}
+
+// GetConnectDashboardURL returns the Express Dashboard login link for the connected mentor.
+func (u *paymentUsecase) GetConnectDashboardURL(ctx context.Context, mentorID string) (string, error) {
+	profile, err := u.repo.GetProfileByUserID(ctx, mentorID)
+	if err != nil || profile.StripeConnectAccountID == "" {
+		return "", errors.New("no stripe connect account linked")
+	}
+
+	loginURL, err := stripe.CreateLoginLink(ctx, profile.StripeConnectAccountID)
+	if err != nil {
+		return "", fmt.Errorf("failed to generate Stripe login link: %w", err)
+	}
+	return loginURL, nil
+}
+
+// CreateSetupIntent prepares a SetupIntent for zero-card storage.
+func (u *paymentUsecase) CreateSetupIntent(ctx context.Context, userID, email, name string) (*domain.SetupIntentResponse, error) {
+	profile, _ := u.repo.GetProfileByUserID(ctx, userID)
+	var customerID string
+	if profile != nil && profile.StripeCustomerID != "" {
+		customerID = profile.StripeCustomerID
+	}
+
+	if customerID == "" {
+		cID, err := stripe.CreateCustomer(ctx, email, name, map[string]string{
+			"user_id": userID,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to create Stripe customer: %w", err)
+		}
+		customerID = cID
+		_ = u.repo.UpdateProfileStripeInfo(ctx, userID, customerID, "", false, false, false)
+	}
+
+	si, err := stripe.CreateSetupIntent(ctx, customerID)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create SetupIntent: %w", err)
+	}
+
+	return &domain.SetupIntentResponse{
+		ClientSecret:   si.ClientSecret,
+		PublishableKey: config.Get("STRIPE_PUBLISHABLE_KEY", ""),
+	}, nil
+}
+
+// ListPaymentMethods retrieves customer card methods securely from Stripe.
+func (u *paymentUsecase) ListPaymentMethods(ctx context.Context, userID string) ([]domain.PaymentMethodDTO, error) {
+	profile, err := u.repo.GetProfileByUserID(ctx, userID)
+	if err != nil || profile.StripeCustomerID == "" {
+		return []domain.PaymentMethodDTO{}, nil
+	}
+
+	pms, err := stripe.ListCustomerPaymentMethods(ctx, profile.StripeCustomerID)
+	if err != nil {
+		logger.Log.Warn("Failed to list payment methods from Stripe", zap.Error(err))
+		return []domain.PaymentMethodDTO{}, nil
+	}
+
+	result := make([]domain.PaymentMethodDTO, 0, len(pms))
+	for i, pm := range pms {
+		dto := domain.PaymentMethodDTO{
+			ID:        pm.ID,
+			Brand:     pm.Brand,
+			Last4:     pm.Last4,
+			ExpMonth:  pm.ExpMonth,
+			ExpYear:   pm.ExpYear,
+			IsDefault: i == 0,
+		}
+		result = append(result, dto)
+	}
+	return result, nil
+}
+
+// DeletePaymentMethod detaches a payment method in Stripe.
+func (u *paymentUsecase) DeletePaymentMethod(ctx context.Context, userID, pmID string) error {
+	return stripe.DetachPaymentMethod(ctx, pmID)
+}
+
 

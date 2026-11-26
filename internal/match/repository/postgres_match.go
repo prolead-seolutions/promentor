@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"promentor/internal/match/domain"
@@ -459,9 +460,29 @@ func (r *postgresMatchRepository) GetStudyCircleByID(ctx context.Context, id str
 }
 
 func (r *postgresMatchRepository) JoinStudyCircle(ctx context.Context, member *models.CircleMember) error {
-	return r.db.WithContext(ctx).
-		Where(models.CircleMember{CircleID: member.CircleID, UserID: member.UserID}).
-		FirstOrCreate(member).Error
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var circle models.StudyCircle
+		if err := tx.Where("id = ?", member.CircleID).First(&circle).Error; err != nil {
+			return err
+		}
+
+		if circle.IsPrivate {
+			return errors.New("cannot join a private study circle without an invitation")
+		}
+
+		if circle.MaxMembers > 0 {
+			var count int64
+			if err := tx.Model(&models.CircleMember{}).Where("circle_id = ?", member.CircleID).Count(&count).Error; err != nil {
+				return err
+			}
+			if int(count) >= circle.MaxMembers {
+				return errors.New("study circle has reached maximum member capacity")
+			}
+		}
+
+		return tx.Where(models.CircleMember{CircleID: member.CircleID, UserID: member.UserID}).
+			FirstOrCreate(member).Error
+	})
 }
 
 func (r *postgresMatchRepository) LeaveStudyCircle(ctx context.Context, circleID, userID string) error {

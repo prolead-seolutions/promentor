@@ -3,14 +3,17 @@ package worker
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"promentor/pkg/email"
 	"promentor/pkg/logger"
 	"promentor/pkg/models"
+	"promentor/pkg/stripe"
 
 	"go.uber.org/zap"
 	"gorm.io/gorm"
+	gormlogger "gorm.io/gorm/logger"
 )
 
 // BackgroundWorker runs periodic background tasks.
@@ -20,8 +23,13 @@ type BackgroundWorker struct {
 }
 
 func NewBackgroundWorker(db *gorm.DB, mailer email.Mailer) *BackgroundWorker {
+	// Worker queries run periodically in the background. Use Warn log level
+	// so routine empty polling (e.g. outbox, reminders) doesn't flood server logs.
+	workerDB := db.Session(&gorm.Session{
+		Logger: db.Logger.LogMode(gormlogger.Warn),
+	})
 	return &BackgroundWorker{
-		db:     db,
+		db:     workerDB,
 		mailer: mailer,
 	}
 }
@@ -257,6 +265,11 @@ func (w *BackgroundWorker) autoReleaseEscrows(ctx context.Context) {
 	for _, p := range pendingEscrows {
 		session, ok := sessionMap[p.SessionID]
 		if ok && session.Status == "cancelled" {
+			if strings.HasPrefix(p.PaymentIntentID, "pi_") && !strings.Contains(p.PaymentIntentID, "mock") {
+				if err := stripe.IssueRefund(ctx, p.PaymentIntentID, p.AmountCents); err != nil {
+					logger.Log.Warn("worker stripe IssueRefund error", zap.String("pi", p.PaymentIntentID), zap.Error(err))
+				}
+			}
 			_ = w.db.WithContext(ctx).Model(&models.Payment{}).Where("id = ?", p.ID).Update("status", "refunded").Error
 			continue
 		}
@@ -408,7 +421,8 @@ func (w *BackgroundWorker) triggerMilestoneCelebrations(ctx context.Context) {
 	}
 }
 
-// processSessionTranscripts processes pending session transcription requests.
+// processSessionTranscripts compiles pending session transcripts from captured
+// session notes, agenda items, and goals when external ASR audio is not configured.
 func (w *BackgroundWorker) processSessionTranscripts(ctx context.Context) {
 	var pending []models.SessionTranscript
 	err := w.db.WithContext(ctx).Where("status = 'pending'").Limit(10).Find(&pending).Error
@@ -418,10 +432,46 @@ func (w *BackgroundWorker) processSessionTranscripts(ctx context.Context) {
 
 	for _, tr := range pending {
 		now := time.Now().UTC()
-		stubTranscript := fmt.Sprintf("Session transcript for %s [generated locally at %s]. All key points and discussion topics preserved.", tr.SessionID, now.Format(time.RFC3339))
+		var sections []string
+
+		var agenda []models.SessionAgendaItem
+		if err := w.db.WithContext(ctx).Where("session_id = ?", tr.SessionID).Order("position ASC").Find(&agenda).Error; err == nil && len(agenda) > 0 {
+			sections = append(sections, "## Agenda")
+			for _, a := range agenda {
+				status := "[ ]"
+				if a.IsCompleted {
+					status = "[x]"
+				}
+				sections = append(sections, fmt.Sprintf("- %s %s", status, a.Title))
+			}
+		}
+
+		var notes []models.SessionNote
+		if err := w.db.WithContext(ctx).Where("session_id = ?", tr.SessionID).Order("created_at ASC").Find(&notes).Error; err == nil && len(notes) > 0 {
+			sections = append(sections, "## Session Notes")
+			for _, n := range notes {
+				if strings.TrimSpace(n.Content) != "" {
+					sections = append(sections, n.Content)
+				}
+			}
+		}
+
+		var goals []models.SessionGoal
+		if err := w.db.WithContext(ctx).Where("session_id = ?", tr.SessionID).Find(&goals).Error; err == nil && len(goals) > 0 {
+			sections = append(sections, "## Goals")
+			for _, g := range goals {
+				sections = append(sections, fmt.Sprintf("- %s", g.GoalText))
+			}
+		}
+
+		compiled := strings.Join(sections, "\n")
+		if compiled == "" {
+			compiled = fmt.Sprintf("Session %s completed at %s (no textual notes or audio transcript captured).", tr.SessionID, now.Format(time.RFC3339))
+		}
+
 		_ = w.db.WithContext(ctx).Model(&models.SessionTranscript{}).Where("id = ?", tr.ID).Updates(map[string]interface{}{
 			"status":          "completed",
-			"transcript_text": stubTranscript,
+			"transcript_text": compiled,
 			"completed_at":    &now,
 		}).Error
 	}

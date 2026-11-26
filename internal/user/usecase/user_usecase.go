@@ -60,8 +60,8 @@ func (u *userUsecase) Register(ctx context.Context, req *domain.RegisterRequest)
 	if role == "" {
 		role = "mentee"
 	}
-	if role != "mentee" && role != "mentor" && role != "admin" {
-		return nil, errors.New("invalid role")
+	if role != "mentee" && role != "mentor" {
+		return nil, errors.New("invalid role: registration only allows 'mentee' or 'mentor'")
 	}
 
 	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
@@ -119,6 +119,12 @@ func (u *userUsecase) Login(ctx context.Context, req *domain.LoginRequest) (*dom
 		return nil, errors.New("invalid email or password")
 	}
 
+	requireVerification := config.Get("REQUIRE_EMAIL_VERIFICATION", "false") == "true" ||
+		strings.ToLower(config.Get("APP_ENV", "development")) == "production"
+	if requireVerification && user.EmailVerifiedAt == nil && user.Role != "admin" {
+		return nil, errors.New("email address is not verified; please verify your email before logging in")
+	}
+
 	// MFA Check
 	if user.IsMFAEnabled {
 		if req.MFACode == "" {
@@ -163,7 +169,7 @@ func (u *userUsecase) RefreshToken(ctx context.Context, req *domain.RefreshToken
 
 	tokenHash := hashToken(req.RefreshToken)
 	rt, err := u.userRepo.GetRefreshToken(ctx, tokenHash)
-	if err != nil {
+	if err != nil || rt.ExpiresAt.Before(time.Now().UTC()) {
 		return nil, domain.ErrInvalidRefreshToken
 	}
 
@@ -265,7 +271,7 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 			}).Error
 		} else {
 			role := req.Role
-			if role == "" {
+			if role != "mentor" {
 				role = "mentee"
 			}
 
@@ -336,6 +342,51 @@ func (u *userUsecase) PasskeyLogin(ctx context.Context, email string) (*domain.A
 	}, nil
 }
 
+func (u *userUsecase) SwitchRole(ctx context.Context, userID, targetRole string) (*domain.AuthResponse, error) {
+	targetRole = strings.ToLower(strings.TrimSpace(targetRole))
+	if targetRole != "mentee" && targetRole != "mentor" && targetRole != "admin" {
+		return nil, errors.New("invalid target role")
+	}
+
+	user, err := u.userRepo.GetUserByID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	if !user.IsActive {
+		return nil, errors.New("account is deactivated")
+	}
+
+	// Only existing administrators can switch to admin role
+	if targetRole == "admin" && user.Role != "admin" && user.Role != "super_admin" {
+		return nil, errors.New("unauthorized: cannot elevate to admin role")
+	}
+
+	user.Role = targetRole
+	if u.db != nil {
+		_ = u.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", userID).Update("role", targetRole).Error
+	}
+
+	token, err := auth.GenerateToken(user.ID, targetRole)
+	if err != nil {
+		return nil, err
+	}
+
+	refreshToken, err := u.issueRefreshToken(ctx, user.ID)
+	if err != nil {
+		logger.Log.Warn("failed to issue refresh token for role switch", zap.Error(err))
+	}
+
+	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+
+	return &domain.AuthResponse{
+		Token:        token,
+		RefreshToken: refreshToken,
+		User:         user,
+		Profile:      profile,
+	}, nil
+}
+
 func (u *userUsecase) GetMe(ctx context.Context, userID string) (*domain.User, error) {
 	return u.userRepo.GetUserByID(ctx, userID)
 }
@@ -388,7 +439,7 @@ func (u *userUsecase) ResetPassword(ctx context.Context, req *domain.ResetPasswo
 
 	tokenHash := hashToken(req.Token)
 	resetToken, err := u.userRepo.GetPasswordResetToken(ctx, tokenHash)
-	if err != nil {
+	if err != nil || resetToken.UsedAt != nil || resetToken.ExpiresAt.Before(time.Now().UTC()) {
 		return domain.ErrInvalidResetToken
 	}
 

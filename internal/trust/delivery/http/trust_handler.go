@@ -203,14 +203,105 @@ func (h *TrustHandler) OpenDispute(w http.ResponseWriter, r *http.Request) {
 // @Success      200 {object} models.Dispute
 // @Failure      404 {object} respond.StandardResponse
 // @Router       /disputes/{id} [get]
+func isTrustAdminRole(role string) bool {
+	switch role {
+	case "admin", "super_admin", "support_agent", "compliance_officer":
+		return true
+	default:
+		return false
+	}
+}
+
 func (h *TrustHandler) GetDispute(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok || userID == "" {
+		respond.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+
 	id := chi.URLParam(r, "id")
 	d, err := h.uc.GetDispute(r.Context(), id)
 	if err != nil {
 		respond.Error(w, http.StatusNotFound, "dispute not found")
 		return
 	}
+	if d.OpenedBy != userID && !isTrustAdminRole(role) {
+		respond.Forbidden(w, "you do not have permission to view this dispute")
+		return
+	}
 	respond.JSON(w, http.StatusOK, d)
+}
+
+func (h *TrustHandler) ListMyDisputes(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok || userID == "" {
+		respond.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	list, err := h.uc.ListUserDisputes(r.Context(), userID)
+	if err != nil {
+		respond.Error(w, http.StatusInternalServerError, "failed to load disputes")
+		return
+	}
+	respond.JSON(w, http.StatusOK, list)
+}
+
+func (h *TrustHandler) ListAdminDisputes(w http.ResponseWriter, r *http.Request) {
+	role, _ := middleware.RoleFromCtx(r)
+	if !isTrustAdminRole(role) {
+		respond.Forbidden(w, "admin privileges required")
+		return
+	}
+	status := r.URL.Query().Get("status")
+	list, err := h.uc.ListDisputes(r.Context(), status)
+	if err != nil {
+		respond.Error(w, http.StatusInternalServerError, "failed to load disputes")
+		return
+	}
+	respond.OK(w, list)
+}
+
+func (h *TrustHandler) ListIDVerifications(w http.ResponseWriter, r *http.Request) {
+	role, _ := middleware.RoleFromCtx(r)
+	if !isTrustAdminRole(role) {
+		respond.Forbidden(w, "admin privileges required")
+		return
+	}
+	status := r.URL.Query().Get("status")
+	list, err := h.uc.ListIDVerifications(r.Context(), status)
+	if err != nil {
+		respond.Error(w, http.StatusInternalServerError, "failed to load identity verifications")
+		return
+	}
+	respond.OK(w, list)
+}
+
+func (h *TrustHandler) ReviewIDVerification(w http.ResponseWriter, r *http.Request) {
+	adminID, ok := middleware.UserIDFromCtx(r)
+	if !ok || adminID == "" {
+		respond.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	if !isTrustAdminRole(role) {
+		respond.Forbidden(w, "admin privileges required")
+		return
+	}
+	id := chi.URLParam(r, "id")
+	var req struct {
+		Status string `json:"status"`
+		Note   string `json:"note"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.Error(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	if err := h.uc.ReviewIDVerification(r.Context(), adminID, id, req.Status, req.Note); err != nil {
+		respond.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "identity verification reviewed", "status": req.Status})
 }
 
 // ResolveDispute godoc
@@ -230,6 +321,11 @@ func (h *TrustHandler) ResolveDispute(w http.ResponseWriter, r *http.Request) {
 	adminID, ok := middleware.UserIDFromCtx(r)
 	if !ok || adminID == "" {
 		respond.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	if !isTrustAdminRole(role) {
+		respond.Forbidden(w, "only authorized administrators can resolve disputes")
 		return
 	}
 

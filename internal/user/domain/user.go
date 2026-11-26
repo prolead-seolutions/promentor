@@ -97,6 +97,8 @@ type SkillEndorsement struct {
 type MentorApplication struct {
 	ID                string     `json:"id"`
 	UserID            string     `json:"user_id"`
+	ApplicantName     string     `json:"applicant_name,omitempty"`
+	ApplicantEmail    string     `json:"applicant_email,omitempty"`
 	Status            string     `json:"status"` // 'pending', 'approved', 'rejected'
 	Motivation        string     `json:"motivation"`
 	ExperienceSummary string     `json:"experience_summary"`
@@ -349,6 +351,7 @@ type UserUsecase interface {
 	ResendVerificationByEmail(ctx context.Context, email string) error
 	VerifyEmail(ctx context.Context, req *VerifyEmailRequest) error
 	DeleteAccount(ctx context.Context, userID string) error
+	SwitchRole(ctx context.Context, userID, targetRole string) (*AuthResponse, error)
 
 	// Endorsements, Applications & Activity
 	EndorseSkill(ctx context.Context, mentorID, menteeID, skill string) error

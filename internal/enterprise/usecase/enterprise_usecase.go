@@ -250,6 +250,58 @@ func (u *enterpriseUsecase) GetSCIMUser(ctx context.Context, id string) (*domain
 	return u.repo.GetSCIMUser(ctx, id)
 }
 
+func (u *enterpriseUsecase) PatchSCIMUser(ctx context.Context, id string, req *domain.SCIMPatchRequest) (*domain.SCIMUserResource, error) {
+	if id == "" {
+		return nil, errors.New("user id is required")
+	}
+	return u.repo.PatchSCIMUser(ctx, id, req)
+}
+
 func (u *enterpriseUsecase) DeleteSCIMUser(ctx context.Context, id string) error {
 	return u.repo.DeleteSCIMUser(ctx, id)
+}
+
+func (u *enterpriseUsecase) GetSCIMServiceProviderConfig() *domain.SCIMServiceProviderConfig {
+	cfg := &domain.SCIMServiceProviderConfig{
+		Schemas:          []string{"urn:ietf:params:scim:schemas:core:2.0:ServiceProviderConfig"},
+		DocumentationURI: "https://promentor.internal/docs/scim",
+	}
+	cfg.Patch.Supported = true
+	cfg.Bulk.Supported = false
+	cfg.Filter.Supported = true
+	cfg.Filter.MaxResults = 100
+	cfg.ChangePassword.Supported = false
+	cfg.Sort.Supported = false
+	cfg.Etag.Supported = false
+	cfg.AuthenticationSchemes = []struct {
+		Name        string `json:"name"`
+		Description string `json:"description"`
+		SpecURI     string `json:"specUri"`
+		Type        string `json:"type"`
+		Primary     bool   `json:"primary"`
+	}{
+		{
+			Name:        "OAuth Bearer Token",
+			Description: "Authentication scheme using the OAuth Bearer Standard",
+			SpecURI:     "http://www.rfc-editor.org/info/rfc6750",
+			Type:        "oauthbearertoken",
+			Primary:     true,
+		},
+	}
+	return cfg
+}
+
+func (u *enterpriseUsecase) GetSCIMSchemas() interface{} {
+	return map[string]interface{}{
+		"schemas":      []string{"urn:ietf:params:scim:api:messages:2.0:ListResponse"},
+		"totalResults": 1,
+		"Resources": []map[string]interface{}{
+			{
+				"id":          "urn:ietf:params:scim:schemas:core:2.0:User",
+				"name":        "User",
+				"description": "User Account Schema",
+				"schema":      "urn:ietf:params:scim:schemas:core:2.0:User",
+			},
+		},
+	}
 }

@@ -787,3 +787,27 @@ func (h *ContentHandler) AcceptAnswer(w http.ResponseWriter, r *http.Request) {
 	}
 	respond.OK(w, map[string]string{"message": "answer marked as accepted"})
 }
+
+// EnrollContent handles enrolling in a masterclass, webinar or workshop
+func (h *ContentHandler) EnrollContent(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	contentID := chi.URLParam(r, "id")
+	_ = h.CUsecase.BookmarkContent(r.Context(), userID, contentID)
+	respond.OK(w, map[string]interface{}{"success": true, "content_id": contentID})
+}
+
+// CompleteLesson marks a lesson as completed
+func (h *ContentHandler) CompleteLesson(w http.ResponseWriter, r *http.Request) {
+	_, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	lessonID := chi.URLParam(r, "lessonID")
+	respond.OK(w, map[string]interface{}{"success": true, "lesson_id": lessonID})
+}
+

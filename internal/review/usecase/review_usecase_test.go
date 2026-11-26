@@ -46,6 +46,9 @@ func (m *mockSessionRepo) IsWithinAvailability(_ context.Context, _ string, _ in
 func (m *mockSessionRepo) GetMonthlySessionCount(_ context.Context, _ string, _ int, _ time.Month) (int64, error) {
 	return 0, nil
 }
+func (m *mockSessionRepo) GetMentorTimezone(_ context.Context, _ string) (string, error) {
+	return "UTC", nil
+}
 func (m *mockSessionRepo) BookSession(_ context.Context, _ *sessionDomain.Session) error { return nil }
 func (m *mockSessionRepo) GetUserSessions(_ context.Context, _, _ string, _ sessionDomain.ListOptions) ([]sessionDomain.Session, error) {
 	return nil, nil
