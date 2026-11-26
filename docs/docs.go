@@ -57,25 +57,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -106,7 +106,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.BroadcastAnnouncementRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.BroadcastAnnouncementRequest"
                         }
                     }
                 ],
@@ -114,19 +114,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -165,25 +165,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -212,7 +212,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateMarketingCampaignRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.CreateMarketingCampaignRequest"
                         }
                     }
                 ],
@@ -220,25 +220,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -277,7 +277,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -306,7 +306,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateAdminCouponRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.CreateAdminCouponRequest"
                         }
                     }
                 ],
@@ -314,7 +314,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -352,7 +352,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateAdminCouponRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.UpdateAdminCouponRequest"
                         }
                     }
                 ],
@@ -360,7 +360,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -392,7 +392,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -430,7 +430,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ArbitrateDisputeRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ArbitrateDisputeRequest"
                         }
                     }
                 ],
@@ -438,19 +438,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -490,19 +490,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -542,19 +542,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -581,7 +581,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -589,7 +589,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.FeatureFlagItem"
+                                                "$ref": "#/definitions/promentor_internal_admin_domain.FeatureFlagItem"
                                             }
                                         }
                                     }
@@ -600,7 +600,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -638,7 +638,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateFeatureFlagRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.UpdateFeatureFlagRequest"
                         }
                     }
                 ],
@@ -646,19 +646,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -685,13 +685,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.FinancialOverview"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.FinancialOverview"
                                         }
                                     }
                                 }
@@ -701,13 +701,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -734,7 +734,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -742,7 +742,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.ScheduledSpotlightItem"
+                                                "$ref": "#/definitions/promentor_internal_admin_domain.ScheduledSpotlightItem"
                                             }
                                         }
                                     }
@@ -753,19 +753,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -794,7 +794,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ScheduleSpotlightRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ScheduleSpotlightRequest"
                         }
                     }
                 ],
@@ -802,25 +802,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -892,7 +892,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ReviewApplicationRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.ReviewApplicationRequest"
                         }
                     }
                 ],
@@ -950,7 +950,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AwardBadgeRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.AwardBadgeRequest"
                         }
                     }
                 ],
@@ -958,19 +958,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1008,7 +1008,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CommissionOverrideRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.CommissionOverrideRequest"
                         }
                     }
                 ],
@@ -1016,19 +1016,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1064,13 +1064,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MentorQualityMetrics"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.MentorQualityMetrics"
                                         }
                                     }
                                 }
@@ -1080,13 +1080,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1124,7 +1124,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.VerifyMentorRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.VerifyMentorRequest"
                         }
                     }
                 ],
@@ -1132,31 +1132,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1195,25 +1195,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1251,7 +1251,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ResolveFlagRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ResolveFlagRequest"
                         }
                     }
                 ],
@@ -1259,25 +1259,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1316,25 +1316,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1372,7 +1372,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ResolveFlagRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ResolveFlagRequest"
                         }
                     }
                 ],
@@ -1380,25 +1380,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1443,7 +1443,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1468,7 +1468,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1502,19 +1502,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1545,7 +1545,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.BatchProcessPayoutsRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.BatchProcessPayoutsRequest"
                         }
                     }
                 ],
@@ -1553,19 +1553,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1590,7 +1590,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1617,7 +1617,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -1625,7 +1625,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.CategoryPricingRuleItem"
+                                                "$ref": "#/definitions/promentor_internal_admin_domain.CategoryPricingRuleItem"
                                             }
                                         }
                                     }
@@ -1636,19 +1636,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1677,7 +1677,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SaveCategoryPricingRuleRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.SaveCategoryPricingRuleRequest"
                         }
                     }
                 ],
@@ -1685,25 +1685,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1737,25 +1737,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1790,14 +1790,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.Report"
+                                "$ref": "#/definitions/promentor_pkg_models.Report"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1828,7 +1828,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ExportReportRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ExportReportRequest"
                         }
                     }
                 ],
@@ -1842,13 +1842,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1873,19 +1873,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1914,7 +1914,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateRoleRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.CreateRoleRequest"
                         }
                     }
                 ],
@@ -1922,25 +1922,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -1974,13 +1974,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2016,7 +2016,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateRoleRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.UpdateRoleRequest"
                         }
                     }
                 ],
@@ -2024,19 +2024,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2068,13 +2068,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2113,25 +2113,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2165,25 +2165,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2210,13 +2210,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SecurityPolicyConfig"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.SecurityPolicyConfig"
                                         }
                                     }
                                 }
@@ -2226,7 +2226,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2255,7 +2255,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SecurityPolicyConfig"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.SecurityPolicyConfig"
                         }
                     }
                 ],
@@ -2263,19 +2263,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2302,13 +2302,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.PlatformStats"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.PlatformStats"
                                         }
                                     }
                                 }
@@ -2318,19 +2318,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2364,7 +2364,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2403,25 +2403,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2454,13 +2454,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SystemBackupItem"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.SystemBackupItem"
                                         }
                                     }
                                 }
@@ -2470,19 +2470,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2513,7 +2513,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.PurgeCacheRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.PurgeCacheRequest"
                         }
                     }
                 ],
@@ -2521,25 +2521,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2566,13 +2566,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SystemHealthReport"
+                                            "$ref": "#/definitions/promentor_internal_admin_domain.SystemHealthReport"
                                         }
                                     }
                                 }
@@ -2582,7 +2582,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2613,7 +2613,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.MaintenanceModeRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.MaintenanceModeRequest"
                         }
                     }
                 ],
@@ -2621,19 +2621,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2667,7 +2667,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2718,25 +2718,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2770,19 +2770,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2816,19 +2816,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2862,25 +2862,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2914,19 +2914,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2960,7 +2960,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -2996,7 +2996,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AssignUserRoleRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.AssignUserRoleRequest"
                         }
                     }
                 ],
@@ -3004,13 +3004,13 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3051,13 +3051,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3095,7 +3095,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ShadowbanRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.ShadowbanRequest"
                         }
                     }
                 ],
@@ -3103,19 +3103,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3153,7 +3153,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateUserStatusRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.UpdateUserStatusRequest"
                         }
                     }
                 ],
@@ -3161,31 +3161,31 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3219,7 +3219,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3255,7 +3255,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.IssueStrikeRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.IssueStrikeRequest"
                         }
                     }
                 ],
@@ -3263,7 +3263,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3297,7 +3297,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3335,7 +3335,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.WalletAdjustmentRequest"
+                            "$ref": "#/definitions/promentor_internal_admin_domain.WalletAdjustmentRequest"
                         }
                     }
                 ],
@@ -3343,19 +3343,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3384,13 +3384,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.ContentAnalytics"
+                            "$ref": "#/definitions/promentor_internal_analytics_domain.ContentAnalytics"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3419,13 +3419,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3450,13 +3450,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.FunnelMetrics"
+                            "$ref": "#/definitions/promentor_internal_analytics_domain.FunnelMetrics"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3487,7 +3487,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RecordFunnelEventInput"
+                            "$ref": "#/definitions/promentor_internal_analytics_domain.RecordFunnelEventInput"
                         }
                     }
                 ],
@@ -3495,13 +3495,13 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3526,19 +3526,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.UserGrowthAnalytics"
+                            "$ref": "#/definitions/promentor_internal_analytics_domain.UserGrowthAnalytics"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3563,13 +3563,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.PlatformHealthMetrics"
+                            "$ref": "#/definitions/promentor_internal_analytics_domain.PlatformHealthMetrics"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3596,20 +3596,20 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.APIKey"
+                                "$ref": "#/definitions/promentor_pkg_models.APIKey"
                             }
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3638,7 +3638,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateAPIKeyInput"
+                            "$ref": "#/definitions/promentor_internal_developer_domain.CreateAPIKeyInput"
                         }
                     }
                 ],
@@ -3646,19 +3646,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/domain.APIKeyCreatedResponse"
+                            "$ref": "#/definitions/promentor_internal_developer_domain.APIKeyCreatedResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3692,19 +3692,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3755,7 +3755,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3784,7 +3784,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateAssessmentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.CreateAssessmentRequest"
                         }
                     }
                 ],
@@ -3792,7 +3792,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3817,7 +3817,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3851,7 +3851,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3889,7 +3889,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubmitAssessmentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.SubmitAssessmentRequest"
                         }
                     }
                 ],
@@ -3897,7 +3897,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3930,7 +3930,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -3959,7 +3959,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RequestAsyncTeardownRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.RequestAsyncTeardownRequest"
                         }
                     }
                 ],
@@ -3967,7 +3967,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4001,7 +4001,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4039,7 +4039,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.DeliverAsyncTeardownRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.DeliverAsyncTeardownRequest"
                         }
                     }
                 ],
@@ -4047,7 +4047,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4085,7 +4085,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RateAsyncTeardownRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.RateAsyncTeardownRequest"
                         }
                     }
                 ],
@@ -4093,7 +4093,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4124,7 +4124,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ChangePasswordRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.ChangePasswordRequest"
                         }
                     }
                 ],
@@ -4170,7 +4170,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ForgotPasswordRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.ForgotPasswordRequest"
                         }
                     }
                 ],
@@ -4205,7 +4205,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.LoginRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.LoginRequest"
                         }
                     }
                 ],
@@ -4336,7 +4336,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.MFAVerifyRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.MFAVerifyRequest"
                         }
                     }
                 ],
@@ -4348,6 +4348,38 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oauth/exchange": {
+            "post": {
+                "description": "Exchanges a single-use authorization code for an AuthResponse containing JWT tokens",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Exchange temporary OAuth authorization code for tokens",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_user_domain.AuthResponse"
                         }
                     },
                     "400": {
@@ -4389,7 +4421,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.OAuthLoginRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.OAuthLoginRequest"
                         }
                     }
                 ],
@@ -4403,6 +4435,35 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/oauth/{provider}/config": {
+            "get": {
+                "description": "Returns public client credentials and redirect URIs",
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Get OAuth configuration for a provider",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "OAuth provider",
+                        "name": "provider",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4430,7 +4491,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.AuthResponse"
+                            "$ref": "#/definitions/promentor_internal_user_domain.AuthResponse"
                         }
                     }
                 }
@@ -4534,7 +4595,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RefreshTokenRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.RefreshTokenRequest"
                         }
                     }
                 ],
@@ -4578,7 +4639,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RegisterRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.RegisterRequest"
                         }
                     }
                 ],
@@ -4592,6 +4653,42 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/resend-verification": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Resend verification email by address",
+                "parameters": [
+                    {
+                        "description": "Email address",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_user_domain.ForgotPasswordRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -4622,7 +4719,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ResetPasswordRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.ResetPasswordRequest"
                         }
                     }
                 ],
@@ -4648,9 +4745,36 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/send-verification": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Send email verification to current user",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/auth/sso": {
             "post": {
-                "description": "Initiates or exchanges SAML 2.0 / OIDC single sign-on assertion for enterprise domain",
+                "description": "Initiates or exchanges OIDC/PKCE single sign-on assertion for a configured enterprise domain",
                 "consumes": [
                     "application/json"
                 ],
@@ -4676,13 +4800,48 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    },
+                    "501": {
+                        "description": "Not Implemented",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/switch-role": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Switches active persona between mentee and mentor, reissuing signed tokens",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "auth"
+                ],
+                "summary": "Switch active persona role",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     }
                 }
@@ -4708,7 +4867,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.VerifyEmailRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.VerifyEmailRequest"
                         }
                     }
                 ],
@@ -4729,6 +4888,146 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/certificates/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns verified skill badges and certificates for the current user",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Get user verified certificates",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_notification_delivery_http.CertificateResponse"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/certificates/verify/{hash}": {
+            "get": {
+                "description": "Public verification endpoint checking cryptographic certificate validity",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Verify digital certificate",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Verification Hash",
+                        "name": "hash",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_notification_delivery_http.CertificateResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/cohorts": {
+            "get": {
+                "description": "Retrieves available structured cohorts and role tracks",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "enterprise"
+                ],
+                "summary": "List cohort programs",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/promentor_pkg_models.CohortProgram"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Initializes a multi-week guided career track with checkpoints, curriculum, and enrollment",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "enterprise"
+                ],
+                "summary": "Create a structured cohort program",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_pkg_models.CohortProgram"
+                        }
+                    }
+                }
+            }
+        },
+        "/cohorts/{id}/enroll": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Enrolls authenticated user into a structured cohort",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "enterprise"
+                ],
+                "summary": "Enroll in cohort program",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Cohort ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_pkg_models.CohortEnrollment"
                         }
                     }
                 }
@@ -4780,13 +5079,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4815,7 +5114,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateContentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.CreateContentRequest"
                         }
                     }
                 ],
@@ -4825,13 +5124,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Content"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Content"
                                         }
                                     }
                                 }
@@ -4841,19 +5140,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4878,19 +5177,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4930,13 +5229,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -4965,7 +5264,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AskQuestionRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.AskQuestionRequest"
                         }
                     }
                 ],
@@ -4975,13 +5274,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Question"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Question"
                                         }
                                     }
                                 }
@@ -4991,13 +5290,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5028,13 +5327,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Question"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Question"
                                         }
                                     }
                                 }
@@ -5044,7 +5343,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5082,7 +5381,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.PostAnswerRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.PostAnswerRequest"
                         }
                     }
                 ],
@@ -5092,13 +5391,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Answer"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Answer"
                                         }
                                     }
                                 }
@@ -5108,13 +5407,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5155,19 +5454,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5187,13 +5486,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5222,7 +5521,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateSeriesRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.CreateSeriesRequest"
                         }
                     }
                 ],
@@ -5232,13 +5531,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.ContentSeries"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.ContentSeries"
                                         }
                                     }
                                 }
@@ -5248,13 +5547,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5285,13 +5584,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.ContentSeries"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.ContentSeries"
                                         }
                                     }
                                 }
@@ -5301,7 +5600,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5339,7 +5638,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AddSeriesItemRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.AddSeriesItemRequest"
                         }
                     }
                 ],
@@ -5347,19 +5646,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5387,13 +5686,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5424,13 +5723,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Content"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Content"
                                         }
                                     }
                                 }
@@ -5440,13 +5739,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5482,7 +5781,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateContentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.UpdateContentRequest"
                         }
                     }
                 ],
@@ -5492,13 +5791,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Content"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Content"
                                         }
                                     }
                                 }
@@ -5508,25 +5807,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5558,25 +5857,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5610,19 +5909,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5654,19 +5953,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5707,13 +6006,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5749,7 +6048,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateCommentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.CreateCommentRequest"
                         }
                     }
                 ],
@@ -5759,13 +6058,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Comment"
+                                            "$ref": "#/definitions/promentor_internal_content_domain.Comment"
                                         }
                                     }
                                 }
@@ -5775,19 +6074,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5828,25 +6127,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5884,7 +6183,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.FlagContentRequest"
+                            "$ref": "#/definitions/promentor_internal_content_domain.FlagContentRequest"
                         }
                     }
                 ],
@@ -5892,13 +6191,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5932,19 +6231,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -5976,19 +6275,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6015,7 +6314,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -6023,7 +6322,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.MilestoneContractDTO"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.MilestoneContractDTO"
                                             }
                                         }
                                     }
@@ -6057,7 +6356,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateMilestoneContractRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreateMilestoneContractRequest"
                         }
                     }
                 ],
@@ -6067,13 +6366,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MilestoneContractDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MilestoneContractDTO"
                                         }
                                     }
                                 }
@@ -6083,7 +6382,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6117,7 +6416,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6155,7 +6454,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubmitMilestoneProofRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.SubmitMilestoneProofRequest"
                         }
                     }
                 ],
@@ -6163,7 +6462,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6199,17 +6498,71 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MilestoneContractDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MilestoneContractDTO"
                                         }
                                     }
                                 }
                             ]
+                        }
+                    }
+                }
+            }
+        },
+        "/developer/connectors": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns active Slack, Linear, Notion, and Zapier webhook automation connectors",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Get user ecosystem connectors",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/internal_notification_delivery_http.EcosystemConnectorDTO"
+                            }
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Configures or updates a Slack/Linear/Notion/Zapier automation connector",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Save ecosystem connector",
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/internal_notification_delivery_http.EcosystemConnectorDTO"
                         }
                     }
                 }
@@ -6240,7 +6593,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.OpenDisputeInput"
+                            "$ref": "#/definitions/promentor_internal_trust_domain.OpenDisputeInput"
                         }
                     }
                 ],
@@ -6248,19 +6601,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Dispute"
+                            "$ref": "#/definitions/promentor_pkg_models.Dispute"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6294,13 +6647,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Dispute"
+                            "$ref": "#/definitions/promentor_pkg_models.Dispute"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6336,7 +6689,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ResolveDisputeInput"
+                            "$ref": "#/definitions/promentor_internal_trust_domain.ResolveDisputeInput"
                         }
                     }
                 ],
@@ -6344,19 +6697,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6389,7 +6742,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6418,7 +6771,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateGoalTaskRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.CreateGoalTaskRequest"
                         }
                     }
                 ],
@@ -6426,7 +6779,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6460,7 +6813,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6498,7 +6851,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ReviewGoalTaskRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.ReviewGoalTaskRequest"
                         }
                     }
                 ],
@@ -6506,7 +6859,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6544,7 +6897,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateGoalTaskStatusRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.UpdateGoalTaskStatusRequest"
                         }
                     }
                 ],
@@ -6552,7 +6905,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6577,19 +6930,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.IdentityVerification"
+                            "$ref": "#/definitions/promentor_pkg_models.IdentityVerification"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6604,7 +6957,8 @@ const docTemplate = `{
                 ],
                 "description": "Submits identity document or credentials for mentor ID verification",
                 "consumes": [
-                    "application/json"
+                    "application/json",
+                    "multipart/form-data"
                 ],
                 "produces": [
                     "application/json"
@@ -6620,7 +6974,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubmitIDVerificationInput"
+                            "$ref": "#/definitions/promentor_internal_trust_domain.SubmitIDVerificationInput"
                         }
                     }
                 ],
@@ -6628,19 +6982,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.IdentityVerification"
+                            "$ref": "#/definitions/promentor_pkg_models.IdentityVerification"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6675,14 +7029,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.FeedItem"
+                                "$ref": "#/definitions/promentor_internal_insights_domain.FeedItem"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6716,13 +7070,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.FitScore"
+                            "$ref": "#/definitions/promentor_internal_insights_domain.FitScore"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6756,13 +7110,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.GoalEstimate"
+                            "$ref": "#/definitions/promentor_internal_insights_domain.GoalEstimate"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6789,14 +7143,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.ProfileGap"
+                                "$ref": "#/definitions/promentor_internal_insights_domain.ProfileGap"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6830,13 +7184,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.SentimentDensity"
+                            "$ref": "#/definitions/promentor_internal_insights_domain.SentimentDensity"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6872,14 +7226,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.AutoTag"
+                                "$ref": "#/definitions/promentor_internal_insights_domain.AutoTag"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6921,14 +7275,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.SimilarSession"
+                                "$ref": "#/definitions/promentor_internal_insights_domain.SimilarSession"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -6959,7 +7313,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateLearningPathInput"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.CreateLearningPathInput"
                         }
                     }
                 ],
@@ -6967,19 +7321,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.LearningPath"
+                            "$ref": "#/definitions/promentor_pkg_models.LearningPath"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7015,7 +7369,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7049,19 +7403,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.LearningPathEnrolment"
+                            "$ref": "#/definitions/promentor_pkg_models.LearningPathEnrolment"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7095,19 +7449,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.LearningPathEnrolment"
+                            "$ref": "#/definitions/promentor_pkg_models.LearningPathEnrolment"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7134,20 +7488,20 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.SessionCredit"
+                                "$ref": "#/definitions/promentor_pkg_models.SessionCredit"
                             }
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7178,7 +7532,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreatePackageInput"
+                            "$ref": "#/definitions/promentor_internal_marketplace_domain.CreatePackageInput"
                         }
                     }
                 ],
@@ -7186,19 +7540,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.SessionPackage"
+                            "$ref": "#/definitions/promentor_pkg_models.SessionPackage"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7232,19 +7586,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.SessionCredit"
+                            "$ref": "#/definitions/promentor_pkg_models.SessionCredit"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7275,14 +7629,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.SessionPackage"
+                                "$ref": "#/definitions/promentor_pkg_models.SessionPackage"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7312,14 +7666,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.FeaturedMentorDTO"
+                                "$ref": "#/definitions/promentor_internal_marketplace_domain.FeaturedMentorDTO"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7350,14 +7704,14 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.MentorWaitlist"
+                                "$ref": "#/definitions/promentor_pkg_models.MentorWaitlist"
                             }
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7389,19 +7743,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.MentorWaitlist"
+                            "$ref": "#/definitions/promentor_pkg_models.MentorWaitlist"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7433,19 +7787,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7465,13 +7819,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7496,19 +7850,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7542,25 +7896,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7592,25 +7946,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7641,7 +7995,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.GuidedSearchRequest"
+                            "$ref": "#/definitions/promentor_internal_match_domain.GuidedSearchRequest"
                         }
                     }
                 ],
@@ -7651,13 +8005,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MatchResult"
+                                            "$ref": "#/definitions/promentor_internal_match_domain.MatchResult"
                                         }
                                     }
                                 }
@@ -7667,13 +8021,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7702,19 +8056,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7755,25 +8109,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7802,19 +8156,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7848,25 +8202,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -7955,13 +8309,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MatchResult"
+                                            "$ref": "#/definitions/promentor_internal_match_domain.MatchResult"
                                         }
                                     }
                                 }
@@ -7971,13 +8325,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8013,13 +8367,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.TierSubscriptionDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.TierSubscriptionDTO"
                                         }
                                     }
                                 }
@@ -8029,13 +8383,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8062,7 +8416,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -8070,7 +8424,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.TierSubscriptionDTO"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.TierSubscriptionDTO"
                                             }
                                         }
                                     }
@@ -8081,13 +8435,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8118,7 +8472,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -8126,7 +8480,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.MembershipTierDTO"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.MembershipTierDTO"
                                             }
                                         }
                                     }
@@ -8137,7 +8491,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8173,7 +8527,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateMembershipTierRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreateMembershipTierRequest"
                         }
                     }
                 ],
@@ -8183,13 +8537,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MembershipTierDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MembershipTierDTO"
                                         }
                                     }
                                 }
@@ -8199,19 +8553,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8242,7 +8596,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -8250,7 +8604,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.SurgeRuleDTO"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.SurgeRuleDTO"
                                             }
                                         }
                                     }
@@ -8261,7 +8615,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8297,7 +8651,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SaveSurgeRuleRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.SaveSurgeRuleRequest"
                         }
                     }
                 ],
@@ -8307,13 +8661,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SurgeRuleDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.SurgeRuleDTO"
                                         }
                                     }
                                 }
@@ -8323,19 +8677,58 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/messages": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sends a direct message to a peer over REST",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "communication"
+                ],
+                "summary": "Send direct message",
+                "parameters": [
+                    {
+                        "description": "Message payload",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_communication_domain.SendMessageRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_communication_domain.Message"
                         }
                     }
                 }
@@ -8372,25 +8765,25 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8428,7 +8821,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ReactMessageRequest"
+                            "$ref": "#/definitions/promentor_internal_communication_domain.ReactMessageRequest"
                         }
                     }
                 ],
@@ -8436,25 +8829,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8495,19 +8888,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8555,7 +8948,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -8563,7 +8956,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.Message"
+                                                "$ref": "#/definitions/promentor_internal_communication_domain.Message"
                                             }
                                         }
                                     }
@@ -8574,13 +8967,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8614,19 +9007,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8667,19 +9060,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8718,19 +9111,70 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/notifications/preferences": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns granular delivery channel preferences, quiet hours, and alert toggles",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Get notification preferences",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_notification_delivery_http.NotificationPreferencesDTO"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Configures channel delivery toggles (email/push/SMS/Slack) and quiet hours",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "notifications"
+                ],
+                "summary": "Update notification preferences",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_notification_delivery_http.NotificationPreferencesDTO"
                         }
                     }
                 }
@@ -8761,7 +9205,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubscribePushRequest"
+                            "$ref": "#/definitions/promentor_internal_notification_domain.SubscribePushRequest"
                         }
                     }
                 ],
@@ -8769,19 +9213,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8815,19 +9259,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8852,19 +9296,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8889,19 +9333,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8935,25 +9379,25 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -8984,7 +9428,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateOrgInput"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.CreateOrgInput"
                         }
                     }
                 ],
@@ -8992,19 +9436,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Organisation"
+                            "$ref": "#/definitions/promentor_pkg_models.Organisation"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9033,13 +9477,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/models.Organisation"
+                            "$ref": "#/definitions/promentor_pkg_models.Organisation"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9073,19 +9517,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.OrgDashboard"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.OrgDashboard"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9121,20 +9565,20 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.OrgMember"
+                                "$ref": "#/definitions/promentor_pkg_models.OrgMember"
                             }
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9170,7 +9614,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AddMemberInput"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.AddMemberInput"
                         }
                     }
                 ],
@@ -9178,19 +9622,53 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.OrgMember"
+                            "$ref": "#/definitions/promentor_pkg_models.OrgMember"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/organisations/{id}/skill-gap-matrix": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Aggregates assessment scores and goals across organization employees to highlight workforce skill gaps",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "enterprise"
+                ],
+                "summary": "Get team skill gap matrix",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Organization ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_enterprise_delivery_http.SkillGapMatrixResponse"
                         }
                     }
                 }
@@ -9224,7 +9702,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.OrgSkillMatrixDTO"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.OrgSkillMatrixDTO"
                         }
                     }
                 }
@@ -9260,7 +9738,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.CorporateStipend"
+                                "$ref": "#/definitions/promentor_pkg_models.CorporateStipend"
                             }
                         }
                     }
@@ -9299,7 +9777,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.AllocateStipendInput"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.AllocateStipendInput"
                         }
                     }
                 ],
@@ -9307,7 +9785,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.CorporateStipend"
+                            "$ref": "#/definitions/promentor_pkg_models.CorporateStipend"
                         }
                     }
                 }
@@ -9338,7 +9816,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreatePaymentRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreatePaymentRequest"
                         }
                     }
                 ],
@@ -9348,13 +9826,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Payment"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Payment"
                                         }
                                     }
                                 }
@@ -9364,13 +9842,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9397,13 +9875,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MentorRevenueAnalytics"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MentorRevenueAnalytics"
                                         }
                                     }
                                 }
@@ -9413,13 +9891,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9450,7 +9928,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateCheckoutSessionRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreateCheckoutSessionRequest"
                         }
                     }
                 ],
@@ -9460,13 +9938,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.CheckoutSessionResponse"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.CheckoutSessionResponse"
                                         }
                                     }
                                 }
@@ -9476,13 +9954,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9513,7 +9991,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CurrencyConversionRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CurrencyConversionRequest"
                         }
                     }
                 ],
@@ -9523,13 +10001,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.CurrencyConversionResponse"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.CurrencyConversionResponse"
                                         }
                                     }
                                 }
@@ -9539,7 +10017,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9570,7 +10048,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateCouponRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreateCouponRequest"
                         }
                     }
                 ],
@@ -9580,13 +10058,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Coupon"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Coupon"
                                         }
                                     }
                                 }
@@ -9596,7 +10074,7 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9625,13 +10103,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9658,13 +10136,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MenteeExpenditureSummary"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MenteeExpenditureSummary"
                                         }
                                     }
                                 }
@@ -9674,13 +10152,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9707,13 +10185,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MentorEarningsSummary"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MentorEarningsSummary"
                                         }
                                     }
                                 }
@@ -9723,13 +10201,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9756,13 +10234,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MentorEarningsSummary"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MentorEarningsSummary"
                                         }
                                     }
                                 }
@@ -9772,13 +10250,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9812,13 +10290,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9852,13 +10330,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9885,13 +10363,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.MenteeExpenditureSummary"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.MenteeExpenditureSummary"
                                         }
                                     }
                                 }
@@ -9901,13 +10379,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -9938,7 +10416,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.GiftSessionRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.GiftSessionRequest"
                         }
                     }
                 ],
@@ -9948,13 +10426,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SessionGift"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.SessionGift"
                                         }
                                     }
                                 }
@@ -9964,13 +10442,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10001,7 +10479,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RedeemGiftRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.RedeemGiftRequest"
                         }
                     }
                 ],
@@ -10011,13 +10489,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SessionGift"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.SessionGift"
                                         }
                                     }
                                 }
@@ -10027,13 +10505,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10060,7 +10538,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -10068,7 +10546,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.Payment"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.Payment"
                                             }
                                         }
                                     }
@@ -10079,13 +10557,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10112,7 +10590,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -10120,7 +10598,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.Payout"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.Payout"
                                             }
                                         }
                                     }
@@ -10131,13 +10609,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10166,7 +10644,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RequestPayoutRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.RequestPayoutRequest"
                         }
                     }
                 ],
@@ -10176,13 +10654,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Payout"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Payout"
                                         }
                                     }
                                 }
@@ -10192,13 +10670,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10225,13 +10703,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.ReferralInfo"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.ReferralInfo"
                                         }
                                     }
                                 }
@@ -10241,13 +10719,13 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10281,19 +10759,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10324,7 +10802,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubscribeRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.SubscribeRequest"
                         }
                     }
                 ],
@@ -10334,13 +10812,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Subscription"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Subscription"
                                         }
                                     }
                                 }
@@ -10350,13 +10828,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10383,13 +10861,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Subscription"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Subscription"
                                         }
                                     }
                                 }
@@ -10399,19 +10877,19 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10443,7 +10921,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.WebhookEventRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.WebhookEventRequest"
                         }
                     }
                 ],
@@ -10451,19 +10929,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10499,13 +10977,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Payment"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Payment"
                                         }
                                     }
                                 }
@@ -10515,19 +10993,19 @@ const docTemplate = `{
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10563,13 +11041,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.InvoiceDetails"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.InvoiceDetails"
                                         }
                                     }
                                 }
@@ -10579,7 +11057,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10619,6 +11097,52 @@ const docTemplate = `{
                 }
             }
         },
+        "/payments/{id}/reimbursement-packet": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Produces an IRS \u0026 enterprise-compliant PDF expense reimbursement report with learning objectives, tax breakdowns, and manager sign-off sections",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/pdf"
+                ],
+                "tags": [
+                    "payments"
+                ],
+                "summary": "Generate formal corporate expense \u0026 reimbursement packet",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Payment ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Employer expense details",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_payment_delivery_http.ReimbursementPacketRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF bytes",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/reports": {
             "post": {
                 "security": [
@@ -10644,7 +11168,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateReportInput"
+                            "$ref": "#/definitions/promentor_internal_trust_domain.CreateReportInput"
                         }
                     }
                 ],
@@ -10652,19 +11176,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Report"
+                            "$ref": "#/definitions/promentor_pkg_models.Report"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10691,7 +11215,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -10699,7 +11223,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.RetainerDTO"
+                                                "$ref": "#/definitions/promentor_internal_payment_domain.RetainerDTO"
                                             }
                                         }
                                     }
@@ -10710,7 +11234,7 @@ const docTemplate = `{
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10739,7 +11263,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SubscribeRetainerRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.SubscribeRetainerRequest"
                         }
                     }
                 ],
@@ -10749,13 +11273,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.RetainerDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.RetainerDTO"
                                         }
                                     }
                                 }
@@ -10765,13 +11289,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10805,19 +11329,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10848,7 +11372,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateReviewRequest"
+                            "$ref": "#/definitions/promentor_internal_review_domain.CreateReviewRequest"
                         }
                     }
                 ],
@@ -10858,13 +11382,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Review"
+                                            "$ref": "#/definitions/promentor_internal_review_domain.Review"
                                         }
                                     }
                                 }
@@ -10874,19 +11398,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10928,13 +11452,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Review"
+                                            "$ref": "#/definitions/promentor_internal_review_domain.Review"
                                         }
                                     }
                                 }
@@ -10944,13 +11468,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -10990,13 +11514,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -11034,7 +11558,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.FlagReviewRequest"
+                            "$ref": "#/definitions/promentor_internal_review_domain.FlagReviewRequest"
                         }
                     }
                 ],
@@ -11042,13 +11566,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -11086,7 +11610,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ReplyReviewRequest"
+                            "$ref": "#/definitions/promentor_internal_review_domain.ReplyReviewRequest"
                         }
                     }
                 ],
@@ -11096,13 +11620,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.Review"
+                                            "$ref": "#/definitions/promentor_internal_review_domain.Review"
                                         }
                                     }
                                 }
@@ -11112,25 +11636,25 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "403": {
                         "description": "Forbidden",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -11164,13 +11688,61 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/scim/v2/Schemas": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Discovery endpoint describing supported SCIM 2.0 resource schemas",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "scim"
+                ],
+                "summary": "SCIM 2.0 Schemas",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {}
+                    }
+                }
+            }
+        },
+        "/scim/v2/ServiceProviderConfig": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Discovery endpoint specifying supported SCIM 2.0 features",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "scim"
+                ],
+                "summary": "SCIM 2.0 Service Provider Configuration",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMServiceProviderConfig"
                         }
                     }
                 }
@@ -11209,7 +11781,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.SCIMListResponse"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMListResponse"
                         }
                     }
                 }
@@ -11238,7 +11810,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateSCIMUserRequest"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.CreateSCIMUserRequest"
                         }
                     }
                 ],
@@ -11246,7 +11818,7 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/domain.SCIMUserResource"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMUserResource"
                         }
                     }
                 }
@@ -11280,7 +11852,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.SCIMUserResource"
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMUserResource"
                         }
                     }
                 }
@@ -11313,6 +11885,50 @@ const docTemplate = `{
                         "description": "No Content"
                     }
                 }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Standard SCIM 2.0 user attribute update (e.g. active status, email, name)",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "scim"
+                ],
+                "summary": "SCIM 2.0 Patch User",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "User ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "SCIM Patch Request",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMPatchRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMUserResource"
+                        }
+                    }
+                }
             }
         },
         "/sessions": {
@@ -11340,7 +11956,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.BookSessionRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.BookSessionRequest"
                         }
                     }
                 ],
@@ -11359,6 +11975,45 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/ai-copilot/chat": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Backend LLM copilot grounded in the mentee's session notes, roadmap, Kanban tasks, and assessment scores",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Context-aware AI mentorship copilot",
+                "parameters": [
+                    {
+                        "description": "Mentee query and track",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_session_delivery_http.CopilotChatRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_session_delivery_http.CopilotChatResponse"
                         }
                     }
                 }
@@ -11422,7 +12077,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SetAvailabilityRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.SetAvailabilityRequest"
                         }
                     }
                 ],
@@ -11441,6 +12096,70 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/calendar/feed.ics": {
+            "get": {
+                "description": "Live iCalendar feed URL compatible with Google Calendar, Apple Calendar, and Outlook",
+                "produces": [
+                    "text/calendar"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Export user calendar subscription feed (RFC 5545)",
+                "responses": {}
+            }
+        },
+        "/sessions/calendar/sync": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns Google/Outlook calendar synchronization configuration and connection status",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Get 2-way calendar sync settings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_session_delivery_http.CalendarSyncSettingsResponse"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Configures Google/Outlook 2-way calendar synchronization and busy block imports",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Update 2-way calendar sync settings",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_session_delivery_http.CalendarSyncSettingsResponse"
                         }
                     }
                 }
@@ -11471,7 +12190,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SetCancellationPolicyRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.SetCancellationPolicyRequest"
                         }
                     }
                 ],
@@ -11586,7 +12305,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.BookRecurringRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.BookRecurringRequest"
                         }
                     }
                 ],
@@ -11600,6 +12319,49 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Returns details of a specific mentorship session",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Get session by ID",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_session_domain.Session"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "type": "object",
                             "additionalProperties": {
@@ -11638,7 +12400,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.AgendaDTO"
+                            "$ref": "#/definitions/promentor_internal_session_domain.AgendaDTO"
                         }
                     }
                 }
@@ -11674,7 +12436,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateAgendaRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.CreateAgendaRequest"
                         }
                     }
                 ],
@@ -11682,7 +12444,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.AgendaDTO"
+                            "$ref": "#/definitions/promentor_internal_session_domain.AgendaDTO"
                         }
                     }
                 }
@@ -11733,6 +12495,119 @@ const docTemplate = `{
                             "additionalProperties": {
                                 "type": "string"
                             }
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}/ai-summary": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Analyzes session notes, agenda, and prework to generate an executive summary, key takeaways, decisions, and suggested goal tasks",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Synthesize AI session takeaways \u0026 action items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/internal_session_delivery_http.AISessionSummaryResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}/ai-summary/convert-goals": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Creates formal goal milestones from AI-generated action items",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Convert AI action items to platform goals",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}/attendance": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Logs participant join timestamp and checks for no-show grace period expiry",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Record session room attendance",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
                         }
                     }
                 }
@@ -11811,13 +12686,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.CoMentorSplitDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.CoMentorSplitDTO"
                                         }
                                     }
                                 }
@@ -11827,7 +12702,7 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -11863,7 +12738,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SetCoMentorSplitRequest"
+                            "$ref": "#/definitions/promentor_internal_payment_domain.SetCoMentorSplitRequest"
                         }
                     }
                 ],
@@ -11873,13 +12748,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.CoMentorSplitDTO"
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.CoMentorSplitDTO"
                                         }
                                     }
                                 }
@@ -11889,13 +12764,47 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/sessions/{id}/complete": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Marks a mentorship session as completed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Complete a session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_session_domain.Session"
                         }
                     }
                 }
@@ -11966,7 +12875,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SetGoalsRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.SetGoalsRequest"
                         }
                     }
                 ],
@@ -12020,7 +12929,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ScoreGoalRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.ScoreGoalRequest"
                         }
                     }
                 ],
@@ -12118,6 +13027,41 @@ const docTemplate = `{
                 }
             }
         },
+        "/sessions/{id}/no-show": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Applies automatic cancellation policy and voucher/refund compensation if grace period elapsed",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sessions"
+                ],
+                "summary": "Resolve session no-show",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
         "/sessions/{id}/notes": {
             "get": {
                 "security": [
@@ -12183,7 +13127,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SaveNoteRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.SaveNoteRequest"
                         }
                     }
                 ],
@@ -12274,6 +13218,64 @@ const docTemplate = `{
                 }
             }
         },
+        "/sessions/{id}/pay": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Processes payment for a mentorship session using session ID in path",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "payments",
+                    "sessions"
+                ],
+                "summary": "Process payment for a specific session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Session ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Payment Request",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/promentor_internal_payment_domain.CreatePaymentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/promentor_internal_payment_domain.Payment"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/sessions/{id}/prework": {
             "get": {
                 "security": [
@@ -12339,7 +13341,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.SavePreworkRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.SavePreworkRequest"
                         }
                     }
                 ],
@@ -12419,7 +13421,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.QuickFeedbackRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.QuickFeedbackRequest"
                         }
                     }
                 ],
@@ -12459,13 +13461,13 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.RecordingConsentStatus"
+                            "$ref": "#/definitions/promentor_internal_trust_domain.RecordingConsentStatus"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -12509,19 +13511,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -12559,7 +13561,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RescheduleSessionRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.RescheduleSessionRequest"
                         }
                     }
                 ],
@@ -12615,7 +13617,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateSessionStatusRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.UpdateSessionStatusRequest"
                         }
                     }
                 ],
@@ -12667,7 +13669,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.WorkspaceDTO"
+                            "$ref": "#/definitions/promentor_internal_session_domain.WorkspaceDTO"
                         }
                     }
                 }
@@ -12703,7 +13705,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateWorkspaceRequest"
+                            "$ref": "#/definitions/promentor_internal_session_domain.UpdateWorkspaceRequest"
                         }
                     }
                 ],
@@ -12711,7 +13713,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.WorkspaceDTO"
+                            "$ref": "#/definitions/promentor_internal_session_domain.WorkspaceDTO"
                         }
                     }
                 }
@@ -12749,7 +13751,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/sandbox.ExecutionRequest"
+                            "$ref": "#/definitions/promentor_pkg_sandbox.ExecutionRequest"
                         }
                     }
                 ],
@@ -12757,7 +13759,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/sandbox.ExecutionResult"
+                            "$ref": "#/definitions/promentor_pkg_sandbox.ExecutionResult"
                         }
                     }
                 }
@@ -12787,7 +13789,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -12795,7 +13797,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.SkillTreeDTO"
+                                                "$ref": "#/definitions/promentor_internal_match_domain.SkillTreeDTO"
                                             }
                                         }
                                     }
@@ -12806,7 +13808,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -12835,7 +13837,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateSkillTreeRequest"
+                            "$ref": "#/definitions/promentor_internal_match_domain.CreateSkillTreeRequest"
                         }
                     }
                 ],
@@ -12845,13 +13847,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SkillTreeDTO"
+                                            "$ref": "#/definitions/promentor_internal_match_domain.SkillTreeDTO"
                                         }
                                     }
                                 }
@@ -12861,13 +13863,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -12898,13 +13900,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.SkillTreeDTO"
+                                            "$ref": "#/definitions/promentor_internal_match_domain.SkillTreeDTO"
                                         }
                                     }
                                 }
@@ -12914,13 +13916,13 @@ const docTemplate = `{
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -12965,7 +13967,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateNodeProgressRequest"
+                            "$ref": "#/definitions/promentor_internal_match_domain.UpdateNodeProgressRequest"
                         }
                     }
                 ],
@@ -12973,19 +13975,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13015,7 +14017,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -13023,7 +14025,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.StudyCircleDTO"
+                                                "$ref": "#/definitions/promentor_internal_match_domain.StudyCircleDTO"
                                             }
                                         }
                                     }
@@ -13034,7 +14036,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13063,7 +14065,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.CreateStudyCircleRequest"
+                            "$ref": "#/definitions/promentor_internal_match_domain.CreateStudyCircleRequest"
                         }
                     }
                 ],
@@ -13073,13 +14075,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.StudyCircleDTO"
+                                            "$ref": "#/definitions/promentor_internal_match_domain.StudyCircleDTO"
                                         }
                                     }
                                 }
@@ -13089,13 +14091,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13129,19 +14131,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13175,19 +14177,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13218,7 +14220,7 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
@@ -13226,7 +14228,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/domain.CircleMemberDTO"
+                                                "$ref": "#/definitions/promentor_internal_match_domain.CircleMemberDTO"
                                             }
                                         }
                                     }
@@ -13237,7 +14239,7 @@ const docTemplate = `{
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13272,13 +14274,13 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -13340,7 +14342,7 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/domain.AchievementDTO"
+                                "$ref": "#/definitions/promentor_internal_user_domain.AchievementDTO"
                             }
                         }
                     }
@@ -13433,7 +14435,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.ApplyMentorRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.ApplyMentorRequest"
                         }
                     }
                 ],
@@ -13532,7 +14534,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.UserArchiveExport"
+                            "$ref": "#/definitions/promentor_internal_user_domain.UserArchiveExport"
                         }
                     }
                 }
@@ -13661,7 +14663,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UIPreferencesRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.UIPreferencesRequest"
                         }
                     }
                 ],
@@ -13745,7 +14747,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateProfileRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.UpdateProfileRequest"
                         }
                     }
                 ],
@@ -13787,7 +14789,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.UpdateSettingsRequest"
+                            "$ref": "#/definitions/promentor_internal_user_domain.UpdateSettingsRequest"
                         }
                     }
                 ],
@@ -13823,7 +14825,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.StreakDTO"
+                            "$ref": "#/definitions/promentor_internal_user_domain.StreakDTO"
                         }
                     }
                 }
@@ -13848,7 +14850,7 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/domain.StreakDTO"
+                            "$ref": "#/definitions/promentor_internal_user_domain.StreakDTO"
                         }
                     }
                 }
@@ -13947,13 +14949,13 @@ const docTemplate = `{
                         "schema": {
                             "allOf": [
                                 {
-                                    "$ref": "#/definitions/respond.StandardResponse"
+                                    "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                                 },
                                 {
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/domain.VideoRoomCredentials"
+                                            "$ref": "#/definitions/promentor_internal_communication_domain.VideoRoomCredentials"
                                         }
                                     }
                                 }
@@ -13963,19 +14965,19 @@ const docTemplate = `{
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -14002,20 +15004,20 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.Webhook"
+                                "$ref": "#/definitions/promentor_pkg_models.Webhook"
                             }
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -14044,7 +15046,7 @@ const docTemplate = `{
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/domain.RegisterWebhookInput"
+                            "$ref": "#/definitions/promentor_internal_developer_domain.RegisterWebhookInput"
                         }
                     }
                 ],
@@ -14052,19 +15054,19 @@ const docTemplate = `{
                     "201": {
                         "description": "Created",
                         "schema": {
-                            "$ref": "#/definitions/models.Webhook"
+                            "$ref": "#/definitions/promentor_pkg_models.Webhook"
                         }
                     },
                     "400": {
                         "description": "Bad Request",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -14098,19 +15100,19 @@ const docTemplate = `{
                     "200": {
                         "description": "OK",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "500": {
                         "description": "Internal Server Error",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -14146,20 +15148,20 @@ const docTemplate = `{
                         "schema": {
                             "type": "array",
                             "items": {
-                                "$ref": "#/definitions/models.WebhookDelivery"
+                                "$ref": "#/definitions/promentor_pkg_models.WebhookDelivery"
                             }
                         }
                     },
                     "401": {
                         "description": "Unauthorized",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     },
                     "404": {
                         "description": "Not Found",
                         "schema": {
-                            "$ref": "#/definitions/respond.StandardResponse"
+                            "$ref": "#/definitions/promentor_pkg_respond.StandardResponse"
                         }
                     }
                 }
@@ -14167,180 +15169,285 @@ const docTemplate = `{
         }
     },
     "definitions": {
-        "domain.APIKeyCreatedResponse": {
+        "internal_enterprise_delivery_http.SkillGapItem": {
             "type": "object",
             "properties": {
-                "created_at": {
+                "assessed_count": {
+                    "type": "integer"
+                },
+                "benchmark_target": {
+                    "type": "integer"
+                },
+                "deficit_points": {
+                    "type": "integer"
+                },
+                "priority": {
+                    "description": "'high', 'medium', 'low'",
+                    "type": "string"
+                },
+                "skill_name": {
+                    "type": "string"
+                },
+                "team_average_score": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_enterprise_delivery_http.SkillGapMatrixResponse": {
+            "type": "object",
+            "properties": {
+                "gaps": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_enterprise_delivery_http.SkillGapItem"
+                    }
+                },
+                "generated_at": {
+                    "type": "string"
+                },
+                "organisation_id": {
+                    "type": "string"
+                },
+                "total_assessed": {
+                    "type": "integer"
+                }
+            }
+        },
+        "internal_notification_delivery_http.CertificateResponse": {
+            "type": "object",
+            "properties": {
+                "category": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
                 },
-                "key_prefix": {
+                "issued_at": {
                     "type": "string"
                 },
-                "name": {
+                "issuer_name": {
                     "type": "string"
                 },
-                "raw_key": {
-                    "description": "Shown ONLY once on creation",
+                "linkedin_share_url": {
                     "type": "string"
                 },
-                "scopes": {
+                "score_percent": {
+                    "type": "integer"
+                },
+                "skill_tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                },
+                "verification_hash": {
+                    "type": "string"
+                },
+                "verification_url": {
                     "type": "string"
                 }
             }
         },
-        "domain.AchievementDTO": {
+        "internal_notification_delivery_http.EcosystemConnectorDTO": {
+            "type": "object",
+            "properties": {
+                "database_or_channel": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "sync_on_action_item": {
+                    "type": "boolean"
+                },
+                "sync_on_complete": {
+                    "type": "boolean"
+                },
+                "target": {
+                    "description": "'slack', 'linear', 'notion', 'zapier'",
+                    "type": "string"
+                },
+                "webhook_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_notification_delivery_http.NotificationPreferencesDTO": {
+            "type": "object",
+            "properties": {
+                "email_marketing": {
+                    "type": "boolean"
+                },
+                "email_session_alert": {
+                    "type": "boolean"
+                },
+                "push_messages": {
+                    "type": "boolean"
+                },
+                "push_session_alert": {
+                    "type": "boolean"
+                },
+                "quiet_hours_enabled": {
+                    "type": "boolean"
+                },
+                "quiet_hours_end_utc": {
+                    "type": "string"
+                },
+                "quiet_hours_start_utc": {
+                    "type": "string"
+                },
+                "slack_webhook_url": {
+                    "type": "string"
+                },
+                "sms_session_alert": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "internal_payment_delivery_http.ReimbursementPacketRequest": {
+            "type": "object",
+            "properties": {
+                "company_name": {
+                    "type": "string"
+                },
+                "department": {
+                    "type": "string"
+                },
+                "employee_id": {
+                    "type": "string"
+                },
+                "learning_objective": {
+                    "type": "string"
+                },
+                "manager_name": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_session_delivery_http.AISessionSummaryResponse": {
+            "type": "object",
+            "properties": {
+                "action_items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_session_delivery_http.AISummaryActionItem"
+                    }
+                },
+                "confidence_score": {
+                    "type": "number"
+                },
+                "decisions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "executive_summary": {
+                    "type": "string"
+                },
+                "key_takeaways": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "internal_session_delivery_http.AISummaryActionItem": {
             "type": "object",
             "properties": {
                 "description": {
                     "type": "string"
                 },
-                "icon_emoji": {
-                    "type": "string"
+                "due_days": {
+                    "type": "integer"
                 },
-                "id": {
-                    "type": "string"
-                },
-                "slug": {
+                "priority": {
+                    "description": "\"high\", \"medium\", \"low\"",
                     "type": "string"
                 },
                 "title": {
                     "type": "string"
+                }
+            }
+        },
+        "internal_session_delivery_http.CalendarSyncSettingsResponse": {
+            "type": "object",
+            "properties": {
+                "auto_create_events": {
+                    "type": "boolean"
                 },
-                "unlocked_at": {
+                "calendar_id": {
+                    "type": "string"
+                },
+                "import_busy_blocks": {
+                    "type": "boolean"
+                },
+                "last_synced_at": {
+                    "type": "string"
+                },
+                "provider": {
+                    "type": "string"
+                },
+                "sync_enabled": {
+                    "type": "boolean"
+                },
+                "sync_status": {
                     "type": "string"
                 }
             }
         },
-        "domain.AddMemberInput": {
+        "internal_session_delivery_http.CopilotChatRequest": {
             "type": "object",
             "properties": {
-                "credit_allotted": {
-                    "type": "integer"
-                },
-                "role": {
-                    "description": "'admin', 'member'",
+                "message": {
                     "type": "string"
                 },
-                "user_id": {
+                "track": {
+                    "description": "'roleplay', 'rfc', 'negotiation', 'skiplevel', 'general'",
                     "type": "string"
                 }
             }
         },
-        "domain.AddSeriesItemRequest": {
+        "internal_session_delivery_http.CopilotChatResponse": {
             "type": "object",
             "properties": {
-                "content_id": {
-                    "type": "string"
-                },
-                "order_index": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.AgendaDTO": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "items": {
+                "action_items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.AgendaItemDTO"
+                        "type": "string"
                     }
                 },
-                "session_id": {
+                "context_used": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "key_moments": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reply": {
                     "type": "string"
                 },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.AgendaItemDTO": {
-            "type": "object",
-            "properties": {
-                "duration_mins": {
-                    "type": "integer"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_completed": {
-                    "type": "boolean"
-                },
-                "item_order": {
-                    "type": "integer"
-                },
-                "notes": {
-                    "type": "string"
-                },
-                "title": {
+                "track": {
                     "type": "string"
                 }
             }
         },
-        "domain.AllocateStipendInput": {
-            "type": "object",
-            "properties": {
-                "monthly_allowance_cents": {
-                    "type": "integer"
-                },
-                "user_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.Answer": {
-            "type": "object",
-            "properties": {
-                "author_id": {
-                    "type": "string"
-                },
-                "body": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_accepted": {
-                    "type": "boolean"
-                },
-                "question_id": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "upvotes": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ApplyMentorRequest": {
-            "type": "object",
-            "properties": {
-                "experience_summary": {
-                    "type": "string"
-                },
-                "linkedin_url": {
-                    "type": "string"
-                },
-                "motivation": {
-                    "type": "string"
-                },
-                "resume_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ArbitrateDisputeRequest": {
+        "promentor_internal_admin_domain.ArbitrateDisputeRequest": {
             "type": "object",
             "properties": {
                 "admin_notes": {
@@ -14356,21 +15463,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.AskQuestionRequest": {
-            "type": "object",
-            "properties": {
-                "body": {
-                    "type": "string"
-                },
-                "tags": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.AssignUserRoleRequest": {
+        "promentor_internal_admin_domain.AssignUserRoleRequest": {
             "type": "object",
             "properties": {
                 "expires_at": {
@@ -14381,35 +15474,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.AuthResponse": {
-            "type": "object",
-            "properties": {
-                "refresh_token": {
-                    "type": "string"
-                },
-                "requires_mfa": {
-                    "type": "boolean"
-                },
-                "token": {
-                    "type": "string"
-                },
-                "user": {
-                    "$ref": "#/definitions/domain.User"
-                }
-            }
-        },
-        "domain.AutoTag": {
-            "type": "object",
-            "properties": {
-                "confidence": {
-                    "type": "number"
-                },
-                "tag": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.AwardBadgeRequest": {
+        "promentor_internal_admin_domain.AwardBadgeRequest": {
             "type": "object",
             "properties": {
                 "badge_id": {
@@ -14417,27 +15482,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.Badge": {
-            "type": "object",
-            "properties": {
-                "awarded_at": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "icon": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.BatchProcessPayoutsRequest": {
+        "promentor_internal_admin_domain.BatchProcessPayoutsRequest": {
             "type": "object",
             "properties": {
                 "payout_ids": {
@@ -14448,59 +15493,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.BookRecurringRequest": {
-            "type": "object",
-            "properties": {
-                "day_of_week": {
-                    "type": "integer"
-                },
-                "end_time": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "start_date": {
-                    "type": "string"
-                },
-                "start_time": {
-                    "type": "string"
-                },
-                "timezone": {
-                    "type": "string"
-                },
-                "total_weeks": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.BookSessionRequest": {
-            "type": "object",
-            "properties": {
-                "buffer_minutes": {
-                    "type": "integer"
-                },
-                "capacity": {
-                    "type": "integer"
-                },
-                "end_time": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "session_date": {
-                    "type": "string"
-                },
-                "start_time": {
-                    "type": "string"
-                },
-                "timezone": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.BroadcastAnnouncementRequest": {
+        "promentor_internal_admin_domain.BroadcastAnnouncementRequest": {
             "type": "object",
             "properties": {
                 "message": {
@@ -14518,7 +15511,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CategoryPricingRuleItem": {
+        "promentor_internal_admin_domain.CategoryPricingRuleItem": {
             "type": "object",
             "properties": {
                 "category": {
@@ -14547,58 +15540,576 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ChangePasswordRequest": {
+        "promentor_internal_admin_domain.CommissionOverrideRequest": {
             "type": "object",
             "properties": {
-                "current_password": {
+                "rate": {
+                    "description": "e.g. 0.10 for 10%",
+                    "type": "number"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.CreateAdminCouponRequest": {
+            "type": "object",
+            "properties": {
+                "code": {
                     "type": "string"
                 },
-                "new_password": {
+                "discount_type": {
+                    "description": "\"percentage\", \"fixed\"",
+                    "type": "string"
+                },
+                "discount_value": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "max_uses": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.CreateMarketingCampaignRequest": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                },
+                "channel": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "scheduled_at": {
+                    "type": "string"
+                },
+                "subject": {
+                    "type": "string"
+                },
+                "target_audience": {
                     "type": "string"
                 }
             }
         },
-        "domain.CheckoutSessionResponse": {
+        "promentor_internal_admin_domain.CreateRoleRequest": {
             "type": "object",
             "properties": {
-                "checkout_session_id": {
+                "description": {
                     "type": "string"
                 },
-                "checkout_url": {
+                "name": {
                     "type": "string"
                 },
-                "client_secret": {
-                    "type": "string"
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
                 },
-                "payment_intent_id": {
+                "slug": {
                     "type": "string"
                 }
             }
         },
-        "domain.CircleMemberDTO": {
+        "promentor_internal_admin_domain.ExportReportRequest": {
             "type": "object",
             "properties": {
-                "circle_id": {
+                "dataset_type": {
+                    "description": "\"users\", \"sessions\", \"payments\", \"audit_logs\"",
+                    "type": "string"
+                },
+                "end_date": {
+                    "type": "string"
+                },
+                "format": {
+                    "description": "\"csv\", \"json\"",
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.FeatureFlagItem": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.FinancialOverview": {
+            "type": "object",
+            "properties": {
+                "active_subscriptions": {
+                    "type": "integer"
+                },
+                "total_escrow_held_cents": {
+                    "type": "integer"
+                },
+                "total_gmv_cents": {
+                    "type": "integer"
+                },
+                "total_payouts_released_cents": {
+                    "type": "integer"
+                },
+                "total_platform_fees_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.IssueStrikeRequest": {
+            "type": "object",
+            "properties": {
+                "expires_days": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "strike_level": {
+                    "description": "1: Warning, 2: Shadowban, 3: Suspend (14d), 4: Ban",
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.MaintenanceModeRequest": {
+            "type": "object",
+            "properties": {
+                "banner_message": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.MentorQualityMetrics": {
+            "type": "object",
+            "properties": {
+                "average_rating": {
+                    "type": "number"
+                },
+                "cancellation_rate": {
+                    "type": "number"
+                },
+                "cancelled_sessions": {
+                    "type": "integer"
+                },
+                "completed_sessions": {
+                    "type": "integer"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "quality_score": {
+                    "description": "0-100 score",
+                    "type": "integer"
+                },
+                "response_time_mins": {
+                    "type": "integer"
+                },
+                "total_reviews": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.PlatformStats": {
+            "type": "object",
+            "properties": {
+                "active_disputes": {
+                    "type": "integer"
+                },
+                "total_escrow_held_cents": {
+                    "type": "integer"
+                },
+                "total_mentees": {
+                    "type": "integer"
+                },
+                "total_mentors": {
+                    "type": "integer"
+                },
+                "total_sessions": {
+                    "type": "integer"
+                },
+                "total_users": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.PurgeCacheRequest": {
+            "type": "object",
+            "properties": {
+                "cache_key": {
+                    "description": "\"all\", \"mentor_search\", \"badges\", \"spotlight\", \"pricing\"",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.ResolveFlagRequest": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "description": "\"clear\" | \"delete\"",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.SaveCategoryPricingRuleRequest": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "max_hourly_rate_cents": {
+                    "type": "integer"
+                },
+                "min_hourly_rate_cents": {
+                    "type": "integer"
+                },
+                "platform_fee_percent": {
+                    "type": "number"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.ScheduleSpotlightRequest": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "rank": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.ScheduledSpotlightItem": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "expires_at": {
                     "type": "string"
                 },
                 "id": {
                     "type": "string"
                 },
-                "joined_at": {
+                "mentor_id": {
                     "type": "string"
                 },
-                "role": {
+                "rank": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.SecurityPolicyConfig": {
+            "type": "object",
+            "properties": {
+                "allowed_admin_cidrs": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "enforce_mfa_for_mentors": {
+                    "type": "boolean"
+                },
+                "max_login_attempts": {
+                    "type": "integer"
+                },
+                "session_timeout_mins": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.ShadowbanRequest": {
+            "type": "object",
+            "properties": {
+                "is_shadowbanned": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.SystemBackupItem": {
+            "type": "object",
+            "properties": {
+                "created_at": {
                     "type": "string"
+                },
+                "created_by": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "location": {
+                    "type": "string"
+                },
+                "size_mb": {
+                    "type": "number"
+                },
+                "snapshot_type": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.SystemHealthReport": {
+            "type": "object",
+            "properties": {
+                "checked_at": {
+                    "type": "string"
+                },
+                "database_ping_ms": {
+                    "type": "integer"
+                },
+                "dead_letter_outbox_events": {
+                    "type": "integer"
+                },
+                "idle_connections": {
+                    "type": "integer"
+                },
+                "in_use_connections": {
+                    "type": "integer"
+                },
+                "maintenance_message": {
+                    "type": "string"
+                },
+                "maintenance_mode": {
+                    "type": "boolean"
+                },
+                "open_connections": {
+                    "type": "integer"
+                },
+                "pending_outbox_events": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.UpdateAdminCouponRequest": {
+            "type": "object",
+            "properties": {
+                "discount_type": {
+                    "type": "string"
+                },
+                "discount_value": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "max_uses": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.UpdateFeatureFlagRequest": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "value": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.UpdateRoleRequest": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "permissions": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "promentor_internal_admin_domain.UpdateUserStatusRequest": {
+            "type": "object",
+            "properties": {
+                "is_active": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.VerifyMentorRequest": {
+            "type": "object",
+            "properties": {
+                "is_approved": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "promentor_internal_admin_domain.WalletAdjustmentRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_analytics_domain.ContentAnalytics": {
+            "type": "object",
+            "properties": {
+                "comments_count": {
+                    "type": "integer"
+                },
+                "content_id": {
+                    "type": "string"
+                },
+                "likes_count": {
+                    "type": "integer"
+                },
+                "views_count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_analytics_domain.FunnelMetrics": {
+            "type": "object",
+            "properties": {
+                "confirms": {
+                    "type": "integer"
+                },
+                "conversion_rate_percent": {
+                    "type": "number"
+                },
+                "payment_starts": {
+                    "type": "integer"
+                },
+                "profile_views": {
+                    "type": "integer"
+                },
+                "searches": {
+                    "type": "integer"
+                },
+                "slot_selects": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_analytics_domain.PlatformHealthMetrics": {
+            "type": "object",
+            "properties": {
+                "dispute_rate_percent": {
+                    "type": "number"
+                },
+                "gmv_cents": {
+                    "type": "integer"
+                },
+                "total_mentees": {
+                    "type": "integer"
+                },
+                "total_mentors": {
+                    "type": "integer"
+                },
+                "total_sessions": {
+                    "type": "integer"
+                },
+                "total_users": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_analytics_domain.RecordFunnelEventInput": {
+            "type": "object",
+            "properties": {
+                "event_type": {
+                    "description": "'search', 'profile_view', 'slot_select', 'payment_start', 'confirm'",
+                    "type": "string"
+                },
+                "metadata": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_analytics_domain.UserGrowthAnalytics": {
+            "type": "object",
+            "properties": {
+                "completed_sessions": {
+                    "type": "integer"
+                },
+                "goals_achieved": {
+                    "type": "integer"
+                },
+                "member_since": {
+                    "type": "string"
+                },
+                "total_hours": {
+                    "type": "number"
+                },
+                "total_sessions": {
+                    "type": "integer"
                 },
                 "user_id": {
                     "type": "string"
                 }
             }
         },
-        "domain.CoMentorSplitDTO": {
+        "promentor_internal_communication_domain.Message": {
             "type": "object",
             "properties": {
-                "co_mentor_id": {
+                "attachment_type": {
+                    "type": "string"
+                },
+                "attachment_url": {
+                    "type": "string"
+                },
+                "content": {
                     "type": "string"
                 },
                 "created_at": {
@@ -14607,21 +16118,147 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
-                "lead_mentor_id": {
+                "reactions": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_communication_domain.MessageReaction"
+                    }
+                },
+                "read": {
+                    "type": "boolean"
+                },
+                "read_at": {
                     "type": "string"
                 },
-                "session_id": {
+                "receiver_id": {
                     "type": "string"
                 },
-                "split_percent_co": {
-                    "type": "integer"
+                "sender_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_communication_domain.MessageReaction": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
                 },
-                "split_percent_lead": {
+                "emoji": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "message_id": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_communication_domain.ReactMessageRequest": {
+            "type": "object",
+            "properties": {
+                "emoji": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_communication_domain.SendMessageRequest": {
+            "type": "object",
+            "properties": {
+                "attachment_type": {
+                    "description": "'image', 'document', 'audio'",
+                    "type": "string"
+                },
+                "attachment_url": {
+                    "type": "string"
+                },
+                "content": {
+                    "type": "string"
+                },
+                "receiver_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_communication_domain.VideoRoomCredentials": {
+            "type": "object",
+            "properties": {
+                "provider": {
+                    "type": "string"
+                },
+                "recording_url": {
+                    "type": "string"
+                },
+                "room_id": {
+                    "type": "string"
+                },
+                "room_url": {
+                    "type": "string"
+                },
+                "token": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_content_domain.AddSeriesItemRequest": {
+            "type": "object",
+            "properties": {
+                "content_id": {
+                    "type": "string"
+                },
+                "order_index": {
                     "type": "integer"
                 }
             }
         },
-        "domain.Comment": {
+        "promentor_internal_content_domain.Answer": {
+            "type": "object",
+            "properties": {
+                "author_id": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_accepted": {
+                    "type": "boolean"
+                },
+                "question_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "upvotes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_content_domain.AskQuestionRequest": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_content_domain.Comment": {
             "type": "object",
             "properties": {
                 "author_id": {
@@ -14644,16 +16281,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CommissionOverrideRequest": {
-            "type": "object",
-            "properties": {
-                "rate": {
-                    "description": "e.g. 0.10 for 10%",
-                    "type": "number"
-                }
-            }
-        },
-        "domain.Content": {
+        "promentor_internal_content_domain.Content": {
             "type": "object",
             "properties": {
                 "author_id": {
@@ -14701,24 +16329,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ContentAnalytics": {
-            "type": "object",
-            "properties": {
-                "comments_count": {
-                    "type": "integer"
-                },
-                "content_id": {
-                    "type": "string"
-                },
-                "likes_count": {
-                    "type": "integer"
-                },
-                "views_count": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ContentSeries": {
+        "promentor_internal_content_domain.ContentSeries": {
             "type": "object",
             "properties": {
                 "author_id": {
@@ -14736,7 +16347,7 @@ const docTemplate = `{
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.Content"
+                        "$ref": "#/definitions/promentor_internal_content_domain.Content"
                     }
                 },
                 "slug": {
@@ -14750,143 +16361,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ContractMilestoneDTO": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "approved_at": {
-                    "type": "string"
-                },
-                "contract_id": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "order_index": {
-                    "type": "integer"
-                },
-                "proof_of_work_url": {
-                    "type": "string"
-                },
-                "released_at": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "submitted_at": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.Coupon": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "discount_type": {
-                    "description": "'percentage', 'fixed'",
-                    "type": "string"
-                },
-                "discount_value": {
-                    "type": "integer"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "max_uses": {
-                    "type": "integer"
-                },
-                "uses_count": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreateAPIKeyInput": {
-            "type": "object",
-            "properties": {
-                "expires_in_days": {
-                    "description": "optional days until expiration",
-                    "type": "integer"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "scopes": {
-                    "description": "e.g. [\"sessions.read\", \"mentors.read\"]",
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "domain.CreateAdminCouponRequest": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "discount_type": {
-                    "description": "\"percentage\", \"fixed\"",
-                    "type": "string"
-                },
-                "discount_value": {
-                    "type": "integer"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "max_uses": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreateAgendaItemRequest": {
-            "type": "object",
-            "properties": {
-                "duration_mins": {
-                    "type": "integer"
-                },
-                "notes": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateAgendaRequest": {
-            "type": "object",
-            "properties": {
-                "items": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.CreateAgendaItemRequest"
-                    }
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateAssessmentQuestionInput": {
+        "promentor_internal_content_domain.CreateAssessmentQuestionInput": {
             "type": "object",
             "properties": {
                 "correct_option": {
@@ -14916,7 +16391,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateAssessmentRequest": {
+        "promentor_internal_content_domain.CreateAssessmentRequest": {
             "type": "object",
             "properties": {
                 "description": {
@@ -14932,7 +16407,7 @@ const docTemplate = `{
                 "questions": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.CreateAssessmentQuestionInput"
+                        "$ref": "#/definitions/promentor_internal_content_domain.CreateAssessmentQuestionInput"
                     }
                 },
                 "skill_category": {
@@ -14946,33 +16421,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateCheckoutSessionRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "cancel_url": {
-                    "type": "string"
-                },
-                "coupon_code": {
-                    "type": "string"
-                },
-                "currency": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "success_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateCommentRequest": {
+        "promentor_internal_content_domain.CreateCommentRequest": {
             "type": "object",
             "properties": {
                 "body": {
@@ -14980,7 +16429,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateContentRequest": {
+        "promentor_internal_content_domain.CreateContentRequest": {
             "type": "object",
             "properties": {
                 "body": {
@@ -15001,56 +16450,13 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateContractMilestoneRequest": {
+        "promentor_internal_content_domain.CreateSeriesRequest": {
             "type": "object",
             "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
                 "description": {
                     "type": "string"
                 },
-                "order_index": {
-                    "type": "integer"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateCouponRequest": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "discount_type": {
-                    "type": "string"
-                },
-                "discount_value": {
-                    "type": "integer"
-                },
-                "max_uses": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreateGoalTaskRequest": {
-            "type": "object",
-            "properties": {
-                "attachment_url": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "due_date": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "session_id": {
+                "slug": {
                     "type": "string"
                 },
                 "title": {
@@ -15058,7 +16464,170 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateLearningPathInput": {
+        "promentor_internal_content_domain.FlagContentRequest": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_content_domain.PostAnswerRequest": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_content_domain.Question": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_content_domain.Answer"
+                    }
+                },
+                "author_id": {
+                    "type": "string"
+                },
+                "body": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "upvotes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_content_domain.SubmitAssessmentRequest": {
+            "type": "object",
+            "properties": {
+                "answers": {
+                    "description": "questionID -\u003e \"A\"|\"B\"|\"C\"|\"D\"",
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "promentor_internal_content_domain.UpdateContentRequest": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string"
+                },
+                "category": {
+                    "type": "string"
+                },
+                "tags": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_developer_domain.APIKeyCreatedResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "key_prefix": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "raw_key": {
+                    "description": "Shown ONLY once on creation",
+                    "type": "string"
+                },
+                "scopes": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_developer_domain.CreateAPIKeyInput": {
+            "type": "object",
+            "properties": {
+                "expires_in_days": {
+                    "description": "optional days until expiration",
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "scopes": {
+                    "description": "e.g. [\"sessions.read\", \"mentors.read\"]",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "promentor_internal_developer_domain.RegisterWebhookInput": {
+            "type": "object",
+            "properties": {
+                "events": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.AddMemberInput": {
+            "type": "object",
+            "properties": {
+                "credit_allotted": {
+                    "type": "integer"
+                },
+                "role": {
+                    "description": "'admin', 'member'",
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.AllocateStipendInput": {
+            "type": "object",
+            "properties": {
+                "monthly_allowance_cents": {
+                    "type": "integer"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.CreateLearningPathInput": {
             "type": "object",
             "properties": {
                 "description": {
@@ -15073,7 +16642,7 @@ const docTemplate = `{
                 "steps": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.CreatePathStepInput"
+                        "$ref": "#/definitions/promentor_internal_enterprise_domain.CreatePathStepInput"
                     }
                 },
                 "title": {
@@ -15081,74 +16650,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateMarketingCampaignRequest": {
-            "type": "object",
-            "properties": {
-                "body": {
-                    "type": "string"
-                },
-                "channel": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "scheduled_at": {
-                    "type": "string"
-                },
-                "subject": {
-                    "type": "string"
-                },
-                "target_audience": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateMembershipTierRequest": {
-            "type": "object",
-            "properties": {
-                "interval": {
-                    "description": "\"monthly\", \"yearly\"",
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "perks": {
-                    "type": "string"
-                },
-                "price_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreateMilestoneContractRequest": {
-            "type": "object",
-            "properties": {
-                "currency": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "mentee_id": {
-                    "type": "string"
-                },
-                "milestones": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.CreateContractMilestoneRequest"
-                    }
-                },
-                "title": {
-                    "type": "string"
-                },
-                "total_amount_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreateOrgInput": {
+        "promentor_internal_enterprise_domain.CreateOrgInput": {
             "type": "object",
             "properties": {
                 "billing_email": {
@@ -15165,30 +16667,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreatePackageInput": {
-            "type": "object",
-            "properties": {
-                "currency": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "price_cents": {
-                    "type": "integer"
-                },
-                "session_count": {
-                    "type": "integer"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "validity_days": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.CreatePathStepInput": {
+        "promentor_internal_enterprise_domain.CreatePathStepInput": {
             "type": "object",
             "properties": {
                 "order_index": {
@@ -15206,109 +16685,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreatePaymentRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "coupon_code": {
-                    "type": "string"
-                },
-                "currency": {
-                    "type": "string"
-                },
-                "gift_recipient_email": {
-                    "type": "string"
-                },
-                "is_gift": {
-                    "type": "boolean"
-                },
-                "is_peak_hour": {
-                    "type": "boolean"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "tax_rate": {
-                    "type": "number"
-                }
-            }
-        },
-        "domain.CreateReportInput": {
-            "type": "object",
-            "properties": {
-                "details": {
-                    "type": "string"
-                },
-                "entity_id": {
-                    "type": "string"
-                },
-                "entity_type": {
-                    "description": "'user', 'message', 'review', 'content'",
-                    "type": "string"
-                },
-                "reason": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateReviewRequest": {
-            "type": "object",
-            "properties": {
-                "comment": {
-                    "type": "string"
-                },
-                "rating": {
-                    "type": "integer"
-                },
-                "rating_communication": {
-                    "type": "integer"
-                },
-                "rating_expertise": {
-                    "type": "integer"
-                },
-                "rating_preparedness": {
-                    "type": "integer"
-                },
-                "rating_value": {
-                    "type": "integer"
-                },
-                "reviewee_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "video_testimonial_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateRoleRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "slug": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CreateSCIMUserRequest": {
+        "promentor_internal_enterprise_domain.CreateSCIMUserRequest": {
             "type": "object",
             "properties": {
                 "active": {
@@ -15350,21 +16727,443 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateSeriesRequest": {
+        "promentor_internal_enterprise_domain.OrgDashboard": {
             "type": "object",
             "properties": {
-                "description": {
+                "active_paths": {
+                    "type": "integer"
+                },
+                "member_count": {
+                    "type": "integer"
+                },
+                "organisation": {
+                    "$ref": "#/definitions/promentor_pkg_models.Organisation"
+                },
+                "total_credits": {
+                    "type": "integer"
+                },
+                "used_credits": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.OrgSkillHeatmapItem": {
+            "type": "object",
+            "properties": {
+                "average_rating": {
+                    "type": "number"
+                },
+                "learning_count": {
+                    "type": "integer"
+                },
+                "proficient_count": {
+                    "type": "integer"
+                },
+                "skill": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.OrgSkillMatrixDTO": {
+            "type": "object",
+            "properties": {
+                "org_id": {
                     "type": "string"
                 },
-                "slug": {
+                "skills": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_enterprise_domain.OrgSkillHeatmapItem"
+                    }
+                },
+                "total_members": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.SCIMListResponse": {
+            "type": "object",
+            "properties": {
+                "Resources": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMUserResource"
+                    }
+                },
+                "itemsPerPage": {
+                    "type": "integer"
+                },
+                "schemas": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "startIndex": {
+                    "type": "integer"
+                },
+                "totalResults": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.SCIMPatchOperation": {
+            "type": "object",
+            "properties": {
+                "op": {
                     "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                },
+                "value": {}
+            }
+        },
+        "promentor_internal_enterprise_domain.SCIMPatchRequest": {
+            "type": "object",
+            "properties": {
+                "Operations": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_enterprise_domain.SCIMPatchOperation"
+                    }
+                },
+                "schemas": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.SCIMServiceProviderConfig": {
+            "type": "object",
+            "properties": {
+                "authenticationSchemes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "description": {
+                                "type": "string"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "primary": {
+                                "type": "boolean"
+                            },
+                            "specUri": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "bulk": {
+                    "type": "object",
+                    "properties": {
+                        "maxOperations": {
+                            "type": "integer"
+                        },
+                        "maxPayloadSize": {
+                            "type": "integer"
+                        },
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "changePassword": {
+                    "type": "object",
+                    "properties": {
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "documentationUri": {
+                    "type": "string"
+                },
+                "etag": {
+                    "type": "object",
+                    "properties": {
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "filter": {
+                    "type": "object",
+                    "properties": {
+                        "maxResults": {
+                            "type": "integer"
+                        },
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "patch": {
+                    "type": "object",
+                    "properties": {
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                },
+                "schemas": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "sort": {
+                    "type": "object",
+                    "properties": {
+                        "supported": {
+                            "type": "boolean"
+                        }
+                    }
+                }
+            }
+        },
+        "promentor_internal_enterprise_domain.SCIMUserResource": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "emails": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "primary": {
+                                "type": "boolean"
+                            },
+                            "value": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "object",
+                    "properties": {
+                        "familyName": {
+                            "type": "string"
+                        },
+                        "givenName": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "schemas": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "userName": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.AutoTag": {
+            "type": "object",
+            "properties": {
+                "confidence": {
+                    "type": "number"
+                },
+                "tag": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.FeedItem": {
+            "type": "object",
+            "properties": {
+                "content_id": {
+                    "type": "string"
+                },
+                "score": {
+                    "type": "number"
                 },
                 "title": {
                     "type": "string"
                 }
             }
         },
-        "domain.CreateSkillNodeRequest": {
+        "promentor_internal_insights_domain.FitScore": {
+            "type": "object",
+            "properties": {
+                "label": {
+                    "description": "\"excellent\", \"good\", \"fair\"",
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "score": {
+                    "description": "cosine similarity 0.0–1.0",
+                    "type": "number"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.GoalEstimate": {
+            "type": "object",
+            "properties": {
+                "basis": {
+                    "type": "string"
+                },
+                "estimated_likelihood": {
+                    "description": "0.0–1.0",
+                    "type": "number"
+                },
+                "mentor_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.ProfileGap": {
+            "type": "object",
+            "properties": {
+                "demand_score": {
+                    "type": "number"
+                },
+                "skill": {
+                    "type": "string"
+                },
+                "suggested_action": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.SentimentDensity": {
+            "type": "object",
+            "properties": {
+                "label": {
+                    "description": "\"positive\", \"neutral\", \"needs_follow_up\"",
+                    "type": "string"
+                },
+                "negative_score": {
+                    "type": "number"
+                },
+                "positive_score": {
+                    "type": "number"
+                },
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_insights_domain.SimilarSession": {
+            "type": "object",
+            "properties": {
+                "score": {
+                    "type": "number"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_marketplace_domain.CreatePackageInput": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "price_cents": {
+                    "type": "integer"
+                },
+                "session_count": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "validity_days": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_marketplace_domain.FeaturedMentorDTO": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "rank": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_match_domain.Badge": {
+            "type": "object",
+            "properties": {
+                "awarded_at": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "icon": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_match_domain.CircleMemberDTO": {
+            "type": "object",
+            "properties": {
+                "circle_id": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "joined_at": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_match_domain.CreateSkillNodeRequest": {
             "type": "object",
             "properties": {
                 "description": {
@@ -15387,7 +17186,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateSkillTreeRequest": {
+        "promentor_internal_match_domain.CreateSkillTreeRequest": {
             "type": "object",
             "properties": {
                 "description": {
@@ -15399,7 +17198,7 @@ const docTemplate = `{
                 "nodes": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.CreateSkillNodeRequest"
+                        "$ref": "#/definitions/promentor_internal_match_domain.CreateSkillNodeRequest"
                     }
                 },
                 "title": {
@@ -15407,7 +17206,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CreateStudyCircleRequest": {
+        "promentor_internal_match_domain.CreateStudyCircleRequest": {
             "type": "object",
             "properties": {
                 "description": {
@@ -15427,243 +17226,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.CurrencyConversionRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "from_currency": {
-                    "type": "string"
-                },
-                "to_currency": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.CurrencyConversionResponse": {
-            "type": "object",
-            "properties": {
-                "converted_amount_cents": {
-                    "type": "integer"
-                },
-                "exchange_rate": {
-                    "type": "number"
-                },
-                "from_currency": {
-                    "type": "string"
-                },
-                "original_amount_cents": {
-                    "type": "integer"
-                },
-                "to_currency": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.DeliverAsyncTeardownRequest": {
-            "type": "object",
-            "properties": {
-                "feedback_text": {
-                    "type": "string"
-                },
-                "video_response_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ExportReportRequest": {
-            "type": "object",
-            "properties": {
-                "dataset_type": {
-                    "description": "\"users\", \"sessions\", \"payments\", \"audit_logs\"",
-                    "type": "string"
-                },
-                "end_date": {
-                    "type": "string"
-                },
-                "format": {
-                    "description": "\"csv\", \"json\"",
-                    "type": "string"
-                },
-                "start_date": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.FeatureFlagItem": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "key": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "value": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.FeaturedMentorDTO": {
-            "type": "object",
-            "properties": {
-                "category": {
-                    "type": "string"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "rank": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.FeedItem": {
-            "type": "object",
-            "properties": {
-                "content_id": {
-                    "type": "string"
-                },
-                "score": {
-                    "type": "number"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.FinancialOverview": {
-            "type": "object",
-            "properties": {
-                "active_subscriptions": {
-                    "type": "integer"
-                },
-                "total_escrow_held_cents": {
-                    "type": "integer"
-                },
-                "total_gmv_cents": {
-                    "type": "integer"
-                },
-                "total_payouts_released_cents": {
-                    "type": "integer"
-                },
-                "total_platform_fees_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.FitScore": {
-            "type": "object",
-            "properties": {
-                "label": {
-                    "description": "\"excellent\", \"good\", \"fair\"",
-                    "type": "string"
-                },
-                "mentee_id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "score": {
-                    "description": "cosine similarity 0.0–1.0",
-                    "type": "number"
-                }
-            }
-        },
-        "domain.FlagContentRequest": {
-            "type": "object",
-            "properties": {
-                "reason": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.FlagReviewRequest": {
-            "type": "object",
-            "properties": {
-                "reason": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ForgotPasswordRequest": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.FunnelMetrics": {
-            "type": "object",
-            "properties": {
-                "confirms": {
-                    "type": "integer"
-                },
-                "conversion_rate_percent": {
-                    "type": "number"
-                },
-                "payment_starts": {
-                    "type": "integer"
-                },
-                "profile_views": {
-                    "type": "integer"
-                },
-                "searches": {
-                    "type": "integer"
-                },
-                "slot_selects": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.GiftSessionRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "currency": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "recipient_email": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.GoalEstimate": {
-            "type": "object",
-            "properties": {
-                "basis": {
-                    "type": "string"
-                },
-                "estimated_likelihood": {
-                    "description": "0.0–1.0",
-                    "type": "number"
-                },
-                "mentor_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.GuidedSearchRequest": {
+        "promentor_internal_match_domain.GuidedSearchRequest": {
             "type": "object",
             "properties": {
                 "goal_description": {
@@ -15683,99 +17246,13 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.InvoiceDetails": {
-            "type": "object",
-            "properties": {
-                "currency": {
-                    "type": "string"
-                },
-                "date": {
-                    "type": "string"
-                },
-                "discount_cents": {
-                    "type": "integer"
-                },
-                "invoice_number": {
-                    "type": "string"
-                },
-                "mentee_id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "payment_id": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "subtotal_cents": {
-                    "type": "integer"
-                },
-                "tax_cents": {
-                    "type": "integer"
-                },
-                "total_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.IssueStrikeRequest": {
-            "type": "object",
-            "properties": {
-                "expires_days": {
-                    "type": "integer"
-                },
-                "reason": {
-                    "type": "string"
-                },
-                "strike_level": {
-                    "description": "1: Warning, 2: Shadowban, 3: Suspend (14d), 4: Ban",
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.LoginRequest": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "mfa_code": {
-                    "type": "string"
-                },
-                "password": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.MFAVerifyRequest": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.MaintenanceModeRequest": {
-            "type": "object",
-            "properties": {
-                "banner_message": {
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "domain.MatchResult": {
+        "promentor_internal_match_domain.MatchResult": {
             "type": "object",
             "properties": {
                 "mentors": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.Mentor"
+                        "$ref": "#/definitions/promentor_internal_match_domain.Mentor"
                     }
                 },
                 "total": {
@@ -15783,50 +17260,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.MembershipTierDTO": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "interval": {
-                    "type": "string"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "perks": {
-                    "type": "string"
-                },
-                "price_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.MenteeExpenditureSummary": {
-            "type": "object",
-            "properties": {
-                "currency": {
-                    "type": "string"
-                },
-                "held_in_escrow_cents": {
-                    "type": "integer"
-                },
-                "total_sessions": {
-                    "type": "integer"
-                },
-                "total_spent_cents": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.Mentor": {
+        "promentor_internal_match_domain.Mentor": {
             "type": "object",
             "properties": {
                 "avatar_url": {
@@ -15838,7 +17272,7 @@ const docTemplate = `{
                 "badges": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.Badge"
+                        "$ref": "#/definitions/promentor_internal_match_domain.Badge"
                     }
                 },
                 "bio": {
@@ -15885,7 +17319,509 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.MentorEarningsSummary": {
+        "promentor_internal_match_domain.SkillNodeDTO": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "order_index": {
+                    "type": "integer"
+                },
+                "parent_node_id": {
+                    "type": "string"
+                },
+                "required_xp": {
+                    "type": "integer"
+                },
+                "resource_url": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "\"locked\", \"in_progress\", \"completed\"",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "tree_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_match_domain.SkillTreeDTO": {
+            "type": "object",
+            "properties": {
+                "completed_nodes": {
+                    "type": "integer"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "domain": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_match_domain.SkillNodeDTO"
+                    }
+                },
+                "progress_pct": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "total_nodes": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_match_domain.StudyCircleDTO": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "creator_id": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_private": {
+                    "type": "boolean"
+                },
+                "joined": {
+                    "type": "boolean"
+                },
+                "max_members": {
+                    "type": "integer"
+                },
+                "member_count": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_match_domain.UpdateNodeProgressRequest": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "description": "\"in_progress\", \"completed\"",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_notification_domain.SubscribePushRequest": {
+            "type": "object",
+            "properties": {
+                "auth_key": {
+                    "type": "string"
+                },
+                "endpoint": {
+                    "type": "string"
+                },
+                "p256dh_key": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CheckoutSessionResponse": {
+            "type": "object",
+            "properties": {
+                "checkout_session_id": {
+                    "type": "string"
+                },
+                "checkout_url": {
+                    "type": "string"
+                },
+                "client_secret": {
+                    "type": "string"
+                },
+                "payment_intent_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CoMentorSplitDTO": {
+            "type": "object",
+            "properties": {
+                "co_mentor_id": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "lead_mentor_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "split_percent_co": {
+                    "type": "integer"
+                },
+                "split_percent_lead": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.ContractMilestoneDTO": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "approved_at": {
+                    "type": "string"
+                },
+                "contract_id": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "order_index": {
+                    "type": "integer"
+                },
+                "proof_of_work_url": {
+                    "type": "string"
+                },
+                "released_at": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "submitted_at": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.Coupon": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "discount_type": {
+                    "description": "'percentage', 'fixed'",
+                    "type": "string"
+                },
+                "discount_value": {
+                    "type": "integer"
+                },
+                "expires_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "max_uses": {
+                    "type": "integer"
+                },
+                "uses_count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreateCheckoutSessionRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "cancel_url": {
+                    "type": "string"
+                },
+                "coupon_code": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "success_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreateContractMilestoneRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "order_index": {
+                    "type": "integer"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreateCouponRequest": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "discount_type": {
+                    "type": "string"
+                },
+                "discount_value": {
+                    "type": "integer"
+                },
+                "max_uses": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreateMembershipTierRequest": {
+            "type": "object",
+            "properties": {
+                "interval": {
+                    "description": "\"monthly\", \"yearly\"",
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "perks": {
+                    "type": "string"
+                },
+                "price_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreateMilestoneContractRequest": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "milestones": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_payment_domain.CreateContractMilestoneRequest"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                },
+                "total_amount_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CreatePaymentRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "coupon_code": {
+                    "type": "string"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "gift_recipient_email": {
+                    "type": "string"
+                },
+                "is_gift": {
+                    "type": "boolean"
+                },
+                "is_peak_hour": {
+                    "type": "boolean"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "tax_rate": {
+                    "type": "number"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CurrencyConversionRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "from_currency": {
+                    "type": "string"
+                },
+                "to_currency": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.CurrencyConversionResponse": {
+            "type": "object",
+            "properties": {
+                "converted_amount_cents": {
+                    "type": "integer"
+                },
+                "exchange_rate": {
+                    "type": "number"
+                },
+                "from_currency": {
+                    "type": "string"
+                },
+                "original_amount_cents": {
+                    "type": "integer"
+                },
+                "to_currency": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.GiftSessionRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "currency": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "recipient_email": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.InvoiceDetails": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "date": {
+                    "type": "string"
+                },
+                "discount_cents": {
+                    "type": "integer"
+                },
+                "invoice_number": {
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "payment_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "subtotal_cents": {
+                    "type": "integer"
+                },
+                "tax_cents": {
+                    "type": "integer"
+                },
+                "total_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.MembershipTierDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "interval": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "perks": {
+                    "type": "string"
+                },
+                "price_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.MenteeExpenditureSummary": {
+            "type": "object",
+            "properties": {
+                "currency": {
+                    "type": "string"
+                },
+                "held_in_escrow_cents": {
+                    "type": "integer"
+                },
+                "total_sessions": {
+                    "type": "integer"
+                },
+                "total_spent_cents": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.MentorEarningsSummary": {
             "type": "object",
             "properties": {
                 "available_payout_cents": {
@@ -15908,37 +17844,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.MentorQualityMetrics": {
-            "type": "object",
-            "properties": {
-                "average_rating": {
-                    "type": "number"
-                },
-                "cancellation_rate": {
-                    "type": "number"
-                },
-                "cancelled_sessions": {
-                    "type": "integer"
-                },
-                "completed_sessions": {
-                    "type": "integer"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "quality_score": {
-                    "description": "0-100 score",
-                    "type": "integer"
-                },
-                "response_time_mins": {
-                    "type": "integer"
-                },
-                "total_reviews": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.MentorRevenueAnalytics": {
+        "promentor_internal_payment_domain.MentorRevenueAnalytics": {
             "type": "object",
             "properties": {
                 "this_month_cents": {
@@ -15950,70 +17856,12 @@ const docTemplate = `{
                 "weekly_time_series": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.RevenueTimeSeriesPoint"
+                        "$ref": "#/definitions/promentor_internal_payment_domain.RevenueTimeSeriesPoint"
                     }
                 }
             }
         },
-        "domain.Message": {
-            "type": "object",
-            "properties": {
-                "attachment_type": {
-                    "type": "string"
-                },
-                "attachment_url": {
-                    "type": "string"
-                },
-                "content": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "reactions": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.MessageReaction"
-                    }
-                },
-                "read": {
-                    "type": "boolean"
-                },
-                "read_at": {
-                    "type": "string"
-                },
-                "receiver_id": {
-                    "type": "string"
-                },
-                "sender_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.MessageReaction": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "emoji": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "message_id": {
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.MilestoneContractDTO": {
+        "promentor_internal_payment_domain.MilestoneContractDTO": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -16037,7 +17885,7 @@ const docTemplate = `{
                 "milestones": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.ContractMilestoneDTO"
+                        "$ref": "#/definitions/promentor_internal_payment_domain.ContractMilestoneDTO"
                     }
                 },
                 "status": {
@@ -16051,99 +17899,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.OAuthLoginRequest": {
-            "type": "object",
-            "properties": {
-                "email": {
-                    "type": "string"
-                },
-                "first_name": {
-                    "type": "string"
-                },
-                "last_name": {
-                    "type": "string"
-                },
-                "oauth_id": {
-                    "type": "string"
-                },
-                "provider": {
-                    "description": "google, github, linkedin",
-                    "type": "string"
-                },
-                "role": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.OpenDisputeInput": {
-            "type": "object",
-            "properties": {
-                "evidence": {
-                    "type": "string"
-                },
-                "reason": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.OrgDashboard": {
-            "type": "object",
-            "properties": {
-                "active_paths": {
-                    "type": "integer"
-                },
-                "member_count": {
-                    "type": "integer"
-                },
-                "organisation": {
-                    "$ref": "#/definitions/models.Organisation"
-                },
-                "total_credits": {
-                    "type": "integer"
-                },
-                "used_credits": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.OrgSkillHeatmapItem": {
-            "type": "object",
-            "properties": {
-                "average_rating": {
-                    "type": "number"
-                },
-                "learning_count": {
-                    "type": "integer"
-                },
-                "proficient_count": {
-                    "type": "integer"
-                },
-                "skill": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.OrgSkillMatrixDTO": {
-            "type": "object",
-            "properties": {
-                "org_id": {
-                    "type": "string"
-                },
-                "skills": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.OrgSkillHeatmapItem"
-                    }
-                },
-                "total_members": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.Payment": {
+        "promentor_internal_payment_domain.Payment": {
             "type": "object",
             "properties": {
                 "amount_cents": {
@@ -16216,7 +17972,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.Payout": {
+        "promentor_internal_payment_domain.Payout": {
             "type": "object",
             "properties": {
                 "amount_cents": {
@@ -16252,55 +18008,1139 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.PlatformHealthMetrics": {
+        "promentor_internal_payment_domain.RedeemGiftRequest": {
             "type": "object",
             "properties": {
-                "dispute_rate_percent": {
-                    "type": "number"
-                },
-                "gmv_cents": {
-                    "type": "integer"
-                },
-                "total_mentees": {
-                    "type": "integer"
-                },
-                "total_mentors": {
-                    "type": "integer"
-                },
-                "total_sessions": {
-                    "type": "integer"
-                },
-                "total_users": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.PlatformStats": {
-            "type": "object",
-            "properties": {
-                "total_mentees": {
-                    "type": "integer"
-                },
-                "total_mentors": {
-                    "type": "integer"
-                },
-                "total_sessions": {
-                    "type": "integer"
-                },
-                "total_users": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.PostAnswerRequest": {
-            "type": "object",
-            "properties": {
-                "body": {
+                "redemption_token": {
                     "type": "string"
                 }
             }
         },
-        "domain.Profile": {
+        "promentor_internal_payment_domain.ReferralInfo": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "total_earned_cents": {
+                    "type": "integer"
+                },
+                "total_referred": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.RequestPayoutRequest": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "payout_destination": {
+                    "description": "account id or email",
+                    "type": "string"
+                },
+                "payout_method": {
+                    "description": "stripe_connect, paypal, bank_transfer",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.RetainerDTO": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "current_period_end": {
+                    "type": "string"
+                },
+                "current_period_start": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "monthly_fee_cents": {
+                    "type": "integer"
+                },
+                "sla_response_hours": {
+                    "type": "integer"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "weekly_minutes_allocated": {
+                    "type": "integer"
+                },
+                "weekly_minutes_used": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.RevenueTimeSeriesPoint": {
+            "type": "object",
+            "properties": {
+                "amount_cents": {
+                    "type": "integer"
+                },
+                "count": {
+                    "type": "integer"
+                },
+                "date": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SaveSurgeRuleRequest": {
+            "type": "object",
+            "properties": {
+                "day_of_week": {
+                    "type": "integer"
+                },
+                "end_hour": {
+                    "type": "integer"
+                },
+                "multiplier_percent": {
+                    "type": "integer"
+                },
+                "start_hour": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SessionGift": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "payer_id": {
+                    "type": "string"
+                },
+                "payment_id": {
+                    "type": "string"
+                },
+                "recipient_email": {
+                    "type": "string"
+                },
+                "redeemed_at": {
+                    "type": "string"
+                },
+                "redeemed_by_user_id": {
+                    "type": "string"
+                },
+                "redemption_token": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SetCoMentorSplitRequest": {
+            "type": "object",
+            "properties": {
+                "co_mentor_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "split_percent_co": {
+                    "type": "integer"
+                },
+                "split_percent_lead": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SubmitMilestoneProofRequest": {
+            "type": "object",
+            "properties": {
+                "proof_of_work_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SubscribeRequest": {
+            "type": "object",
+            "properties": {
+                "customer_email": {
+                    "type": "string"
+                },
+                "customer_name": {
+                    "type": "string"
+                },
+                "payment_intent_id": {
+                    "type": "string"
+                },
+                "tier": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SubscribeRetainerRequest": {
+            "type": "object",
+            "properties": {
+                "mentor_id": {
+                    "type": "string"
+                },
+                "monthly_fee_cents": {
+                    "type": "integer"
+                },
+                "sla_response_hours": {
+                    "type": "integer"
+                },
+                "weekly_minutes_allocated": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.Subscription": {
+            "type": "object",
+            "properties": {
+                "client_secret": {
+                    "description": "Returned to frontend for Payment Element",
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "current_period_end": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "stripe_customer_id": {
+                    "type": "string"
+                },
+                "stripe_subscription_id": {
+                    "type": "string"
+                },
+                "tier": {
+                    "description": "'free', 'premium_monthly', 'premium_annual'",
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.SurgeRuleDTO": {
+            "type": "object",
+            "properties": {
+                "day_of_week": {
+                    "type": "integer"
+                },
+                "end_hour": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_active": {
+                    "type": "boolean"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "multiplier_percent": {
+                    "type": "integer"
+                },
+                "start_hour": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.TierSubscriptionDTO": {
+            "type": "object",
+            "properties": {
+                "current_end": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "subscriber_id": {
+                    "type": "string"
+                },
+                "tier_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_payment_domain.WebhookEventRequest": {
+            "type": "object",
+            "properties": {
+                "customer_id": {
+                    "type": "string"
+                },
+                "event_id": {
+                    "type": "string"
+                },
+                "payment_intent_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "type": {
+                    "description": "payment_intent.succeeded, charge.refunded",
+                    "type": "string"
+                },
+                "user_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_review_domain.CreateReviewRequest": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "rating": {
+                    "type": "integer"
+                },
+                "rating_communication": {
+                    "type": "integer"
+                },
+                "rating_expertise": {
+                    "type": "integer"
+                },
+                "rating_preparedness": {
+                    "type": "integer"
+                },
+                "rating_value": {
+                    "type": "integer"
+                },
+                "reviewee_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "video_testimonial_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_review_domain.FlagReviewRequest": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_review_domain.ReplyReviewRequest": {
+            "type": "object",
+            "properties": {
+                "reply": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_review_domain.Review": {
+            "type": "object",
+            "properties": {
+                "comment": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "flag_reason": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_flagged": {
+                    "type": "boolean"
+                },
+                "is_verified": {
+                    "type": "boolean"
+                },
+                "mentor_replied_at": {
+                    "type": "string"
+                },
+                "mentor_reply": {
+                    "type": "string"
+                },
+                "rating": {
+                    "description": "1 to 5",
+                    "type": "integer"
+                },
+                "rating_communication": {
+                    "type": "integer"
+                },
+                "rating_expertise": {
+                    "type": "integer"
+                },
+                "rating_preparedness": {
+                    "type": "integer"
+                },
+                "rating_value": {
+                    "type": "integer"
+                },
+                "reviewee_id": {
+                    "type": "string"
+                },
+                "reviewer_id": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "video_testimonial_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.AgendaDTO": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_session_domain.AgendaItemDTO"
+                    }
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.AgendaItemDTO": {
+            "type": "object",
+            "properties": {
+                "duration_mins": {
+                    "type": "integer"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_completed": {
+                    "type": "boolean"
+                },
+                "item_order": {
+                    "type": "integer"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.AvailabilitySlot": {
+            "type": "object",
+            "properties": {
+                "end_time": {
+                    "type": "string"
+                },
+                "start_time": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.BookRecurringRequest": {
+            "type": "object",
+            "properties": {
+                "day_of_week": {
+                    "type": "integer"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "start_date": {
+                    "type": "string"
+                },
+                "start_time": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "total_weeks": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_session_domain.BookSessionRequest": {
+            "type": "object",
+            "properties": {
+                "buffer_minutes": {
+                    "type": "integer"
+                },
+                "capacity": {
+                    "type": "integer"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "session_date": {
+                    "type": "string"
+                },
+                "start_time": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.CreateAgendaItemRequest": {
+            "type": "object",
+            "properties": {
+                "duration_mins": {
+                    "type": "integer"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.CreateAgendaRequest": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_session_domain.CreateAgendaItemRequest"
+                    }
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.CreateGoalTaskRequest": {
+            "type": "object",
+            "properties": {
+                "attachment_url": {
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "due_date": {
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "priority": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.DeliverAsyncTeardownRequest": {
+            "type": "object",
+            "properties": {
+                "feedback_text": {
+                    "type": "string"
+                },
+                "video_response_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.QuickFeedbackRequest": {
+            "type": "object",
+            "properties": {
+                "score": {
+                    "description": "1=negative, 2=neutral, 3=positive",
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_session_domain.RateAsyncTeardownRequest": {
+            "type": "object",
+            "properties": {
+                "rating": {
+                    "description": "1-5",
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_session_domain.RequestAsyncTeardownRequest": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "price_cents": {
+                    "type": "integer"
+                },
+                "repo_or_asset_url": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.RescheduleSessionRequest": {
+            "type": "object",
+            "properties": {
+                "new_end_time": {
+                    "type": "string"
+                },
+                "new_session_date": {
+                    "type": "string"
+                },
+                "new_start_time": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.ReviewGoalTaskRequest": {
+            "type": "object",
+            "properties": {
+                "mentor_feedback": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "\"completed\" or \"in_progress\"",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.SaveNoteRequest": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.SavePreworkRequest": {
+            "type": "object",
+            "properties": {
+                "agenda_json": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.ScoreGoalRequest": {
+            "type": "object",
+            "properties": {
+                "score": {
+                    "description": "1 to 5",
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_session_domain.Session": {
+            "type": "object",
+            "properties": {
+                "booking_status": {
+                    "description": "'confirmed', 'pending_approval', 'rejected'",
+                    "type": "string"
+                },
+                "buffer_minutes": {
+                    "type": "integer"
+                },
+                "cancellation_reason": {
+                    "type": "string"
+                },
+                "cancelled_at": {
+                    "type": "string"
+                },
+                "capacity": {
+                    "type": "integer"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "goal_status": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "intro_rate_cents": {
+                    "type": "integer"
+                },
+                "is_instant_book": {
+                    "type": "boolean"
+                },
+                "is_intro": {
+                    "type": "boolean"
+                },
+                "is_recurring": {
+                    "type": "boolean"
+                },
+                "meeting_link": {
+                    "type": "string"
+                },
+                "mentee_avatar": {
+                    "type": "string"
+                },
+                "mentee_bio": {
+                    "type": "string"
+                },
+                "mentee_company": {
+                    "type": "string"
+                },
+                "mentee_email": {
+                    "type": "string"
+                },
+                "mentee_id": {
+                    "type": "string"
+                },
+                "mentee_name": {
+                    "type": "string"
+                },
+                "mentee_title": {
+                    "type": "string"
+                },
+                "mentor_avatar": {
+                    "type": "string"
+                },
+                "mentor_id": {
+                    "type": "string"
+                },
+                "mentor_name": {
+                    "type": "string"
+                },
+                "mentor_title": {
+                    "type": "string"
+                },
+                "notes": {
+                    "type": "string"
+                },
+                "recording_url": {
+                    "type": "string"
+                },
+                "recurring_group_id": {
+                    "type": "string"
+                },
+                "refund_amount_cents": {
+                    "type": "integer"
+                },
+                "reschedule_reason": {
+                    "type": "string"
+                },
+                "rescheduled_from_id": {
+                    "type": "string"
+                },
+                "session_date": {
+                    "description": "Format: \"2023-11-25\"",
+                    "type": "string"
+                },
+                "start_time": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "'scheduled', 'completed', 'cancelled', 'rescheduled'",
+                    "type": "string"
+                },
+                "timezone": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.SetAvailabilityRequest": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "boolean"
+                },
+                "day_of_week": {
+                    "type": "integer"
+                },
+                "end_time": {
+                    "type": "string"
+                },
+                "slots": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_internal_session_domain.AvailabilitySlot"
+                    }
+                },
+                "start_time": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.SetCancellationPolicyRequest": {
+            "type": "object",
+            "properties": {
+                "notice_hours": {
+                    "type": "integer"
+                },
+                "refund_percentage": {
+                    "type": "integer"
+                }
+            }
+        },
+        "promentor_internal_session_domain.SetGoalsRequest": {
+            "type": "object",
+            "properties": {
+                "goals": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "promentor_internal_session_domain.UpdateGoalTaskStatusRequest": {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "description": "\"todo\", \"in_progress\", \"in_review\", \"completed\"",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.UpdateSessionStatusRequest": {
+            "type": "object",
+            "properties": {
+                "cancellation_reason": {
+                    "description": "optional, only for cancellations",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "'completed' or 'cancelled'",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.UpdateWorkspaceRequest": {
+            "type": "object",
+            "properties": {
+                "code_language": {
+                    "type": "string"
+                },
+                "execution_output": {
+                    "type": "string"
+                },
+                "source_code": {
+                    "type": "string"
+                },
+                "whiteboard_state": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_session_domain.WorkspaceDTO": {
+            "type": "object",
+            "properties": {
+                "code_language": {
+                    "type": "string"
+                },
+                "execution_output": {
+                    "type": "string"
+                },
+                "last_edited_by": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                },
+                "source_code": {
+                    "type": "string"
+                },
+                "updated_at": {
+                    "type": "string"
+                },
+                "whiteboard_state": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_trust_domain.CreateReportInput": {
+            "type": "object",
+            "properties": {
+                "details": {
+                    "type": "string"
+                },
+                "entity_id": {
+                    "type": "string"
+                },
+                "entity_type": {
+                    "description": "'user', 'message', 'review', 'content'",
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_trust_domain.OpenDisputeInput": {
+            "type": "object",
+            "properties": {
+                "evidence": {
+                    "type": "string"
+                },
+                "reason": {
+                    "type": "string"
+                },
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_trust_domain.RecordingConsentStatus": {
+            "type": "object",
+            "properties": {
+                "all_consented": {
+                    "type": "boolean"
+                },
+                "consents": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/promentor_pkg_models.RecordingConsent"
+                    }
+                },
+                "session_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_trust_domain.ResolveDisputeInput": {
+            "type": "object",
+            "properties": {
+                "admin_note": {
+                    "type": "string"
+                },
+                "refund_cents": {
+                    "type": "integer"
+                },
+                "status": {
+                    "description": "'resolved_mentor', 'resolved_mentee', 'dismissed'",
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_trust_domain.SubmitIDVerificationInput": {
+            "type": "object",
+            "properties": {
+                "doc_type": {
+                    "type": "string"
+                },
+                "document_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.AchievementDTO": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "icon_emoji": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "unlocked_at": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.ApplyMentorRequest": {
+            "type": "object",
+            "properties": {
+                "experience_summary": {
+                    "type": "string"
+                },
+                "linkedin_url": {
+                    "type": "string"
+                },
+                "motivation": {
+                    "type": "string"
+                },
+                "resume_url": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.AuthResponse": {
+            "type": "object",
+            "properties": {
+                "profile": {
+                    "$ref": "#/definitions/promentor_internal_user_domain.Profile"
+                },
+                "refresh_token": {
+                    "type": "string"
+                },
+                "requires_mfa": {
+                    "type": "boolean"
+                },
+                "token": {
+                    "type": "string"
+                },
+                "user": {
+                    "$ref": "#/definitions/promentor_internal_user_domain.User"
+                }
+            }
+        },
+        "promentor_internal_user_domain.ChangePasswordRequest": {
+            "type": "object",
+            "properties": {
+                "current_password": {
+                    "type": "string"
+                },
+                "new_password": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.ForgotPasswordRequest": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.LoginRequest": {
+            "type": "object",
+            "properties": {
+                "email": {
+                    "type": "string"
+                },
+                "mfa_code": {
+                    "type": "string"
+                },
+                "password": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.MFAVerifyRequest": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.OAuthLoginRequest": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "email": {
+                    "type": "string"
+                },
+                "first_name": {
+                    "type": "string"
+                },
+                "id_token": {
+                    "type": "string"
+                },
+                "last_name": {
+                    "type": "string"
+                },
+                "oauth_id": {
+                    "type": "string"
+                },
+                "provider": {
+                    "description": "google, github, linkedin",
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_internal_user_domain.Profile": {
             "type": "object",
             "properties": {
                 "avatar_url": {
@@ -16330,7 +19170,7 @@ const docTemplate = `{
                 "endorsements": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.SkillEndorsement"
+                        "$ref": "#/definitions/promentor_internal_user_domain.SkillEndorsement"
                     }
                 },
                 "experience_level": {
@@ -16410,145 +19250,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ProfileGap": {
-            "type": "object",
-            "properties": {
-                "demand_score": {
-                    "type": "number"
-                },
-                "skill": {
-                    "type": "string"
-                },
-                "suggested_action": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.PurgeCacheRequest": {
-            "type": "object",
-            "properties": {
-                "cache_key": {
-                    "description": "\"all\", \"mentor_search\", \"badges\", \"spotlight\", \"pricing\"",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.Question": {
-            "type": "object",
-            "properties": {
-                "answers": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.Answer"
-                    }
-                },
-                "author_id": {
-                    "type": "string"
-                },
-                "body": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "tags": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "upvotes": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.QuickFeedbackRequest": {
-            "type": "object",
-            "properties": {
-                "score": {
-                    "description": "1=negative, 2=neutral, 3=positive",
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.RateAsyncTeardownRequest": {
-            "type": "object",
-            "properties": {
-                "rating": {
-                    "description": "1-5",
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ReactMessageRequest": {
-            "type": "object",
-            "properties": {
-                "emoji": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RecordFunnelEventInput": {
-            "type": "object",
-            "properties": {
-                "event_type": {
-                    "description": "'search', 'profile_view', 'slot_select', 'payment_start', 'confirm'",
-                    "type": "string"
-                },
-                "metadata": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RecordingConsentStatus": {
-            "type": "object",
-            "properties": {
-                "all_consented": {
-                    "type": "boolean"
-                },
-                "consents": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/models.RecordingConsent"
-                    }
-                },
-                "session_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RedeemGiftRequest": {
-            "type": "object",
-            "properties": {
-                "redemption_token": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ReferralInfo": {
-            "type": "object",
-            "properties": {
-                "code": {
-                    "type": "string"
-                },
-                "total_earned_cents": {
-                    "type": "integer"
-                },
-                "total_referred": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.RefreshTokenRequest": {
+        "promentor_internal_user_domain.RefreshTokenRequest": {
             "type": "object",
             "properties": {
                 "refresh_token": {
@@ -16556,7 +19258,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.RegisterRequest": {
+        "promentor_internal_user_domain.RegisterRequest": {
             "type": "object",
             "properties": {
                 "email": {
@@ -16577,85 +19279,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.RegisterWebhookInput": {
-            "type": "object",
-            "properties": {
-                "events": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ReplyReviewRequest": {
-            "type": "object",
-            "properties": {
-                "reply": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RequestAsyncTeardownRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "price_cents": {
-                    "type": "integer"
-                },
-                "repo_or_asset_url": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RequestPayoutRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "payout_destination": {
-                    "description": "account id or email",
-                    "type": "string"
-                },
-                "payout_method": {
-                    "description": "stripe_connect, paypal, bank_transfer",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RescheduleSessionRequest": {
-            "type": "object",
-            "properties": {
-                "new_end_time": {
-                    "type": "string"
-                },
-                "new_session_date": {
-                    "type": "string"
-                },
-                "new_start_time": {
-                    "type": "string"
-                },
-                "reason": {
-                    "type": "string"
-                },
-                "timezone": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ResetPasswordRequest": {
+        "promentor_internal_user_domain.ResetPasswordRequest": {
             "type": "object",
             "properties": {
                 "new_password": {
@@ -16666,143 +19290,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ResolveDisputeInput": {
-            "type": "object",
-            "properties": {
-                "admin_note": {
-                    "type": "string"
-                },
-                "refund_cents": {
-                    "type": "integer"
-                },
-                "status": {
-                    "description": "'resolved_mentor', 'resolved_mentee', 'dismissed'",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ResolveFlagRequest": {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "description": "\"clear\" | \"delete\"",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.RetainerDTO": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "current_period_end": {
-                    "type": "string"
-                },
-                "current_period_start": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "mentee_id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "monthly_fee_cents": {
-                    "type": "integer"
-                },
-                "sla_response_hours": {
-                    "type": "integer"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "weekly_minutes_allocated": {
-                    "type": "integer"
-                },
-                "weekly_minutes_used": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.RevenueTimeSeriesPoint": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "count": {
-                    "type": "integer"
-                },
-                "date": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.Review": {
-            "type": "object",
-            "properties": {
-                "comment": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "flag_reason": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_flagged": {
-                    "type": "boolean"
-                },
-                "is_verified": {
-                    "type": "boolean"
-                },
-                "mentor_replied_at": {
-                    "type": "string"
-                },
-                "mentor_reply": {
-                    "type": "string"
-                },
-                "rating": {
-                    "description": "1 to 5",
-                    "type": "integer"
-                },
-                "rating_communication": {
-                    "type": "integer"
-                },
-                "rating_expertise": {
-                    "type": "integer"
-                },
-                "rating_preparedness": {
-                    "type": "integer"
-                },
-                "rating_value": {
-                    "type": "integer"
-                },
-                "reviewee_id": {
-                    "type": "string"
-                },
-                "reviewer_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "video_testimonial_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.ReviewApplicationRequest": {
+        "promentor_internal_user_domain.ReviewApplicationRequest": {
             "type": "object",
             "properties": {
                 "review_note": {
@@ -16814,346 +19302,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.ReviewGoalTaskRequest": {
-            "type": "object",
-            "properties": {
-                "mentor_feedback": {
-                    "type": "string"
-                },
-                "status": {
-                    "description": "\"completed\" or \"in_progress\"",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SCIMListResponse": {
-            "type": "object",
-            "properties": {
-                "Resources": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.SCIMUserResource"
-                    }
-                },
-                "itemsPerPage": {
-                    "type": "integer"
-                },
-                "schemas": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "startIndex": {
-                    "type": "integer"
-                },
-                "totalResults": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SCIMUserResource": {
-            "type": "object",
-            "properties": {
-                "active": {
-                    "type": "boolean"
-                },
-                "emails": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "primary": {
-                                "type": "boolean"
-                            },
-                            "value": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                },
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "object",
-                    "properties": {
-                        "familyName": {
-                            "type": "string"
-                        },
-                        "givenName": {
-                            "type": "string"
-                        }
-                    }
-                },
-                "schemas": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "userName": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SaveCategoryPricingRuleRequest": {
-            "type": "object",
-            "properties": {
-                "category": {
-                    "type": "string"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "max_hourly_rate_cents": {
-                    "type": "integer"
-                },
-                "min_hourly_rate_cents": {
-                    "type": "integer"
-                },
-                "platform_fee_percent": {
-                    "type": "number"
-                }
-            }
-        },
-        "domain.SaveNoteRequest": {
-            "type": "object",
-            "properties": {
-                "content": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SavePreworkRequest": {
-            "type": "object",
-            "properties": {
-                "agenda_json": {
-                    "type": "string"
-                },
-                "notes": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SaveSurgeRuleRequest": {
-            "type": "object",
-            "properties": {
-                "day_of_week": {
-                    "type": "integer"
-                },
-                "end_hour": {
-                    "type": "integer"
-                },
-                "multiplier_percent": {
-                    "type": "integer"
-                },
-                "start_hour": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ScheduleSpotlightRequest": {
-            "type": "object",
-            "properties": {
-                "category": {
-                    "type": "string"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "rank": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ScheduledSpotlightItem": {
-            "type": "object",
-            "properties": {
-                "category": {
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "created_by": {
-                    "type": "string"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "rank": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.ScoreGoalRequest": {
-            "type": "object",
-            "properties": {
-                "score": {
-                    "description": "1 to 5",
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SecurityPolicyConfig": {
-            "type": "object",
-            "properties": {
-                "allowed_admin_cidrs": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                },
-                "enforce_mfa_for_mentors": {
-                    "type": "boolean"
-                },
-                "max_login_attempts": {
-                    "type": "integer"
-                },
-                "session_timeout_mins": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SentimentDensity": {
-            "type": "object",
-            "properties": {
-                "label": {
-                    "description": "\"positive\", \"neutral\", \"needs_follow_up\"",
-                    "type": "string"
-                },
-                "negative_score": {
-                    "type": "number"
-                },
-                "positive_score": {
-                    "type": "number"
-                },
-                "session_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SessionGift": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "payer_id": {
-                    "type": "string"
-                },
-                "payment_id": {
-                    "type": "string"
-                },
-                "recipient_email": {
-                    "type": "string"
-                },
-                "redeemed_at": {
-                    "type": "string"
-                },
-                "redeemed_by_user_id": {
-                    "type": "string"
-                },
-                "redemption_token": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SetAvailabilityRequest": {
-            "type": "object",
-            "properties": {
-                "day_of_week": {
-                    "type": "integer"
-                },
-                "end_time": {
-                    "type": "string"
-                },
-                "start_time": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SetCancellationPolicyRequest": {
-            "type": "object",
-            "properties": {
-                "notice_hours": {
-                    "type": "integer"
-                },
-                "refund_percentage": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SetCoMentorSplitRequest": {
-            "type": "object",
-            "properties": {
-                "co_mentor_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "split_percent_co": {
-                    "type": "integer"
-                },
-                "split_percent_lead": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SetGoalsRequest": {
-            "type": "object",
-            "properties": {
-                "goals": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "domain.ShadowbanRequest": {
-            "type": "object",
-            "properties": {
-                "is_shadowbanned": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "domain.SimilarSession": {
-            "type": "object",
-            "properties": {
-                "score": {
-                    "type": "number"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "topic": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SkillEndorsement": {
+        "promentor_internal_user_domain.SkillEndorsement": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -17173,72 +19322,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.SkillNodeDTO": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "order_index": {
-                    "type": "integer"
-                },
-                "parent_node_id": {
-                    "type": "string"
-                },
-                "required_xp": {
-                    "type": "integer"
-                },
-                "resource_url": {
-                    "type": "string"
-                },
-                "status": {
-                    "description": "\"locked\", \"in_progress\", \"completed\"",
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "tree_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SkillTreeDTO": {
-            "type": "object",
-            "properties": {
-                "completed_nodes": {
-                    "type": "integer"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "domain": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "nodes": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/definitions/domain.SkillNodeDTO"
-                    }
-                },
-                "progress_pct": {
-                    "type": "integer"
-                },
-                "title": {
-                    "type": "string"
-                },
-                "total_nodes": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.StreakDTO": {
+        "promentor_internal_user_domain.StreakDTO": {
             "type": "object",
             "properties": {
                 "current_streak_days": {
@@ -17258,268 +19342,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.StudyCircleDTO": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "creator_id": {
-                    "type": "string"
-                },
-                "description": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_private": {
-                    "type": "boolean"
-                },
-                "joined": {
-                    "type": "boolean"
-                },
-                "max_members": {
-                    "type": "integer"
-                },
-                "member_count": {
-                    "type": "integer"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "topic": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SubmitAssessmentRequest": {
-            "type": "object",
-            "properties": {
-                "answers": {
-                    "description": "questionID -\u003e \"A\"|\"B\"|\"C\"|\"D\"",
-                    "type": "object",
-                    "additionalProperties": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "domain.SubmitIDVerificationInput": {
-            "type": "object",
-            "properties": {
-                "doc_type": {
-                    "type": "string"
-                },
-                "document_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SubmitMilestoneProofRequest": {
-            "type": "object",
-            "properties": {
-                "proof_of_work_url": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SubscribePushRequest": {
-            "type": "object",
-            "properties": {
-                "auth_key": {
-                    "type": "string"
-                },
-                "endpoint": {
-                    "type": "string"
-                },
-                "p256dh_key": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SubscribeRequest": {
-            "type": "object",
-            "properties": {
-                "customer_email": {
-                    "type": "string"
-                },
-                "customer_name": {
-                    "type": "string"
-                },
-                "payment_intent_id": {
-                    "type": "string"
-                },
-                "tier": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SubscribeRetainerRequest": {
-            "type": "object",
-            "properties": {
-                "mentor_id": {
-                    "type": "string"
-                },
-                "monthly_fee_cents": {
-                    "type": "integer"
-                },
-                "sla_response_hours": {
-                    "type": "integer"
-                },
-                "weekly_minutes_allocated": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.Subscription": {
-            "type": "object",
-            "properties": {
-                "client_secret": {
-                    "description": "Returned to frontend for Payment Element",
-                    "type": "string"
-                },
-                "created_at": {
-                    "type": "string"
-                },
-                "current_period_end": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "stripe_customer_id": {
-                    "type": "string"
-                },
-                "stripe_subscription_id": {
-                    "type": "string"
-                },
-                "tier": {
-                    "description": "'free', 'premium_monthly', 'premium_annual'",
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SurgeRuleDTO": {
-            "type": "object",
-            "properties": {
-                "day_of_week": {
-                    "type": "integer"
-                },
-                "end_hour": {
-                    "type": "integer"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "multiplier_percent": {
-                    "type": "integer"
-                },
-                "start_hour": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.SystemBackupItem": {
-            "type": "object",
-            "properties": {
-                "created_at": {
-                    "type": "string"
-                },
-                "created_by": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "location": {
-                    "type": "string"
-                },
-                "size_mb": {
-                    "type": "number"
-                },
-                "snapshot_type": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.SystemHealthReport": {
-            "type": "object",
-            "properties": {
-                "checked_at": {
-                    "type": "string"
-                },
-                "database_ping_ms": {
-                    "type": "integer"
-                },
-                "dead_letter_outbox_events": {
-                    "type": "integer"
-                },
-                "idle_connections": {
-                    "type": "integer"
-                },
-                "in_use_connections": {
-                    "type": "integer"
-                },
-                "maintenance_message": {
-                    "type": "string"
-                },
-                "maintenance_mode": {
-                    "type": "boolean"
-                },
-                "open_connections": {
-                    "type": "integer"
-                },
-                "pending_outbox_events": {
-                    "type": "integer"
-                },
-                "status": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.TierSubscriptionDTO": {
-            "type": "object",
-            "properties": {
-                "current_end": {
-                    "type": "string"
-                },
-                "id": {
-                    "type": "string"
-                },
-                "mentor_id": {
-                    "type": "string"
-                },
-                "status": {
-                    "type": "string"
-                },
-                "subscriber_id": {
-                    "type": "string"
-                },
-                "tier_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UIPreferencesRequest": {
+        "promentor_internal_user_domain.UIPreferencesRequest": {
             "type": "object",
             "properties": {
                 "is_rtl": {
@@ -17533,76 +19356,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.UpdateAdminCouponRequest": {
-            "type": "object",
-            "properties": {
-                "discount_type": {
-                    "type": "string"
-                },
-                "discount_value": {
-                    "type": "integer"
-                },
-                "expires_at": {
-                    "type": "string"
-                },
-                "is_active": {
-                    "type": "boolean"
-                },
-                "max_uses": {
-                    "type": "integer"
-                }
-            }
-        },
-        "domain.UpdateContentRequest": {
-            "type": "object",
-            "properties": {
-                "body": {
-                    "type": "string"
-                },
-                "category": {
-                    "type": "string"
-                },
-                "tags": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UpdateFeatureFlagRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "enabled": {
-                    "type": "boolean"
-                },
-                "value": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UpdateGoalTaskStatusRequest": {
-            "type": "object",
-            "properties": {
-                "status": {
-                    "description": "\"todo\", \"in_progress\", \"in_review\", \"completed\"",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UpdateNodeProgressRequest": {
-            "type": "object",
-            "properties": {
-                "status": {
-                    "description": "\"in_progress\", \"completed\"",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UpdateProfileRequest": {
+        "promentor_internal_user_domain.UpdateProfileRequest": {
             "type": "object",
             "properties": {
                 "bio": {
@@ -17623,6 +19377,9 @@ const docTemplate = `{
                 "industry": {
                     "type": "string"
                 },
+                "is_accepting_mentees": {
+                    "type": "boolean"
+                },
                 "languages": {
                     "type": "string"
                 },
@@ -17640,37 +19397,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.UpdateRoleRequest": {
-            "type": "object",
-            "properties": {
-                "description": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "permissions": {
-                    "type": "array",
-                    "items": {
-                        "type": "string"
-                    }
-                }
-            }
-        },
-        "domain.UpdateSessionStatusRequest": {
-            "type": "object",
-            "properties": {
-                "cancellation_reason": {
-                    "description": "optional, only for cancellations",
-                    "type": "string"
-                },
-                "status": {
-                    "description": "'completed' or 'cancelled'",
-                    "type": "string"
-                }
-            }
-        },
-        "domain.UpdateSettingsRequest": {
+        "promentor_internal_user_domain.UpdateSettingsRequest": {
             "type": "object",
             "properties": {
                 "is_accepting_mentees": {
@@ -17699,32 +19426,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.UpdateUserStatusRequest": {
-            "type": "object",
-            "properties": {
-                "is_active": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "domain.UpdateWorkspaceRequest": {
-            "type": "object",
-            "properties": {
-                "code_language": {
-                    "type": "string"
-                },
-                "execution_output": {
-                    "type": "string"
-                },
-                "source_code": {
-                    "type": "string"
-                },
-                "whiteboard_state": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.User": {
+        "promentor_internal_user_domain.User": {
             "type": "object",
             "properties": {
                 "created_at": {
@@ -17759,7 +19461,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.UserActivity": {
+        "promentor_internal_user_domain.UserActivity": {
             "type": "object",
             "properties": {
                 "action": {
@@ -17785,59 +19487,36 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.UserArchiveExport": {
+        "promentor_internal_user_domain.UserArchiveExport": {
             "type": "object",
             "properties": {
                 "achievements": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.AchievementDTO"
+                        "$ref": "#/definitions/promentor_internal_user_domain.AchievementDTO"
                     }
                 },
                 "exported_at": {
                     "type": "string"
                 },
                 "profile": {
-                    "$ref": "#/definitions/domain.Profile"
+                    "$ref": "#/definitions/promentor_internal_user_domain.Profile"
                 },
                 "recent_activity": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/domain.UserActivity"
+                        "$ref": "#/definitions/promentor_internal_user_domain.UserActivity"
                     }
                 },
                 "streak": {
-                    "$ref": "#/definitions/domain.StreakDTO"
+                    "$ref": "#/definitions/promentor_internal_user_domain.StreakDTO"
                 },
                 "user": {
-                    "$ref": "#/definitions/domain.User"
+                    "$ref": "#/definitions/promentor_internal_user_domain.User"
                 }
             }
         },
-        "domain.UserGrowthAnalytics": {
-            "type": "object",
-            "properties": {
-                "completed_sessions": {
-                    "type": "integer"
-                },
-                "goals_achieved": {
-                    "type": "integer"
-                },
-                "member_since": {
-                    "type": "string"
-                },
-                "total_hours": {
-                    "type": "number"
-                },
-                "total_sessions": {
-                    "type": "integer"
-                },
-                "user_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.VerifyEmailRequest": {
+        "promentor_internal_user_domain.VerifyEmailRequest": {
             "type": "object",
             "properties": {
                 "token": {
@@ -17845,96 +19524,7 @@ const docTemplate = `{
                 }
             }
         },
-        "domain.VerifyMentorRequest": {
-            "type": "object",
-            "properties": {
-                "is_approved": {
-                    "type": "boolean"
-                }
-            }
-        },
-        "domain.VideoRoomCredentials": {
-            "type": "object",
-            "properties": {
-                "provider": {
-                    "type": "string"
-                },
-                "recording_url": {
-                    "type": "string"
-                },
-                "room_id": {
-                    "type": "string"
-                },
-                "room_url": {
-                    "type": "string"
-                },
-                "token": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.WalletAdjustmentRequest": {
-            "type": "object",
-            "properties": {
-                "amount_cents": {
-                    "type": "integer"
-                },
-                "reason": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.WebhookEventRequest": {
-            "type": "object",
-            "properties": {
-                "customer_id": {
-                    "type": "string"
-                },
-                "event_id": {
-                    "type": "string"
-                },
-                "payment_intent_id": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "type": {
-                    "description": "payment_intent.succeeded, charge.refunded",
-                    "type": "string"
-                },
-                "user_id": {
-                    "type": "string"
-                }
-            }
-        },
-        "domain.WorkspaceDTO": {
-            "type": "object",
-            "properties": {
-                "code_language": {
-                    "type": "string"
-                },
-                "execution_output": {
-                    "type": "string"
-                },
-                "last_edited_by": {
-                    "type": "string"
-                },
-                "session_id": {
-                    "type": "string"
-                },
-                "source_code": {
-                    "type": "string"
-                },
-                "updated_at": {
-                    "type": "string"
-                },
-                "whiteboard_state": {
-                    "type": "string"
-                }
-            }
-        },
-        "models.APIKey": {
+        "promentor_pkg_models.APIKey": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -17972,7 +19562,90 @@ const docTemplate = `{
                 }
             }
         },
-        "models.CorporateStipend": {
+        "promentor_pkg_models.CohortEnrollment": {
+            "type": "object",
+            "properties": {
+                "cohortID": {
+                    "type": "string"
+                },
+                "completedAt": {
+                    "type": "string"
+                },
+                "completedModules": {
+                    "type": "integer"
+                },
+                "enrolledAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "progressPercent": {
+                    "type": "integer"
+                },
+                "status": {
+                    "description": "'enrolled', 'completed', 'dropped'",
+                    "type": "string"
+                },
+                "totalModules": {
+                    "type": "integer"
+                },
+                "userID": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_pkg_models.CohortProgram": {
+            "type": "object",
+            "properties": {
+                "createdAt": {
+                    "type": "string"
+                },
+                "curriculumJSON": {
+                    "description": "JSON array of modules \u0026 checkpoints",
+                    "type": "string"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "durationWeeks": {
+                    "type": "integer"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "maxParticipants": {
+                    "type": "integer"
+                },
+                "priceCents": {
+                    "type": "integer"
+                },
+                "roleTrack": {
+                    "description": "e.g., 'Engineering Manager', 'AI Architect'",
+                    "type": "string"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "'draft', 'published', 'in_progress', 'completed'",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "promentor_pkg_models.CorporateStipend": {
             "type": "object",
             "properties": {
                 "balanceCents": {
@@ -18001,7 +19674,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Dispute": {
+        "promentor_pkg_models.Dispute": {
             "type": "object",
             "properties": {
                 "adminNote": {
@@ -18043,7 +19716,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.IdentityVerification": {
+        "promentor_pkg_models.IdentityVerification": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18080,7 +19753,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.LearningPath": {
+        "promentor_pkg_models.LearningPath": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18109,7 +19782,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.LearningPathEnrolment": {
+        "promentor_pkg_models.LearningPathEnrolment": {
             "type": "object",
             "properties": {
                 "completedAt": {
@@ -18135,7 +19808,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.MentorWaitlist": {
+        "promentor_pkg_models.MentorWaitlist": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18163,7 +19836,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.OrgMember": {
+        "promentor_pkg_models.OrgMember": {
             "type": "object",
             "properties": {
                 "creditAllotted": {
@@ -18190,7 +19863,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Organisation": {
+        "promentor_pkg_models.Organisation": {
             "type": "object",
             "properties": {
                 "billingEmail": {
@@ -18223,7 +19896,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.RecordingConsent": {
+        "promentor_pkg_models.RecordingConsent": {
             "type": "object",
             "properties": {
                 "consented": {
@@ -18246,7 +19919,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Report": {
+        "promentor_pkg_models.Report": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18283,7 +19956,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.SessionCredit": {
+        "promentor_pkg_models.SessionCredit": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18316,7 +19989,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.SessionPackage": {
+        "promentor_pkg_models.SessionPackage": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18354,7 +20027,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.Webhook": {
+        "promentor_pkg_models.Webhook": {
             "type": "object",
             "properties": {
                 "createdAt": {
@@ -18385,7 +20058,7 @@ const docTemplate = `{
                 }
             }
         },
-        "models.WebhookDelivery": {
+        "promentor_pkg_models.WebhookDelivery": {
             "type": "object",
             "properties": {
                 "attempts": {
@@ -18421,7 +20094,7 @@ const docTemplate = `{
                 }
             }
         },
-        "respond.StandardResponse": {
+        "promentor_pkg_respond.StandardResponse": {
             "type": "object",
             "properties": {
                 "data": {},
@@ -18433,7 +20106,7 @@ const docTemplate = `{
                 }
             }
         },
-        "sandbox.ExecutionRequest": {
+        "promentor_pkg_sandbox.ExecutionRequest": {
             "type": "object",
             "properties": {
                 "code": {
@@ -18443,7 +20116,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "language": {
-                    "$ref": "#/definitions/sandbox.SupportedLanguage"
+                    "$ref": "#/definitions/promentor_pkg_sandbox.SupportedLanguage"
                 },
                 "timeout_seconds": {
                     "description": "Default 5s, max 10s",
@@ -18451,7 +20124,7 @@ const docTemplate = `{
                 }
             }
         },
-        "sandbox.ExecutionResult": {
+        "promentor_pkg_sandbox.ExecutionResult": {
             "type": "object",
             "properties": {
                 "error_message": {
@@ -18474,7 +20147,7 @@ const docTemplate = `{
                 }
             }
         },
-        "sandbox.SupportedLanguage": {
+        "promentor_pkg_sandbox.SupportedLanguage": {
             "type": "string",
             "enum": [
                 "go",

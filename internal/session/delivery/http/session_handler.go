@@ -1087,7 +1087,7 @@ type AISessionSummaryResponse struct {
 // @Accept       json
 // @Produce      json
 // @Param        id   path     string true "Session ID"
-// @Success      200  {object} AISSessionSummaryResponse
+// @Success      200  {object} AISessionSummaryResponse
 // @Router       /sessions/{id}/ai-summary [post]
 func (h *SessionHandler) GenerateAISummary(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromCtx(r)
