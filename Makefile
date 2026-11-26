@@ -9,7 +9,7 @@ CMD         := ./cmd/server
 DOCKER_IMG  := promentor-app
 COVER_FILE  := coverage.out
 
-.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status
+.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status smoke-test
 
 ## all: Build the binary (default)
 all: build
@@ -43,6 +43,10 @@ run:
 ## test: Run all unit and integration tests
 test:
 	go test -race -count=1 ./...
+
+## smoke-test: Run automated API smoke tests against a running environment
+smoke-test:
+	./scripts/smoke_test.sh
 
 ## cover: Run tests and open an HTML coverage report
 cover:

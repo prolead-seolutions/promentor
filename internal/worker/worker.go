@@ -2,10 +2,12 @@ package worker
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
 
+	"promentor/pkg/cache"
 	"promentor/pkg/email"
 	"promentor/pkg/logger"
 	"promentor/pkg/models"
@@ -50,6 +52,7 @@ func (w *BackgroundWorker) Start(ctx context.Context) {
 	retentionTicker   := time.NewTicker(24 * time.Hour)
 	streakTicker      := time.NewTicker(6 * time.Hour)
 	stipendTicker     := time.NewTicker(12 * time.Hour)
+	cacheWarmTicker   := time.NewTicker(2 * time.Minute)
 
 	defer escrowTicker.Stop()
 	defer reminderTicker.Stop()
@@ -61,6 +64,7 @@ func (w *BackgroundWorker) Start(ctx context.Context) {
 	defer retentionTicker.Stop()
 	defer streakTicker.Stop()
 	defer stipendTicker.Stop()
+	defer cacheWarmTicker.Stop()
 
 const (
 	LockKeyOutboxEvents       int64 = 70001
@@ -73,6 +77,7 @@ const (
 	LockKeyAbandonment        int64 = 70008
 	LockKeyMilestones         int64 = 70009
 	LockKeyExpiredTokens      int64 = 70010
+	LockKeyCacheWarming       int64 = 70011
 )
 
 	for {
@@ -120,6 +125,10 @@ const (
 		case <-tokenTicker.C:
 			w.withAdvisoryLock(ctx, LockKeyExpiredTokens, func() {
 				w.cleanupExpiredTokens(ctx)
+			})
+		case <-cacheWarmTicker.C:
+			w.withAdvisoryLock(ctx, LockKeyCacheWarming, func() {
+				w.warmFeaturedMentorCache(ctx)
 			})
 		}
 	}
@@ -483,4 +492,28 @@ func (w *BackgroundWorker) cleanupExpiredTokens(ctx context.Context) {
 	_ = w.db.WithContext(ctx).Where("expires_at <= ?", now).Delete(&models.PasswordResetToken{})
 	_ = w.db.WithContext(ctx).Where("expires_at <= ?", now).Delete(&models.EmailVerificationToken{})
 	_ = w.db.WithContext(ctx).Where("expires_at <= ?", now).Delete(&models.RefreshToken{})
+}
+
+// warmFeaturedMentorCache pre-populates Redis availability cache for featured & active mentors.
+func (w *BackgroundWorker) warmFeaturedMentorCache(ctx context.Context) {
+	c := cache.Default()
+	if c == nil {
+		return
+	}
+
+	var mentorIDs []string
+	// Select mentors from featured_mentors or top active mentors
+	_ = w.db.WithContext(ctx).Model(&models.FeaturedMentor{}).Pluck("mentor_id", &mentorIDs).Error
+	if len(mentorIDs) == 0 {
+		_ = w.db.WithContext(ctx).Model(&models.User{}).Where("role = 'mentor' AND is_active = true").Limit(10).Pluck("id", &mentorIDs).Error
+	}
+
+	for _, mid := range mentorIDs {
+		var rows []models.Availability
+		if err := w.db.WithContext(ctx).Where("mentor_id = ?", mid).Find(&rows).Error; err == nil && len(rows) > 0 {
+			if data, err := json.Marshal(rows); err == nil {
+				_ = c.Set(ctx, "mentor:avail:"+mid, string(data), 120*time.Second)
+			}
+		}
+	}
 }

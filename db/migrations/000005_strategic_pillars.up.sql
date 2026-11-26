@@ -104,3 +104,10 @@ CREATE TABLE IF NOT EXISTS ecosystem_connectors (
     updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_ecosystem_connectors_user ON ecosystem_connectors(user_id);
+
+-- High-performance composite indexes for high-frequency queries
+CREATE INDEX IF NOT EXISTS idx_calendar_sync_user_status ON calendar_sync_settings(user_id, sync_enabled);
+CREATE INDEX IF NOT EXISTS idx_session_attendance_lookup ON session_attendances(session_id, resolution_status);
+CREATE INDEX IF NOT EXISTS idx_cohort_enrollments_user_status ON cohort_enrollments(user_id, status);
+CREATE INDEX IF NOT EXISTS idx_verified_credentials_hash ON verified_credentials(verification_hash);
+
