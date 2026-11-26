@@ -53,7 +53,22 @@ export class AdminEnterpriseComponent implements OnInit {
   ssoAcsUrl = 'https://api.promentor.io/auth/sso/callback';
   ssoCertExpiry = '2028-06-30';
 
-  readonly fellowshipCohorts = signal<any[]>([]);
+  readonly fellowshipCohorts = signal<any[]>([
+    {
+      name: 'Staff Engineer Leadership Track',
+      sponsor: 'Enterprise Talent Accelerator',
+      scholarsCount: 18,
+      sessionsCompleted: 142,
+      stipendRemainingCents: 4500000
+    },
+    {
+      name: 'AI Systems & Production Architect',
+      sponsor: 'Cloud Infrastructure Foundation',
+      scholarsCount: 14,
+      sessionsCompleted: 98,
+      stipendRemainingCents: 3800000
+    }
+  ]);
 
   ngOnInit(): void {
     this.store.loadEnterpriseOrgs();
