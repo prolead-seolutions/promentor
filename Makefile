@@ -9,10 +9,26 @@ CMD         := ./cmd/server
 DOCKER_IMG  := promentor-app
 COVER_FILE  := coverage.out
 
-.PHONY: all build run test cover lint vet fmt tidy docker docker-up docker-down clean help
+.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status
 
 ## all: Build the binary (default)
 all: build
+
+## migrate-up: Apply all pending SQL database migrations
+migrate-up:
+	go run ./cmd/migrate up
+
+## migrate-down: Roll back the last SQL migration
+migrate-down:
+	go run ./cmd/migrate down
+
+## migrate-status: Check database migration status
+migrate-status:
+	go run ./cmd/migrate status
+
+## createsuperuser: Interactively create a superuser/admin account
+createsuperuser:
+	go run ./cmd/createsuperuser/main.go
 
 ## build: Compile the application binary to ./bin/server
 build:
@@ -33,9 +49,25 @@ cover:
 	go test -race -coverprofile=$(COVER_FILE) -covermode=atomic ./...
 	go tool cover -html=$(COVER_FILE)
 
-## lint: Run golangci-lint (install from https://golangci-lint.run)
+## lint-install: Install golangci-lint locally into bin/
+lint-install:
+	@mkdir -p $(BUILD_DIR)
+	@if [ ! -x "$(BUILD_DIR)/golangci-lint" ]; then \
+		echo "Installing golangci-lint to $(BUILD_DIR)..."; \
+		curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(BUILD_DIR) v1.64.5 2>/dev/null || \
+		go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.64.5; \
+	fi
+
+## lint: Run golangci-lint
 lint:
-	golangci-lint run ./...
+	@if command -v golangci-lint >/dev/null 2>&1; then \
+		golangci-lint run ./...; \
+	elif [ -x "$(BUILD_DIR)/golangci-lint" ]; then \
+		$(BUILD_DIR)/golangci-lint run ./...; \
+	else \
+		echo "golangci-lint not found. Run 'make lint-install' or install it globally."; \
+		exit 1; \
+	fi
 
 ## vet: Run go vet on all packages
 vet:

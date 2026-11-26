@@ -73,11 +73,21 @@ go run ./cmd/server
 ### Health Check
 - `GET /health` - Service health status
 
-### Users & Auth (`/api/v1/users`)
-- `POST /api/v1/users/register` - Register a new user (`mentee`, `mentor`, `admin`)
-- `POST /api/v1/users/login` - Authenticate and receive JWT token
-- `GET /api/v1/users/profile` - Fetch authenticated user profile
-- `PUT /api/v1/users/profile` - Update profile details
+### Authentication (`/api/v1/auth`)
+- `POST /api/v1/auth/register` - Register a new user (`mentee`, `mentor`, `admin`)
+- `POST /api/v1/auth/login` - Authenticate and receive JWT and refresh tokens
+- `POST /api/v1/auth/refresh` - Refresh access token using refresh token
+- `POST /api/v1/auth/oauth/exchange` - Exchange single-use OAuth authorization code for tokens
+- `POST /api/v1/auth/logout` - Invalidate authentication session
+- `POST /api/v1/auth/forgot-password` - Request password reset email
+- `POST /api/v1/auth/reset-password` - Reset password with one-time token
+
+### Users & Profiles (`/api/v1/users`)
+- `GET /api/v1/users/me` - Fetch authenticated user account details
+- `GET /api/v1/users/me/profile` - Fetch authenticated user profile
+- `PUT /api/v1/users/me/profile` - Update profile details
+- `PATCH /api/v1/users/me/avatar` - Upload user profile avatar (multipart/form-data)
+- `PATCH /api/v1/users/me/settings` - Update notification preferences
 
 ### Mentor Matching (`/api/v1/matches`)
 - `GET /api/v1/matches/search` - Search mentors by industry & experience level

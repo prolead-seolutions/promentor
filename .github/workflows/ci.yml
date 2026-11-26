@@ -25,6 +25,15 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
 
     steps:
       - name: Checkout code
@@ -48,6 +57,7 @@ jobs:
       - name: Run tests with coverage
         env:
           DATABASE_URL: postgres://postgres:password@localhost:5432/promentor_test?sslmode=disable
+          REDIS_URL: localhost:6379
           JWT_SECRET: ci-test-secret-not-for-production
           ENCRYPTION_KEY: ci-test-32-byte-key-here-xxxxxxx
           LOG_LEVEL: debug
@@ -102,7 +112,7 @@ jobs:
 
       - name: Test frontend
         working-directory: frontend
-        run: npm test -- --watch=false
+        run: npm run test:ci
 
   admin-frontend-check:
     name: Admin Frontend Build & Test
@@ -128,4 +138,4 @@ jobs:
 
       - name: Test admin frontend
         working-directory: admin-frontend
-        run: npm test -- --watch=false
+        run: npm run test:ci

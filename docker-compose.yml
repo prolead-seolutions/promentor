@@ -2,7 +2,7 @@ version: "3.9"
 
 services:
   db:
-    image: postgres:15-alpine
+    image: postgres:16-alpine
     container_name: promentor-db
     environment:
       POSTGRES_USER: postgres
@@ -22,8 +22,16 @@ services:
   redis:
     image: redis:7-alpine
     container_name: promentor-redis
+    command: redis-server --appendonly yes
     ports:
       - "6379:6379"
+    volumes:
+      - promentor-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   app:
     build:
@@ -39,11 +47,21 @@ services:
       - REDIS_URL=redis:6379
       - JWT_SECRET=super-secret-local-key
       - ENCRYPTION_KEY=dev-32-byte-secret-key-promentor
+      - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - ./uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
     depends_on:
       db:
         condition: service_healthy
       redis:
-        condition: service_started
+        condition: service_healthy
 
   frontend:
     build:
@@ -53,7 +71,8 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
   admin-frontend:
     build:
@@ -63,7 +82,9 @@ services:
     ports:
       - "3001:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
 volumes:
   promentor-db-data:
+  promentor-redis-data:
