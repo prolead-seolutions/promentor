@@ -373,4 +373,12 @@ export class ApiSessionRepository extends SessionRepository {
   setCoMentorSplit(sessionId: string, split: CoMentorSplit): Observable<CoMentorSplit> {
     return this.api.put<CoMentorSplit>(`/sessions/${sessionId}/co-mentors`, split);
   }
+
+  getCalendarSyncSettings(): Observable<any> {
+    return this.api.get<any>('/sessions/calendar/sync');
+  }
+
+  updateCalendarSyncSettings(settings: any): Observable<any> {
+    return this.api.put<any>('/sessions/calendar/sync', settings);
+  }
 }

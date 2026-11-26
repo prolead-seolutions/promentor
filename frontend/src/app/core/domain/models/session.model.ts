@@ -151,3 +151,13 @@ export interface CoMentorSplit {
   coMentorId: string;
   coMentorSharePercent: number;
 }
+
+export interface CalendarSyncConfig {
+  provider: string;
+  calendar_id: string;
+  sync_enabled: boolean;
+  import_busy_blocks: boolean;
+  auto_create_events: boolean;
+  sync_status: string;
+  last_synced_at?: string;
+}

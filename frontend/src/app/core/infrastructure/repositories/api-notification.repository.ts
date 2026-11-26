@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { NotificationRepository } from '../../domain/repositories/notification.repository';
-import { NotificationItem, PushSubscriptionPayload } from '../../domain/models/notification.model';
+import { NotificationItem, PushSubscriptionPayload, NotificationPreferences } from '../../domain/models/notification.model';
 import { ApiClient } from '../api/api-client.service';
 
 @Injectable({ providedIn: 'root' })
@@ -46,6 +46,14 @@ export class ApiNotificationRepository extends NotificationRepository {
 
   unsubscribePush(endpoint: string): Observable<{ success: boolean }> {
     return this.api.delete<{ success: boolean }>('/notifications/push/unsubscribe', { params: { endpoint } });
+  }
+
+  getPreferences(): Observable<NotificationPreferences> {
+    return this.api.get<NotificationPreferences>('/notifications/preferences');
+  }
+
+  updatePreferences(prefs: NotificationPreferences): Observable<NotificationPreferences> {
+    return this.api.put<NotificationPreferences>('/notifications/preferences', prefs);
   }
 }
 

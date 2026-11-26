@@ -11,9 +11,74 @@
   <button type="button" class="stab" [class.on]="activeTab === 'sessions'" (click)="activeTab = 'sessions'">Sessions</button>
   <button type="button" class="stab" [class.on]="activeTab === 'messages'" (click)="activeTab = 'messages'">Messages</button>
   <button type="button" class="stab" [class.on]="activeTab === 'account'" (click)="activeTab = 'account'">Account</button>
+  <button type="button" class="stab" [class.on]="activeTab === 'preferences'" (click)="activeTab = 'preferences'">Preferences</button>
 </div>
 
-<div class="card" id="ntfList">
+@if (activeTab === 'preferences') {
+  <div class="card" style="padding: 24px; max-width: 640px;">
+    <h3 style="margin-top: 0; margin-bottom: 8px;">Delivery Channels &amp; Quiet Hours</h3>
+    <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
+      Customize how and when you receive time-critical alerts for sessions, messages, and platform updates.
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
+      <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; cursor: pointer;">
+        <div>
+          <b>Email Session Reminders</b>
+          <p style="margin: 2px 0 0; color: var(--muted); font-size: 12px;">Receive 24h &amp; 15m alerts before scheduled 1:1 calls</p>
+        </div>
+        <input type="checkbox" [(ngModel)]="prefs.email_session_alert" style="width: 18px; height: 18px;" />
+      </label>
+
+      <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; cursor: pointer;">
+        <div>
+          <b>Web Push Alerts</b>
+          <p style="margin: 2px 0 0; color: var(--muted); font-size: 12px;">Instant browser notifications for calls starting now</p>
+        </div>
+        <input type="checkbox" [(ngModel)]="prefs.push_session_alert" style="width: 18px; height: 18px;" />
+      </label>
+
+      <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; cursor: pointer;">
+        <div>
+          <b>Direct Message Alerts</b>
+          <p style="margin: 2px 0 0; color: var(--muted); font-size: 12px;">Notify on mentor feedback and inbox messages</p>
+        </div>
+        <input type="checkbox" [(ngModel)]="prefs.push_messages" style="width: 18px; height: 18px;" />
+      </label>
+
+      <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; cursor: pointer;">
+        <div>
+          <b>SMS Urgent Alerts</b>
+          <p style="margin: 2px 0 0; color: var(--muted); font-size: 12px;">SMS notification if participant has not joined after 5 minutes</p>
+        </div>
+        <input type="checkbox" [(ngModel)]="prefs.sms_session_alert" style="width: 18px; height: 18px;" />
+      </label>
+
+      <label style="display: flex; align-items: center; justify-content: space-between; font-size: 14px; cursor: pointer;">
+        <div>
+          <b>Quiet Hours</b>
+          <p style="margin: 2px 0 0; color: var(--muted); font-size: 12px;">Mute non-critical notifications during sleep hours (UTC)</p>
+        </div>
+        <input type="checkbox" [(ngModel)]="prefs.quiet_hours_enabled" style="width: 18px; height: 18px;" />
+      </label>
+
+      <div style="margin-top: 8px;">
+        <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px;">Slack Webhook Notification Relay (Optional)</label>
+        <input type="url" class="input" [(ngModel)]="prefs.slack_webhook_url" placeholder="https://hooks.slack.com/services/..." style="width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text);" />
+      </div>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <button type="button" class="btn btn-primary" (click)="savePreferences()" [disabled]="prefsSaving">
+        {{ prefsSaving ? 'Saving...' : 'Save Preferences' }}
+      </button>
+      @if (saveMsg) {
+        <span style="font-size: 13px; color: var(--primary);">{{ saveMsg }}</span>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="card" id="ntfList">
   @if (loading) {
     <div style="padding: 40px 20px; text-align: center; color: var(--muted);">
       <p style="margin: 0; font-size: 14px;">Loading notifications...</p>
@@ -35,3 +100,4 @@
     }
   }
 </div>
+}

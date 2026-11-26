@@ -68,4 +68,8 @@ export abstract class SessionRepository {
   // Co-mentor Revenue Split
   abstract getCoMentorSplit(sessionId: string): Observable<CoMentorSplit>;
   abstract setCoMentorSplit(sessionId: string, split: CoMentorSplit): Observable<CoMentorSplit>;
+
+  // Two-Way Calendar Sync
+  abstract getCalendarSyncSettings(): Observable<any>;
+  abstract updateCalendarSyncSettings(settings: any): Observable<any>;
 }

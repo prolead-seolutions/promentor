@@ -1,8 +1,10 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AppStore } from '@presentation/state/app.store';
 import { NotificationRepository } from '@core/domain/repositories/notification.repository';
+import { NotificationPreferences } from '@core/domain/models/notification.model';
 
 interface NotificationItem {
   id: string;
@@ -18,7 +20,7 @@ interface NotificationItem {
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.scss'
 })
@@ -27,12 +29,52 @@ export class NotificationsComponent implements OnInit {
   private readonly store = inject(AppStore);
   private readonly notifRepo = inject(NotificationRepository);
 
-  activeTab: 'all' | 'sessions' | 'messages' | 'account' = 'all';
+  activeTab: 'all' | 'sessions' | 'messages' | 'account' | 'preferences' = 'all';
   notifications: NotificationItem[] = [];
   loading = false;
+  prefsSaving = false;
+  saveMsg = '';
+
+  prefs: NotificationPreferences = {
+    email_session_alert: true,
+    email_marketing: false,
+    push_session_alert: true,
+    push_messages: true,
+    sms_session_alert: false,
+    slack_webhook_url: '',
+    quiet_hours_enabled: false,
+    quiet_hours_start_utc: '22:00',
+    quiet_hours_end_utc: '08:00'
+  };
 
   ngOnInit(): void {
     this.loadNotifications();
+    this.loadPreferences();
+  }
+
+  loadPreferences(): void {
+    this.notifRepo.getPreferences().subscribe({
+      next: (p) => {
+        if (p) this.prefs = { ...this.prefs, ...p };
+      },
+      error: () => {}
+    });
+  }
+
+  savePreferences(): void {
+    this.prefsSaving = true;
+    this.saveMsg = '';
+    this.notifRepo.updatePreferences(this.prefs).subscribe({
+      next: () => {
+        this.prefsSaving = false;
+        this.saveMsg = 'Preferences saved successfully!';
+        setTimeout(() => (this.saveMsg = ''), 3000);
+      },
+      error: () => {
+        this.prefsSaving = false;
+        this.saveMsg = 'Failed to save preferences.';
+      }
+    });
   }
 
   loadNotifications(): void {
