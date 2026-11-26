@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: promentor-config
+  namespace: promentor
+data:
+  APP_ENV: "production"
+  PORT: "8080"
+  LOG_LEVEL: "info"
+  AUTO_MIGRATE: "false"
+  ALLOWED_ORIGINS: "https://promentor.io,https://admin.promentor.io"
+  STORAGE_PROVIDER: "s3"
+  S3_BUCKET: "promentor-prod-assets"
+  S3_REGION: "us-east-1"
+  DB_MAX_OPEN_CONNS: "50"
+  DB_MAX_IDLE_CONNS: "25"
+  DB_CONN_MAX_LIFETIME: "30m"
+  DB_CONN_MAX_IDLE_TIME: "10m"
+  RATE_LIMIT_LOGIN: "5"
+  RATE_LIMIT_REGISTER: "3"

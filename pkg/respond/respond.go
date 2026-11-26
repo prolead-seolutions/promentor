@@ -25,6 +25,24 @@ func Created(w http.ResponseWriter, body interface{}) {
 	JSON(w, http.StatusCreated, body)
 }
 
+// CursorPage holds metadata and items for keyset/cursor pagination.
+type CursorPage[T any] struct {
+	Items      []T    `json:"items"`
+	NextCursor string `json:"next_cursor,omitempty"`
+	HasMore    bool   `json:"has_more"`
+	Limit      int    `json:"limit"`
+}
+
+// CursorPaginated writes an HTTP 200 response with cursor pagination metadata.
+func CursorPaginated[T any](w http.ResponseWriter, items []T, nextCursor string, hasMore bool, limit int) {
+	OK(w, CursorPage[T]{
+		Items:      items,
+		NextCursor: nextCursor,
+		HasMore:    hasMore,
+		Limit:      limit,
+	})
+}
+
 // Error writes a JSON error response: {"error": "<message>"}.
 func Error(w http.ResponseWriter, status int, message string) {
 	JSON(w, status, map[string]string{"error": message})

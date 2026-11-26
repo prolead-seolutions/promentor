@@ -125,11 +125,22 @@ func (h *WorkspaceHub) run() {
 		select {
 		case client := <-h.register:
 			h.mu.Lock()
+			isNewRoom := false
 			if _, ok := h.rooms[client.sessionID]; !ok {
 				h.rooms[client.sessionID] = make(map[*WorkspaceClient]bool)
+				isNewRoom = true
 			}
 			h.rooms[client.sessionID][client] = true
 			h.mu.Unlock()
+
+			if isNewRoom {
+				_ = cache.Default().Subscribe(context.Background(), "workspace:"+client.sessionID, func(ch, payload string) {
+					var remoteMsg WorkspaceMessage
+					if err := json.Unmarshal([]byte(payload), &remoteMsg); err == nil {
+						h.broadcastFromRemote(remoteMsg.SessionID, remoteMsg.SenderID, []byte(payload))
+					}
+				})
+			}
 			logger.Log.Info("client joined workspace room",
 				zap.String("sessionID", client.sessionID),
 				zap.String("userID", client.userID))
@@ -175,6 +186,25 @@ func (h *WorkspaceHub) run() {
 				}
 			}
 			h.mu.RUnlock()
+		}
+	}
+}
+
+func (h *WorkspaceHub) broadcastFromRemote(sessionID, senderID string, data []byte) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	clients, ok := h.rooms[sessionID]
+	if !ok {
+		return
+	}
+
+	for client := range clients {
+		if client.userID != senderID {
+			select {
+			case client.send <- data:
+			default:
+			}
 		}
 	}
 }

@@ -121,6 +121,8 @@
                     [src]="mentor.avatarUrl || '/images/avatars/default.svg'"
                     [alt]="mentor.name"
                     (error)="onAvatarError($event)"
+                    loading="lazy"
+                    decoding="async"
                     class="ava ava-52 mc-avatar"
                   />
                   <div class="mc-info">

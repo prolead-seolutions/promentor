@@ -46,3 +46,31 @@ func TestMemoryStore_IncrAndDeletePattern(t *testing.T) {
 		t.Fatalf("other:c should not have been deleted")
 	}
 }
+
+func TestMemoryStore_PubSub(t *testing.T) {
+	s := NewMemoryStore()
+	ctx := context.Background()
+
+	received := make(chan string, 1)
+	err := s.Subscribe(ctx, "test-channel", func(ch, msg string) {
+		if ch == "test-channel" {
+			received <- msg
+		}
+	})
+	if err != nil {
+		t.Fatalf("Subscribe failed: %v", err)
+	}
+
+	if err := s.Publish(ctx, "test-channel", "payload-42"); err != nil {
+		t.Fatalf("Publish failed: %v", err)
+	}
+
+	select {
+	case msg := <-received:
+		if msg != "payload-42" {
+			t.Fatalf("expected payload-42, got %q", msg)
+		}
+	case <-time.After(500 * time.Millisecond):
+		t.Fatalf("timed out waiting for pub/sub message")
+	}
+}

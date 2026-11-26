@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: promentor
+  labels:
+    app.kubernetes.io/name: promentor
+    app.kubernetes.io/part-of: promentor-platform

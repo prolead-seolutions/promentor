@@ -3,9 +3,7 @@ package http
 import (
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -16,6 +14,7 @@ import (
 	"promentor/pkg/middleware"
 	_ "promentor/pkg/models"
 	"promentor/pkg/respond"
+	"promentor/pkg/storage"
 )
 
 type TrustHandler struct {
@@ -55,30 +54,18 @@ func (h *TrustHandler) SubmitIDVerification(w http.ResponseWriter, r *http.Reque
 		file, handler, err := r.FormFile("document")
 		if err == nil {
 			defer file.Close()
-			uploadDir := os.Getenv("UPLOAD_DIR")
-			if uploadDir == "" {
-				uploadDir = "./uploads"
-			}
-			_ = os.MkdirAll(uploadDir, 0755)
-
 			ext := strings.ToLower(filepath.Ext(handler.Filename))
 			if ext != ".jpg" && ext != ".jpeg" && ext != ".png" && ext != ".pdf" && ext != ".webp" {
 				respond.Error(w, http.StatusBadRequest, "invalid file type: only jpg, png, webp, pdf allowed")
 				return
 			}
 			filename := fmt.Sprintf("id_verify_%s_%d%s", userID, time.Now().UnixNano(), ext)
-			dstPath := filepath.Join(uploadDir, filename)
-			dst, err := os.Create(dstPath)
+			docURL, err := storage.Default().Save(r.Context(), filename, file, "")
 			if err != nil {
 				respond.Error(w, http.StatusInternalServerError, "failed to save document")
 				return
 			}
-			defer dst.Close()
-			if _, err := io.Copy(dst, file); err != nil {
-				respond.Error(w, http.StatusInternalServerError, "failed to write document")
-				return
-			}
-			input.DocumentURL = "/uploads/" + filename
+			input.DocumentURL = docURL
 		}
 		if dt := r.FormValue("doc_type"); dt != "" {
 			input.DocType = dt

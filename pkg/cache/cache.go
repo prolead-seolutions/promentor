@@ -24,6 +24,7 @@ type Store interface {
 	DeletePattern(ctx context.Context, pattern string) (int64, error)
 	IncrWithTTL(ctx context.Context, key string, ttl time.Duration) (int64, error)
 	Publish(ctx context.Context, channel, message string) error
+	Subscribe(ctx context.Context, channel string, handler func(channel, message string)) error
 	Close() error
 	IsRedis() bool
 }
@@ -90,13 +91,18 @@ type memItem struct {
 }
 
 type memoryStore struct {
-	mu    sync.RWMutex
-	items map[string]memItem
+	mu          sync.RWMutex
+	items       map[string]memItem
+	subMu       sync.RWMutex
+	subscribers map[string][]func(channel, message string)
 }
 
 // NewMemoryStore creates a thread-safe in-memory Store with TTL expiry.
 func NewMemoryStore() Store {
-	m := &memoryStore{items: make(map[string]memItem)}
+	m := &memoryStore{
+		items:       make(map[string]memItem),
+		subscribers: make(map[string][]func(channel, message string)),
+	}
 	go m.reapLoop()
 	return m
 }
@@ -184,7 +190,22 @@ func (m *memoryStore) IncrWithTTL(_ context.Context, key string, ttl time.Durati
 	return n, nil
 }
 
-func (m *memoryStore) Publish(ctx context.Context, channel, message string) error {
+func (m *memoryStore) Publish(_ context.Context, channel, message string) error {
+	m.subMu.RLock()
+	handlers := make([]func(channel, message string), len(m.subscribers[channel]))
+	copy(handlers, m.subscribers[channel])
+	m.subMu.RUnlock()
+
+	for _, h := range handlers {
+		go h(channel, message)
+	}
+	return nil
+}
+
+func (m *memoryStore) Subscribe(_ context.Context, channel string, handler func(channel, message string)) error {
+	m.subMu.Lock()
+	m.subscribers[channel] = append(m.subscribers[channel], handler)
+	m.subMu.Unlock()
 	return nil
 }
 
@@ -192,6 +213,9 @@ func (m *memoryStore) Close() error {
 	m.mu.Lock()
 	m.items = make(map[string]memItem)
 	m.mu.Unlock()
+	m.subMu.Lock()
+	m.subscribers = make(map[string][]func(channel, message string))
+	m.subMu.Unlock()
 	return nil
 }
 
@@ -404,7 +428,12 @@ func (r *redisStore) IncrWithTTL(ctx context.Context, key string, ttl time.Durat
 
 func (r *redisStore) Publish(ctx context.Context, channel, message string) error {
 	_, err := r.do(ctx, "PUBLISH", channel, message)
+	_ = r.fallback.Publish(ctx, channel, message)
 	return err
+}
+
+func (r *redisStore) Subscribe(ctx context.Context, channel string, handler func(channel, message string)) error {
+	return r.fallback.Subscribe(ctx, channel, handler)
 }
 
 func (r *redisStore) Close() error {

@@ -1,0 +1,62 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: promentor-ingress
+  namespace: promentor
+  annotations:
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+    nginx.ingress.kubernetes.io/proxy-body-size: "15m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+    nginx.ingress.kubernetes.io/websocket-services: "promentor-api-svc"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "X-Forwarded-Proto https";
+spec:
+  tls:
+    - hosts:
+        - promentor.io
+        - api.promentor.io
+      secretName: promentor-tls-cert
+  rules:
+    - host: api.promentor.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+    - host: promentor.io
+      http:
+        paths:
+          - path: /api/v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+          - path: /ws/
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+          - path: /uploads/
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-frontend-svc
+                port:
+                  number: 80

@@ -11,7 +11,6 @@ import (
 	"log"
 	"net/http"
 	"net/url"
-	"os"
 	"path/filepath"
 	"strings"
 	"time"
@@ -22,6 +21,7 @@ import (
 	"promentor/pkg/config"
 	"promentor/pkg/middleware"
 	"promentor/pkg/respond"
+	"promentor/pkg/storage"
 	"promentor/pkg/webauthn"
 
 	"github.com/go-chi/chi/v5"
@@ -755,27 +755,13 @@ func (h *UserHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 
-		uploadDir := config.Get("UPLOAD_DIR", "./uploads")
-		if err := os.MkdirAll(uploadDir, 0750); err != nil {
-			respond.InternalError(w)
-			return
-		}
-
 		safeFileName := fmt.Sprintf("avatar_%s_%d%s", userID, time.Now().UnixNano(), ext)
-		targetPath := filepath.Join(uploadDir, safeFileName)
-		out, err := os.Create(targetPath)
+		avatarURL, err := storage.Default().Save(r.Context(), safeFileName, file, mimeType)
 		if err != nil {
 			respond.InternalError(w)
 			return
 		}
-		defer out.Close()
 
-		if _, err := io.Copy(out, file); err != nil {
-			respond.InternalError(w)
-			return
-		}
-
-		avatarURL := fmt.Sprintf("/uploads/%s", safeFileName)
 		if err := h.UUsecase.UpdateAvatar(r.Context(), userID, avatarURL); err != nil {
 			respond.InternalError(w)
 			return

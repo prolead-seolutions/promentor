@@ -71,11 +71,22 @@ func (h *SignalingHub) run() {
 		select {
 		case client := <-h.register:
 			h.mu.Lock()
+			isNewRoom := false
 			if _, ok := h.rooms[client.roomID]; !ok {
 				h.rooms[client.roomID] = make(map[string]*SignalingClient)
+				isNewRoom = true
 			}
 			h.rooms[client.roomID][client.userID] = client
 			h.mu.Unlock()
+
+			if isNewRoom {
+				_ = cache.Default().Subscribe(context.Background(), "webrtc:"+client.roomID, func(ch, payload string) {
+					var remoteMsg SignalingMessage
+					if err := json.Unmarshal([]byte(payload), &remoteMsg); err == nil {
+						h.broadcastFromRemote(remoteMsg.RoomID, remoteMsg.SenderID, []byte(payload))
+					}
+				})
+			}
 
 			// Broadcast user joined to other room participants
 			h.broadcastToRoom(client.roomID, client.userID, &SignalingMessage{
@@ -155,6 +166,25 @@ func (h *SignalingHub) broadcastToRoom(roomID, senderID string, msg *SignalingMe
 		go func(rID string, payload string) {
 			_ = cache.Default().Publish(context.Background(), "webrtc:"+rID, payload)
 		}(roomID, string(data))
+	}
+}
+
+func (h *SignalingHub) broadcastFromRemote(roomID, senderID string, data []byte) {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+
+	clients, ok := h.rooms[roomID]
+	if !ok {
+		return
+	}
+
+	for uid, client := range clients {
+		if uid != senderID {
+			select {
+			case client.send <- data:
+			default:
+			}
+		}
 	}
 }
 

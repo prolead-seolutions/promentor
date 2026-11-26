@@ -22,6 +22,7 @@ import (
 	"promentor/pkg/middleware"
 	"promentor/pkg/models"
 	"promentor/pkg/respond"
+	"promentor/pkg/storage"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/gorilla/websocket"
@@ -438,28 +439,12 @@ func (h *CommunicationHandler) UploadAttachment(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	uploadDir := config.Get("UPLOAD_DIR", "./uploads")
-	if err := os.MkdirAll(uploadDir, 0750); err != nil {
-		respond.InternalError(w)
-		return
-	}
-
 	safeFileName := fmt.Sprintf("%s_%d%s", userID, time.Now().UnixNano(), ext)
-	targetPath := filepath.Join(uploadDir, safeFileName)
-
-	out, err := os.Create(targetPath)
+	fileURL, err := storage.Default().Save(r.Context(), safeFileName, file, mimeType)
 	if err != nil {
 		respond.InternalError(w)
 		return
 	}
-	defer out.Close()
-
-	if _, err := io.Copy(out, file); err != nil {
-		respond.InternalError(w)
-		return
-	}
-
-	fileURL := fmt.Sprintf("/uploads/%s", safeFileName)
 	respond.Created(w, map[string]interface{}{
 		"attachment_url":  fileURL,
 		"attachment_type": mimeType,
