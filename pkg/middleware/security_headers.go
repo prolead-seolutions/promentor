@@ -21,8 +21,8 @@ func SecurityHeaders(next http.Handler) http.Handler {
 		// Restrict referrer information leakage
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 
-		// Restrict permissions policy
-		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		// Restrict permissions policy (allow camera/mic for WebRTC session rooms)
+		w.Header().Set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
 
 		// Content Security Policy
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com; frame-src https://js.stripe.com; object-src 'none'; base-uri 'self';")

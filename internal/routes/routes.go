@@ -3,6 +3,7 @@
 package routes
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -40,6 +41,7 @@ import (
 	trustDomain "promentor/internal/trust/domain"
 	userDomain "promentor/internal/user/domain"
 	_ "promentor/docs"
+	"promentor/pkg/cache"
 	"promentor/pkg/config"
 	"promentor/pkg/metrics"
 	"promentor/pkg/middleware"
@@ -159,9 +161,22 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 		w.Write([]byte(`{"status":"ok","time":"` + time.Now().UTC().Format(time.RFC3339) + `"}`))
 	}
 
+	readyHandler := func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		dbHealthy := pingDB == nil || pingDB(r)
+		cacheHealthy := cache.Default() != nil
+		if !dbHealthy || !cacheHealthy {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			w.Write([]byte(fmt.Sprintf(`{"status":"degraded","db":%t,"cache":%t,"time":"%s"}`, dbHealthy, cacheHealthy, time.Now().UTC().Format(time.RFC3339))))
+			return
+		}
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(`{"status":"ready","db":true,"cache":true,"time":"` + time.Now().UTC().Format(time.RFC3339) + `"}`))
+	}
+
 	r.Get("/healthz", healthHandler)
 	r.Get("/health", healthHandler)
-	r.Get("/ready", healthHandler)
+	r.Get("/ready", readyHandler)
 	r.Get("/live", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

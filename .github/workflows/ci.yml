@@ -63,6 +63,26 @@ jobs:
           LOG_LEVEL: debug
         run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
 
+      - name: Run automated smoke tests
+        env:
+          DATABASE_URL: postgres://postgres:password@localhost:5432/promentor_test?sslmode=disable
+          REDIS_URL: localhost:6379
+          JWT_SECRET: ci-test-secret-not-for-production
+          ENCRYPTION_KEY: ci-test-32-byte-key-here-xxxxxxx
+          PORT: 8080
+          BASE_URL: http://localhost:8080
+        run: |
+          go run ./cmd/server &
+          SERVER_PID=$!
+          for i in {1..30}; do
+            if curl -s http://localhost:8080/health > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+          ./scripts/smoke_test.sh
+          kill $SERVER_PID || true
+
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:

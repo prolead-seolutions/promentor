@@ -11,6 +11,7 @@ import (
 
 	"promentor/internal/developer/domain"
 	"promentor/pkg/logger"
+	"promentor/pkg/telemetry"
 
 	"go.uber.org/zap"
 )
@@ -18,6 +19,7 @@ import (
 type WebhookDispatcher struct {
 	repo       domain.DeveloperRepository
 	httpClient *http.Client
+	breaker    *telemetry.CircuitBreaker
 }
 
 func NewWebhookDispatcher(repo domain.DeveloperRepository) *WebhookDispatcher {
@@ -26,6 +28,7 @@ func NewWebhookDispatcher(repo domain.DeveloperRepository) *WebhookDispatcher {
 		httpClient: &http.Client{
 			Timeout: 10 * time.Second,
 		},
+		breaker: telemetry.NewCircuitBreaker(5, 30*time.Second),
 	}
 }
 
@@ -59,12 +62,19 @@ func (d *WebhookDispatcher) ProcessPendingDeliveries(ctx context.Context) {
 		req.Header.Set("X-ProMentor-Signature", signature)
 		req.Header.Set("X-ProMentor-Event", del.EventType)
 
-		resp, err := d.httpClient.Do(req)
-		statusCode := 0
-		if resp != nil {
+		var statusCode int
+		err = d.breaker.Execute(func() error {
+			resp, httpErr := d.httpClient.Do(req)
+			if httpErr != nil {
+				return httpErr
+			}
 			statusCode = resp.StatusCode
 			_ = resp.Body.Close()
-		}
+			if statusCode >= 500 {
+				return telemetry.ErrCircuitOpen
+			}
+			return nil
+		})
 
 		attempts := del.Attempts + 1
 		if err == nil && statusCode >= 200 && statusCode < 300 {

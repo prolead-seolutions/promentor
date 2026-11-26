@@ -112,8 +112,14 @@ func main() {
 	}
 	defer db.Close()
 
-	if err := models.AutoMigrate(db.DB); err != nil {
-		logger.Log.Warn("AutoMigrate warning", zap.Error(err))
+	if config.Get("AUTO_MIGRATE", "true") == "true" {
+		if err := models.AutoMigrate(db.DB); err != nil {
+			logger.Log.Warn("AutoMigrate warning", zap.Error(err))
+		} else {
+			logger.Log.Info("Database AutoMigrate schema synchronization complete")
+		}
+	} else {
+		logger.Log.Info("Database AutoMigrate disabled via AUTO_MIGRATE=false (using standalone migration runner)")
 	}
 
 	// ── Infrastructure ───────────────────────────────────────────────────────
