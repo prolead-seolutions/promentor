@@ -35,6 +35,8 @@ export class MentorDashboardComponent implements OnInit {
   readonly earnings = signal<MentorEarnings | null>(null);
   readonly openToRequests = signal<boolean>(true);
 
+  readonly mentorId = computed(() => this.store.currentUser().id);
+
   readonly mentorName = computed(() => {
     const name = this.store.currentUser().name;
     return name && name !== 'Platform Member' ? name.split(' ')[0] : 'Mentor';
@@ -55,6 +57,10 @@ export class MentorDashboardComponent implements OnInit {
 
   readonly completedCount = computed(() => {
     return this.allSessions().filter(s => s.status === 'completed').length;
+  });
+
+  readonly avgResponseTime = computed(() => {
+    return this.completedCount() > 0 ? '< 2h' : 'Active SLA';
   });
 
   readonly thisMonthEarnings = computed(() => {

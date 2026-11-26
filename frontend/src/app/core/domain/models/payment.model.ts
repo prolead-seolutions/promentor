@@ -21,6 +21,32 @@ export interface CheckoutSessionRequest {
 export interface CheckoutSessionResponse {
   sessionId: string;
   checkoutUrl: string;
+  clientSecret?: string;
+  paymentIntentId?: string;
+}
+
+export interface StripeConnectStatus {
+  connected: boolean;
+  account_id?: string;
+  charges_enabled: boolean;
+  payouts_enabled: boolean;
+  details_submitted: boolean;
+  onboard_url?: string;
+  dashboard_url?: string;
+}
+
+export interface SetupIntentResponse {
+  client_secret: string;
+  publishable_key?: string;
+}
+
+export interface PaymentMethodItem {
+  id: string;
+  brand: string;
+  last4: string;
+  exp_month: number;
+  exp_year: number;
+  is_default: boolean;
 }
 
 export interface EscrowStatus {

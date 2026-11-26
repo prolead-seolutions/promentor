@@ -161,6 +161,8 @@ export class LearningComponent implements OnInit {
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.src = '/images/avatars/ph1.jpg';
+    if (img && !img.src.endsWith('/images/avatars/default.svg')) {
+      img.src = '/images/avatars/default.svg';
+    }
   }
 }

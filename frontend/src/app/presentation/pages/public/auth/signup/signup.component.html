@@ -32,7 +32,7 @@
       <div class="auth-card">
         @if (needsVerification()) {
           <div class="auth-verification-box" style="text-align:center;padding:12px 0;">
-            <div style="font-size:44px;margin-bottom:16px">✉️</div>
+            <div style="font-size:44px;margin-bottom:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>️</div>
             <span class="eyebrow-sq" style="color:var(--good, #2E9E6B)">Account Created</span>
             <h1 style="font-size:24px;margin:8px 0 12px">Verify your email address</h1>
             <p class="sub" style="margin-bottom:20px;line-height:1.6">
@@ -42,8 +42,8 @@
             </p>
 
             @if (resendSent()) {
-              <div class="alert-ok" style="margin-bottom:20px;padding:10px 14px;background:rgba(46,158,107,0.1);border:1px solid rgba(46,158,107,0.3);color:#2E9E6B;font-size:13px;border-radius:4px;">
-                ✓ A fresh verification email has been sent to {{ registeredEmail() }}.
+              <div class="alert-ok" style="margin-bottom:20px;padding:10px 14px;background:rgba(46,158,107,0.1);border:1px solid rgba(46,158,107,0.3);color:#2E9E6B;font-size:13px;border-radius:0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> A fresh verification email has been sent to {{ registeredEmail() }}.
               </div>
             }
 

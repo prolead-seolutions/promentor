@@ -1,14 +1,14 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
 
 @Component({
   selector: 'app-public-mentors',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './mentors.component.html',
   styleUrl: './mentors.component.scss'
 })
@@ -111,9 +111,12 @@ export class PublicMentorsComponent implements OnInit {
   }
 
   bookMentor(mentor: Mentor): void {
-    this.router.navigate(['/member/mentor-profile'], {
-      queryParams: { mentorId: mentor.id }
-    });
+    this.router.navigate(['/member/mentor', mentor.id]);
+  }
+
+  onAvatarError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img) img.src = '/images/avatars/default.svg';
   }
 
   getInitials(name: string): string {

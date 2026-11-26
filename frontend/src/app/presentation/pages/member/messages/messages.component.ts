@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { AppStore } from '@presentation/state/app.store';
+import { environment } from '@env/environment';
 
 interface ThreadItem {
   id: string;
@@ -99,9 +100,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   private initWebSocket(): void {
     try {
       const token = localStorage.getItem('pm_auth_token') || '';
-      const wsProto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-      const wsHost = window.location.port === '4200' ? `${window.location.hostname}:8080` : window.location.host;
-      const wsUrl = `${wsProto}//${wsHost}/api/v1/messages/ws?token=${encodeURIComponent(token)}`;
+      const wsUrl = `${environment.wsUrl}/messages/ws?token=${encodeURIComponent(token)}`;
 
       this.socket = new WebSocket(wsUrl);
 
@@ -201,6 +200,38 @@ export class MessagesComponent implements OnInit, OnDestroy {
       });
     }
 
+    setTimeout(() => {
+      const el = document.getElementById('msgLog');
+      if (el) el.scrollTop = el.scrollHeight;
+    }, 50);
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!input.files || input.files.length === 0) return;
+    const file = input.files[0];
+    const tid = this.selectedThreadId();
+    if (!tid) return;
+
+    const newMsg: MessageEntry = {
+      id: 'msg_file_' + Date.now(),
+      sender: 'me',
+      senderName: 'You',
+      text: file.name,
+      isFile: true
+    };
+
+    this.threadMessages.update(map => ({
+      ...map,
+      [tid]: [...(map[tid] || []), newMsg]
+    }));
+
+    const peer = this.activeThread();
+    if (peer?.peerId) {
+      this.commsRepo.sendMessage(peer.peerId, `[Shared Document: ${file.name}]`).subscribe();
+    }
+
+    input.value = '';
     setTimeout(() => {
       const el = document.getElementById('msgLog');
       if (el) el.scrollTop = el.scrollHeight;

@@ -53,7 +53,7 @@ export class CoachComponent implements OnInit {
     {
       id: 'roleplay',
       name: 'Pushback Simulator',
-      icon: '🎭',
+      icon: 'roleplay',
       badge: 'Executive Review',
       description: 'Rehearse high-stakes executive pushback and pressure-test your promotion answers.',
       quickPrompts: [
@@ -65,7 +65,7 @@ export class CoachComponent implements OnInit {
     {
       id: 'rfc',
       name: 'Strategy & RFC Review',
-      icon: '📑',
+      icon: 'rfc',
       badge: 'Systems & Architecture',
       description: 'Audit architectural proposals, failure domains, blast radiuses, and business ROI.',
       quickPrompts: [
@@ -77,7 +77,7 @@ export class CoachComponent implements OnInit {
     {
       id: 'negotiation',
       name: 'Band & Compensation',
-      icon: '💼',
+      icon: 'negotiation',
       badge: 'Career Calibration',
       description: 'Calibrate director scope, level expectations, equity grants, and band negotiation.',
       quickPrompts: [
@@ -89,7 +89,7 @@ export class CoachComponent implements OnInit {
     {
       id: 'skiplevel',
       name: 'Skip-Level 1:1 Prep',
-      icon: '🎯',
+      icon: 'skiplevel',
       badge: 'Strategic Alignment',
       description: 'Prepare strategic horizon-scanning questions and informal executive coalition building.',
       quickPrompts: [
@@ -140,26 +140,26 @@ export class CoachComponent implements OnInit {
 
   readonly mentorName = computed(() => {
     const ns = this.nextSession();
-    return ns?.mentorName || 'Dr. Maya Chen';
+    return ns?.mentorName || '';
   });
 
   readonly mentorAvatar = computed(() => {
     const ns = this.nextSession();
-    return ns?.mentorAvatar || '/images/avatars/ph7.jpg';
+    return ns?.mentorAvatar || '';
   });
 
   readonly nextSessionInfo = computed(() => {
     const ns = this.nextSession();
-    if (!ns) return 'Dr. Maya Chen · Oct 21 at 6:15 AM';
-    const mName = ns.mentorName ? ns.mentorName.split(' ')[0] : 'Maya';
+    if (!ns) return null;
+    const mName = ns.mentorName ? ns.mentorName.split(' ')[0] : 'Mentor';
     const dStr = ns.date || 'Upcoming';
-    const tStr = ns.time || 'Scheduled';
-    return `${mName} · ${dStr} ${tStr}`;
+    const tStr = ns.time || '';
+    return `${mName} · ${dStr} ${tStr}`.trim();
   });
 
   readonly milestoneProgress = computed(() => {
     const list = this.tasks();
-    if (!list.length) return 20;
+    if (!list.length) return 0;
     const done = list.filter(t => t.status === 'done').length;
     return Math.round((done / list.length) * 100);
   });
@@ -171,7 +171,7 @@ export class CoachComponent implements OnInit {
   readonly milestoneTitle = computed(() => {
     const list = this.tasks();
     const active = list.find(t => t.status === 'in_progress') || list.find(t => t.status === 'todo');
-    return active?.title || 'Draft Architecture RFC';
+    return active?.title || (list.length > 0 ? list[0].title : '');
   });
 
   readonly messages = signal<ChatMessage[]>([]);
@@ -219,24 +219,28 @@ export class CoachComponent implements OnInit {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          const firstMsg = parsed[0]?.text || '';
-          if (!firstMsg.includes('0 active milestones')) {
-            this.messages.set(parsed);
-            return;
-          }
+          this.messages.set(parsed);
+          return;
         }
       }
     } catch {}
 
-    const count = this.activeMilestonesCount() || this.tasks().length || 4;
+    const count = this.activeMilestonesCount();
     const currentTask = this.milestoneTitle();
     const mentor = this.mentorName();
+
+    let text: string;
+    if (this.tasks().length === 0) {
+      text = `Good day, ${this.firstName()}. I am your AI career coach. You have not added any roadmap milestones or scheduled mentor sessions yet. How can I help you get started or structure your career goals today?`;
+    } else {
+      text = `Good day, ${this.firstName()}. Looking at your roadmap, you have ${count} active milestone${count === 1 ? '' : 's'}${currentTask ? ` (currently focusing on "${currentTask}")` : ''}.${mentor ? ` Your upcoming session is with ${mentor}.` : ''} What career decision or executive conversation would you like to pressure-test today?`;
+    }
 
     const initial: ChatMessage[] = [
       {
         id: 'c1',
         sender: 'coach',
-        text: `Good day, ${this.firstName()}. Looking at your roadmap, you have ${count} active milestones (currently prioritizing "${currentTask}"). Your upcoming session is with ${mentor}. What career decision or executive conversation would you like to pressure-test today?`,
+        text,
         time: 'Just now',
         track: 'roleplay'
       }

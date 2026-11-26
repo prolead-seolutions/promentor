@@ -61,6 +61,31 @@
           <span>Company</span>
           <input class="input" [ngModel]="formCompany()" (ngModelChange)="formCompany.set($event)" name="company" />
         </label>
+        <label class="field">
+          <span>Timezone</span>
+          <select class="input" [ngModel]="formTimezone()" (ngModelChange)="formTimezone.set($event)" name="timezone">
+            <option value="UTC">UTC (Coordinated Universal Time)</option>
+            <option value="America/New_York">America/New_York (EST / EDT)</option>
+            <option value="America/Chicago">America/Chicago (CST / CDT)</option>
+            <option value="America/Los_Angeles">America/Los_Angeles (PST / PDT)</option>
+            <option value="Europe/London">Europe/London (GMT / BST)</option>
+            <option value="Europe/Berlin">Europe/Berlin (CET / CEST)</option>
+            <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
+            <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
+            <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+          </select>
+        </label>
+        <label class="field" style="grid-column: 1 / -1;">
+          <span>Professional Background &amp; Bio</span>
+          <textarea
+            class="input"
+            rows="3"
+            placeholder="Brief overview of your engineering background, specializations, and career focus..."
+            [ngModel]="formBio()"
+            (ngModelChange)="formBio.set($event)"
+            name="bio"
+          ></textarea>
+        </label>
       </div>
       <button class="btn btn-blue" type="submit" [disabled]="saving()">
         {{ saving() ? 'Saving…' : 'Save changes' }}
@@ -130,7 +155,7 @@
     </p>
 
     <!-- Current Status Badge -->
-    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 18px;border-radius:10px;background:var(--bg-2);border:1px solid var(--line);">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 18px;border-radius:0;background:var(--bg-2);border:1px solid var(--line);">
       <div>
         <strong>Verification Status: </strong>
         @if (verificationStatus()?.status === 'verified') {
@@ -151,7 +176,7 @@
     </div>
 
     <!-- Upload Box -->
-    <div style="border:2px dashed var(--line);border-radius:12px;padding:28px 20px;text-align:center;background:var(--bg-card);margin-bottom:16px;">
+    <div style="border:2px dashed var(--line);border-radius:0;padding:28px 20px;text-align:center;background:var(--bg-card);margin-bottom:16px;">
       <input #idFileInput type="file" accept="image/png,image/jpeg,image/webp,application/pdf" (change)="onIDDocumentSelected($event)" style="display:none" />
       <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2" style="margin-bottom:12px;">
         <rect x="3" y="4" width="18" height="16" rx="2"></rect>
@@ -189,7 +214,7 @@
       <p class="msub" style="margin-bottom:18px">Choose a strong password containing at least 8 characters.</p>
 
       @if (passwordError()) {
-        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:0;font-size:13px;margin-bottom:16px;">
           {{ passwordError() }}
         </div>
       }
@@ -228,17 +253,17 @@
       <p class="msub" style="margin-bottom:18px">Protect your account by requiring an authenticator code at login.</p>
 
       @if (mfaError()) {
-        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:0;font-size:13px;margin-bottom:16px;">
           {{ mfaError() }}
         </div>
       }
 
       @if (mfaSuccess()) {
-        <div style="background:#dcfce7;border:1px solid #86efac;color:#15803d;padding:14px;border-radius:8px;text-align:center;font-weight:600;margin-bottom:16px;">
-          ✓ Two-Factor Authentication is now active!
+        <div style="background:#dcfce7;border:1px solid #86efac;color:#15803d;padding:14px;border-radius:0;text-align:center;font-weight:600;margin-bottom:16px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> Two-Factor Authentication is now active!
         </div>
       } @else {
-        <div style="background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:18px;">
+        <div style="background:var(--bg-2);border:1px solid var(--line);border-radius:0;padding:16px;margin-bottom:18px;">
           <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">Manual Secret Key:</div>
           <code style="display:block;font-size:15px;letter-spacing:1.5px;color:var(--blue);font-weight:700;word-break:break-all;user-select:all;">
             {{ mfaSecret() || 'Generating secret…' }}
@@ -270,7 +295,7 @@
       <p class="msub" style="margin-bottom:16px">This action cannot be undone. All your booked sessions, history, and profile data will be permanently wiped.</p>
 
       @if (deleteError()) {
-        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:0;font-size:13px;margin-bottom:16px;">
           {{ deleteError() }}
         </div>
       }

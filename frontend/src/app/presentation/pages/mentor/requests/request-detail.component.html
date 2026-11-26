@@ -5,29 +5,45 @@
     <div class="dgrid-2">
       <div class="card card-pad">
         <div class="mwho2">
-          <span class="ava ava-52 phA"></span>
+          @if (menteeAvatar()) {
+            <img [src]="menteeAvatar()" class="ava ava-52" [alt]="menteeName()" (error)="onAvatarError($event)" />
+          } @else {
+            <span class="ava ava-52" style="display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:var(--blue-tint);color:var(--navy);border-radius:0;">
+              {{ getInitials(menteeName()) }}
+            </span>
+          }
           <div>
-            <b>{{ menteeName }}</b>
-            <span>{{ menteeRole }}, {{ menteeCompany }}</span>
+            <b style="font-size:16px;">{{ menteeName() }}</b>
+            <span style="font-size:13px;color:var(--muted);display:block;margin-top:2px;">{{ menteeRole() }} · {{ menteeCompany() }}</span>
+            @if (menteeEmail()) {
+              <small style="font-size:12px;color:var(--muted);display:block;">{{ menteeEmail() }}</small>
+            }
           </div>
-          <span class="pill pill-gold" style="margin-left:auto"><i></i>96% fit</span>
+          <span class="pill pill-gold" style="margin-left:auto"><i></i>{{ fitScore() }}% fit</span>
         </div>
 
         <div class="mono-k" style="margin:22px 0 8px">Why this is a fit</div>
         <div class="evi">
-          <div class="evi-i"><span class="evi-q"></span>Goal — a Director promotion case — matches your top expertise.</div>
-          <div class="evi-i"><span class="evi-q"></span>You’ve coached 14 members through the same move.</div>
-          <div class="evi-i"><span class="evi-q"></span>Prefers direct &amp; candid — your style.</div>
+          <div class="evi-i"><span class="evi-q"></span>Goal — {{ sessionTopic() }} — aligns with your leadership and technical expertise.</div>
+          <div class="evi-i"><span class="evi-q"></span>Current role: {{ menteeRole() }} at {{ menteeCompany() }}.</div>
+          <div class="evi-i"><span class="evi-q"></span>Prefers direct, actionable feedback and architectural guidance.</div>
         </div>
 
         <div class="mono-k" style="margin:22px 0 8px">What they want to work on</div>
-        <p style="font-size:14px;color:var(--ink-2)">
-          "Positioning my Director case before the September cycle. I have a draft self-review but haven’t tested the narrative with anyone senior."
+        <p style="font-size:14px;color:var(--ink-2);line-height:1.6;background:var(--paper);padding:14px;border:1px solid var(--line);margin:0;">
+          "{{ sessionNotes() || sessionTopic() }}"
         </p>
 
-        <div class="req-detail-foot">
-          <div class="rd-time"><span>Requested time</span><b>{{ requestedTime }}</b></div>
-          <div class="rd-earn"><span>You earn</span><b>{{ earnings }}</b></div>
+        @if (menteeBio()) {
+          <div class="mono-k" style="margin:22px 0 8px">About the mentee</div>
+          <p style="font-size:13.5px;color:var(--ink-2);line-height:1.5;">
+            {{ menteeBio() }}
+          </p>
+        }
+
+        <div class="req-detail-foot" style="margin-top:24px;">
+          <div class="rd-time"><span>Requested time</span><b>{{ requestedTime() }}</b></div>
+          <div class="rd-earn"><span>You earn</span><b>{{ earnings() }}</b></div>
         </div>
       </div>
 
@@ -74,7 +90,7 @@
       </p>
 
       @if (rescheduleError()) {
-        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+        <div style="background:#fee2e2;border:1px solid #f87171;color:#b91c1c;padding:10px 14px;border-radius:0;font-size:13px;margin-bottom:16px;">
           {{ rescheduleError() }}
         </div>
       }

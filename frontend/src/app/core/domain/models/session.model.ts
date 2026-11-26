@@ -9,11 +9,17 @@ export interface MentorshipSession {
   menteeId: string;
   menteeName: string;
   menteeAvatar?: string;
+  menteeTitle?: string;
+  menteeCompany?: string;
+  menteeBio?: string;
+  menteeEmail?: string;
   scheduledAt?: string;
   date?: string;
   time?: string;
+  timezone?: string;
   durationMinutes: number;
   status: SessionStatus;
+  bookingStatus?: 'pending_approval' | 'confirmed' | 'rejected' | string;
   topic: string;
   agenda?: string;
   notes?: string;

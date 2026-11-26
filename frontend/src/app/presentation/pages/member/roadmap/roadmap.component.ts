@@ -53,20 +53,20 @@ export class RoadmapComponent implements OnInit {
 
   readonly mentorName = computed(() => {
     const ns = this.nextSession();
-    return ns?.mentorName || 'Dr. Maya Chen';
+    return ns?.mentorName || '';
   });
 
   readonly mentorAvatar = computed(() => {
     const ns = this.nextSession();
-    return ns?.mentorAvatar || '/images/avatars/ph7.jpg';
+    return ns?.mentorAvatar || '';
   });
 
   readonly nextSessionTime = computed(() => {
     const ns = this.nextSession();
-    if (!ns) return 'Oct 21 at 6:15 AM';
-    const dStr = ns.date || 'Oct 21';
-    const tStr = ns.time || '6:15 AM';
-    return `${dStr} at ${tStr}`;
+    if (!ns) return '';
+    const dStr = ns.date || 'Upcoming';
+    const tStr = ns.time || '';
+    return `${dStr} at ${tStr}`.trim();
   });
 
   // Real database-driven milestones from PostgreSQL

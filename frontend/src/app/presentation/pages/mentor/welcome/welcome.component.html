@@ -1,54 +1,148 @@
-<div class="mw">
-  <header class="mw-nav">
-    <a class="logo" routerLink="/hub">
-      <span class="logo-mark gold">P</span>
-      <span class="logo-text">Pro<b>Mentor</b></span>
-    </a>
-    <a routerLink="/hub" class="btn btn-ghost-w btn-sm">Back to hub</a>
-  </header>
+<div class="mw-page">
+  <!-- HERO SECTION -->
+  <section class="mw-hero-sec">
+    <div class="wrap mw-hero">
+      <div class="mw-copy">
+        <div style="margin-bottom:18px">
+          <span class="pill pill-gold"><i></i>BECOME A PROMENTOR EXECUTIVE</span>
+        </div>
+        <h1>Turn your experience into <span class="serif-i" style="color:var(--gold)">impact — and income.</span></h1>
+        <p>
+          Set your own rate. Own your schedule. We handle matching, scheduling, and global payouts — you just show up and share what you know.
+        </p>
 
-  <div class="mw-hero">
-    <div class="mw-copy">
-      <span class="eyebrow-sq" style="color:var(--gold)">Become a mentor</span>
-      <h1>Turn your experience into <span class="serif-i" style="color:var(--gold)">impact — and income.</span></h1>
-      <p>Set your own rate. Own your schedule. We handle matching, scheduling, and payments — you just show up and share what you know.</p>
-      
-      <ul class="mw-list">
-        <li>You set your rate and hours</li>
-        <li>Matched only with mentees who fit</li>
-        <li>Weekly payouts, zero admin</li>
-        <li>Keep 70% of every masterclass</li>
-      </ul>
+        <ul class="mw-list">
+          <li>You set your 45-minute rate and weekly hours</li>
+          <li>Matched only with ambitious engineers who fit your domain</li>
+          <li>Automated weekly payouts with zero billing admin</li>
+          <li>Keep 70% of every live cohort masterclass you host</li>
+        </ul>
 
-      <div class="mw-ctas">
-        <a routerLink="/mentor/apply" class="btn btn-gold btn-lg">Apply to mentor</a>
-        <a routerLink="/signup" [queryParams]="{ role: 'mentor' }" class="btn btn-ghost-w btn-lg">Register as Mentor</a>
-        <span class="mw-trust" style="display:block;width:100%;margin-top:10px">Free to apply · Most decisions within 2 business days</span>
+        <div class="mw-ctas">
+          <a routerLink="/mentor/apply" class="btn btn-gold btn-lg">Apply to mentor &rarr;</a>
+          <a routerLink="/signup" [queryParams]="{ role: 'mentor' }" class="btn btn-ghost-w btn-lg">Register as Mentor</a>
+        </div>
+        <span class="mw-trust">Free to apply · Most vetting decisions within 2 business days</span>
+      </div>
+
+      <div class="mw-side">
+        <div class="mw-stat">
+          <span class="mono-k" style="color:var(--gold);margin-bottom:6px;display:block">SELECTIVE NETWORK</span>
+          <b>1 in 4</b>
+          <span>applicants accepted — curation protects mentor signal &amp; rates</span>
+        </div>
+
+        <div class="mw-card">
+          <div class="mwho2">
+            <img src="/images/avatars/default.svg" alt="David Okafor" class="ava ava-52" style="border:2px solid var(--gold)" />
+            <div style="color:#fff">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>David Okafor</b>
+                <span class="pill pill-gold" style="padding:1px 7px;font-size:9.5px"><i></i>Verified Mentor</span>
+              </div>
+              <span style="color:var(--muted-navy);display:block;margin-top:2px">VP Engineering · $180 / 45m session</span>
+            </div>
+          </div>
+
+          <div class="mw-earn">
+            <div class="mw-earn-box">
+              <span>This month</span>
+              <b>$5,295</b>
+            </div>
+            <div class="mw-earn-box">
+              <span>Lifetime earned</span>
+              <b>$21,630</b>
+            </div>
+            <div class="mw-earn-box">
+              <span>Avg rating</span>
+              <b style="color:var(--gold)">4.98 ★</b>
+            </div>
+          </div>
+
+          <p class="quiet-q" style="color:var(--muted-navy);border-top:1px solid var(--line-navy);padding-top:14px;margin:14px 0 0">
+            "Two calls a week, real architectural impact for senior engineers, and zero scheduling headaches."
+          </p>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="mw-side">
-      <div class="mw-stat">
-        <b>1 in 4</b>
-        <span>applicants accepted — curation is the point</span>
+  <!-- THREE REVENUE STREAMS SECTION -->
+  <section class="mw-pillars-sec">
+    <div class="wrap">
+      <div class="mw-sec-head">
+        <span class="mono-k">THREE WAYS TO MENTOR &amp; EARN</span>
+        <h2>Built for busy Staff+, Principal, and VP leaders.</h2>
+        <p>Combine high-signal 1:1 advising with asynchronous code reviews and cohort masterclasses.</p>
       </div>
-      
-      <div class="mw-card card">
-        <div class="mwho2">
-          <span class="ava ava-52 phO"></span>
-          <div style="color:#fff">
-            <b>David Okafor</b>
-            <span style="color:var(--muted-navy)">CPO · $120/session</span>
+
+      <div class="dgrid">
+        <div class="card card-pad mw-pillar-card">
+          <div class="mw-pillar-top">
+            <span class="pill pill-blue"><i></i>1:1 Strategy Calls</span>
+            <span class="mono-k">85% mentor take</span>
+          </div>
+          <h3>45-Minute Executive Sessions</h3>
+          <p>
+            Work directly with engineers on system design, Staff/Director promotion packets, and org leadership. Agenda and context are prepared before you join the room.
+          </p>
+          <div class="mw-pillar-foot">
+            <span>Typical rate</span>
+            <b>$140 – $300 / session</b>
           </div>
         </div>
-        <div class="mw-earn">
-          <div><span>This month</span><b>$5,295</b></div>
-          <div><span>Lifetime</span><b>$21,630</b></div>
+
+        <div class="card card-pad mw-pillar-card">
+          <div class="mw-pillar-top">
+            <span class="pill pill-gold"><i></i>Async Teardowns</span>
+            <span class="mono-k">Flexible schedule</span>
+          </div>
+          <h3>Code, RFC &amp; Architecture Reviews</h3>
+          <p>
+            Review GitHub PRs, system architecture diagrams, and technical RFCs on your own schedule with structured written notes and Loom-style video walkthroughs.
+          </p>
+          <div class="mw-pillar-foot">
+            <span>Turnaround SLA</span>
+            <b>48 hours async</b>
+          </div>
         </div>
-        <p class="quiet-q" style="color:var(--muted-navy);border-top:1px solid var(--line-navy);padding-top:14px;margin-top:14px">
-          "Two calls a week, real impact, and it pays for our holidays."
-        </p>
+
+        <div class="card card-pad mw-pillar-card">
+          <div class="mw-pillar-top">
+            <span class="pill pill-ok"><i></i>Live Cohorts</span>
+            <span class="mono-k">70% revenue share</span>
+          </div>
+          <h3>Small-Group Masterclasses</h3>
+          <p>
+            Host focused 90-minute technical workshops for 15–50 engineers on distributed systems, AI infrastructure, or engineering management.
+          </p>
+          <div class="mw-pillar-foot">
+            <span>Avg cohort payout</span>
+            <b>$1,800 – $4,500 / session</b>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
+
+  <!-- VETTING STEPS & CTA -->
+  <section class="mw-steps-sec">
+    <div class="wrap">
+      <div class="card card-pad mw-cta-banner">
+        <div>
+          <span class="mono-k" style="color:var(--blue)">HOW TO JOIN THE NETWORK</span>
+          <h3 style="font-size:24px;font-weight:900;color:var(--navy);margin:6px 0 8px">
+            From application to your first mentee in 48 hours.
+          </h3>
+          <p style="font-size:14px;color:var(--muted);margin:0;max-width:580px">
+            Complete our 7-step onboarding dossier, verify your engineering track record, configure your session rate and calendar blocks, and go live in the directory.
+          </p>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a routerLink="/mentor/apply" class="btn btn-blue btn-lg">Start Mentor Application &rarr;</a>
+          <a routerLink="/how-it-works" class="btn btn-ghost btn-lg">How ProMentor Works</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </div>

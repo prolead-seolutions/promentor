@@ -17,12 +17,15 @@ export interface User {
 }
 
 export interface UserProfile extends User {
+  firstName?: string;
+  lastName?: string;
   phone?: string;
   linkedinUrl?: string;
   githubUrl?: string;
   website?: string;
   hourlyRate?: number;
   yearsOfExperience?: number;
+  isAcceptingMentees?: boolean;
   expertise?: string[];
   languages?: string[];
   timezone?: string;

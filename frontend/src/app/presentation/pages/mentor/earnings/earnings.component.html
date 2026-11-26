@@ -17,10 +17,85 @@
 </div>
 
 @if (statementDownloaded()) {
-  <div style="margin-bottom:14px;padding:8px 16px;background:var(--ok-tint);color:var(--ok);font-size:13px;border:1px solid var(--ok);display:inline-block">
+  <div style="margin-bottom:14px;padding:8px 16px;background:var(--ok-tint);color:var(--ok);font-size:13px;border:1px solid var(--ok);display:inline-block;border-radius:0 !important">
     Financial statement exported to downloads.
   </div>
 }
+
+@if (connectError()) {
+  <div style="margin-bottom:16px;padding:12px 16px;background:#fce8e6;border:1px solid #fad2cf;color:#c5221f;font-size:13px;border-radius:0 !important">
+    {{ connectError() }}
+  </div>
+}
+
+<!-- Stripe Connect Integration Card -->
+<div class="card card-pad" style="margin-bottom:24px;border-left:4px solid #635bff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;border-radius:0 !important">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div style="width:44px;height:44px;background:#635bff15;display:flex;align-items:center;justify-content:center;color:#635bff;border-radius:0 !important">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.977 15.617.414 12.519.414 6.77.414 2.85 3.398 2.85 8.163c0 4.148 2.923 5.922 6.843 7.376 2.45.925 3.328 1.547 3.328 2.483 0 .964-.863 1.488-2.316 1.488-2.348 0-5.32-1.129-7.234-2.264l-.92 5.564c1.889.98 5.106 1.774 8.154 1.774 6.079 0 10.297-2.83 10.297-7.838 0-4.475-2.924-6.196-7.026-7.71z"/>
+      </svg>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <h3 style="margin:0;font-size:16px;font-weight:700">Stripe Connect Payout Account</h3>
+        @if (stripeConnectStatus()?.payouts_enabled) {
+          <span class="pill pill-ok" style="border-radius:0 !important;font-size:11px"><i></i>Active &amp; Verified</span>
+        } @else if (stripeConnectStatus()?.connected) {
+          <span class="pill pill-gold" style="border-radius:0 !important;font-size:11px"><i></i>Onboarding Incomplete</span>
+        } @else {
+          <span class="pill" style="border-radius:0 !important;font-size:11px;background:#f3f4f6;color:#4b5563">Not Connected</span>
+        }
+      </div>
+      <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">
+        @if (stripeConnectStatus()?.payouts_enabled) {
+          <span>Direct transfers routed to your connected Stripe account (ID: <code>{{ stripeConnectStatus()?.account_id }}</code>).</span>
+        } @else if (stripeConnectStatus()?.connected) {
+          <span>Your Stripe Express account is created but requires additional verification details for direct payouts.</span>
+        } @else {
+          <span>Connect your bank account or debit card via Stripe Connect Express to receive instantaneous mentorship payouts.</span>
+        }
+      </p>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center">
+    @if (stripeConnectStatus()?.details_submitted) {
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        style="border-radius:0 !important"
+        (click)="openStripeDashboard()"
+        [disabled]="connectLoading()"
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+        Stripe Express Dashboard
+      </button>
+    }
+
+    <button
+      type="button"
+      class="btn btn-sm"
+      [style.background]="stripeConnectStatus()?.payouts_enabled ? 'var(--navy)' : '#635bff'"
+      style="color:#fff;border:none;border-radius:0 !important"
+      (click)="connectStripe()"
+      [disabled]="connectLoading()"
+    >
+      @if (connectLoading()) {
+        <span>Connecting to Stripe...</span>
+      } @else if (stripeConnectStatus()?.payouts_enabled) {
+        <span>Update Payout Settings</span>
+      } @else {
+        <span>Connect Stripe Account →</span>
+      }
+    </button>
+  </div>
+</div>
+
 
 <!-- Stat Cards -->
 <div class="dgrid">

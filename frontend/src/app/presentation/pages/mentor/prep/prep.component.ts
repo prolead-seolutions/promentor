@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { AppStore } from '@presentation/state/app.store';
-import { MentorshipSession } from '@core/domain/models/session.model';
+import { MentorshipSession, SessionAgendaItem } from '@core/domain/models/session.model';
 
 @Component({
   selector: 'app-mentor-prep',
@@ -26,6 +26,9 @@ export class MentorPrepComponent implements OnInit {
   readonly privateNotes = signal<string>('');
   readonly menteePrework = signal<string>('Focus: Clarifying the skip-level narrative and promotion scope step.');
   readonly notesSaved = signal<boolean>(false);
+  readonly agendaItems = signal<SessionAgendaItem[]>([]);
+  readonly newAgendaTitle = signal<string>('');
+  readonly agendaSaved = signal<boolean>(false);
   private saveTimeout: any;
 
   readonly menteeName = computed(() => this.session()?.menteeName || 'Mentee');
@@ -73,7 +76,62 @@ export class MentorPrepComponent implements OnInit {
           },
           error: () => {}
         });
+
+        // Fetch agenda
+        this.sessionRepo.getAgenda(current.id).subscribe({
+          next: (ag) => {
+            if (ag?.items && ag.items.length > 0) {
+              this.agendaItems.set(ag.items);
+            } else {
+              this.agendaItems.set([
+                { id: '1', title: '1 · Where the case stands today', durationMinutes: 5, completed: false },
+                { id: '2', title: '2 · Pressure-test the action items & roadmap', durationMinutes: 20, completed: false },
+                { id: '3', title: '3 · Rehearse critical executive conversations', durationMinutes: 15, completed: false },
+                { id: '4', title: '4 · Commitments for next two weeks', durationMinutes: 5, completed: false }
+              ]);
+            }
+          },
+          error: () => {
+            this.agendaItems.set([
+              { id: '1', title: '1 · Where the case stands today', durationMinutes: 5, completed: false },
+              { id: '2', title: '2 · Pressure-test the action items & roadmap', durationMinutes: 20, completed: false },
+              { id: '3', title: '3 · Rehearse critical executive conversations', durationMinutes: 15, completed: false },
+              { id: '4', title: '4 · Commitments for next two weeks', durationMinutes: 5, completed: false }
+            ]);
+          }
+        });
       }
+    });
+  }
+
+  addAgendaItem(): void {
+    const title = this.newAgendaTitle().trim();
+    if (!title) return;
+    const newItem: SessionAgendaItem = {
+      id: 'ag_' + Date.now(),
+      title,
+      durationMinutes: 10,
+      completed: false
+    };
+    this.agendaItems.update(list => [...list, newItem]);
+    this.newAgendaTitle.set('');
+    this.saveAgenda();
+  }
+
+  removeAgendaItem(index: number): void {
+    this.agendaItems.update(list => list.filter((_, i) => i !== index));
+    this.saveAgenda();
+  }
+
+  saveAgenda(): void {
+    const sid = this.sessionId();
+    if (!sid) return;
+    this.sessionRepo.saveAgenda(sid, this.agendaItems()).subscribe({
+      next: () => {
+        this.agendaSaved.set(true);
+        setTimeout(() => this.agendaSaved.set(false), 2500);
+      },
+      error: () => {}
     });
   }
 

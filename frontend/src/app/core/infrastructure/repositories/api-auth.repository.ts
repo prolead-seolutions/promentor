@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, of, tap, map, switchMap } from 'rxjs';
+import { Observable, of, tap, map, switchMap, catchError } from 'rxjs';
 import { AuthRepository } from '../../domain/repositories/auth.repository';
 import { User, UserRole } from '../../domain/models/user.model';
 import {
@@ -17,6 +17,7 @@ import { ApiClient } from '../api/api-client.service';
 
 const AUTH_STORAGE_KEY = 'pm_auth_user';
 const TOKEN_STORAGE_KEY = 'pm_auth_token';
+const REFRESH_TOKEN_STORAGE_KEY = 'pm_refresh_token';
 
 const DEFAULT_USER: User = {
   id: '',
@@ -66,7 +67,8 @@ export class ApiAuthRepository extends AuthRepository {
           joinedAt: u?.created_at ? u.created_at.split('T')[0] : '2026-10-17'
         };
         const token = res.token || '';
-        this.saveAuth(user, token);
+        const refreshToken = res.refresh_token || res.refreshToken || '';
+        this.saveAuth(user, token, refreshToken);
         return { user, token };
       })
     );
@@ -100,6 +102,7 @@ export class ApiAuthRepository extends AuthRepository {
     try {
       localStorage.removeItem(AUTH_STORAGE_KEY);
       localStorage.removeItem(TOKEN_STORAGE_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -108,20 +111,57 @@ export class ApiAuthRepository extends AuthRepository {
   }
 
   refreshToken(refreshToken: string): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('/auth/refresh', { refreshToken });
+    return this.api.post<AuthResponse>('/auth/refresh', { refresh_token: refreshToken }).pipe(
+      tap((res) => {
+        if (res.token) {
+          try {
+            localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+            const refToken = res.refreshToken || res.refresh_token;
+            if (refToken) {
+              localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, refToken);
+            }
+          } catch {
+            // ignore
+          }
+        }
+      })
+    );
   }
 
   switchRole(role: UserRole): Observable<User> {
-    this.currentUser = {
-      ...this.currentUser,
-      role
-    };
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
-    } catch {
-      // ignore
-    }
-    return of(this.currentUser);
+    return this.api.post<any>('/auth/switch-role', { role }).pipe(
+      map(res => {
+        if (res?.token) {
+          try {
+            localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+          } catch {}
+        }
+        if (res?.refresh_token) {
+          try {
+            localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, res.refresh_token);
+          } catch {}
+        }
+        this.currentUser = {
+          ...this.currentUser,
+          ...res?.user,
+          role: res?.user?.role || role
+        };
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
+        } catch {}
+        return this.currentUser!;
+      }),
+      catchError(() => {
+        this.currentUser = {
+          ...this.currentUser,
+          role
+        };
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
+        } catch {}
+        return of(this.currentUser!);
+      })
+    );
   }
 
   setupMFA(): Observable<MFASetupResponse> {
@@ -234,11 +274,12 @@ export class ApiAuthRepository extends AuthRepository {
     return hash;
   }
 
-  private saveAuth(user: User, token: string): void {
+  private saveAuth(user: User, token: string, refreshToken?: string): void {
     this.currentUser = user;
     try {
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-      localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
+      if (refreshToken) localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, refreshToken);
     } catch {
       // ignore
     }

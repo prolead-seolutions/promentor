@@ -4,27 +4,41 @@
 
   <!-- Persistent Mentor Navigation -->
   <aside class="snav snav-m" aria-label="Mentor navigation">
-    <a class="logo" routerLink="/hub">
+    <a class="logo" routerLink="/mentor/dashboard">
       <span class="logo-mark gold">P</span>
       <span class="logo-text">Pro<b>Mentor</b></span>
     </a>
 
     <div class="sn-k">Practice</div>
 
-    <a routerLink="/mentor/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileNav()">
-      <span class="sn-ic m-home"><i></i><i></i><i></i><i></i></span>
+    <a routerLink="/mentor/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }"
+      (click)="closeMobileNav()">
+      <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
       <span>Dashboard</span>
     </a>
 
     <a routerLink="/mentor/requests" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic m-req"><i></i><i></i></span>
       <span>Requests</span>
-      <span class="sn-badge">3</span>
+      @if (pendingRequestsCount() > 0) {
+      <span class="sn-badge">{{ pendingRequestsCount() }}</span>
+      }
+    </a>
+
+    <a routerLink="/mentor/messages" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-msg"><i></i><i></i></span>
+      <span>Messages</span>
+      @if (unreadMessagesCount() > 0) {
+      <span class="sn-badge">{{ unreadMessagesCount() }}</span>
+      }
     </a>
 
     <a routerLink="/mentor/sessions" routerLinkActive="cur" (click)="closeMobileNav()">
-      <span class="sn-ic m-cal"><i></i><i></i><i></i></span>
+      <span class="sn-ic ic-cal"><i></i><i></i><i></i></span>
       <span>Sessions</span>
+      @if (upcomingSessionsCount() > 0) {
+      <span class="sn-badge">{{ upcomingSessionsCount() }}</span>
+      }
     </a>
 
     <a routerLink="/mentor/mentees" routerLinkActive="cur" (click)="closeMobileNav()">
@@ -32,17 +46,27 @@
       <span>Mentees</span>
     </a>
 
-    <a routerLink="/mentor/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
-      <span class="sn-ic m-req"><i></i><i></i></span>
+    <!-- <a routerLink="/mentor/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-disc"><i></i><i></i></span>
       <span>Code Teardowns</span>
-    </a>
+    </a> -->
 
     <a routerLink="/mentor/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
-      <span class="sn-ic m-cal"><i></i><i></i><i></i></span>
+      <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
       <span>Action Tasks</span>
     </a>
 
+    <a routerLink="/mentor/discussions" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-msg"><i></i><i></i></span>
+      <span>Discussions</span>
+    </a>
+
     <div class="sn-k">Business</div>
+
+    <a routerLink="/mentor/profile" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-user"><i></i><i></i></span>
+      <span>Profile Setup</span>
+    </a>
 
     <a routerLink="/mentor/availability" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic m-avail"><i></i><i></i></span>
@@ -61,20 +85,18 @@
 
     <!-- Foot User & Role Switch -->
     <div class="sn-foot">
-      <div class="sn-user">
+      <a routerLink="/mentor/profile" class="sn-user" title="Mentor Profile Setup" (click)="closeMobileNav()"
+        style="text-decoration:none;cursor:pointer;">
         <span class="ava ava-40" [style.background-image]="'url(' + userAvatar() + ')'"></span>
         <div class="user-meta">
           <b>{{ displayName() }}</b>
           <span>{{ displayTitle() }}</span>
         </div>
-      </div>
-      <div class="rswitch" role="group" aria-label="Role switch">
-        <button type="button" (click)="switchRole('mentee')">Member</button>
-        <button type="button" class="on" (click)="switchRole('mentor')">Mentor</button>
-      </div>
+      </a>
       <div class="sn-logout-row">
         <button type="button" class="btn-logout" (click)="logout()" title="Sign out of ProMentor">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -95,19 +117,25 @@
       <span class="crumb">Mentor / <b>{{ currentTitle() }}</b></span>
 
       <div class="stop-right">
-        <span class="avail-flag" id="availFlag" [class.paused]="!isOpenToRequests()" (click)="toggleAvailability()" style="cursor:pointer">
+        <span class="avail-flag" id="availFlag" [class.paused]="!isOpenToRequests()" (click)="toggleAvailability()"
+          style="cursor:pointer">
           <i></i>{{ isOpenToRequests() ? 'Open to requests' : 'Requests paused' }}
         </span>
 
         <a routerLink="/member/notifications" class="icon-btn" aria-label="Notifications">
           <svg width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true">
-            <path d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.6-1.5 5-1.5 5h12s-1.5-1.4-1.5-5A4.5 4.5 0 0 0 8 1.5zM6.6 14a1.5 1.5 0 0 0 2.8 0" stroke="#14161C" stroke-width="1.5" stroke-linecap="square"/>
+            <path
+              d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.6-1.5 5-1.5 5h12s-1.5-1.4-1.5-5A4.5 4.5 0 0 0 8 1.5zM6.6 14a1.5 1.5 0 0 0 2.8 0"
+              stroke="#14161C" stroke-width="1.5" stroke-linecap="square" />
           </svg>
+          @if (store.unreadCount() > 0) {
           <span class="dot"></span>
+          }
         </a>
 
         <button class="icon-btn" (click)="logout()" title="Sign Out" aria-label="Sign Out">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>

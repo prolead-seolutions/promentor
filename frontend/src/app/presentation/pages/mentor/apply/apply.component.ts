@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { AppStore } from '@presentation/state/app.store';
 import { RegisterUseCase } from '@core/usecases/auth/auth.usecases';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
-import { switchMap } from 'rxjs';
+import { switchMap, of, catchError } from 'rxjs';
 
 @Component({
   selector: 'app-mentor-apply',
@@ -26,6 +26,12 @@ export class MentorApplyComponent implements OnInit {
   readonly isLoggedIn = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
+
+  // ID Credential upload state
+  readonly idFile = signal<File | null>(null);
+  readonly idFileName = signal<string | null>(null);
+  readonly idFileSize = signal<string | null>(null);
+  readonly uploadedIdUrl = signal<string | null>(null);
 
   // Form model
   eligibility1 = true;
@@ -59,11 +65,39 @@ export class MentorApplyComponent implements OnInit {
     if (logged) {
       this.legalName = user.name || '';
       this.email = user.email || '';
-      this.role = user.title !== 'Engineering Member' ? user.title : 'Staff Systems Architect';
-      this.company = user.company && user.company !== 'ProMentor' ? user.company : 'Tech Enterprise';
+      this.role = user.title && user.title !== 'Engineering Member' ? user.title : '';
+      this.company = user.company && user.company !== 'ProMentor' ? user.company : '';
     } else {
-      this.role = 'Engineering Leader';
+      this.role = '';
     }
+  }
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        this.errorMessage.set('Selected document exceeds 10MB limit. Please upload a smaller file.');
+        return;
+      }
+      this.idFile.set(file);
+      this.idFileName.set(file.name);
+
+      const sizeKb = file.size / 1024;
+      const sizeStr = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${Math.round(sizeKb)} KB`;
+      this.idFileSize.set(sizeStr);
+      this.errorMessage.set(null);
+    }
+  }
+
+  removeIdFile(event?: Event): void {
+    if (event) {
+      event.stopPropagation();
+    }
+    this.idFile.set(null);
+    this.idFileName.set(null);
+    this.idFileSize.set(null);
+    this.uploadedIdUrl.set(null);
   }
 
   nextStep(): void {
@@ -91,6 +125,10 @@ export class MentorApplyComponent implements OnInit {
           this.errorMessage.set('Password must be at least 10 characters long.');
           return;
         }
+      }
+      if (!this.idFile()) {
+        this.errorMessage.set('Please upload your Government ID or Professional Credential document.');
+        return;
       }
     }
 
@@ -122,9 +160,19 @@ export class MentorApplyComponent implements OnInit {
     this.errorMessage.set(null);
 
     const motivation = this.approach || `Mentoring engineers in ${this.areas.join(', ')}`;
-    const expSummary = `${this.role} · Focus: ${this.approach || 'Technical Leadership & System Design'}`;
-    const linkedinUrl = this.linkedin || 'https://linkedin.com/in/mentor';
-    const resumeUrl = this.reference || 'https://promentor.io/references';
+    const expSummary = `${this.role || 'Engineering Mentor'} · Focus: ${this.approach || 'Technical Leadership & Architecture'}`;
+    const linkedinUrl = this.linkedin ? this.linkedin.trim() : '';
+
+    const uploadFileIfNeeded = () => {
+      const file = this.idFile();
+      if (!file) return of({ fileUrl: '' });
+      const fd = new FormData();
+      fd.append('file', file);
+      fd.append('attachment', file);
+      return this.api.post<any>('/messages/attachment', fd).pipe(
+        catchError(() => of({ attachment_url: '', fileUrl: '' }))
+      );
+    };
 
     if (!this.isLoggedIn()) {
       // 1. Register mentor user account first
@@ -133,23 +181,28 @@ export class MentorApplyComponent implements OnInit {
         email: this.email.trim().toLowerCase(),
         password: this.password,
         role: 'mentor',
-        title: this.role.trim()
+        title: this.role.trim() || 'Mentor'
       }).pipe(
         switchMap((session) => {
           this.store.currentUser.set(session.user);
           this.isLoggedIn.set(true);
-          // 2. Submit mentor application to Go backend
+          // 2. Upload credential document
+          return uploadFileIfNeeded();
+        }),
+        switchMap((uploadRes) => {
+          const docUrl = uploadRes?.attachment_url || uploadRes?.fileUrl || this.idFileName() || this.reference.trim();
+          // 3. Submit mentor application to Go backend
           return this.api.post('/users/me/apply-mentor', {
             motivation,
             experience_summary: expSummary,
             linkedin_url: linkedinUrl,
-            resume_url: resumeUrl
+            resume_url: docUrl
           });
         }),
         switchMap(() => {
-          // 3. Update profile with custom rate & role
+          // 4. Update profile with custom rate & role
           return this.api.put('/users/me/profile', {
-            experience_level: this.role,
+            experience_level: this.role || 'Senior Professional',
             hourly_rate_cents: this.rate * 100,
             bio: motivation
           });
@@ -167,16 +220,20 @@ export class MentorApplyComponent implements OnInit {
         }
       });
     } else {
-      // Already authenticated: submit application directly
-      this.api.post('/users/me/apply-mentor', {
-        motivation,
-        experience_summary: expSummary,
-        linkedin_url: linkedinUrl,
-        resume_url: resumeUrl
-      }).pipe(
+      // Already authenticated: upload credential document first
+      uploadFileIfNeeded().pipe(
+        switchMap((uploadRes) => {
+          const docUrl = uploadRes?.attachment_url || uploadRes?.fileUrl || this.idFileName() || this.reference.trim();
+          return this.api.post('/users/me/apply-mentor', {
+            motivation,
+            experience_summary: expSummary,
+            linkedin_url: linkedinUrl,
+            resume_url: docUrl
+          });
+        }),
         switchMap(() => {
           return this.api.put('/users/me/profile', {
-            experience_level: this.role,
+            experience_level: this.role || 'Senior Professional',
             hourly_rate_cents: this.rate * 100,
             bio: motivation
           });
@@ -189,14 +246,12 @@ export class MentorApplyComponent implements OnInit {
         },
         error: (err) => {
           this.submitting.set(false);
-          // If already applied, smoothly proceed
           const msg = err?.error?.error || err?.error?.message || '';
           if (msg.includes('already') || err.status === 200 || err.status === 201) {
             this.store.switchRole('mentor');
             this.router.navigate(['/mentor/submitted']);
           } else {
-            this.store.switchRole('mentor');
-            this.router.navigate(['/mentor/submitted']);
+            this.errorMessage.set(msg || 'Unable to submit application at this time.');
           }
         }
       });

@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { PaymentRepository } from '@core/domain/repositories/payment.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
-import { MenteeExpenditure } from '@core/domain/models/payment.model';
+import { MenteeExpenditure, MentorshipRetainer, PaymentMethodItem, SetupIntentResponse } from '@core/domain/models/payment.model';
 
 export type TransactionCategory = 'all' | 'sessions' | 'subscriptions' | 'credits';
 
@@ -27,9 +27,12 @@ export interface ExpensingInfo {
   taxId: string;
   billingEmail: string;
   notes?: string;
+  employeeId?: string;
+  department?: string;
 }
 
 export interface PaymentMethodInfo {
+  id?: string;
   brand: string;
   last4: string;
   expMonth: string;
@@ -49,6 +52,7 @@ export class BillingComponent implements OnInit {
   private readonly paymentRepo = inject(PaymentRepository);
 
   readonly sessions = signal<MentorshipSession[]>([]);
+  readonly retainers = signal<MentorshipRetainer[]>([]);
   readonly searchQuery = signal('');
   readonly selectedCategory = signal<TransactionCategory>('all');
   readonly sessionCredit = signal<number>(0);
@@ -57,8 +61,20 @@ export class BillingComponent implements OnInit {
   readonly voucherCode = signal('');
   readonly voucherStatus = signal<{ success: boolean; message: string } | null>(null);
 
+  // Stripe PCI DSS Zero-Card Storage
+  readonly savedPaymentMethods = signal<PaymentMethodItem[]>([]);
+  readonly stripeSetupIntent = signal<SetupIntentResponse | null>(null);
+  readonly stripeLoading = signal(false);
+  readonly stripeError = signal<string | null>(null);
+
   readonly showExpensingModal = signal(false);
   readonly showCardModal = signal(false);
+  readonly showPacketModal = signal(false);
+  readonly packetTx = signal<BillingTransaction | null>(null);
+  readonly packetEmployeeId = signal('');
+  readonly packetDepartment = signal('');
+  readonly packetJustification = signal('');
+  readonly isGeneratingPacket = signal(false);
 
   readonly expensingInfo = signal<ExpensingInfo | null>(null);
   readonly paymentMethod = signal<PaymentMethodInfo | null>(null);
@@ -141,6 +157,8 @@ export class BillingComponent implements OnInit {
       // Ignore
     }
 
+    this.loadSavedCards();
+
     this.sessionRepo.getSessions().subscribe({
       next: (sessions) => {
         this.sessions.set(sessions || []);
@@ -185,6 +203,15 @@ export class BillingComponent implements OnInit {
       },
       error: () => {
         this.transactions.set([]);
+      }
+    });
+
+    this.paymentRepo.listRetainers().subscribe({
+      next: (retainers) => {
+        this.retainers.set(retainers || []);
+      },
+      error: () => {
+        this.retainers.set([]);
       }
     });
   }
@@ -299,12 +326,110 @@ export class BillingComponent implements OnInit {
     });
   }
 
-  saveExpensing(company: string, tax: string, email: string, notes: string): void {
+  cancelRetainer(id: string): void {
+    if (!confirm('Are you sure you want to cancel this monthly retainer subscription?')) {
+      return;
+    }
+    this.paymentRepo.cancelRetainer(id).subscribe({
+      next: () => {
+        this.retainers.update(list => list.map(r => r.id === id ? { ...r, status: 'cancelled' } : r));
+      },
+      error: (err) => {
+        alert(err?.error?.error || 'Failed to cancel retainer.');
+      }
+    });
+  }
+
+  openReimbursementModal(tx: BillingTransaction): void {
+    this.packetTx.set(tx);
+    const exp = this.expensingInfo();
+    this.packetEmployeeId.set(exp?.employeeId || '');
+    this.packetDepartment.set(exp?.department || '');
+    this.packetJustification.set(
+      `Professional mentoring and skills mastery in ${tx.title}. Advanced software architecture, production system design, and engineering leadership.`
+    );
+    this.showPacketModal.set(true);
+  }
+
+  closeReimbursementModal(): void {
+    this.showPacketModal.set(false);
+    this.packetTx.set(null);
+  }
+
+  generateAndDownloadPacket(): void {
+    const tx = this.packetTx();
+    if (!tx) return;
+
+    this.isGeneratingPacket.set(true);
+    this.paymentRepo.downloadReimbursementPacket(tx.id, {
+      employeeId: this.packetEmployeeId().trim(),
+      department: this.packetDepartment().trim(),
+      justification: this.packetJustification().trim()
+    }).subscribe({
+      next: (blob) => {
+        this.isGeneratingPacket.set(false);
+        this.closeReimbursementModal();
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reimbursement-Packet-${tx.ref}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+      },
+      error: () => {
+        this.isGeneratingPacket.set(false);
+        const exp = this.expensingInfo();
+        const content = [
+          '=========================================================================',
+          '         EMPLOYER L&D REIMBURSEMENT & COMPLIANCE PACKET                  ',
+          '                     (ProMentor Mentorship Platform)                     ',
+          '=========================================================================',
+          `Date:                    ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
+          `Transaction Reference:   ${tx.ref}`,
+          `Session / Program:       ${tx.title}`,
+          `Amount Paid:             $${tx.amount}.00 USD (Escrow Protected & Settled)`,
+          '-------------------------------------------------------------------------',
+          'EMPLOYEE & CORPORATE DETAILS',
+          `Company Legal Name:      ${exp?.companyName || 'Corporate Employer'}`,
+          `Tax ID / VAT:            ${exp?.taxId || 'N/A'}`,
+          `Employee ID:             ${this.packetEmployeeId() || 'N/A'}`,
+          `Department / Cost Ctr:   ${this.packetDepartment() || 'Engineering / Professional Development'}`,
+          '-------------------------------------------------------------------------',
+          'PROFESSIONAL JUSTIFICATION & LEARNING OUTCOMES',
+          this.packetJustification(),
+          '-------------------------------------------------------------------------',
+          'IRS & CORPORATE COMPLIANCE ATTESTATION',
+          'This document certifies that the above educational mentorship services were',
+          'directly rendered by a verified executive industry practitioner on ProMentor.',
+          'All fees were paid directly by the employee for professional upskilling.',
+          'ProMentor Inc. · Legal & Finance Division · San Francisco, CA',
+          '========================================================================='
+        ].join('\n');
+
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reimbursement-Packet-${tx.ref}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+        this.closeReimbursementModal();
+      }
+    });
+  }
+
+  saveExpensing(company: string, tax: string, email: string, notes: string, employeeId = '', department = ''): void {
     const updated: ExpensingInfo = {
       companyName: company.trim(),
       taxId: tax.trim(),
       billingEmail: email.trim(),
-      notes: notes.trim()
+      notes: notes.trim(),
+      employeeId: employeeId.trim(),
+      department: department.trim()
     };
     this.expensingInfo.set(updated);
     try {
@@ -327,4 +452,59 @@ export class BillingComponent implements OnInit {
     } catch {}
     this.showCardModal.set(false);
   }
+
+  loadSavedCards(): void {
+    this.paymentRepo.getPaymentMethods().subscribe({
+      next: (methods) => {
+        this.savedPaymentMethods.set(methods || []);
+        if (methods && methods.length > 0) {
+          const pm = methods[0];
+          this.paymentMethod.set({
+            id: pm.id,
+            brand: pm.brand,
+            last4: pm.last4,
+            expMonth: String(pm.exp_month),
+            expYear: String(pm.exp_year),
+            isDefault: true
+          });
+        }
+      },
+      error: () => {}
+    });
+  }
+
+  openStripeCardSetup(): void {
+    this.stripeLoading.set(true);
+    this.stripeError.set(null);
+    this.paymentRepo.getStripeSetupIntent().subscribe({
+      next: (res) => {
+        this.stripeLoading.set(false);
+        this.stripeSetupIntent.set(res);
+        this.showCardModal.set(true);
+      },
+      error: (err) => {
+        this.stripeLoading.set(false);
+        this.stripeError.set(err?.error?.message || 'Failed to initialize Stripe payment setup.');
+        // Show modal with Stripe information
+        this.showCardModal.set(true);
+      }
+    });
+  }
+
+  removeSavedCard(pmId: string): void {
+    if (!pmId) return;
+    this.paymentRepo.deletePaymentMethod(pmId).subscribe({
+      next: () => {
+        this.loadSavedCards();
+        if (this.savedPaymentMethods().length <= 1) {
+          this.paymentMethod.set(null);
+          try {
+            localStorage.removeItem('pm_billing_card_info');
+          } catch {}
+        }
+      },
+      error: () => {}
+    });
+  }
 }
+

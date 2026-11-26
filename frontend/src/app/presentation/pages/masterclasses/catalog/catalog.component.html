@@ -1,145 +1,135 @@
-<div class="masterclasses-public-page wrap">
+<div class="masterclasses-public-page">
   @if (!selectedClassDetail()) {
-    <!-- Hero -->
-    <section class="mc-hero-card mc-hero-simple">
-      <div class="hero-content">
-        <div class="hero-badge-row">
-          <span class="pill-gold"><i class="spark-dot"></i> Masterclasses</span>
-          @if (classes().length > 0) {
-            <span class="pill-level">{{ classes().length }} available</span>
-          }
+    <!-- HERO HEADER (Consistent with /mentors, /how-it-works, /pricing) -->
+    <section class="mc-hero">
+      <div class="wrap">
+        <div class="mc-hero-badge">
+          <span class="pill pill-gold"><i></i>EXECUTIVE MASTERCLASSES &amp; COHORTS</span>
         </div>
-        <h1 class="hero-title">Learn from people who've done the work.</h1>
-        <p class="hero-desc">
-          On-demand masterclasses taught by ProMentor mentors. Learn a focused skill at your own pace, then go deeper 1:1 with the mentor who taught it.
+        <h1 class="mc-title">
+          Learn from people who’ve <span class="serif-i">done the work.</span>
+        </h1>
+        <p class="mc-subtitle">
+          On-demand masterclasses and architectural deep-dives taught by vetted ProMentor leaders. Master a focused skill at your own pace, then go deeper 1:1 with the mentor who taught it.
         </p>
-        <div class="hero-cta-row">
-          <button class="btn btn-gold" (click)="activeTab.set('browse')">Browse masterclasses</button>
-          <a routerLink="/mentors" class="btn btn-outline-light">Find a mentor</a>
+        <div class="mc-hero-actions">
+          <button type="button" class="btn btn-gold btn-lg" (click)="activeTab.set('browse')">Browse masterclasses</button>
+          <a routerLink="/mentors" class="btn btn-ghost-w btn-lg">Find a mentor &rarr;</a>
         </div>
       </div>
     </section>
 
-    <!-- Tabs Navigation (Browse vs My Library) -->
-    <div class="mc-nav-strip">
-      <div class="tab-switcher">
-        <button
-          type="button"
-          class="switch-btn"
-          [class.active]="activeTab() === 'browse'"
-          (click)="activeTab.set('browse')"
-        >
-          Browse Masterclasses
-          <span class="count-pill">{{ classes().length }}</span>
-        </button>
-        <button
-          type="button"
-          class="switch-btn"
-          [class.active]="activeTab() === 'library'"
-          (click)="activeTab.set('library')"
-        >
-          My Library
-          <span class="count-pill">{{ savedClasses().length }}</span>
-        </button>
-      </div>
+    <div class="wrap mc-main-wrap">
+      <!-- Tabs Navigation (Browse vs My Library) + Request CTA -->
+      <div class="mc-nav-strip">
+        <div class="stabs" style="margin-bottom:0">
+          <button
+            type="button"
+            class="stab"
+            [class.on]="activeTab() === 'browse'"
+            (click)="activeTab.set('browse')"
+          >
+            Browse Masterclasses <em>{{ classes().length }}</em>
+          </button>
+          <button
+            type="button"
+            class="stab"
+            [class.on]="activeTab() === 'library'"
+            (click)="activeTab.set('library')"
+          >
+            My Library <em>{{ savedClasses().length }}</em>
+          </button>
+        </div>
 
-      <div class="action-request-wrap">
-        <button class="btn-text-gold" (click)="showRequestModal.set(true)">
+        <button type="button" class="btn btn-blue btn-sm" (click)="showRequestModal.set(true)">
           + Request a Masterclass Topic
         </button>
       </div>
-    </div>
 
-    <!-- BROWSE TAB -->
-    @if (activeTab() === 'browse') {
-      <div class="mc-catalog-body">
-        <!-- Interactive Search & Filter Controls -->
-        <div class="filter-controls-surface">
-          <div class="search-sort-row">
-            <div class="search-input-wrap">
-              <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-              <input
-                type="text"
-                class="mc-search-input"
-                placeholder="Search by topic, technology, or instructor..."
-                [ngModel]="searchQuery()"
-                (ngModelChange)="searchQuery.set($event)"
-              />
-              @if (searchQuery().length > 0) {
-                <button class="clear-search-btn" (click)="searchQuery.set('')" title="Clear search">✕</button>
-              }
-            </div>
-
-            <div class="dropdown-filters">
-              <div class="filter-group">
-                <label class="filter-lbl">Sort by:</label>
-                <select class="mc-select" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
-                  <option value="popular">Most Popular</option>
-                  <option value="rating">Highest Rated</option>
-                </select>
-              </div>
-            </div>
+      <!-- BROWSE TAB -->
+      @if (activeTab() === 'browse') {
+        <!-- Search & Filter Bar (Consistent .disc-bar.card) -->
+        <div class="disc-bar card">
+          <div class="disc-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--muted);flex-shrink:0">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              class="disc-inp"
+              placeholder="Search by topic, technology, or instructor..."
+              [ngModel]="searchQuery()"
+              (ngModelChange)="searchQuery.set($event)"
+            />
+            @if (searchQuery().length > 0) {
+              <button type="button" class="clear-search-btn" (click)="searchQuery.set('')" title="Clear search">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              </button>
+            }
           </div>
 
-          <!-- Dynamic Category Pills with Real Counts -->
-          <div class="category-chips-row">
+          <div class="mc-sort-group">
+            <label class="sort-lbl">Sort by:</label>
+            <select class="sort-select" [ngModel]="sortBy()" (ngModelChange)="sortBy.set($event)">
+              <option value="popular">Most Popular</option>
+              <option value="rating">Highest Rated (★)</option>
+            </select>
+          </div>
+
+          <div class="disc-filters" style="width:100%;padding-top:10px;border-top:1px solid var(--line-2)">
             @for (cat of categories(); track cat) {
               <button
                 type="button"
-                class="category-chip"
-                [class.active]="selectedCategory() === cat"
+                class="fchip"
+                [class.on]="selectedCategory() === cat"
                 (click)="selectedCategory.set(cat)"
               >
                 {{ cat }}
-                <span class="chip-count">{{ getCategoryCount(cat) }}</span>
               </button>
             }
 
             @if (hasActiveFilters()) {
-              <button class="reset-filters-btn" (click)="clearFilters()">
-                ✕ Clear All Filters
+              <button type="button" class="btn btn-quiet btn-sm" style="margin-left:auto" (click)="clearFilters()">
+                Reset filters
               </button>
             }
           </div>
         </div>
 
-        <!-- Masterclass Grid / Honest Empty State -->
+        <!-- Masterclass Grid / Empty State -->
         @if (isLoading()) {
-          <div class="loading-state-card">
-            <div class="spinner-gold"></div>
-            <p>Loading masterclasses...</p>
+          <div class="card card-pad mc-empty-card">
+            <div class="spinner"></div>
+            <p style="color:var(--muted);font-size:14px;margin:0">Loading masterclasses...</p>
           </div>
         } @else if (filteredClasses().length === 0) {
-          <!-- HONEST DARK GLASSMORPHISM EMPTY STATE -->
-          <div class="honest-empty-card">
-            <div class="empty-icon-bubble">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="card card-pad mc-empty-card">
+            <div class="empty-icon-sq">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                 <line x1="8" y1="11" x2="14" y2="11"></line>
               </svg>
             </div>
-            <h3 class="empty-title">No masterclasses found</h3>
-            <p class="empty-desc">
+            <h3>No masterclasses found</h3>
+            <p>
               @if (searchQuery()) {
-                No masterclasses currently match your search for <strong>"{{ searchQuery() }}"</strong>.
+                No masterclasses currently match your search for <b>"{{ searchQuery() }}"</b>.
               } @else if (selectedCategory() !== 'All') {
-                No masterclasses currently match the <strong>{{ selectedCategory() }}</strong> track.
+                No masterclasses currently match the <b>{{ selectedCategory() }}</b> track.
               } @else {
-                No masterclasses are currently published.
+                No masterclasses are currently published in the catalog. Request a topic below and our mentor network will prioritize it.
               }
             </p>
 
             <div class="empty-actions">
               @if (classes().length > 0) {
-                <button class="btn btn-gold" (click)="clearFilters()">
+                <button type="button" class="btn btn-blue btn-sm" (click)="clearFilters()">
                   Reset Filters &amp; View All ({{ classes().length }})
                 </button>
               }
-              <button class="btn btn-outline-light" (click)="showRequestModal.set(true)">
+              <button type="button" class="btn btn-ghost btn-sm" (click)="showRequestModal.set(true)">
                 Request This Topic
               </button>
             </div>
@@ -148,13 +138,13 @@
           <!-- MASTERCLASSES CARDS GRID -->
           <div class="mc-grid">
             @for (item of filteredClasses(); track item.id) {
-              <article class="mc-card">
+              <article class="mc-card card card-hover">
                 <div class="card-media-head" (click)="openDetail(item.id)">
                   <div class="poster-gradient" [ngClass]="item.bgClass || 'ph1'">
                     <span class="tech-icon-watermark">PRO</span>
                   </div>
                   @if (item.level) {
-                    <span class="card-level-badge">{{ item.level }}</span>
+                    <span class="pill pill-gold card-level-badge"><i></i>{{ item.level }}</span>
                   }
                   <button
                     type="button"
@@ -163,16 +153,13 @@
                     (click)="toggleSave(item.id, $event)"
                     title="Save to My Library"
                   >
-                    ♥
+                    <svg width="13" height="13" viewBox="0 0 24 24" [attr.fill]="isSaved(item.id) ? '#DC2626' : 'none'" [attr.stroke]="isSaved(item.id) ? '#DC2626' : 'currentColor'" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                   </button>
-                  <div class="media-hover-overlay">
-                    <span class="quick-play-btn">▶ Open</span>
-                  </div>
                 </div>
 
                 <div class="card-body">
                   <div class="card-top-meta">
-                    <span class="card-cat">{{ item.category }}</span>
+                    <span class="m-tag2">{{ item.category }}</span>
                     @if (item.duration) {
                       <span class="card-dur">
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -191,9 +178,7 @@
 
                   @if (item.instructor) {
                     <div class="card-instructor" (click)="goToMentorProfile(item.authorId)">
-                      @if (item.instructorAva) {
-                        <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
-                      }
+                      <img [src]="item.instructorAva || '/images/avatars/default.svg'" [alt]="item.instructor" class="ava ava-36" />
                       <div class="ci-details">
                         <span class="ci-name">{{ item.instructor }}</span>
                         @if (item.instructorTitle) {
@@ -206,28 +191,30 @@
                   <div class="card-footer-row">
                     @if (item.rating) {
                       <div class="card-rating">
-                        <span class="star-gold">★</span>
-                        <strong>{{ item.rating }}</strong>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                        <b>{{ item.rating }}</b>
                         @if (item.reviewCount) {
                           <span class="review-count">({{ item.reviewCount }})</span>
                         }
                       </div>
                     } @else {
-                      <div></div>
+                      <span class="mono-k">ON-DEMAND</span>
                     }
                     @if (item.price) {
                       <div class="card-price-tag">
                         <span class="price-val">${{ item.price }}</span>
                       </div>
+                    } @else {
+                      <span class="pill pill-ok"><i></i>Included</span>
                     }
                   </div>
 
                   <div class="card-action-btns">
-                    <button class="btn btn-gold btn-sm btn-block" (click)="openDetail(item.id)">
+                    <button type="button" class="btn btn-blue btn-sm" style="flex:1" (click)="openDetail(item.id)">
                       View Details
                     </button>
-                    <button class="btn btn-outline-light btn-sm" (click)="goToPlayer(item.id)">
-                      ▶
+                    <button type="button" class="btn btn-ghost btn-sm" (click)="goToPlayer(item.id)">
+                      ▶ Watch
                     </button>
                   </div>
                 </div>
@@ -235,51 +222,50 @@
             }
           </div>
         }
-      </div>
-    }
+      }
 
-    <!-- LIBRARY TAB -->
-    @if (activeTab() === 'library') {
-      <div class="mc-library-body">
+      <!-- LIBRARY TAB -->
+      @if (activeTab() === 'library') {
         @if (savedClasses().length === 0) {
-          <div class="honest-empty-card">
-            <div class="empty-icon-bubble">♥</div>
-            <h3 class="empty-title">Your library is currently empty</h3>
-            <p class="empty-desc">
-              Bookmark any masterclass from the browse catalog by clicking the heart icon, and it will appear here for instant reference.
+          <div class="card card-pad mc-empty-card">
+            <div class="empty-icon-sq">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+            </div>
+            <h3>Your library is currently empty</h3>
+            <p>
+              Bookmark any masterclass from the catalog by clicking the heart icon, and it will appear here for instant reference.
             </p>
-            <button class="btn btn-gold" (click)="activeTab.set('browse')">
-              Explore Masterclasses Catalog
-            </button>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-blue btn-sm" (click)="activeTab.set('browse')">
+                Explore Masterclasses Catalog
+              </button>
+            </div>
           </div>
         } @else {
           <div class="mc-grid">
             @for (item of savedClasses(); track item.id) {
-              <article class="mc-card">
+              <article class="mc-card card card-hover">
                 <div class="card-media-head" (click)="openDetail(item.id)">
                   <div class="poster-gradient" [ngClass]="item.bgClass || 'ph1'">
                     <span class="tech-icon-watermark">PRO</span>
                   </div>
-                  @if (item.level) {
-                    <span class="card-level-badge">{{ item.level }}</span>
-                  }
                   <button
                     type="button"
                     class="card-save-btn saved"
                     (click)="toggleSave(item.id, $event)"
                     title="Remove from saved"
                   >
-                    ♥
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="#DC2626" stroke="#DC2626" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                   </button>
                 </div>
                 <div class="card-body">
-                  <span class="card-cat">{{ item.category }}</span>
+                  <div class="card-top-meta">
+                    <span class="m-tag2">{{ item.category }}</span>
+                  </div>
                   <h3 class="card-title" (click)="openDetail(item.id)">{{ item.title }}</h3>
                   @if (item.instructor) {
                     <div class="card-instructor">
-                      @if (item.instructorAva) {
-                        <img [src]="item.instructorAva" [alt]="item.instructor" class="ci-avatar" />
-                      }
+                      <img [src]="item.instructorAva || '/images/avatars/default.svg'" [alt]="item.instructor" class="ava ava-36" />
                       <div class="ci-details">
                         <span class="ci-name">{{ item.instructor }}</span>
                         @if (item.instructorTitle) {
@@ -288,9 +274,9 @@
                       </div>
                     </div>
                   }
-                  <div class="card-action-btns" style="margin-top:16px;">
-                    <button class="btn btn-gold btn-sm btn-block" (click)="goToPlayer(item.id)">
-                      Continue Learning
+                  <div class="card-action-btns" style="margin-top:16px">
+                    <button type="button" class="btn btn-blue btn-sm btn-block" (click)="goToPlayer(item.id)">
+                      Continue Learning &rarr;
                     </button>
                   </div>
                 </div>
@@ -298,186 +284,158 @@
             }
           </div>
         }
-      </div>
-    }
+      }
 
-    <!-- Community Advisory Upsell Strip -->
-    <section class="mc-advisory-upsell">
-      <div class="upsell-badge">1:1 Mentorship</div>
-      <h2 class="upsell-title">Need direct architectural review on your production system?</h2>
-      <p class="upsell-desc">
-        Connect directly with verified engineering leaders for tailored 1:1 mentorship and architectural guidance.
-      </p>
-      <div class="upsell-ctas">
-        <a routerLink="/mentors" class="btn btn-gold">
-          Find a Mentor →
+      <!-- Community Advisory Upsell Banner -->
+      <section class="mc-advisory-upsell card">
+        <div>
+          <span class="pill pill-gold" style="margin-bottom:10px"><i></i>1:1 EXECUTIVE MENTORSHIP</span>
+          <h2>Need direct architectural review on your production system?</h2>
+          <p>
+            Connect directly with verified Staff+, Principal, and VP engineering leaders for tailored 1:1 mentorship and architectural guidance.
+          </p>
+        </div>
+        <a routerLink="/mentors" class="btn btn-gold btn-lg">
+          Find a Mentor &rarr;
         </a>
-      </div>
-    </section>
-
-  } @else {
-    <!-- DETAIL VIEW (#masterclass-detail) -->
-    @let detail = selectedClassDetail()!;
-    <div class="detail-header-nav">
-      <button class="back-link-btn" (click)="closeDetail()">
-        ← Back to All Masterclasses
-      </button>
-      <span class="detail-cat-pill">{{ detail.category }}</span>
+      </section>
     </div>
+  } @else {
+    <!-- DETAIL VIEW -->
+    @let detail = selectedClassDetail()!;
+    <div class="wrap mc-main-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+        <button type="button" class="btn btn-quiet btn-sm" (click)="closeDetail()">
+          &larr; Back to All Masterclasses
+        </button>
+        <span class="pill pill-blue"><i></i>{{ detail.category }}</span>
+      </div>
 
-    <div class="detail-layout-grid">
-      <div class="detail-main-col">
-        <!-- Video Preview Card -->
-        <div class="detail-player-hero">
-          <div class="player-poster" [ngClass]="detail.bgClass || 'ph1'">
-            <button class="big-play-btn" (click)="goToPlayer(detail.id)">▶</button>
-            <span class="trailer-tag">Open Player</span>
-          </div>
-        </div>
-
-        <div class="detail-heading-block">
-          <div class="detail-meta-chips">
-            @if (detail.level) {
-              <span class="chip-gold">{{ detail.level }}</span>
-            }
-            @if (detail.duration) {
-              <span class="chip-glass">{{ detail.duration }} Duration</span>
-            }
-            @if (detail.rating) {
-              <span class="chip-glass">★ {{ detail.rating }} @if (detail.reviewCount) { ({{ detail.reviewCount }} reviews) }</span>
-            }
-          </div>
-
-          <h1 class="detail-title">{{ detail.title }}</h1>
-          @if (detail.description) {
-            <p class="detail-desc">{{ detail.description }}</p>
-          }
-        </div>
-
-        <!-- Curriculum Breakdown (Only rendered if real lessons exist) -->
-        @if (detail.lessons && detail.lessons.length > 0) {
-          <div class="detail-curriculum-section">
-            <div class="section-title-row">
-              <h2 class="section-heading">Curriculum &amp; Modules</h2>
-              @if (detail.duration) {
-                <span class="curriculum-badge">{{ detail.duration }}</span>
-              }
-            </div>
-
-            <div class="curriculum-list">
-              @for (lesson of detail.lessons; track lesson.num) {
-                <div class="curriculum-row" (click)="goToPlayer(detail.id)">
-                  <div class="c-num-badge">{{ lesson.num }}</div>
-                  <div class="c-info">
-                    <strong class="c-title">{{ lesson.title }}</strong>
-                    @if (lesson.subtitle) {
-                      <span class="c-subtitle">{{ lesson.subtitle }}</span>
-                    }
-                  </div>
-                  @if (lesson.duration) {
-                    <div class="c-dur">{{ lesson.duration }}</div>
-                  }
-                  <button class="c-play-icon" title="Open lesson">▶</button>
-                </div>
-              }
-            </div>
-          </div>
-        }
-
-        <!-- Instructor Credentials Card -->
-        @if (detail.instructor) {
-          <div class="detail-instructor-card">
-            <h2 class="section-heading" style="margin-bottom:16px;">Instructor</h2>
-            <div class="instructor-dossier" (click)="goToMentorProfile(detail.authorId)">
-              @if (detail.instructorAva) {
-                <img [src]="detail.instructorAva" [alt]="detail.instructor" class="dossier-avatar" />
-              }
-              <div class="dossier-info">
-                <h3 class="dossier-name">{{ detail.instructor }}</h3>
-                @if (detail.instructorTitle) {
-                  <span class="dossier-title">{{ detail.instructorTitle }} @if (detail.instructorCompany) { · {{ detail.instructorCompany }} }</span>
-                }
-                <span class="dossier-link">View Mentor Profile →</span>
+      <div class="dgrid-2">
+        <div style="display:flex;flex-direction:column;gap:24px">
+          <div class="card card-pad">
+            <div class="detail-player-hero" (click)="goToPlayer(detail.id)">
+              <div class="player-poster" [ngClass]="detail.bgClass || 'ph1'">
+                <button type="button" class="big-play-btn">▶</button>
+                <span class="trailer-tag">Open Player</span>
               </div>
             </div>
-          </div>
-        }
-      </div>
 
-      <!-- Right Aside Panel -->
-      <aside class="detail-sidebar-col">
-        <div class="purchase-box-card">
-          @if (detail.price) {
-            <div class="pb-price-row">
-              <span class="pb-amount">${{ detail.price }}</span>
-              <span class="pb-note">one-time payment</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px">
+              @if (detail.level) {
+                <span class="pill pill-gold"><i></i>{{ detail.level }}</span>
+              }
+              @if (detail.duration) {
+                <span class="pill pill-blue"><i></i>{{ detail.duration }}</span>
+              }
+              @if (detail.rating) {
+                <span class="pill pill-ok"><i></i>★ {{ detail.rating }}</span>
+              }
             </div>
-            <button class="btn btn-gold btn-block btn-lg" (click)="goToCheckout(detail.id)">
-              Enroll Now
-            </button>
-          } @else {
-            <button class="btn btn-gold btn-block btn-lg" (click)="goToPlayer(detail.id)">
-              Start Learning · Free Access
-            </button>
+
+            <h1 style="font-size:clamp(24px,3vw,34px);color:var(--navy);margin:0 0 12px">{{ detail.title }}</h1>
+            @if (detail.description) {
+              <p style="font-size:14.5px;line-height:1.65;color:var(--ink-2);margin:0">{{ detail.description }}</p>
+            }
+          </div>
+
+          @if (detail.instructor) {
+            <div class="card card-pad">
+              <div class="mono-k" style="margin-bottom:12px">INSTRUCTOR</div>
+              <div class="mwho2" style="cursor:pointer" (click)="goToMentorProfile(detail.authorId)">
+                <img [src]="detail.instructorAva || '/images/avatars/default.svg'" [alt]="detail.instructor" class="ava ava-52" />
+                <div>
+                  <b>{{ detail.instructor }}</b>
+                  <span>{{ detail.instructorTitle }} @if (detail.instructorCompany) { · {{ detail.instructorCompany }} }</span>
+                </div>
+                <span class="btn btn-ghost btn-sm" style="margin-left:auto">View Profile &rarr;</span>
+              </div>
+            </div>
           }
         </div>
 
-        @if (detail.instructor) {
-          <div class="sidebar-upsell-card">
-            <span class="upsell-pill">1:1 Mentorship</span>
-            <h3 class="su-title">Connect with {{ detail.instructor }}</h3>
-            <p class="su-desc">
-              Book a 1:1 session with the author to discuss your specific technical challenges.
-            </p>
-            <button class="btn btn-outline-light btn-block btn-sm" (click)="goToMentorProfile(detail.authorId)">
-              Book a Session
-            </button>
+        <aside style="display:flex;flex-direction:column;gap:20px">
+          <div class="card card-pad">
+            <div class="mono-k">MASTERCLASS ACCESS</div>
+            @if (detail.price) {
+              <div style="margin:10px 0 18px">
+                <b style="font-size:36px;font-weight:900;color:var(--navy)">${{ detail.price }}</b>
+                <span style="font-size:12.5px;color:var(--muted);margin-left:6px">one-time access</span>
+              </div>
+              <button type="button" class="btn btn-blue btn-lg btn-block" (click)="goToCheckout(detail.id)">
+                Enroll Now
+              </button>
+            } @else {
+              <div style="margin:10px 0 18px">
+                <b style="font-size:28px;font-weight:900;color:var(--navy)">Included</b>
+                <span style="font-size:12.5px;color:var(--muted);margin-left:6px">on-demand access</span>
+              </div>
+              <button type="button" class="btn btn-blue btn-lg btn-block" (click)="goToPlayer(detail.id)">
+                Start Learning &rarr;
+              </button>
+            }
           </div>
-        }
-      </aside>
+
+          @if (detail.instructor) {
+            <div class="card card-pad" style="background:var(--paper)">
+              <div class="mono-k" style="color:var(--blue)">1:1 MENTORSHIP</div>
+              <h3 style="font-size:17px;color:var(--navy);margin:6px 0 8px">Work 1:1 with {{ detail.instructor }}</h3>
+              <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 14px">
+                Book a 45-minute strategy session with the instructor to apply these patterns directly to your architecture.
+              </p>
+              <button type="button" class="btn btn-ghost btn-sm btn-block" (click)="goToMentorProfile(detail.authorId)">
+                Book 1:1 Session &rarr;
+              </button>
+            </div>
+          }
+        </aside>
+      </div>
     </div>
   }
 
-  <!-- Topic Request Modal -->
+  <!-- Topic Request Modal (Standard ProMentor Modal) -->
   @if (showRequestModal()) {
-    <div class="modal-backdrop" (click)="showRequestModal.set(false)">
-      <div class="modal-dialog" (click)="$event.stopPropagation()">
-        <button class="modal-close-btn" (click)="showRequestModal.set(false)">✕</button>
-
+    <div class="modal-veil open show" (click)="showRequestModal.set(false)">
+      <div class="modal card" (click)="$event.stopPropagation()">
         @if (!requestSubmitted()) {
-          <div class="modal-head">
-            <span class="pill-gold">Topic Request</span>
-            <h2 class="modal-title">Request a Masterclass Topic</h2>
-            <p class="modal-desc">
-              Tell us what engineering, architectural, or leadership challenge you'd like a mentor to cover.
-            </p>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px">
+            <div>
+              <span class="mono-k mk">CURRICULUM REQUEST</span>
+              <h3 style="margin:6px 0 4px">Request a Masterclass Topic</h3>
+              <p class="msub">Tell us what architectural or leadership topic you want our mentors to teach next.</p>
+            </div>
+            <button type="button" class="icon-btn" (click)="showRequestModal.set(false)" aria-label="Close">✕</button>
           </div>
 
-          <div class="modal-form">
-            <div class="field-wrap">
-              <label class="field-lbl">Topic or Blueprint *</label>
+          <div class="mbody" style="margin:18px 0">
+            <label class="field">
+              <span>Topic or Blueprint *</span>
               <input
                 type="text"
-                class="field-input"
+                class="input"
                 placeholder="e.g. Distributed Consensus in Go, RAG Pipeline Scaling..."
                 [ngModel]="requestTopic()"
                 (ngModelChange)="requestTopic.set($event)"
               />
-            </div>
+            </label>
 
-            <div class="field-wrap">
-              <label class="field-lbl">Your Email (optional)</label>
+            <label class="field" style="margin-bottom:0">
+              <span>Your Email (optional)</span>
               <input
                 type="email"
-                class="field-input"
+                class="input"
                 placeholder="you@company.com"
                 [ngModel]="requestEmail()"
                 (ngModelChange)="requestEmail.set($event)"
               />
-            </div>
+            </label>
+          </div>
 
+          <div class="mrow">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="showRequestModal.set(false)">Cancel</button>
             <button
-              class="btn btn-gold btn-block"
+              type="button"
+              class="btn btn-blue btn-sm"
               [disabled]="!requestTopic().trim()"
               (click)="submitTopicRequest()"
             >
@@ -485,11 +443,11 @@
             </button>
           </div>
         } @else {
-          <div class="modal-success-state">
-            <div class="success-icon">✓</div>
-            <h2 class="modal-title">Request Received</h2>
-            <p class="modal-desc">
-              Thank you for your suggestion. We have noted <strong>"{{ requestTopic() }}"</strong>.
+          <div class="msuccess" style="display:block">
+            <div class="okq"></div>
+            <h3>Request Received</h3>
+            <p class="msub" style="margin-top:8px">
+              Thank you — we’ve logged <b>"{{ requestTopic() }}"</b> for our mentor curriculum board.
             </p>
           </div>
         }

@@ -21,8 +21,7 @@
         <span>{{ sess.time }} · Video</span>
       </div>
       <div class="cd">
-        <span class="cdt" id="cdt">{{ countdownTimer() }}</span>
-        <a [routerLink]="['/member/session-room']" class="btn btn-gold">Prepare</a>
+        <a [routerLink]="['/member/session-room']" [queryParams]="{ sessionId: sess.id }" class="btn btn-gold">Prepare</a>
       </div>
     </div>
   } @else {

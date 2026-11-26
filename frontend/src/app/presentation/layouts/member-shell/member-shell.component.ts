@@ -1,9 +1,11 @@
-import { Component, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { AppStore } from '@presentation/state/app.store';
 import { AuthRepository } from '@core/domain/repositories/auth.repository';
+import { SessionRepository } from '@core/domain/repositories/session.repository';
+import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { UserRole } from '@core/domain/models/user.model';
 
 @Component({
@@ -13,13 +15,78 @@ import { UserRole } from '@core/domain/models/user.model';
   templateUrl: './member-shell.component.html',
   styleUrl: './member-shell.component.scss'
 })
-export class MemberShellComponent {
+export class MemberShellComponent implements OnInit {
   readonly store = inject(AppStore);
   private readonly router = inject(Router);
   private readonly authRepo = inject(AuthRepository);
+  private readonly sessionRepo = inject(SessionRepository);
+  private readonly commsRepo = inject(CommunicationRepository);
 
   readonly isMobileNavOpen = signal<boolean>(false);
   readonly currentUrl = signal<string>(this.router.url);
+
+  readonly upcomingSessionsCount = signal<number>(0);
+  readonly unreadMessagesCount = signal<number>(0);
+
+  constructor() {
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: any) => {
+      const nextUrl = event.urlAfterRedirects || event.url;
+      this.currentUrl.set(nextUrl);
+      if (nextUrl.includes('/messages')) {
+        this.unreadMessagesCount.set(0);
+      } else {
+        this.refreshSidebarCounts();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.refreshSidebarCounts();
+  }
+
+  refreshSidebarCounts(): void {
+    this.sessionRepo.getSessions(undefined, 'mentee').subscribe({
+      next: (sessions) => {
+        const list = sessions || [];
+        this.upcomingSessionsCount.set(list.filter(s => s.status === 'scheduled').length);
+
+        if (this.currentUrl().includes('/messages')) {
+          this.unreadMessagesCount.set(0);
+          return;
+        }
+
+        const currentUserId = this.store.currentUser().id;
+        const peerIds = Array.from(new Set(list.map(s => s.mentorId).filter((id): id is string => !!id)));
+        if (peerIds.length === 0) {
+          this.unreadMessagesCount.set(0);
+          return;
+        }
+
+        let unreadTotal = 0;
+        let completed = 0;
+        for (const peerId of peerIds) {
+          this.commsRepo.getHistory(peerId).subscribe({
+            next: (msgs) => {
+              unreadTotal += (msgs || []).filter(m => !m.isRead && m.senderId !== currentUserId).length;
+              completed++;
+              if (completed === peerIds.length) {
+                this.unreadMessagesCount.set(unreadTotal);
+              }
+            },
+            error: () => {
+              completed++;
+              if (completed === peerIds.length) {
+                this.unreadMessagesCount.set(unreadTotal);
+              }
+            }
+          });
+        }
+      },
+      error: () => {}
+    });
+  }
 
   logout(): void {
     this.authRepo.logout().subscribe({
@@ -31,14 +98,6 @@ export class MemberShellComponent {
         this.store.clearUser();
         this.router.navigate(['/login']);
       }
-    });
-  }
-
-  constructor() {
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: any) => {
-      this.currentUrl.set(event.urlAfterRedirects || event.url);
     });
   }
 
@@ -69,6 +128,7 @@ export class MemberShellComponent {
     if (url.includes('/coach')) return 'Coach';
     if (url.includes('/roadmap')) return 'Roadmap';
     if (url.includes('/learning')) return 'Learning';
+    if (url.includes('/discussions')) return 'Discussions';
     if (url.includes('/async-reviews')) return 'Code Reviews';
     if (url.includes('/tasks')) return 'Action Tasks';
     if (url.includes('/messages')) return 'Messages';

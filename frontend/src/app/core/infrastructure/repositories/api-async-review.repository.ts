@@ -15,36 +15,13 @@ export class ApiAsyncReviewRepository extends AsyncReviewRepository {
     else if (t.status === 'rated') s = 'rated';
     else if (t.status === 'delivered') s = 'delivered';
 
-    let mentorName = t.mentor_name;
-    let mentorAvatar = '/images/avatars/ph1.jpg';
-    const mId = t.mentor_id || t.mentorId || '';
-
-    if (mId === 'c0000000-0000-0000-0000-000000000001' || (!mentorName && mId.endsWith('1'))) {
-      mentorName = mentorName || 'Maya Chen';
-      mentorAvatar = '/images/avatars/ph7.jpg';
-    } else if (mId === 'c0000000-0000-0000-0000-000000000002' || (!mentorName && mId.endsWith('2'))) {
-      mentorName = mentorName || 'Alex Rivera';
-      mentorAvatar = '/images/avatars/ph1.jpg';
-    } else if (mId === 'c0000000-0000-0000-0000-000000000003' || (!mentorName && mId.endsWith('3'))) {
-      mentorName = mentorName || 'Sarah Jenkins';
-      mentorAvatar = '/images/avatars/ph8.jpg';
-    } else if (mId === 'c0000000-0000-0000-0000-000000000004' || (!mentorName && mId.endsWith('4'))) {
-      mentorName = mentorName || 'Elena Rostova';
-      mentorAvatar = '/images/avatars/ph4.jpg';
-    } else if (mId === 'c0000000-0000-0000-0000-000000000005' || (!mentorName && mId.endsWith('5'))) {
-      mentorName = mentorName || 'David Kim';
-      mentorAvatar = '/images/avatars/ph3.jpg';
-    } else if (mId === '803107a6-93ab-4bdc-aa97-45ffe1ddd4e3') {
-      mentorName = mentorName || 'Afari Samuel';
-      mentorAvatar = '/images/avatars/ph2.jpg';
-    } else {
-      mentorName = mentorName || 'Principal Mentor';
-    }
+    const mentorName = t.mentor_name || 'Mentor';
+    const mentorAvatar = t.mentor_avatar || '/images/avatars/default.svg';
 
     return {
       id: t.id || '',
       menteeId: t.mentee_id || t.menteeId || '',
-      mentorId: mId,
+      mentorId: t.mentor_id || t.mentorId || '',
       mentorName: mentorName,
       mentorAvatar: mentorAvatar,
       title: t.title || 'Code & Architecture Teardown',

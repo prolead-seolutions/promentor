@@ -2,6 +2,7 @@ import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { SearchMentorsUseCase } from '@core/usecases/mentors/mentor.usecases';
+import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
 
 @Component({
@@ -13,6 +14,7 @@ import { Mentor } from '@core/domain/models/mentor.model';
 })
 export class DiscoveryComponent implements OnInit {
   private readonly searchMentorsUseCase = inject(SearchMentorsUseCase);
+  private readonly mentorRepo = inject(MentorRepository);
 
   readonly searchQuery = signal('');
   readonly selectedFilter = signal('All topics');
@@ -22,6 +24,7 @@ export class DiscoveryComponent implements OnInit {
 
   readonly filterOptions = [
     'All topics',
+    'Saved / Bookmarks',
     'Leadership',
     'Architecture',
     'Distributed Systems',
@@ -59,7 +62,9 @@ export class DiscoveryComponent implements OnInit {
     let list = this.mentors();
     const filter = this.selectedFilter();
 
-    if (filter === 'Under $200') {
+    if (filter === 'Saved / Bookmarks') {
+      list = list.filter(m => this.bookmarkedIds().has(m.id));
+    } else if (filter === 'Under $200') {
       list = list.filter(m => (m.ratePerHour || 0) <= 200);
     } else if (filter !== 'All topics') {
       list = list.filter(m =>
@@ -127,8 +132,10 @@ export class DiscoveryComponent implements OnInit {
     const current = new Set(this.bookmarkedIds());
     if (current.has(id)) {
       current.delete(id);
+      this.mentorRepo.removeFavorite(id).subscribe({ error: () => {} });
     } else {
       current.add(id);
+      this.mentorRepo.addFavorite(id).subscribe({ error: () => {} });
     }
     this.bookmarkedIds.set(current);
     try {
@@ -162,6 +169,6 @@ export class DiscoveryComponent implements OnInit {
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.src = '/images/avatars/ph1.jpg';
+    img.src = '/images/avatars/default.svg';
   }
 }

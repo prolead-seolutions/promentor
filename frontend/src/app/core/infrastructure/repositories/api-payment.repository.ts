@@ -51,6 +51,14 @@ export class ApiPaymentRepository extends PaymentRepository {
     return this.api.get<Blob>(`/payments/${paymentId}/invoice.pdf`, { responseType: 'blob' as any });
   }
 
+  downloadReimbursementPacket(paymentId: string, info?: { employeeId?: string; department?: string; justification?: string }): Observable<Blob> {
+    return this.api.post<Blob>(`/payments/${paymentId}/reimbursement-packet`, {
+      employee_id: info?.employeeId || '',
+      department: info?.department || '',
+      justification: info?.justification || ''
+    }, { responseType: 'blob' as any });
+  }
+
   releaseEscrow(sessionId: string): Observable<EscrowStatus> {
     return this.api.post<EscrowStatus>(`/payments/escrow/${sessionId}/release`, {});
   }
@@ -196,4 +204,48 @@ export class ApiPaymentRepository extends PaymentRepository {
   cancelRetainer(retainerId: string): Observable<{ success: boolean }> {
     return this.api.post<{ success: boolean }>(`/retainers/${retainerId}/cancel`, {});
   }
+
+  // Stripe Connect & Zero-Card Payment Methods
+  getStripeConnectStatus(): Observable<import('../../domain/models/payment.model').StripeConnectStatus> {
+    return this.api.get<any>('/payments/mentor/connect/status').pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  startStripeConnectOnboarding(returnUrl?: string, refreshUrl?: string): Observable<import('../../domain/models/payment.model').StripeConnectStatus> {
+    return this.api.post<any>('/payments/mentor/connect/onboard', {
+      return_url: returnUrl,
+      refresh_url: refreshUrl
+    }).pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  getStripeDashboardUrl(): Observable<{ url: string }> {
+    return this.api.get<any>('/payments/mentor/connect/dashboard').pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  getStripeSetupIntent(email?: string, name?: string): Observable<import('../../domain/models/payment.model').SetupIntentResponse> {
+    return this.api.post<any>('/payments/setup-intent', { email, name }).pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  getPaymentMethods(): Observable<import('../../domain/models/payment.model').PaymentMethodItem[]> {
+    return this.api.get<any>('/payments/payment-methods').pipe(
+      map(res => {
+        const raw = res?.data ?? res;
+        return Array.isArray(raw) ? raw : [];
+      })
+    );
+  }
+
+  deletePaymentMethod(id: string): Observable<{ message: string }> {
+    return this.api.delete<any>(`/payments/payment-methods/${id}`).pipe(
+      map(res => res?.data ?? res)
+    );
+  }
 }
+

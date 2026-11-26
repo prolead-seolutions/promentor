@@ -15,24 +15,23 @@
   color: #fff;
   display: flex;
   flex-direction: column;
-  padding: 24px 0 20px;
+  padding: 26px 0 20px;
   position: sticky;
   top: 0;
   height: 100vh;
-  width: 260px;
-  min-width: 260px;
+  width: 248px;
+  min-width: 248px;
   z-index: 100;
   overflow-y: auto;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
 
   .logo {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 0 24px 22px;
+    padding: 0 24px 24px;
     text-decoration: none;
     color: #fff;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--line-navy, rgba(255, 255, 255, 0.12));
 
     .logo-mark {
       width: 28px;
@@ -44,7 +43,7 @@
       justify-content: center;
       font-weight: 800;
       font-size: 16px;
-      border-radius: 4px;
+      border-radius: 0;
 
       &.gold {
         background: var(--gold, #F8C040);
@@ -58,41 +57,30 @@
       b {
         font-weight: 700;
       }
-      .role-tag {
-        font-size: 10px;
-        padding: 2px 6px;
-        border-radius: 4px;
-        background: rgba(248, 192, 64, 0.2);
-        color: var(--gold, #F8C040);
-        margin-left: 6px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-      }
     }
   }
 
   .sn-k {
     padding: 18px 24px 8px;
     font-size: 10px;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.45);
-    font-weight: 700;
+    color: var(--muted-navy, #9FACD0);
+    font-weight: 500;
   }
 
   a {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 24px;
+    gap: 13px;
+    padding: 11px 24px;
     font-size: 13.5px;
     font-weight: 500;
     color: rgba(255, 255, 255, 0.72);
     width: 100%;
     position: relative;
     text-decoration: none;
-    transition: color 0.15s, background 0.15s;
+    transition: color 0.2s, background 0.2s;
 
     &:hover {
       color: #fff;
@@ -101,7 +89,7 @@
 
     &.cur {
       color: #fff;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
 
       &::before {
         content: "";
@@ -117,36 +105,33 @@
 
   .sn-badge {
     margin-left: auto;
-    font-size: 11px;
+    font-size: 10px;
     padding: 2px 7px;
-    border-radius: 999px;
+    border-radius: 0;
     font-weight: 700;
-    background: rgba(255, 255, 255, 0.16);
-    color: #fff;
-
-    &.gold {
-      background: var(--gold, #F8C040);
-      color: var(--navy, #16224A);
-    }
+    background: var(--gold, #F8C040);
+    color: var(--navy, #16224A);
   }
 
   .sn-ic {
-    display: inline-flex;
-    width: 16px;
-    height: 16px;
-    opacity: 0.8;
+    width: 17px;
+    height: 17px;
+    flex: none;
+    position: relative;
+    opacity: 0.95;
   }
 }
 
 .sn-foot {
   margin-top: auto;
-  padding: 18px 20px 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 18px 24px 0;
+  border-top: 1px solid var(--line-navy, rgba(255, 255, 255, 0.12));
 
   .sn-user {
     display: flex;
     align-items: center;
     gap: 12px;
+    padding: 0;
     margin-bottom: 14px;
 
     .ava-40 {
@@ -163,7 +148,8 @@
       min-width: 0;
 
       b {
-        font-size: 13.5px;
+        font-size: 13px;
+        font-weight: 700;
         color: #fff;
         white-space: nowrap;
         overflow: hidden;
@@ -171,41 +157,11 @@
       }
 
       span {
-        font-size: 11.5px;
-        color: rgba(255, 255, 255, 0.5);
+        font-size: 11px;
+        color: var(--muted-navy, #9FACD0);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-    }
-  }
-
-  .rswitch {
-    display: flex;
-    background: rgba(0, 0, 0, 0.25);
-    border-radius: 6px;
-    padding: 3px;
-    gap: 2px;
-
-    button {
-      flex: 1;
-      background: transparent;
-      border: none;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 6px 4px;
-      border-radius: 4px;
-      cursor: pointer;
-      transition: all 0.15s;
-
-      &:hover {
-        color: #fff;
-      }
-
-      &.on {
-        background: rgba(255, 255, 255, 0.15);
-        color: #fff;
       }
     }
   }
@@ -219,18 +175,19 @@
       align-items: center;
       gap: 10px;
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 6px;
-      color: rgba(255, 255, 255, 0.7);
-      padding: 7px 12px;
-      font-size: 12px;
+      border: 1px solid var(--line-navy, rgba(255, 255, 255, 0.12));
+      border-radius: 0;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 8px 12px;
+      font-size: 11.5px;
       font-weight: 600;
+      letter-spacing: 0.04em;
       cursor: pointer;
       transition: all 0.15s;
 
       &:hover {
-        background: rgba(209, 67, 67, 0.2);
-        border-color: rgba(209, 67, 67, 0.45);
+        background: rgba(194, 73, 65, 0.2);
+        border-color: rgba(194, 73, 65, 0.5);
         color: #ff9999;
       }
     }
@@ -245,16 +202,16 @@
 }
 
 .stop {
-  height: 60px;
+  height: 70px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
-  background: #fff;
-  border-bottom: 1px solid var(--border, #E4E2DC);
+  padding: 0 clamp(20px, 3vw, 40px);
+  background: var(--paper, #F6F5F1);
+  border-bottom: 1px solid var(--line, #E6E4DD);
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 40;
 
   .menu-t {
     display: none;
@@ -282,15 +239,17 @@
   }
 
   .crumb {
-    font-size: 13.5px;
-    color: var(--ink-2, #4A4D57);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--muted, #6A7080);
     b {
       color: var(--ink, #14161C);
-      font-weight: 600;
+      font-weight: 700;
     }
   }
 
   .stop-right {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -298,77 +257,69 @@
     .avail-flag {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(46, 158, 107, 0.1);
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      background: var(--ok-tint, #E3F4EC);
       color: var(--ok, #2E9E6B);
-      border: 1px solid rgba(46, 158, 107, 0.2);
       cursor: pointer;
       transition: all 0.2s;
 
       i {
         width: 7px;
         height: 7px;
-        border-radius: 50%;
+        border-radius: 0;
         background: var(--ok, #2E9E6B);
         display: inline-block;
-        box-shadow: 0 0 0 2px rgba(46, 158, 107, 0.2);
       }
 
       &.paused {
-        background: rgba(209, 67, 67, 0.08);
-        color: var(--bad, #D14343);
-        border-color: rgba(209, 67, 67, 0.2);
+        background: var(--warn-tint, #FBF0DC);
+        color: var(--warn, #C77A14);
 
         i {
-          background: var(--bad, #D14343);
-          box-shadow: 0 0 0 2px rgba(209, 67, 67, 0.2);
+          background: var(--warn, #C77A14);
         }
       }
     }
 
     .icon-btn {
       position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      border: 1px solid var(--border, #E4E2DC);
+      width: 40px;
+      height: 40px;
+      border-radius: 0;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      border: 1px solid var(--line, #E6E4DD);
       color: var(--ink, #14161C);
       text-decoration: none;
       cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s;
+
+      &:hover {
+        border-color: var(--blue, #3860A8);
+        transform: translateY(-1px);
+      }
 
       .dot {
         position: absolute;
-        top: 6px;
-        right: 6px;
+        top: 9px;
+        right: 9px;
         width: 7px;
         height: 7px;
         background: var(--gold, #F8C040);
-        border-radius: 50%;
-        border: 2px solid #fff;
+        border-radius: 0;
       }
-    }
-
-    .ava-32 {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--border, #E4E2DC);
     }
   }
 }
 
 .sbody {
   flex: 1;
-  padding: clamp(24px, 3.2vw, 42px);
+  padding: clamp(24px, 3vw, 40px);
 }
 
 @media (max-width: 900px) {
@@ -377,7 +328,7 @@
     left: 0;
     top: 0;
     bottom: 0;
-    width: 260px;
+    width: 248px;
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     z-index: 200;

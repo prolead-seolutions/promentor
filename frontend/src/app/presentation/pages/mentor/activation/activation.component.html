@@ -5,7 +5,7 @@
       <span class="s2"></span>
       <span class="s3"></span>
     </div>
-    <a class="logo" routerLink="/hub">
+    <a class="logo" routerLink="/">
       <span class="logo-mark gold">P</span>
       <span class="logo-text">Pro<b>Mentor</b></span>
     </a>
@@ -23,7 +23,13 @@
 
       <div class="act-steps">
         <div class="act-i" [class.done]="orientationWatched()">
-          <span class="act-n">{{ orientationWatched() ? '✓' : '1' }}</span>
+          <span class="act-n">
+            @if (orientationWatched()) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            } @else {
+              1
+            }
+          </span>
           <div>
             <b>Orientation</b>
             <small>{{ orientationWatched() ? 'Completed · Ready for live calls' : 'How great sessions run on ProMentor' }}</small>
@@ -79,15 +85,15 @@
       </p>
 
       <div class="grid" style="gap:14px;margin-bottom:24px;font-size:13.5px;color:var(--ink-2);">
-        <div style="background:var(--bg-2);padding:14px;border-radius:8px;border:1px solid var(--line);">
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
           <strong style="color:var(--navy);display:block;margin-bottom:4px;">1. Review the Pre-Session Memo</strong>
           <span>Mentees draft their real challenges beforehand. Take 2 minutes in the Prep Room before the call starts.</span>
         </div>
-        <div style="background:var(--bg-2);padding:14px;border-radius:8px;border:1px solid var(--line);">
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
           <strong style="color:var(--navy);display:block;margin-bottom:4px;">2. Candor over Flattery</strong>
           <span>Top engineers seek out ProMentor specifically for unvarnished feedback on their systems and career moves.</span>
         </div>
-        <div style="background:var(--bg-2);padding:14px;border-radius:8px;border:1px solid var(--line);">
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
           <strong style="color:var(--navy);display:block;margin-bottom:4px;">3. Wrap with a Clear Next Step</strong>
           <span>Leave the mentee with 1 concrete takeaway or deliverable before concluding the session.</span>
         </div>

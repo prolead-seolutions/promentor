@@ -4,9 +4,9 @@
     <div class="annc-in">
       <span class="dot" aria-hidden="true"></span>
       <span class="annc-text">
-        New &mdash; learn a skill in an evening with a Masterclass, then go deep 1:1 with the mentor who taught it.
+        Accelerate your career &mdash; 1:1 engineering mentorship with Staff+ leaders from Netflix, Google &amp; Stripe.
       </span>
-      <a routerLink="/masterclasses" class="uw annc-link">Explore masterclasses &rarr;</a>
+      <a routerLink="/mentors" class="annc-link">Explore mentors &rarr;</a>
     </div>
     <button
       type="button"
@@ -24,22 +24,48 @@
   <div class="nav-in">
     <!-- Brand Logo -->
     <a routerLink="/" class="logo" aria-label="ProMentor Home">
-      <img class="l-white" src="/images/logo-white.png" alt="ProMentor" height="26">
-      <img class="l-color" src="/images/logo-color.png" alt="ProMentor" height="26">
+      <span class="logo-mark">P</span>
+      <span class="logo-wordmark">
+        <span class="logo-pro">Pro</span><span class="logo-mentor">Mentor</span><span class="logo-dot">.</span>
+      </span>
     </a>
 
     <!-- Primary Navigation Links -->
     <nav class="nav-links" aria-label="Primary">
-      <a class="uw" routerLink="/how-it-works" routerLinkActive="active">How it works</a>
-      <a class="uw" routerLink="/mentors" routerLinkActive="active">Mentors</a>
-      <a class="uw" routerLink="/masterclasses" routerLinkActive="active">Masterclasses</a>
-      <a class="uw" routerLink="/pricing" routerLinkActive="active">Pricing</a>
+      <a class="nav-item" routerLink="/how-it-works" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">How it works</a>
+      <a class="nav-item" routerLink="/mentors" routerLinkActive="active">Mentors</a>
+      <a class="nav-item" routerLink="/masterclasses" routerLinkActive="active">Masterclasses</a>
+      <a class="nav-item" routerLink="/pricing" routerLinkActive="active">Pricing</a>
+      <a class="nav-item" routerLink="/mentor/welcome" routerLinkActive="active">Become a mentor</a>
     </nav>
 
     <!-- Right Side CTA Actions -->
     <div class="nav-cta">
-      <a routerLink="/login" class="nav-signin uw">Sign in</a>
-      <a routerLink="/mentors" class="btn btn-gold">Find my mentor</a>
+      @if (isAuthenticated()) {
+        <!-- Authenticated State: Strict separation - routes directly to user's assigned portal -->
+        <div class="nav-auth-user">
+          <span class="role-pill" [class.mentor-role]="currentRole() === 'mentor'">
+            {{ currentRole() === 'mentor' ? 'Mentor' : 'Member' }}
+          </span>
+          <a [routerLink]="dashboardLink()" class="btn btn-gold btn-nav">
+            <span>{{ dashboardLabel() }}</span>
+            <span class="arr">&rarr;</span>
+          </a>
+          <button type="button" class="btn-nav-logout" (click)="logout()" title="Sign out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      } @else {
+        <!-- Guest State -->
+        <a routerLink="/login" class="nav-signin">Sign in</a>
+        <a routerLink="/mentors" class="btn btn-gold btn-nav">Find my mentor</a>
+      }
+
+      <!-- Mobile Menu Toggle Button -->
       <button
         type="button"
         class="burger"
@@ -63,10 +89,18 @@
     <a routerLink="/masterclasses" (click)="closeMobileMenu()">Masterclasses</a>
     <a routerLink="/pricing" (click)="closeMobileMenu()">Pricing</a>
     <a routerLink="/mentor/welcome" (click)="closeMobileMenu()">Become a mentor</a>
+
     <div class="mmenu-actions">
-      <a routerLink="/login" class="mmenu-signin uw" (click)="closeMobileMenu()">Sign in</a>
-      <a routerLink="/mentors" class="btn btn-gold mmenu-btn" (click)="closeMobileMenu()">Find my mentor</a>
+      @if (isAuthenticated()) {
+        <a [routerLink]="dashboardLink()" class="btn btn-gold mmenu-btn" (click)="closeMobileMenu()">
+          Go to {{ dashboardLabel() }} &rarr;
+        </a>
+        <button type="button" class="mmenu-signin" (click)="logout()">Sign Out ({{ displayName() }})</button>
+      } @else {
+        <a routerLink="/login" class="mmenu-signin" (click)="closeMobileMenu()">Sign in</a>
+        <a routerLink="/mentors" class="btn btn-gold mmenu-btn" (click)="closeMobileMenu()">Find my mentor</a>
+      }
     </div>
   </nav>
-  <div class="mm-sub">Free to get matched &middot; No charge until you confirm</div>
+  <div class="mm-sub">Verified Mentors &middot; 1:1 Executive Guidance &middot; Zero BS</div>
 </div>

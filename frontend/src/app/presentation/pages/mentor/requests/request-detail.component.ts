@@ -18,11 +18,17 @@ export class MentorRequestDetailComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
 
   requestId = '';
-  menteeName = 'Mentee';
-  menteeRole = 'Engineering Member';
-  menteeCompany = 'Platform Member';
-  requestedTime = 'Upcoming Session';
-  earnings = '$76';
+  menteeName = signal<string>('Mentee');
+  menteeRole = signal<string>('Platform Engineer');
+  menteeCompany = signal<string>('Platform Member');
+  menteeAvatar = signal<string>('');
+  menteeBio = signal<string>('');
+  menteeEmail = signal<string>('');
+  sessionTopic = signal<string>('1:1 Mentorship Strategy Session');
+  sessionNotes = signal<string>('');
+  requestedTime = signal<string>('Upcoming Session');
+  earnings = signal<string>('$76');
+  fitScore = signal<number>(96);
   status = signal<'pending' | 'accepted' | 'declined'>('pending');
   suggestedNotice = signal<boolean>(false);
   isSubmitting = signal<boolean>(false);
@@ -34,6 +40,20 @@ export class MentorRequestDetailComponent implements OnInit {
   rescheduleReason = 'Proposing a slot with more dedicated preparation buffer.';
   rescheduleSubmitting = signal<boolean>(false);
   rescheduleError = signal<string>('');
+
+  getInitials(name: string): string {
+    if (!name) return 'M';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  }
+
+  onAvatarError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    img.src = '/images/avatars/default.svg';
+  }
 
   ngOnInit(): void {
     // Default reschedule date to tomorrow
@@ -48,13 +68,22 @@ export class MentorRequestDetailComponent implements OnInit {
         this.sessionRepo.getSessionById(id).subscribe({
           next: (sess) => {
             if (sess) {
-              this.menteeName = sess.menteeName || 'Mentee';
-              this.requestedTime = `${sess.date || 'Scheduled'} · ${sess.time || 'TBD'}`;
-              const price = sess.priceCents || 9500;
-              this.earnings = `$${Math.round((price * 0.8) / 100)}`;
-              if (sess.status === 'scheduled' || sess.status === 'confirmed' || sess.status === 'completed') {
+              this.menteeName.set(sess.menteeName || 'Mentee');
+              this.menteeRole.set(sess.menteeTitle || 'Platform Engineer');
+              this.menteeCompany.set(sess.menteeCompany || 'Platform Member');
+              this.menteeAvatar.set(sess.menteeAvatar || '');
+              this.menteeBio.set(sess.menteeBio || '');
+              this.menteeEmail.set(sess.menteeEmail || '');
+              this.sessionTopic.set(sess.topic || '1:1 Mentorship Strategy Session');
+              this.sessionNotes.set(sess.notes || `Focusing on ${sess.topic || 'architecture and growth'}.`);
+              this.requestedTime.set(`${sess.date || 'Scheduled'} · ${sess.time || 'TBD'}`);
+              const price = sess.priceCents || (sess.price ? sess.price * 100 : 9500);
+              this.earnings.set(`$${Math.round((price * 0.8) / 100)}`);
+              if (sess.status === 'pending' || sess.bookingStatus === 'pending_approval') {
+                this.status.set('pending');
+              } else if (sess.status === 'scheduled' || sess.status === 'confirmed' || sess.status === 'completed' || sess.bookingStatus === 'confirmed') {
                 this.status.set('accepted');
-              } else if (sess.status === 'cancelled') {
+              } else if (sess.status === 'cancelled' || sess.bookingStatus === 'rejected') {
                 this.status.set('declined');
               }
             }
@@ -102,14 +131,14 @@ export class MentorRequestDetailComponent implements OnInit {
     this.sessionRepo.rescheduleSession(this.requestId, targetDate).subscribe({
       next: (res) => {
         this.rescheduleSubmitting.set(false);
-        this.requestedTime = `${this.rescheduleDate} · ${this.rescheduleTime} (Proposed)`;
+        this.requestedTime.set(`${this.rescheduleDate} · ${this.rescheduleTime} (Proposed)`);
         this.closeRescheduleModal();
         this.suggestedNotice.set(true);
         setTimeout(() => this.suggestedNotice.set(false), 6000);
       },
       error: () => {
         this.rescheduleSubmitting.set(false);
-        this.requestedTime = `${this.rescheduleDate} · ${this.rescheduleTime} (Proposed)`;
+        this.requestedTime.set(`${this.rescheduleDate} · ${this.rescheduleTime} (Proposed)`);
         this.closeRescheduleModal();
         this.suggestedNotice.set(true);
         setTimeout(() => this.suggestedNotice.set(false), 6000);

@@ -5,7 +5,7 @@
       <span class="s2"></span>
       <span class="s3"></span>
     </div>
-    <a class="logo" routerLink="/hub">
+    <a class="logo" routerLink="/">
       <span class="logo-mark gold">P</span>
       <span class="logo-text">Pro<b>Mentor</b></span>
     </a>
@@ -25,7 +25,7 @@
       </div>
 
       @if (errorMessage()) {
-        <div class="error-banner" role="alert" style="margin-bottom:16px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;border-radius:4px;">
+        <div class="error-banner" role="alert" style="margin-bottom:16px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;border-radius:0;">
           <span>&#9888; {{ errorMessage() }}</span>
         </div>
       }
@@ -82,14 +82,38 @@
               </label>
             }
 
-            <label class="field">
-              <span>Government ID / Credential</span>
-              <div class="upload">
-                <span class="up-q"></span>
-                ID-front.jpg · verified
-                <span class="pill pill-ok" style="margin-left:auto"><i></i>Checked</span>
-              </div>
-            </label>
+            <div class="field" style="margin-top:14px">
+              <span style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-2);margin-bottom:6px">
+                Government ID / Credential
+              </span>
+              <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf,.png,.jpg,.jpeg" style="display:none">
+
+              @if (!idFile()) {
+                <div class="upload-dropzone" (click)="fileInput.click()" role="button" tabindex="0">
+                  <span class="upload-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  <div class="upload-text">
+                    <strong>Click to upload ID or Professional Credential</strong>
+                    <span>Passport, Driver's License, or Certification (PDF, PNG, JPG up to 10MB)</span>
+                  </div>
+                </div>
+              } @else {
+                <div class="upload-file-card">
+                  <span class="up-q"></span>
+                  <div class="file-details">
+                    <strong class="file-name">{{ idFileName() }}</strong>
+                    <span class="file-meta">{{ idFileSize() }} · Ready for verification</span>
+                  </div>
+                  <span class="pill pill-ok" style="margin-left:auto"><i></i>Attached</span>
+                  <button type="button" class="btn-remove-file" (click)="removeIdFile($event)" title="Remove and select another file">✕</button>
+                </div>
+              }
+            </div>
           </div>
           <div class="ob-foot" style="margin-top:26px">
             <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
@@ -210,7 +234,7 @@
             <div class="card card-pad quiet-card" style="margin-top:16px">
               <div class="sum-r"><span>Rate</span><b>${{ rate }}/session</b></div>
               <div class="sum-r"><span>Notice</span><b>{{ daysNotice }}</b></div>
-              <div class="sum-r"><span>Verification</span><b>ID &amp; Credentials linked</b></div>
+              <div class="sum-r"><span>Verification</span><b>{{ idFileName() || 'Credential document attached' }}</b></div>
             </div>
           </div>
           <div class="ob-foot" style="margin-top:26px">

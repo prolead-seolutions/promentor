@@ -15,7 +15,7 @@
 
         @if (errorMessage()) {
           <div class="alert-error">
-            <span>⚠️</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>️</span>
             <span>{{ errorMessage() }}</span>
           </div>
         }
@@ -54,7 +54,7 @@
 
             @if (resendSent()) {
               <div class="alert-ok">
-                <span>✓</span>
+                <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
                 <span>A new verification link has been sent to {{ resendEmail }}!</span>
               </div>
             } @else {
@@ -81,7 +81,7 @@
         }
       } @else {
         <div class="auth-success-box">
-          <div class="success-icon">✅</div>
+          <div class="success-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
           <h2>Email verified!</h2>
           <p>Your email has been successfully verified. Your ProMentor account is fully active.</p>
           <div style="margin-top:24px">

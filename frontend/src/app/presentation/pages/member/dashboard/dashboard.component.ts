@@ -80,20 +80,7 @@ export class MemberDashboardComponent implements OnInit {
     const sess = this.upcomingSession();
     if (!sess) return 'no upcoming sessions scheduled this week';
     const mentorFirstName = sess.mentorName?.split(' ')[0] || 'your mentor';
-    return `your session with ${mentorFirstName} is in 2 days`;
-  });
-
-  readonly countdownTimer = computed(() => {
-    const sess = this.upcomingSession();
-    if (!sess || !sess.scheduledAt) return '00:00:00';
-    const target = new Date(sess.scheduledAt).getTime();
-    const now = Date.now();
-    const diff = target - now;
-    if (diff <= 0) return '00:00:00';
-    const hours = Math.floor(diff / (1000 * 60 * 60));
-    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-    const secs = Math.floor((diff % (1000 * 60)) / 1000);
-    return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    return `your session with ${mentorFirstName} is coming up`;
   });
 
   // Stat Metrics (Real Data directly from Postgres Backend)

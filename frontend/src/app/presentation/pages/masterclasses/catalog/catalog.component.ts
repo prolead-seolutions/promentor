@@ -65,9 +65,17 @@ export class MasterclassCatalogComponent implements OnInit {
 
   classes = signal<MasterclassItem[]>([]);
 
+  readonly defaultCategories = [
+    'All',
+    'Distributed Systems',
+    'System Architecture',
+    'Engineering Leadership',
+    'AI & ML Systems',
+    'Cloud & Kubernetes'
+  ];
+
   readonly categories = computed(() => {
-    const set = new Set<string>();
-    set.add('All');
+    const set = new Set<string>(this.defaultCategories);
     for (const c of this.classes()) {
       if (c.category) set.add(c.category);
       if (c.tags) {
@@ -259,9 +267,9 @@ export class MasterclassCatalogComponent implements OnInit {
 
   goToMentorProfile(authorId?: string): void {
     if (authorId) {
-      this.router.navigate(['/member/mentor-profile'], { queryParams: { id: authorId } });
+      this.router.navigate(['/member/mentor', authorId]);
     } else {
-      this.router.navigate(['/member/mentor-profile']);
+      this.router.navigate(['/mentors']);
     }
   }
 

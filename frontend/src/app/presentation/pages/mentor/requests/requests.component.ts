@@ -10,6 +10,7 @@ export interface MentorRequestItem {
   role: string;
   company: string;
   avatarClass: string;
+  avatarUrl?: string;
   topic: string;
   fitScore: number;
   earnings: number;
@@ -47,20 +48,23 @@ export class MentorRequestsComponent implements OnInit {
         if (sessions && sessions.length > 0) {
           const mapped: MentorRequestItem[] = sessions.map((s: MentorshipSession, idx: number) => {
             let reqStatus: 'pending' | 'accepted' | 'declined' = 'pending';
-            if (s.status === 'scheduled' || s.status === 'completed' || s.status === 'confirmed') {
+            if (s.status === 'pending' || s.bookingStatus === 'pending_approval') {
+              reqStatus = 'pending';
+            } else if (s.status === 'scheduled' || s.status === 'completed' || s.status === 'confirmed' || s.bookingStatus === 'confirmed') {
               reqStatus = 'accepted';
-            } else if (s.status === 'cancelled') {
+            } else if (s.status === 'cancelled' || s.bookingStatus === 'rejected') {
               reqStatus = 'declined';
             }
             const price = s.priceCents ? s.priceCents / 100 : (s.price || 95);
             return {
               id: s.id,
               name: s.menteeName || 'Mentee',
-              role: 'Engineering Member',
-              company: 'Platform',
+              role: s.menteeTitle || 'Platform Engineer',
+              company: s.menteeCompany || 'Platform Member',
               avatarClass: 'ph' + ((idx % 8) + 1),
-              topic: s.topic || 'Mentorship Session',
-              fitScore: 95,
+              avatarUrl: s.menteeAvatar || '',
+              topic: s.topic || 'Mentorship Strategy Session',
+              fitScore: 96,
               earnings: Math.round(price * 0.8),
               isPrimary: idx === 0,
               status: reqStatus

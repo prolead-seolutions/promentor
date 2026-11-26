@@ -22,6 +22,7 @@ export abstract class PaymentRepository {
   abstract getPaymentById(id: string): Observable<Payment>;
   abstract getInvoice(paymentId: string): Observable<any>;
   abstract downloadInvoicePDF(paymentId: string): Observable<Blob>;
+  abstract downloadReimbursementPacket(paymentId: string, info?: { employeeId?: string; department?: string; justification?: string }): Observable<Blob>;
 
   // Escrow Operations
   abstract releaseEscrow(sessionId: string): Observable<EscrowStatus>;
@@ -59,4 +60,13 @@ export abstract class PaymentRepository {
   abstract listRetainers(): Observable<MentorshipRetainer[]>;
   abstract subscribeRetainer(retainer: Partial<MentorshipRetainer>): Observable<MentorshipRetainer>;
   abstract cancelRetainer(retainerId: string): Observable<{ success: boolean }>;
+
+  // Stripe Connect & Zero-Card Payment Methods
+  abstract getStripeConnectStatus(): Observable<import('../models/payment.model').StripeConnectStatus>;
+  abstract startStripeConnectOnboarding(returnUrl?: string, refreshUrl?: string): Observable<import('../models/payment.model').StripeConnectStatus>;
+  abstract getStripeDashboardUrl(): Observable<{ url: string }>;
+  abstract getStripeSetupIntent(email?: string, name?: string): Observable<import('../models/payment.model').SetupIntentResponse>;
+  abstract getPaymentMethods(): Observable<import('../models/payment.model').PaymentMethodItem[]>;
+  abstract deletePaymentMethod(id: string): Observable<{ message: string }>;
 }
+

@@ -44,18 +44,83 @@ export class LoginComponent implements OnInit {
         this.errorMessage.set(raw);
       }
     }
-    if (q['oauth_token']) {
-      localStorage.setItem('pm_auth_token', q['oauth_token']);
+    if (q['code']) {
+      this.googleLoading.set(true);
+      this.http.post<any>(`${environment.apiUrl}/auth/oauth/exchange`, { code: q['code'] }).subscribe({
+        next: (resp) => {
+          this.googleLoading.set(false);
+          if (resp && resp.token) {
+            localStorage.setItem('pm_auth_token', resp.token);
+            const refToken = resp.refresh_token || resp.refreshToken;
+            if (refToken) {
+              localStorage.setItem('pm_refresh_token', refToken);
+            }
+            if (resp.user) {
+              const u = resp.user;
+              const prof = resp.profile;
+              let displayName = '';
+              if (prof?.first_name) {
+                displayName = `${prof.first_name} ${prof.last_name || ''}`.trim();
+              } else if (u?.first_name) {
+                displayName = `${u.first_name} ${u.last_name || ''}`.trim();
+              } else if (u?.name) {
+                displayName = u.name;
+              } else {
+                displayName = u.email ? u.email.split('@')[0] : 'Platform Member';
+              }
+
+              const userObj = {
+                id: u.id,
+                name: displayName,
+                email: u.email,
+                role: u.role || 'mentee',
+                title: prof?.experience_level || 'Platform Member',
+                company: prof?.industry || 'Tech Enterprise',
+                avatarUrl: prof?.avatar_url || '/images/avatars/default.svg',
+                goals: [],
+                joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18'
+              };
+              localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
+              this.store.currentUser.set(userObj);
+              const target = q['redirect'] || (userObj.role === 'mentor' ? '/mentor/dashboard' : '/member/dashboard');
+              this.router.navigateByUrl(target);
+            }
+          }
+        },
+        error: () => {
+          this.googleLoading.set(false);
+          this.errorMessage.set('Social sign-in verification failed. Please try signing in again.');
+        }
+      });
+    } else if (q['oauth_token'] || q['impersonate_token']) {
+      const tok = q['impersonate_token'] || q['oauth_token'];
+      localStorage.setItem('pm_auth_token', tok);
       if (q['refresh_token']) {
         localStorage.setItem('pm_refresh_token', q['refresh_token']);
       }
-      this.authRepo.getCurrentUser().subscribe({
-        next: (user) => {
-          if (user) {
-            this.store.currentUser.set(user);
-            const target = q['redirect'] || (user.role === 'mentor' ? '/mentor/dashboard' : '/member/dashboard');
+      this.http.get<any>(`${environment.apiUrl}/users/me`).subscribe({
+        next: (u) => {
+          if (u) {
+            const userObj = {
+              id: u.id,
+              name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name || u.email,
+              email: u.email,
+              role: u.role || 'mentee',
+              title: 'Platform Member',
+              company: 'ProMentor',
+              avatarUrl: '/images/avatars/default.svg',
+              goals: [],
+              joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18'
+            };
+            localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
+            this.store.currentUser.set(userObj);
+            const target = q['redirect'] || (userObj.role === 'mentor' ? '/mentor/dashboard' : '/member/dashboard');
             this.router.navigateByUrl(target);
           }
+        },
+        error: () => {
+          const target = q['redirect'] || '/member/dashboard';
+          this.router.navigateByUrl(target);
         }
       });
     }
@@ -174,9 +239,15 @@ export class LoginComponent implements OnInit {
       next: (session) => {
         this.isLoading.set(false);
         this.store.currentUser.set(session.user);
-        if (this.selectedRole === 'mentor') {
+        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || this.route.snapshot.queryParams['redirect'];
+        if (returnUrl) {
+          this.router.navigateByUrl(returnUrl);
+          return;
+        }
+        const targetRole = session.user.role || this.selectedRole;
+        if (targetRole === 'mentor') {
           this.router.navigate(['/mentor/dashboard']);
-        } else if (this.selectedRole === 'admin') {
+        } else if (targetRole === 'admin') {
           this.router.navigate(['/admin/dashboard']);
         } else {
           this.router.navigate(['/member/dashboard']);

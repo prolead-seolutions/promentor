@@ -1,5 +1,5 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
@@ -26,6 +26,7 @@ export interface CalendarDay {
 })
 export class MentorSessionsComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
+  private readonly router = inject(Router);
 
   readonly calTab = signal<'week' | 'month' | 'agenda'>('week');
   readonly currentDate = signal<Date>(new Date());
@@ -412,8 +413,23 @@ export class MentorSessionsComponent implements OnInit {
   }
 
   joinRoom(session: MentorshipSession): void {
-    if (session.roomUrl) {
+    if (session.id) {
+      this.router.navigate(['/member/session-room'], { queryParams: { sessionId: session.id } });
+    } else if (session.roomUrl) {
       window.open(session.roomUrl, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  formatSlotTime(timeStr?: string): string {
+    if (!timeStr) return '';
+    const parts = timeStr.split(':');
+    return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : timeStr;
+  }
+
+  onAvatarError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    if (img && !img.src.endsWith('/images/avatars/default.svg')) {
+      img.src = '/images/avatars/default.svg';
     }
   }
 

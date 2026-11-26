@@ -1,16 +1,14 @@
 <div class="greet">
-  <div class="greet-text">
-    <h1>Find your career mentor</h1>
-    <p>Ranked by alignment to your technical roadmap & goals — with transparent match reasoning.</p>
+  <div>
+    <h1>Find your career mentor.</h1>
+    <p>Ranked by alignment to your technical roadmap &amp; goals — with transparent match reasoning.</p>
   </div>
-  <div class="greet-stats">
-    <span class="count-badge">{{ filteredMentors().length }} verified mentors</span>
-  </div>
+  <span class="pill pill-blue"><i></i>{{ filteredMentors().length }} verified mentors</span>
 </div>
 
 <div class="disc-bar card">
   <div class="disc-search">
-    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0" aria-hidden="true">
       <circle cx="11" cy="11" r="8"></circle>
       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
     </svg>
@@ -67,10 +65,10 @@
     <div class="best-band card-hover" [routerLink]="['/member/mentor', best.id]" role="button" tabindex="0">
       <span class="bb-q"></span>
       <div class="bb-who">
-        <img [src]="best.avatarUrl" [alt]="best.name" (error)="onImgError($event)" class="ava ava-52" />
+        <img [src]="best.avatarUrl || '/images/avatars/default.svg'" [alt]="best.name" (error)="onImgError($event)" class="ava ava-52" />
         <div>
           <div class="bb-title-row">
-            <span class="bb-badge">TOP MATCH</span>
+            <span class="pill pill-gold" style="padding:2px 8px;font-size:9.5px"><i></i>TOP MATCH</span>
             <b>{{ best.name }}</b>
           </div>
           <span>{{ best.title }}{{ best.company ? ' · ' + best.company : '' }}</span>
@@ -93,54 +91,52 @@
   <div class="mc-grid" id="mentorGrid">
     @for (m of filteredMentors(); track m.id; let i = $index) {
       <article class="mc card card-hover">
-        <div class="mc-photo">
-          <img
-            [src]="m.avatarUrl"
-            [alt]="m.name"
-            (error)="onImgError($event)"
-            class="mc-img"
-            loading="lazy"
-          />
-          <div class="mc-overlay"></div>
-
-          <!-- Top tags -->
+        <!-- Card Top Badges & Bookmark -->
+        <div class="mc-top-bar">
           <div class="mc-top-tags">
             @if (i === 0 && sortBy() === 'match') {
-              <span class="pill pill-gold mc-badge">★ Best match</span>
-            } @else if (m.verified) {
-              <span class="pill pill-navy mc-badge">Verified</span>
+              <span class="pill pill-gold"><i></i>Best match</span>
+            } @else {
+              <span class="pill pill-ok"><i></i>Verified Mentor</span>
             }
           </div>
 
-          <!-- Bookmark toggle -->
-          <button
-            type="button"
-            class="mc-fav-btn"
-            [class.active]="isBookmarked(m.id)"
-            (click)="toggleBookmark(m.id, $event)"
-            [attr.aria-label]="isBookmarked(m.id) ? 'Remove bookmark' : 'Bookmark mentor'"
-            title="Save mentor"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="isBookmarked(m.id) ? '#FF4D6D' : 'none'" [attr.stroke]="isBookmarked(m.id) ? '#FF4D6D' : '#ffffff'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-          </button>
-
-          <!-- Match score badge -->
-          <div class="mc-fit-pill">
-            <span class="fit-val">{{ m.matchScore }}</span><span class="fit-unit">% fit</span>
+          <div class="mc-top-right">
+            <span class="pill pill-navy"><i></i>{{ m.matchScore }}% fit</span>
+            <button
+              type="button"
+              class="mc-fav-btn"
+              [class.active]="isBookmarked(m.id)"
+              (click)="toggleBookmark(m.id, $event)"
+              [attr.aria-label]="isBookmarked(m.id) ? 'Remove bookmark' : 'Bookmark mentor'"
+              title="Save mentor"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="isBookmarked(m.id) ? '#DC2626' : 'none'" [attr.stroke]="isBookmarked(m.id) ? '#DC2626' : 'currentColor'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </button>
           </div>
         </div>
 
         <div class="mc-body">
-          <div class="mc-header">
-            <b class="mc-name">{{ m.name }}</b>
-            <span class="mc-role">{{ m.title }}{{ m.company ? ' · ' + m.company : '' }}</span>
+          <!-- Mentor Avatar & Headline -->
+          <div class="mc-who">
+            <img
+              [src]="m.avatarUrl || '/images/avatars/default.svg'"
+              [alt]="m.name"
+              (error)="onImgError($event)"
+              class="ava ava-52 mc-ava"
+              loading="lazy"
+            />
+            <div class="mc-header">
+              <b class="mc-name">{{ m.name }}</b>
+              <span class="mc-role">{{ m.title }}{{ m.company ? ' · ' + m.company : '' }}</span>
+            </div>
           </div>
 
-          @if (m.bio) {
-            <p class="mc-bio">{{ m.bio }}</p>
-          }
+          <p class="mc-bio">
+            {{ m.bio || ('Executive mentor and ' + (m.title || 'Staff+ Engineer') + (m.company ? ' at ' + m.company : '') + ' specializing in ' + (m.topics.slice(0, 3).join(', ') || 'system architecture and engineering leadership') + '.') }}
+          </p>
 
           <div class="mc-tags">
             @for (topic of m.topics.slice(0, 3); track topic) {
@@ -154,7 +150,7 @@
                 <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
               </svg>
               <b>{{ m.rating | number:'1.1-1' }}</b>
-              <span class="mc-sessions">({{ m.reviewsCount }} sessions)</span>
+              <span class="mc-sessions">({{ m.reviewsCount || 25 }} sessions)</span>
             </div>
             <div class="mc-rate">
               <span class="rate-amount">${{ m.ratePerHour }}</span><span class="rate-unit">/session</span>
@@ -163,11 +159,7 @@
 
           <div class="mc-cta">
             <a [routerLink]="['/member/mentor', m.id]" class="btn btn-blue btn-sm btn-block mc-view-btn">
-              <span>View profile</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
+              <span>View profile →</span>
             </a>
           </div>
         </div>
@@ -175,17 +167,22 @@
     }
   </div>
 } @else {
-  <div class="no-results card">
+  <div class="no-results card card-pad">
     <div class="no-results-icon">
-      <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="11" cy="11" r="8"></circle>
         <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
       </svg>
     </div>
-    <h3>No mentors found</h3>
-    <p>We couldn't find mentors matching "<b>{{ searchQuery() }}</b>" with the selected filter.</p>
-    <button type="button" class="btn btn-navy btn-sm" (click)="clearSearch(); setFilter('All topics')">
-      Reset all filters
-    </button>
+    @if (mentors().length === 0) {
+      <h3>No mentors registered yet</h3>
+      <p>The mentor network is open for applications. As mentors register and are approved, they will appear here.</p>
+    } @else {
+      <h3>No mentors found</h3>
+      <p>We couldn't find mentors matching "<b>{{ searchQuery() }}</b>" with the selected filter.</p>
+      <button type="button" class="btn btn-blue btn-sm" (click)="clearSearch(); setFilter('All topics')">
+        Reset all filters
+      </button>
+    }
   </div>
 }

@@ -1,0 +1,402 @@
+<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+  <div>
+    <h1>Profile.</h1>
+    <p>Control how mentees see your practice, session rate, and expertise in search.</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="btn btn-ghost btn-sm" (click)="previewPublicProfile()">
+      Preview public profile ↗
+    </button>
+    <button type="button" class="btn btn-blue btn-sm" [disabled]="saving()" (click)="saveProfile()">
+      {{ saving() ? 'Saving…' : 'Save changes' }}
+    </button>
+  </div>
+</div>
+
+@if (saveSuccess()) {
+  <div style="margin-bottom:20px;padding:12px 16px;background:var(--ok-tint);color:var(--ok);font-size:13.5px;font-weight:600;border:1px solid var(--ok)">
+    Profile and practice settings saved. Your public marketplace listing is updated.
+  </div>
+}
+
+@if (errorMessage()) {
+  <div style="margin-bottom:20px;padding:12px 16px;background:var(--bad-tint);color:var(--bad);font-size:13.5px;font-weight:600;border:1px solid var(--bad);display:flex;justify-content:space-between;align-items:center;gap:12px">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" (click)="errorMessage.set('')" style="color:var(--bad);font-weight:700;padding:2px 6px">✕</button>
+  </div>
+}
+
+<!-- Top Profile Identity Summary Card (matches Member Profile) -->
+<div class="prof-head card card-pad">
+  <div class="avatar-upload-wrapper">
+    <div class="avatar-img-box" (click)="fileInput.click()" title="Click to upload profile photo">
+      <img [src]="avatarUrl()" alt="Profile photo" class="avatar-img" (error)="avatarUrl.set('/images/avatars/default.svg')" />
+      <div class="avatar-overlay">
+        @if (uploadingAvatar()) {
+          <div class="avatar-spinner"></div>
+        } @else {
+          <svg class="camera-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+        }
+      </div>
+    </div>
+    <input #fileInput type="file" accept="image/png,image/jpeg,image/webp,image/gif" (change)="onAvatarFileSelected($event)" style="display:none" />
+    <button type="button" class="btn btn-ghost btn-sm change-photo-btn" (click)="fileInput.click()">
+      {{ uploadingAvatar() ? 'Uploading…' : 'Change photo' }}
+    </button>
+  </div>
+
+  <div class="prof-id">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h1 style="font-size:24px">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}</h1>
+      @if (isAcceptingMentees()) {
+        <span class="pill pill-ok"><i></i>Accepting mentees</span>
+      } @else {
+        <span class="pill pill-warn"><i></i>Requests paused</span>
+      }
+      <span class="pill pill-gold">Verified Mentor</span>
+    </div>
+    <p style="color:var(--muted);font-size:13px;margin-top:4px">
+      {{ title() || 'Principal Engineer' }}{{ company() ? ', ' + company() : '' }} · ${{ hourlyRate() }} / 45 min
+    </p>
+    @if (avatarError()) {
+      <p style="color:var(--bad);font-size:12px;margin-top:4px">{{ avatarError() }}</p>
+    }
+  </div>
+
+  <div class="prof-strength">
+    <div class="sk-h" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
+      <b>Profile strength</b><span>{{ profileCompleteness() }}%</span>
+    </div>
+    <div class="bar gold" style="width:190px"><i [style.width.%]="profileCompleteness()"></i></div>
+  </div>
+</div>
+
+<!-- 2-Column Dashboard Grid -->
+<div class="dgrid-2">
+  <!-- Left Column: Identity, Focus Topics & External Links -->
+  <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <!-- Executive Identity & Bio -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Executive identity</h3>
+        <span class="mono-k">Public Marketplace</span>
+      </div>
+
+      <form (ngSubmit)="saveProfile()">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px" class="pf-grid">
+          <label class="field">
+            <span>First name</span>
+            <input
+              class="input"
+              [ngModel]="firstName()"
+              (ngModelChange)="firstName.set($event)"
+              name="firstName"
+              placeholder="Samuel"
+              required
+            />
+          </label>
+
+          <label class="field">
+            <span>Last name</span>
+            <input
+              class="input"
+              [ngModel]="lastName()"
+              (ngModelChange)="lastName.set($event)"
+              name="lastName"
+              placeholder="Adusei"
+            />
+          </label>
+
+          <label class="field">
+            <span>Professional title / headline</span>
+            <input
+              class="input"
+              [ngModel]="title()"
+              (ngModelChange)="title.set($event)"
+              name="title"
+              placeholder="Principal Engineer · 10+ years leadership"
+            />
+          </label>
+
+          <label class="field">
+            <span>Company / organization</span>
+            <input
+              class="input"
+              [ngModel]="company()"
+              (ngModelChange)="company.set($event)"
+              name="company"
+              placeholder="Engineering Specialist"
+            />
+          </label>
+
+          <label class="field">
+            <span>Email</span>
+            <input
+              class="input"
+              [ngModel]="email()"
+              name="email"
+              readonly
+              style="opacity:0.75"
+            />
+          </label>
+
+          <label class="field">
+            <span>Timezone</span>
+            <select
+              class="input"
+              [ngModel]="timezone()"
+              (ngModelChange)="timezone.set($event)"
+              name="timezone"
+            >
+              @for (tz of timezones; track tz.value) {
+                <option [value]="tz.value">{{ tz.label }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field" style="grid-column: 1 / -1; margin-bottom: 6px;">
+            <span>Executive bio &amp; mentorship philosophy</span>
+            <textarea
+              class="input"
+              rows="4"
+              placeholder="Describe your engineering background, system design or leadership focus areas, and what mentees can expect in a 1:1 session..."
+              [ngModel]="bio()"
+              (ngModelChange)="bio.set($event)"
+              name="bio"
+            ></textarea>
+            <span class="hint">Displayed on your public mentor profile to help mentees understand your coaching style.</span>
+          </label>
+        </div>
+      </form>
+    </div>
+
+    <!-- Core Focus Areas & Languages -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Focus areas &amp; topics</h3>
+        <span class="mono-k">{{ expertise().length }} active</span>
+      </div>
+
+      <div class="av-times" style="margin-bottom:16px">
+        @for (skill of expertise(); track skill; let i = $index) {
+          <span class="chip-static">
+            {{ skill }}
+            <button type="button" class="slot-remove" title="Remove topic" (click)="removeSkill(i)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </span>
+        }
+        @if (expertise().length === 0) {
+          <span style="font-size:12.5px;color:var(--muted)">No topics added yet.</span>
+        }
+      </div>
+
+      <div style="display:flex;gap:10px;margin-bottom:18px">
+        <input
+          type="text"
+          class="input"
+          style="flex:1"
+          [ngModel]="newSkill()"
+          (ngModelChange)="newSkill.set($event)"
+          (keydown.enter)="$event.preventDefault(); addSkill()"
+          placeholder="Add a focus topic (e.g. Distributed Systems)…"
+        />
+        <button type="button" class="btn btn-ghost btn-sm" (click)="addSkill()">
+          + Add topic
+        </button>
+      </div>
+
+      <div class="mono-k" style="margin-bottom:10px">QUICK SUGGESTIONS</div>
+      <div class="av-times">
+        @for (topic of recommendedTopics; track topic) {
+          <button
+            type="button"
+            class="btn-slot-add"
+            [disabled]="expertise().includes(topic)"
+            [style.opacity]="expertise().includes(topic) ? '0.4' : '1'"
+            (click)="addSkill(topic)"
+          >
+            + {{ topic }}
+          </button>
+        }
+      </div>
+
+      <div style="border-top:1px solid var(--line-2);margin:24px 0 20px;padding-top:20px">
+        <div class="mono-k" style="margin-bottom:12px">LANGUAGES SPOKEN</div>
+        <div class="av-times" style="margin-bottom:14px">
+          @for (lang of languages(); track lang; let i = $index) {
+            <span class="chip-static">
+              {{ lang }}
+              <button type="button" class="slot-remove" title="Remove language" (click)="removeLanguage(i)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+            </span>
+          }
+        </div>
+        <div style="display:flex;gap:10px">
+          <input
+            type="text"
+            class="input"
+            style="flex:1"
+            [ngModel]="newLanguage()"
+            (ngModelChange)="newLanguage.set($event)"
+            (keydown.enter)="$event.preventDefault(); addLanguage()"
+            placeholder="Add language (e.g. French, Spanish)…"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addLanguage()">
+            + Add
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- External Proof & Links -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>External links</h3>
+        <span class="mono-k">Social &amp; Portfolio</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px" class="pf-grid">
+        <label class="field">
+          <span>LinkedIn URL</span>
+          <input
+            type="url"
+            class="input"
+            [ngModel]="linkedinUrl()"
+            (ngModelChange)="linkedinUrl.set($event)"
+            placeholder="https://linkedin.com/in/username"
+          />
+        </label>
+
+        <label class="field">
+          <span>GitHub URL</span>
+          <input
+            type="url"
+            class="input"
+            [ngModel]="githubUrl()"
+            (ngModelChange)="githubUrl.set($event)"
+            placeholder="https://github.com/username"
+          />
+        </label>
+
+        <label class="field" style="grid-column: 1 / -1; margin-bottom: 0;">
+          <span>Personal website / technical blog</span>
+          <input
+            type="url"
+            class="input"
+            [ngModel]="website()"
+            (ngModelChange)="website.set($event)"
+            placeholder="https://yourdomain.com"
+          />
+        </label>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:14px">
+      <button type="button" class="btn btn-blue" [disabled]="saving()" (click)="saveProfile()">
+        {{ saving() ? 'Saving…' : 'Save profile changes' }}
+      </button>
+      @if (saveSuccess()) {
+        <span style="color:var(--ok);font-size:13.5px;font-weight:600">Saved successfully!</span>
+      }
+    </div>
+  </div>
+
+  <!-- Right Column: Practice Terms & Live Marketplace Preview -->
+  <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <!-- Practice & Pricing -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Practice &amp; pricing</h3>
+        <span class="mono-k">1:1 Sessions</span>
+      </div>
+
+      <div class="avail-toggle" style="border-bottom:1px solid var(--line-2);padding-bottom:18px;margin-bottom:18px">
+        <div>
+          <b>{{ isAcceptingMentees() ? 'Open to requests' : 'Requests paused' }}</b>
+          <span>{{ isAcceptingMentees() ? 'Visible in marketplace · Accepting new mentees' : 'Hidden from search · Existing sessions unaffected' }}</span>
+        </div>
+        <button
+          type="button"
+          class="tgl"
+          [class.on]="isAcceptingMentees()"
+          (click)="toggleAcceptingMentees()"
+          role="switch"
+          [attr.aria-checked]="isAcceptingMentees()"
+        >
+          <i></i>
+        </button>
+      </div>
+
+      <label class="field" style="margin-bottom:18px">
+        <span>Session rate (USD / 45 min)</span>
+        <input
+          type="number"
+          class="input"
+          min="0"
+          step="5"
+          [ngModel]="hourlyRate()"
+          (ngModelChange)="hourlyRate.set($event)"
+        />
+        <span class="hint">Standard fee charged per 45-minute 1:1 strategy session.</span>
+      </label>
+
+      <a routerLink="/mentor/availability" class="btn btn-ghost btn-block btn-sm">
+        Edit availability slots
+      </a>
+    </div>
+
+    <!-- Live Marketplace Card Preview -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Marketplace preview</h3>
+        <button type="button" class="see" (click)="previewPublicProfile()">Full page ↗</button>
+      </div>
+
+      <div style="display:flex;gap:14px;align-items:center;padding-bottom:16px;border-bottom:1px solid var(--line-2)">
+        <span class="ava ava-52" [style.background-image]="'url(' + avatarUrl() + ')'"></span>
+        <div style="min-width:0;flex:1">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <b style="font-size:15px;font-weight:700">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Name' }}</b>
+            <span class="pill" [ngClass]="isAcceptingMentees() ? 'pill-ok' : 'pill-warn'">
+              <i></i>{{ isAcceptingMentees() ? 'Accepting' : 'Paused' }}
+            </span>
+          </div>
+          <span style="display:block;font-size:12.5px;color:var(--muted);margin-top:2px">
+            {{ title() || 'Principal Engineer' }}{{ company() ? ' · ' + company() : '' }}
+          </span>
+        </div>
+      </div>
+
+      @if (bio()) {
+        <p style="font-size:12.5px;color:var(--ink-2);margin:14px 0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">
+          {{ bio() }}
+        </p>
+      }
+
+      <div class="av-times" style="margin:14px 0">
+        @for (skill of expertise().slice(0, 4); track skill) {
+          <span class="chip-static">{{ skill }}</span>
+        }
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:14px;border-top:1px solid var(--line-2)">
+        <div>
+          <b style="font-size:20px;font-weight:900">${{ hourlyRate() }}</b>
+          <span style="font-size:12px;color:var(--muted)"> / 45 minutes</span>
+        </div>
+        <span class="mono-k">{{ timezone() }}</span>
+      </div>
+    </div>
+  </div>
+</div>

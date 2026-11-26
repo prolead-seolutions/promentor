@@ -47,7 +47,9 @@
     </div>
   } @else if (teardowns().length === 0) {
     <div class="card card-pad" style="text-align:center;padding:48px 24px;">
-      <div style="font-size:32px;margin-bottom:12px">📁</div>
+      <div style="margin-bottom:12px;color:var(--muted)">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+      </div>
       <h3 style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px">No async reviews requested yet</h3>
       <p style="font-size:13.5px;color:var(--muted);max-width:480px;margin:0 auto 20px;">Have an important PR, RFC, or system diagram? Request a thorough teardown from an expert.</p>
       <button type="button" class="btn btn-blue" (click)="openNewRequestModal()">Request Your First Teardown</button>
@@ -72,7 +74,7 @@
 
           <div class="card-meta">
             <div class="mentor-info">
-              <span class="ava ava-28" [style.background-image]="'url(' + (item.mentorAvatar || '/images/avatars/ph1.jpg') + ')'"></span>
+              <span class="ava ava-28" [style.background-image]="'url(' + (item.mentorAvatar || '/images/avatars/default.svg') + ')'"></span>
               <span class="mentor-name">{{ item.mentorName }}</span>
             </div>
             <a [href]="item.deliverableUrl" target="_blank" rel="noopener" class="link-btn" (click)="$event.stopPropagation()">

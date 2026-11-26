@@ -1,21 +1,50 @@
-import { Component, HostListener, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, HostListener, inject, signal, computed } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AppStore } from '../../state/app.store';
+import { AuthRepository } from '../../../core/domain/repositories/auth.repository';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, RouterLinkActive],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
 export class NavbarComponent {
   readonly store = inject(AppStore);
+  private readonly router = inject(Router);
+  private readonly authRepo = inject(AuthRepository);
 
   readonly isScrolled = signal<boolean>(false);
   readonly announcementDismissed = signal<boolean>(false);
   readonly mobileMenuOpen = signal<boolean>(false);
+
+  readonly isAuthenticated = computed<boolean>(() => {
+    return !!this.store.currentUser();
+  });
+
+  readonly currentRole = computed<string>(() => {
+    return this.store.currentRole();
+  });
+
+  readonly dashboardLink = computed<string>(() => {
+    return this.currentRole() === 'mentor' ? '/mentor/dashboard' : '/member/dashboard';
+  });
+
+  readonly dashboardLabel = computed<string>(() => {
+    return this.currentRole() === 'mentor' ? 'Mentor Studio' : 'Dashboard';
+  });
+
+  readonly displayName = computed<string>(() => {
+    const u = this.store.currentUser();
+    return u?.name || 'Account';
+  });
+
+  readonly userAvatar = computed<string>(() => {
+    const u = this.store.currentUser();
+    return u?.avatarUrl || '/images/avatars/default.svg';
+  });
 
   @HostListener('window:scroll')
   onWindowScroll(): void {
@@ -34,5 +63,20 @@ export class NavbarComponent {
 
   dismissAnnouncement(): void {
     this.announcementDismissed.set(true);
+  }
+
+  logout(): void {
+    this.authRepo.logout().subscribe({
+      next: () => {
+        this.store.clearUser();
+        this.closeMobileMenu();
+        this.router.navigate(['/']);
+      },
+      error: () => {
+        this.store.clearUser();
+        this.closeMobileMenu();
+        this.router.navigate(['/']);
+      }
+    });
   }
 }

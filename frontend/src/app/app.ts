@@ -38,22 +38,46 @@ export class App {
 
   readonly currentPortal = computed<'public' | 'member' | 'mentor'>(() => {
     const url = this.currentUrl();
-    if (url.startsWith('/member') || url.startsWith('/masterclasses/player')) {
-      return 'member';
-    }
+    const userRole = this.store.currentUser()?.role;
+
+    // Mentor portal routes
     if (
-      url.startsWith('/mentor') &&
+      (url.startsWith('/mentor/') || url === '/mentor') &&
       !url.startsWith('/mentor/welcome') &&
       !url.startsWith('/mentor/apply') &&
       !url.startsWith('/mentor/submitted')
     ) {
       return 'mentor';
     }
+
+    // Preserve Mentor Studio when mentor visits messages or session-room
+    if (userRole === 'mentor' && (url.startsWith('/member/messages') || url.startsWith('/member/session-room'))) {
+      return 'mentor';
+    }
+
+    if (
+      url.startsWith('/member/') ||
+      url === '/member' ||
+      url.startsWith('/masterclasses/player')
+    ) {
+      return 'member';
+    }
     return 'public';
   });
 
   readonly isAuthOrOnboarding = computed<boolean>(() => {
     const url = this.currentUrl();
-    return url === '/login' || url === '/signup' || url.startsWith('/onboarding');
+    return (
+      url === '/login' ||
+      url.startsWith('/login?') ||
+      url === '/signup' ||
+      url.startsWith('/signup?') ||
+      url.startsWith('/forgot-password') ||
+      url.startsWith('/reset-password') ||
+      url.startsWith('/verify-email') ||
+      url.startsWith('/onboarding') ||
+      url.startsWith('/mentor/apply') ||
+      url.startsWith('/mentor/submitted')
+    );
   });
 }

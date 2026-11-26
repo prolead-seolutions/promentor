@@ -25,6 +25,7 @@ export interface AuthSession {
 export interface AuthResponse {
   token: string;
   refreshToken?: string;
+  refresh_token?: string;
   user: User;
   mfaRequired?: boolean;
 }

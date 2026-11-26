@@ -8,6 +8,7 @@ import { PaymentRepository } from '@core/domain/repositories/payment.repository'
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
 import { MentorshipSession } from '@core/domain/models/session.model';
+import { PaymentMethodItem } from '@core/domain/models/payment.model';
 
 @Component({
   selector: 'app-payment',
@@ -25,11 +26,9 @@ export class PaymentComponent implements OnInit {
 
   readonly mentor = signal<Mentor | null>(null);
 
-  selectedTab: 'card' | 'paypal' = 'card';
-  cardNumber = '';
-  expiry = '';
-  cvc = '';
-  country = 'United States';
+  // PCI DSS Zero-Card Storage: Only Stripe Checkout or Tokenized Methods
+  readonly savedPaymentMethods = signal<PaymentMethodItem[]>([]);
+  readonly selectedPaymentMethodId = signal<string>('stripe_checkout');
 
   basePrice = 0;
   sessionTotal = 0;
@@ -77,6 +76,22 @@ export class PaymentComponent implements OnInit {
         error: () => {}
       });
     }
+
+    this.loadSavedCards();
+  }
+
+  loadSavedCards(): void {
+    this.paymentRepo.getPaymentMethods().subscribe({
+      next: (methods) => {
+        this.savedPaymentMethods.set(methods || []);
+        if (methods && methods.length > 0) {
+          this.selectedPaymentMethodId.set(methods[0].id);
+        }
+      },
+      error: () => {
+        this.savedPaymentMethods.set([]);
+      }
+    });
   }
 
   onCurrencyChange(newCurr: string): void {
@@ -126,15 +141,27 @@ export class PaymentComponent implements OnInit {
     const mentorId = intent?.mentorId || m.id;
     let scheduledAt = new Date().toISOString();
     if (intent?.date) {
-      const parsedDate = new Date(`${intent.date}T${intent.time || '14:00'}:00`);
+      let timeStr = intent.time || '14:00';
+      if (timeStr.includes('AM') || timeStr.includes('PM')) {
+        const isPM = timeStr.includes('PM');
+        const parts = timeStr.replace(/[^0-9:]/g, '').split(':');
+        let hour = parseInt(parts[0], 10) || 0;
+        const min = parts[1] ? parts[1].padStart(2, '0') : '00';
+        if (isPM && hour < 12) hour += 12;
+        if (!isPM && hour === 12) hour = 0;
+        timeStr = `${String(hour).padStart(2, '0')}:${min}`;
+      }
+      const parsedDate = new Date(`${intent.date}T${timeStr}:00`);
       if (!isNaN(parsedDate.getTime())) {
         scheduledAt = parsedDate.toISOString();
+      } else {
+        scheduledAt = `${intent.date}T14:00:00Z`;
       }
     }
 
     const topic = intent?.topic || this.bookingTopic || '1:1 Mentorship Strategy Session';
 
-    // 1. Create real session in PostgreSQL database
+    // 1. Create session reservation in database
     this.sessionRepo.bookSession({
       mentorId,
       scheduledAt,
@@ -145,24 +172,51 @@ export class PaymentComponent implements OnInit {
         this.store.confirmedSession.set(sess);
         this.store.activeSession.set(sess);
 
-        // 2. Process Escrow Payment
         const amountCents = Math.round(this.sessionTotal * 100);
-        this.paymentRepo.processPayment({
-          sessionId: sess.id,
-          mentorId,
-          amountCents,
-          currency: this.selectedCurrency,
-          paymentMethod: this.selectedTab
-        }).subscribe({
-          next: () => {
-            this.processing = false;
-            this.router.navigate(['/member/confirmed']);
-          },
-          error: (err) => {
-            this.processing = false;
-            this.errorMessage.set(err?.message || 'Payment processing failed. Please try again.');
-          }
-        });
+
+        // 2. Delegate 100% of payment collection to Stripe
+        if (this.selectedPaymentMethodId() === 'stripe_checkout') {
+          // Stripe-hosted Checkout session
+          this.paymentRepo.createCheckoutSession({
+            itemId: sess.id,
+            itemType: 'session',
+            priceCents: amountCents,
+            successUrl: window.location.origin + '/member/confirmed?session_id=' + sess.id,
+            cancelUrl: window.location.origin + '/member/payment?cancelled=true'
+          }).subscribe({
+            next: (checkoutRes) => {
+              this.processing = false;
+              if (checkoutRes?.checkoutUrl) {
+                // Redirect user to Stripe's secure hosted payment page
+                window.location.href = checkoutRes.checkoutUrl;
+              } else {
+                this.router.navigate(['/member/confirmed']);
+              }
+            },
+            error: (err) => {
+              this.processing = false;
+              this.errorMessage.set(err?.message || 'Failed to initialize Stripe Checkout. Please try again.');
+            }
+          });
+        } else {
+          // Tokenized saved card on Stripe customer
+          this.paymentRepo.processPayment({
+            sessionId: sess.id,
+            mentorId,
+            amountCents,
+            currency: this.selectedCurrency,
+            paymentMethodId: this.selectedPaymentMethodId()
+          }).subscribe({
+            next: () => {
+              this.processing = false;
+              this.router.navigate(['/member/confirmed']);
+            },
+            error: (err) => {
+              this.processing = false;
+              this.errorMessage.set(err?.message || 'Escrow authorization failed on saved card.');
+            }
+          });
+        }
       },
       error: (err) => {
         this.processing = false;
@@ -171,3 +225,4 @@ export class PaymentComponent implements OnInit {
     });
   }
 }
+

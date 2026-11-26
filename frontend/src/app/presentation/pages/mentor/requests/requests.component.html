@@ -23,10 +23,14 @@
   } @else {
     @for (req of currentList(); track req.id) {
       <div class="req-full" (click)="reviewRequest(req.id)">
-        <span class="ava ava-52" [ngClass]="req.avatarClass"></span>
+        @if (req.avatarUrl) {
+          <img [src]="req.avatarUrl" class="ava ava-52" [alt]="req.name" />
+        } @else {
+          <span class="ava ava-52" [ngClass]="req.avatarClass"></span>
+        }
         <div class="rf">
           <b>{{ req.name }}</b>
-          <span>{{ req.role }}, {{ req.company }}</span>
+          <span>{{ req.role }} · {{ req.company }}</span>
           <div class="mc-tags" style="margin-top:8px">
             <span class="m-tag2">{{ req.topic }}</span>
             <span class="m-tag2">{{ req.fitScore }}% fit</span>

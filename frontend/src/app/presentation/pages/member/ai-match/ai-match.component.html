@@ -21,7 +21,7 @@
           (click)="setMentor(other)"
           style="display:inline-flex;align-items:center;gap:6px"
         >
-          <img [src]="other.avatarUrl" [alt]="other.name" (error)="onImgError($event)" style="width:18px;height:18px;border-radius:50%;object-fit:cover" />
+          <img [src]="other.avatarUrl" [alt]="other.name" (error)="onImgError($event)" style="width:18px;height:18px;border-radius:0;object-fit:cover" />
           {{ other.name }}
         </button>
       }
@@ -128,7 +128,9 @@
   </div>
 } @else {
   <div class="card card-pad" style="text-align:center;padding:48px 24px">
-    <div style="font-size:32px;margin-bottom:12px">🔍</div>
+    <div style="margin-bottom:12px;color:var(--muted)">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+    </div>
     <h3 style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px">No matching mentors found</h3>
     <p style="font-size:13.5px;color:var(--muted);max-width:440px;margin:0 auto 20px;">We couldn't load mentors matching your current filters from the database.</p>
     <a routerLink="/member/discovery" class="btn btn-blue">Explore Mentor Catalog</a>

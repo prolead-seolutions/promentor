@@ -7,7 +7,7 @@
   border: 1px solid #10b981;
   color: #065f46;
   padding: 12px 18px;
-  border-radius: 10px;
+  border-radius: 0 !important;
   font-weight: 600;
   margin-bottom: 20px;
   display: flex;
@@ -20,7 +20,7 @@
   border: 1px solid #f87171;
   color: #991b1b;
   padding: 12px 18px;
-  border-radius: 10px;
+  border-radius: 0 !important;
   font-weight: 600;
   margin-bottom: 20px;
   display: flex;
@@ -37,7 +37,7 @@
     cursor: pointer;
     line-height: 1;
     padding: 4px;
-    border-radius: 4px;
+    border-radius: 0 !important;
 
     &:hover {
       background: rgba(153, 27, 27, 0.1);
@@ -57,7 +57,7 @@
 
 .module-card {
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 0 !important;
   background: var(--surface);
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
@@ -135,7 +135,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 0 !important;
   cursor: pointer;
   font-size: 13px;
   transition: background 0.15s ease, color 0.15s ease;
@@ -175,7 +175,7 @@
   padding: 14px 16px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 0 !important;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
@@ -237,7 +237,7 @@
   font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
-  border-radius: 4px;
+  border-radius: 0 !important;
   background: var(--surface-card, #f3f4f6);
   color: var(--muted);
 
@@ -268,7 +268,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 0 !important;
   cursor: pointer;
   font-size: 12px;
   transition: background 0.15s ease, color 0.15s ease;
@@ -294,7 +294,7 @@
 
 .modal-box {
   background: var(--surface, #ffffff);
-  border-radius: 14px;
+  border-radius: 0 !important;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
   width: 100%;
   max-width: 580px;
@@ -342,7 +342,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 0 !important;
 
   &:hover {
     background: var(--line-2);

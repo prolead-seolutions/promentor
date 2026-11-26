@@ -55,7 +55,7 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' })
     ),
-    provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor])),
     // Clean Architecture Dependency Injection Providers
     { provide: AuthRepository, useClass: ApiAuthRepository },
     { provide: UserRepository, useClass: ApiUserRepository },

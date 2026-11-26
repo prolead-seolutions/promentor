@@ -138,7 +138,7 @@
     margin-bottom: 22px;
 
     .btn {
-      border-radius: 4px;
+      border-radius: 0 !important;
       font-size: 13.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -274,7 +274,7 @@
     align-items: center;
     gap: 13px;
     box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-    border-radius: 10px;
+    border-radius: 0 !important;
     opacity: 0;
     transform: translateY(20px);
     transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.9s;
@@ -289,7 +289,7 @@
       font-size: 15px;
       color: var(--navy, #16224A);
       flex: none;
-      border-radius: 9px;
+      border-radius: 0 !important;
     }
 
     .bt {
@@ -570,7 +570,7 @@
         height: 14px;
         background: var(--blue, #3860A8);
         margin-top: 4px;
-        border-radius: 3px;
+        border-radius: 0 !important;
       }
 
       &:nth-child(2) .pk { background: var(--gold, #F8C040); }
@@ -661,7 +661,7 @@
     display: flex;
     flex-direction: column;
     min-height: 520px;
-    border-radius: 16px;
+    border-radius: 0 !important;
     overflow: hidden;
 
     &.way-dark {
@@ -747,7 +747,7 @@
 .cross-nudge {
   margin-top: 32px;
   border: 1px solid var(--border, #E4E2DC);
-  border-radius: 12px;
+  border-radius: 0 !important;
   background: #fff;
   padding: 22px 32px;
   display: flex;
@@ -783,7 +783,7 @@
   gap: 1px;
   background: var(--border, #E4E2DC);
   border: 1px solid var(--border, #E4E2DC);
-  border-radius: 14px;
+  border-radius: 0 !important;
   overflow: hidden;
 
   .why-cell {
@@ -859,7 +859,7 @@
 .m-card {
   background: #fff;
   border: 1px solid var(--border, #E4E2DC);
-  border-radius: 12px;
+  border-radius: 0 !important;
   overflow: hidden;
   transition: transform 0.25s, box-shadow 0.25s;
 
@@ -873,7 +873,7 @@
     overflow: hidden;
     position: relative;
     margin: 12px 12px 0;
-    border-radius: 8px;
+    border-radius: 0 !important;
 
     .m-img {
       width: 100%;
@@ -922,7 +922,7 @@
         padding: 4px 8px;
         background: rgba(56, 96, 168, 0.08);
         color: var(--blue, #3860A8);
-        border-radius: 4px;
+        border-radius: 0 !important;
       }
     }
 
@@ -984,7 +984,7 @@
 
   .lp {
     border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
+    border-radius: 0 !important;
     padding: 20px 18px;
     position: relative;
     counter-increment: lp;
@@ -1059,7 +1059,7 @@
       width: 80%;
       height: 86%;
       object-fit: cover;
-      border-radius: 14px;
+      border-radius: 0 !important;
       z-index: 2;
     }
 
@@ -1080,7 +1080,7 @@
       width: 32%;
       height: 28%;
       background: var(--blue, #3860A8);
-      border-radius: 12px;
+      border-radius: 0 !important;
     }
 
     .fv-earn {
@@ -1092,7 +1092,7 @@
       color: #fff;
       padding: 16px 20px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.2);
-      border-radius: 10px;
+      border-radius: 0 !important;
 
       .k {
         font-size: 11px;
@@ -1173,7 +1173,7 @@
   .t-card {
     background: #fff;
     border: 1px solid var(--border, #E4E2DC);
-    border-radius: 12px;
+    border-radius: 0 !important;
     padding: clamp(26px, 2.6vw, 36px);
     display: flex;
     flex-direction: column;
@@ -1235,7 +1235,7 @@
   .p-card {
     background: #fff;
     border: 1px solid var(--border, #E4E2DC);
-    border-radius: 14px;
+    border-radius: 0 !important;
     padding: clamp(28px, 2.8vw, 40px);
     display: flex;
     flex-direction: column;
@@ -1261,7 +1261,7 @@
       font-weight: 800;
       letter-spacing: 0.12em;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: 0 !important;
     }
 
     .p-k {
@@ -1511,7 +1511,7 @@
   font-weight: 700;
   border: none;
   padding: 12px 22px;
-  border-radius: 6px;
+  border-radius: 0 !important;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1531,7 +1531,7 @@
   font-weight: 700;
   border: none;
   padding: 12px 22px;
-  border-radius: 6px;
+  border-radius: 0 !important;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1551,7 +1551,7 @@
   border: 1px solid rgba(255, 255, 255, 0.35);
   font-weight: 600;
   padding: 12px 22px;
-  border-radius: 6px;
+  border-radius: 0 !important;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -1570,7 +1570,7 @@
   border: 1px solid var(--border, #E4E2DC);
   font-weight: 600;
   padding: 12px 20px;
-  border-radius: 6px;
+  border-radius: 0 !important;
   text-decoration: none;
   display: inline-flex;
   align-items: center;

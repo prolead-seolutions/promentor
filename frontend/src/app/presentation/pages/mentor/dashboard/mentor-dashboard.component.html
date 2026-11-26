@@ -13,14 +13,14 @@
     <span class="st up">Direct escrow volume</span>
   </div>
   <div class="card stat card-hover">
-    <span class="sv">5.0<em>★</em></span>
+    <span class="sv">5.0<em><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="none" style="vertical-align:-1px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg></em></span>
     <span class="sk">Average rating</span>
     <span class="st up">{{ completedCount() }} session(s) delivered</span>
   </div>
   <div class="card stat card-hover">
-    <span class="sv">~2<em>h</em></span>
+    <span class="sv">{{ avgResponseTime() }}</span>
     <span class="sk">Avg response time</span>
-    <span class="st up">Top decile — mentees notice</span>
+    <span class="st up">Top decile SLA target</span>
   </div>
 </div>
 
@@ -94,6 +94,20 @@
   </div>
 
   <div style="display:flex;flex-direction:column;gap:26px;min-width:0">
+    <!-- Profile & Practice Setup Quick Card -->
+    <div class="card card-pad">
+      <div class="panel-h">
+        <h3>Profile & Rates</h3>
+        <a [routerLink]="['/member/mentor', mentorId()]" target="_blank" class="see">Preview ↗</a>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.5">
+        Configure your professional title, rate ($/45m), skills, executive bio, and public marketplace presence.
+      </p>
+      <a routerLink="/mentor/profile" class="btn btn-blue btn-block btn-sm">
+        Edit Mentor Profile
+      </a>
+    </div>
+
     <!-- Availability -->
     <div class="card card-pad">
       <div class="panel-h"><h3>Availability</h3></div>

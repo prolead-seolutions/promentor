@@ -60,7 +60,7 @@ export abstract class SessionRepository {
   abstract setRecordingConsent(sessionId: string, consented: boolean): Observable<{ success: boolean }>;
 
   // Availability & Cancellation Policy
-  abstract getAvailability(): Observable<MentorAvailabilitySlot[]>;
+  abstract getAvailability(mentorId?: string): Observable<MentorAvailabilitySlot[]>;
   abstract setAvailability(slots: MentorAvailabilitySlot[]): Observable<MentorAvailabilitySlot[]>;
   abstract getCancellationPolicy(mentorId: string): Observable<CancellationPolicy>;
   abstract setCancellationPolicy(policy: CancellationPolicy): Observable<CancellationPolicy>;

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { PaymentRepository } from '../../../../core/domain/repositories/payment.repository';
 import { SessionRepository } from '../../../../core/domain/repositories/session.repository';
-import { MentorEarnings } from '../../../../core/domain/models/payment.model';
+import { MentorEarnings, StripeConnectStatus } from '../../../../core/domain/models/payment.model';
 import { MentorshipSession } from '../../../../core/domain/models/session.model';
 
 @Component({
@@ -22,6 +22,11 @@ export class MentorEarningsComponent implements OnInit {
   readonly payouts = signal<any[]>([]);
   readonly recentSessions = signal<MentorshipSession[]>([]);
 
+  // Stripe Connect State
+  readonly stripeConnectStatus = signal<StripeConnectStatus | null>(null);
+  readonly connectLoading = signal(false);
+  readonly connectError = signal<string | null>(null);
+
   // Payout request modal
   readonly payoutModalOpen = signal(false);
   readonly payoutAmount = signal<number>(0);
@@ -33,6 +38,52 @@ export class MentorEarningsComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadData();
+    this.loadConnectStatus();
+  }
+
+  loadConnectStatus(): void {
+    this.paymentRepo.getStripeConnectStatus().subscribe({
+      next: (status) => this.stripeConnectStatus.set(status),
+      error: () => this.stripeConnectStatus.set(null)
+    });
+  }
+
+  connectStripe(): void {
+    this.connectLoading.set(true);
+    this.connectError.set(null);
+    const returnUrl = window.location.origin + '/mentor/earnings?connect_success=true';
+    const refreshUrl = window.location.origin + '/mentor/earnings?connect_refresh=true';
+
+    this.paymentRepo.startStripeConnectOnboarding(returnUrl, refreshUrl).subscribe({
+      next: (res) => {
+        this.connectLoading.set(false);
+        if (res?.onboard_url) {
+          window.location.href = res.onboard_url;
+        } else {
+          this.loadConnectStatus();
+        }
+      },
+      error: (err) => {
+        this.connectLoading.set(false);
+        this.connectError.set(err?.error?.message || err?.message || 'Failed to initiate Stripe Connect onboarding.');
+      }
+    });
+  }
+
+  openStripeDashboard(): void {
+    this.connectLoading.set(true);
+    this.paymentRepo.getStripeDashboardUrl().subscribe({
+      next: (res) => {
+        this.connectLoading.set(false);
+        if (res?.url) {
+          window.open(res.url, '_blank');
+        }
+      },
+      error: (err) => {
+        this.connectLoading.set(false);
+        this.connectError.set(err?.error?.message || 'Could not generate Stripe Dashboard link.');
+      }
+    });
   }
 
   loadData(): void {
@@ -132,13 +183,8 @@ export class MentorEarningsComponent implements OnInit {
       },
       error: (err) => {
         this.payoutSubmitting.set(false);
-        // Even if Stripe test environment doesn't have live connected account, provide clear feedback
-        const msg = err?.error?.message || 'Payout request submitted to processor.';
-        this.payoutSuccessMsg.set(msg);
-        setTimeout(() => {
-          this.closePayoutModal();
-          this.loadData();
-        }, 1500);
+        const msg = err?.error?.error || err?.error?.message || err?.message || 'Payout request failed. Please check your available balance and payout settings.';
+        this.payoutErrorMsg.set(msg);
       }
     });
   }

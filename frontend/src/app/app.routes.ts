@@ -47,7 +47,8 @@ export const routes: Routes = [
   // Prototype Hub & Design Kit
   {
     path: 'hub',
-    loadComponent: () => import('./presentation/pages/hub/hub.component').then(m => m.HubComponent)
+    redirectTo: '',
+    pathMatch: 'full'
   },
   {
     path: 'kit',
@@ -57,112 +58,142 @@ export const routes: Routes = [
   // Member Domain (Protected)
   {
     path: 'member/dashboard',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/dashboard/dashboard.component').then(m => m.MemberDashboardComponent)
   },
   {
     path: 'member/discovery',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/discovery/discovery.component').then(m => m.DiscoveryComponent)
   },
   {
     path: 'member/ai-match',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/ai-match/ai-match.component').then(m => m.AiMatchComponent)
   },
   {
     path: 'member/mentor-profile',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
     path: 'member/mentors/:id',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
     path: 'member/booking',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/booking/booking.component').then(m => m.BookingComponent)
   },
   {
     path: 'member/payment',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/payment/payment.component').then(m => m.PaymentComponent)
   },
   {
     path: 'member/confirmed',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/confirmed/confirmed.component').then(m => m.ConfirmedComponent)
   },
   {
     path: 'member/sessions',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/sessions/sessions.component').then(m => m.SessionsComponent)
   },
   {
     path: 'member/session-room',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
+  },
+  {
+    path: 'member/session-room/:id',
+    canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
+  },
+  {
+    path: 'session-room/:id',
+    redirectTo: 'member/session-room/:id',
+    pathMatch: 'full'
+  },
+  {
+    path: 'mentor/session-room',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
+  },
+  {
+    path: 'mentor/session-room/:id',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
     path: 'member/review',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/review/review.component').then(m => m.ReviewComponent)
   },
   {
     path: 'member/progress',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/progress/progress.component').then(m => m.ProgressComponent)
   },
   {
     path: 'member/coach',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/coach/coach.component').then(m => m.CoachComponent)
   },
   {
     path: 'member/roadmap',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/roadmap/roadmap.component').then(m => m.RoadmapComponent)
   },
   {
     path: 'member/learning',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/learning/learning.component').then(m => m.LearningComponent)
   },
   {
+    path: 'member/discussions',
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/discussions/discussions.component').then(m => m.DiscussionsComponent)
+  },
+  {
     path: 'member/async-reviews',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/async-reviews/async-reviews.component').then(m => m.AsyncReviewsComponent)
   },
   {
     path: 'member/tasks',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/goal-tasks/goal-tasks.component').then(m => m.GoalTasksComponent)
   },
   {
     path: 'member/messages',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/messages/messages.component').then(m => m.MessagesComponent)
+  },
+  {
+    path: 'mentor/messages',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/messages/messages.component').then(m => m.MessagesComponent)
   },
   {
     path: 'member/billing',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/billing/billing.component').then(m => m.BillingComponent)
   },
   {
     path: 'member/mentor/:id',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
     path: 'member/complete',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/progress/progress.component').then(m => m.ProgressComponent)
   },
   {
     path: 'member/payments',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/billing/billing.component').then(m => m.BillingComponent)
   },
   {
@@ -197,13 +228,43 @@ export const routes: Routes = [
   },
   {
     path: 'member/notifications',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/notifications/notifications.component').then(m => m.NotificationsComponent)
   },
   {
     path: 'member/profile',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/profile/profile.component').then(m => m.ProfileComponent)
+  },
+  {
+    path: 'member/trust',
+    canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/trust/trust.component').then(m => m.TrustCenterComponent)
+  },
+  {
+    path: 'member/developer',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/developer/developer.component').then(m => m.DeveloperPortalComponent)
+  },
+  {
+    path: 'member/enterprise',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/enterprise/enterprise.component').then(m => m.EnterpriseHubComponent)
+  },
+  {
+    path: 'mentor/developer',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/developer/developer.component').then(m => m.DeveloperPortalComponent)
+  },
+  {
+    path: 'mentor/enterprise',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/enterprise/enterprise.component').then(m => m.EnterpriseHubComponent)
+  },
+  {
+    path: 'mentor/trust',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/trust/trust.component').then(m => m.TrustCenterComponent)
   },
 
   // Mentor Domain (Public Onboarding & Welcome)
@@ -235,6 +296,11 @@ export const routes: Routes = [
     path: 'mentor/sessions',
     canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/mentor/sessions/mentor-sessions.component').then(m => m.MentorSessionsComponent)
+  },
+  {
+    path: 'mentor/profile',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/mentor/profile/mentor-profile-setup.component').then(m => m.MentorProfileSetupComponent)
   },
   {
     path: 'mentor/prep',
@@ -280,6 +346,11 @@ export const routes: Routes = [
     path: 'mentor/tasks',
     canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/goal-tasks/goal-tasks.component').then(m => m.GoalTasksComponent)
+  },
+  {
+    path: 'mentor/discussions',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/discussions/discussions.component').then(m => m.DiscussionsComponent)
   },
 
   // Masterclasses Domain

@@ -1,10 +1,12 @@
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
 <ng-container [ngSwitch]="currentPortal()">
   <!-- Public Layout for Landing, Auth, Onboarding, Hub, Kit, & Catalog -->
   <div *ngSwitchCase="'public'" class="public-layout">
     @if (!isAuthOrOnboarding()) {
       <app-navbar></app-navbar>
     }
-    <main class="public-main" [class.auth-main]="isAuthOrOnboarding()">
+    <main id="main-content" tabindex="-1" class="public-main" [class.auth-main]="isAuthOrOnboarding()">
       <router-outlet></router-outlet>
     </main>
     @if (!isAuthOrOnboarding()) {

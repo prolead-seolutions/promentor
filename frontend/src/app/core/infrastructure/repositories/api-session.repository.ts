@@ -63,22 +63,10 @@ export class ApiSessionRepository extends SessionRepository {
     }
     if (!duration) duration = 45;
 
-    let mentorAvatar = s.mentor_avatar || '';
-    const mentorName = s.mentor_name || 'Maya Chen';
-    if (!mentorAvatar || mentorAvatar.includes('default.svg')) {
-      if (mentorName.includes('Maya')) mentorAvatar = '/images/avatars/phA.jpg';
-      else if (mentorName.includes('Elena')) mentorAvatar = '/images/avatars/ph4.jpg';
-      else if (mentorName.includes('Sarah')) mentorAvatar = '/images/avatars/ph8.jpg';
-      else if (mentorName.includes('David')) mentorAvatar = '/images/avatars/ph2.jpg';
-      else if (mentorName.includes('Afari')) mentorAvatar = '/images/avatars/ph7.jpg';
-      else if (mentorName.includes('Alex')) mentorAvatar = '/images/avatars/ph1.jpg';
-      else {
-        const code = (s.mentor_id || '0').charCodeAt(0) % 10;
-        mentorAvatar = `/images/avatars/ph${code}.jpg`;
-      }
-    }
+    const mentorName = s.mentor_name || 'Mentor';
+    const mentorAvatar = s.mentor_avatar || '/images/avatars/default.svg';
 
-    const mentorTitle = s.mentor_title || (mentorName.includes('Maya') ? 'Staff Architect · Google' : (s.experience_level || 'Principal Engineer'));
+    const mentorTitle = s.mentor_title || s.experience_level || 'Mentor';
 
     return {
       id: s.id || '',
@@ -89,16 +77,23 @@ export class ApiSessionRepository extends SessionRepository {
       menteeId: s.mentee_id || '',
       menteeName: s.mentee_name || 'Mentee',
       menteeAvatar: s.mentee_avatar || '',
+      menteeTitle: s.mentee_title || 'Platform Engineer',
+      menteeCompany: s.mentee_company || 'Platform Member',
+      menteeBio: s.mentee_bio || '',
+      menteeEmail: s.mentee_email || '',
       scheduledAt: s.start_time || s.session_date || '',
       date: dateStr,
       time: timeStr || '2:00 PM',
+      timezone: s.timezone || 'UTC',
       durationMinutes: duration,
-      status: (s.status as SessionStatus) || 'scheduled',
+      status: (s.status as SessionStatus) || (s.booking_status === 'pending_approval' ? 'pending' : 'scheduled'),
+      bookingStatus: s.booking_status || s.bookingStatus || 'pending_approval',
       topic: s.topic || 'Mentorship Strategy Session',
-      notes: s.notes || s.goal_status || '',
+      notes: s.notes || '',
       roomUrl: s.meeting_link || `https://meet.jit.si/promentor-${s.id || 'room'}`,
       recordingUrl: s.recording_url || '',
-      priceCents: s.price_cents || 0,
+      price: (s.price_cents !== undefined && s.price_cents !== null ? s.price_cents / 100 : s.price) || 0,
+      priceCents: s.price_cents ?? (s.price ? Math.round(s.price * 100) : 0),
       currency: s.currency || 'USD',
       createdAt: s.created_at || ''
     };
@@ -123,13 +118,21 @@ export class ApiSessionRepository extends SessionRepository {
     const durationMins = request.durationMinutes || 60;
     const endDate = new Date(scheduledDate.getTime() + durationMins * 60000);
 
-    const body = {
+    const formatTime = (d: Date) => {
+      const hh = String(d.getUTCHours()).padStart(2, '0');
+      const mm = String(d.getUTCMinutes()).padStart(2, '0');
+      const ss = String(d.getUTCSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    };
+
+    const body: any = {
       mentor_id: request.mentorId,
       session_date: dateStr,
-      start_time: scheduledDate.toISOString(),
-      end_time: endDate.toISOString(),
-      topic: request.topic,
-      notes: request.notes
+      start_time: formatTime(scheduledDate),
+      end_time: formatTime(endDate),
+      timezone: 'UTC',
+      topic: request.topic || 'Mentorship Strategy Session',
+      notes: request.notes || ''
     };
 
     return this.api.post<any>('/sessions', body).pipe(
@@ -204,7 +207,8 @@ export class ApiSessionRepository extends SessionRepository {
       title: 'Session Agenda',
       items: items.map(it => ({
         title: it.title,
-        duration_minutes: it.durationMinutes
+        duration_mins: it.durationMinutes || 10,
+        notes: it.notes || ''
       }))
     };
     return this.api.post<any>(`/sessions/${sessionId}/agenda`, payload).pipe(
@@ -213,7 +217,7 @@ export class ApiSessionRepository extends SessionRepository {
         items: (res?.items || []).map((it: any) => ({
           id: it.id,
           title: it.title,
-          durationMinutes: it.duration_mins || it.durationMinutes || 15,
+          durationMinutes: it.duration_mins || it.durationMinutes || 10,
           completed: it.is_completed ?? it.completed ?? false,
           notes: it.notes
         }))
@@ -329,14 +333,24 @@ export class ApiSessionRepository extends SessionRepository {
     return this.api.post<{ success: boolean }>(`/sessions/${sessionId}/recording-consent`, { consented });
   }
 
-  getAvailability(): Observable<MentorAvailabilitySlot[]> {
-    return this.api.get<any[]>('/mentor/availability').pipe(
-      map(list => (Array.isArray(list) ? list : []).map(s => ({
-        dayOfWeek: s.day_of_week || s.dayOfWeek || 1,
-        startTime: s.start_time || s.startTime || '09:00',
-        endTime: s.end_time || s.endTime || '17:00',
-        timezone: s.timezone || 'UTC'
-      })))
+  getAvailability(mentorId?: string): Observable<MentorAvailabilitySlot[]> {
+    const url = mentorId ? `/sessions/availability?mentor_id=${mentorId}` : '/mentor/availability';
+    return this.api.get<any>(url).pipe(
+      map(res => {
+        const list = Array.isArray(res)
+          ? res
+          : (Array.isArray(res?.data)
+            ? res.data
+            : (Array.isArray(res?.availabilities)
+              ? res.availabilities
+              : (Array.isArray(res?.slots) ? res.slots : [])));
+        return list.map((s: any) => ({
+          dayOfWeek: s.day_of_week !== undefined ? s.day_of_week : (s.dayOfWeek !== undefined ? s.dayOfWeek : 0),
+          startTime: s.start_time || s.startTime || '09:00',
+          endTime: s.end_time || s.endTime || '17:00',
+          timezone: s.timezone || 'UTC'
+        }));
+      })
     );
   }
 

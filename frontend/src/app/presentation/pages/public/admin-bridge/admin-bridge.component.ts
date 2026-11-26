@@ -30,9 +30,9 @@ import { AppStore } from '../../../state/app.store';
           <span class="st up">Indexed via pgvector</span>
         </div>
         <div class="card stat card-hover">
-          <span class="sv">$720.00</span>
-          <span class="sk">Escrow Guaranteed</span>
-          <span class="st" style="color:var(--muted)">Treasury Ledger Secure</span>
+          <span class="sv">100%</span>
+          <span class="sk">Escrow Protected</span>
+          <span class="st" style="color:var(--muted)">Treasury Ledger Verified</span>
         </div>
       </div>
 
@@ -43,14 +43,14 @@ import { AppStore } from '../../../state/app.store';
         </p>
 
         <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-          <a href="http://localhost:4201" target="_blank" class="btn btn-blue">
+          <a [href]="adminPortalUrl()" target="_blank" class="btn btn-blue">
             Launch Standalone Admin Portal &rarr;
           </a>
           <button type="button" class="btn btn-ghost" (click)="switchToAdminRole()">
             Switch Active Role to Admin
           </button>
-          <a routerLink="/hub" class="btn btn-quiet">
-            Return to Screen Hub
+          <a routerLink="/" class="btn btn-quiet">
+            Return to Home
           </a>
         </div>
       </div>
@@ -58,19 +58,19 @@ import { AppStore } from '../../../state/app.store';
       <div class="card card-pad">
         <h4 style="font-size:15px;margin-bottom:12px;">Active Runtime Configuration</h4>
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;font-size:13px;">
-          <div style="background:var(--bg-2);padding:12px 14px;border-radius:8px;border:1px solid var(--line);">
+          <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">DATABASE ENGINE</div>
             <strong>PostgreSQL 16 with pgvector</strong>
           </div>
-          <div style="background:var(--bg-2);padding:12px 14px;border-radius:8px;border:1px solid var(--line);">
+          <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">REALTIME SIGNALING</div>
             <strong>Native Go WebSockets (/ws)</strong>
           </div>
-          <div style="background:var(--bg-2);padding:12px 14px;border-radius:8px;border:1px solid var(--line);">
+          <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">DISPUTE RESOLUTION</div>
             <strong>Automated Smart Escrow Hold</strong>
           </div>
-          <div style="background:var(--bg-2);padding:12px 14px;border-radius:8px;border:1px solid var(--line);">
+          <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">SECURITY ENFORCEMENT</div>
             <strong>TOTP MFA &amp; FIDO2 WebAuthn</strong>
           </div>
@@ -85,6 +85,16 @@ export class AdminBridgeComponent implements OnInit {
 
   serverStatus = signal('Healthy');
   userCount = signal('8');
+
+  readonly adminPortalUrl = signal<string>(
+    typeof window !== 'undefined'
+      ? (window.location.origin.includes('4700')
+          ? window.location.origin.replace('4700', '44697')
+          : window.location.origin.includes('4200')
+            ? window.location.origin.replace('4200', '4201')
+            : `${window.location.protocol}//${window.location.hostname}:4201`)
+      : 'http://localhost:4201'
+  );
 
   ngOnInit(): void {
     this.api.get<any>('/users/me').subscribe({

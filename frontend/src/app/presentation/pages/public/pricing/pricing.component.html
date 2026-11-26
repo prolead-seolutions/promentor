@@ -133,10 +133,10 @@
             Pooled company session credits, centralized quarterly invoicing, and manager alignment.
           </p>
           <div class="tb-perks">
-            <span>✓ Pooled company credits</span>
-            <span>✓ Consolidated VAT &amp; PO Invoicing</span>
-            <span>✓ Dedicated Customer Success</span>
-            <span>✓ SAML / Okta SSO</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> Pooled company credits</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> Consolidated VAT &amp; PO Invoicing</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> Dedicated Customer Success</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg> SAML / Okta SSO</span>
           </div>
         </div>
         <div class="tb-right">
@@ -271,7 +271,10 @@
             </div>
 
             <div class="roi-note">
-              <span>💡 Most engineering leaders expense these {{ plannedSessions() }} sessions under their annual L&amp;D budget ($1,000–$3,000 allowance), making their personal out-of-pocket cost $0.</span>
+              <span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-2px;margin-right:4px;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path></svg>
+                Most engineering leaders expense these {{ plannedSessions() }} sessions under their annual L&amp;D budget ($1,000–$3,000 allowance), making their personal out-of-pocket cost $0.
+              </span>
             </div>
 
             <a routerLink="/mentors" class="btn btn-gold btn-block" style="margin-top:16px">
@@ -401,7 +404,14 @@
                 class="btn btn-gold btn-sm"
                 (click)="copyReimbursementText(activeReimburseTab())"
               >
-                {{ copiedTemplate() ? '✓ Copied to clipboard!' : 'Copy Template to Clipboard' }}
+                @if (copiedTemplate()) {
+                  <span style="display:inline-flex;align-items:center;gap:4px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Copied to clipboard!
+                  </span>
+                } @else {
+                  Copy Template to Clipboard
+                }
               </button>
             } @else {
               <button

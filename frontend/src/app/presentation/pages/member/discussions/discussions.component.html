@@ -1,0 +1,314 @@
+<!-- ProMentor Page Greet Header -->
+<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
+  <div>
+    <h1>Discussions.</h1>
+    <p>Exchange architectural insights, debate trade-offs, and seek Staff+ feedback from vetted mentors and verified engineers.</p>
+  </div>
+  <button type="button" class="btn btn-blue" (click)="openCreateModal()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+    Start Discussion
+  </button>
+</div>
+
+<!-- Search & Filter Bar (matches Discovery & Mentees) -->
+<div class="disc-bar card" style="flex-direction:column;align-items:stretch;gap:14px;padding:18px 22px">
+  <div class="disc-search" style="border-bottom:1px solid var(--line-2);padding-bottom:14px">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6A7080" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input
+      type="text"
+      class="disc-inp"
+      placeholder="Search discussions by topic, architecture pattern, or question…"
+      [ngModel]="searchQuery()"
+      (ngModelChange)="searchQuery.set($event)"
+    />
+    @if (searchQuery()) {
+      <button type="button" (click)="searchQuery.set('')" style="color:var(--muted);padding:2px 6px" aria-label="Clear search">✕</button>
+    }
+  </div>
+
+  <div class="disc-filters">
+    @for (cat of categories; track cat) {
+      <button
+        type="button"
+        class="fchip"
+        [class.on]="selectedCategory() === cat"
+        (click)="selectedCategory.set(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+</div>
+
+<!-- Thread List -->
+@if (loading()) {
+  <div class="card card-pad" style="text-align:center;padding:48px 24px;">
+    <div class="spinner"></div>
+    <p style="margin-top:12px;color:var(--muted);font-size:14px">Loading community discussions from database...</p>
+  </div>
+} @else if (filteredThreads().length === 0) {
+  <div class="card card-pad" style="text-align:center;padding:48px 24px;">
+    <div style="margin-bottom:12px;color:var(--muted)">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+    </div>
+    <h3 style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px">No discussions match your filter</h3>
+    <p style="font-size:13.5px;color:var(--muted);max-width:480px;margin:0 auto 20px;">Try searching for a different keyword or start the first discussion on this topic.</p>
+    <button type="button" class="btn btn-blue" (click)="openCreateModal()">Start First Discussion</button>
+  </div>
+} @else {
+  <div class="threads-list">
+    @for (t of filteredThreads(); track t.id) {
+      <article class="card card-pad card-hover thread-card" (click)="openThread(t)">
+        <div class="tc-top">
+          <span class="pill" [ngClass]="t.type === 'question' ? 'pill-gold' : 'pill-blue'">
+            <i></i>{{ t.type === 'question' ? 'Question' : 'Discussion' }}
+          </span>
+          <span class="mono-k">{{ t.category }}</span>
+          <span class="mono-k" style="margin-left:auto">{{ t.createdAt }}</span>
+        </div>
+
+        <h3 class="tc-title">{{ t.title }}</h3>
+        <p class="tc-body-preview">{{ t.body }}</p>
+
+        @if (t.tags && t.tags.length > 0) {
+          <div class="mc-tags" style="margin-bottom:16px">
+            @for (tag of t.tags; track tag) {
+              <span class="m-tag2">{{ tag }}</span>
+            }
+          </div>
+        }
+
+        <div class="tc-footer">
+          <div class="tc-author">
+            <img [src]="t.authorAvatar || '/images/avatars/default.svg'" [alt]="t.authorName" class="ava ava-32" (error)="t.authorAvatar = '/images/avatars/default.svg'" />
+            <div>
+              <b>{{ t.authorName }}</b>
+              <small>{{ t.authorRole }}</small>
+            </div>
+          </div>
+
+          <div class="tc-stats">
+            <button
+              type="button"
+              class="stat-btn"
+              [class.active]="t.isLiked"
+              (click)="toggleLike(t, $event)"
+              title="Upvote / Like this discussion"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="t.isLiked ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
+                <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+              </svg>
+              <span>{{ t.likesCount }}</span>
+            </button>
+
+            <span class="stat-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>{{ t.commentsCount }} {{ t.commentsCount === 1 ? 'reply' : 'replies' }}</span>
+            </span>
+
+            <button
+              type="button"
+              class="stat-btn"
+              [class.active]="t.isBookmarked"
+              (click)="toggleBookmark(t, $event)"
+              title="Bookmark for reference"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" [attr.fill]="t.isBookmarked ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </button>
+
+            <span class="view-thread-link">Join thread &rarr;</span>
+          </div>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+<!-- Thread Detail Modal -->
+@if (activeThread(); as th) {
+  <div class="modal-veil open show" (click)="closeThread()">
+    <div class="modal" style="max-width:740px" (click)="$event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px">
+        <div class="tc-top" style="margin-bottom:0;flex:1">
+          <span class="pill" [ngClass]="th.type === 'question' ? 'pill-gold' : 'pill-blue'">
+            <i></i>{{ th.type === 'question' ? 'Technical Question' : 'Discussion Thread' }}
+          </span>
+          <span class="mono-k">{{ th.category }}</span>
+          <span class="mono-k">{{ th.createdAt }}</span>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeThread()" aria-label="Close thread">✕</button>
+      </div>
+
+      <h2 class="tm-title">{{ th.title }}</h2>
+
+      <div class="tm-author-bar">
+        <img [src]="th.authorAvatar || '/images/avatars/default.svg'" [alt]="th.authorName" class="ava ava-40" />
+        <div>
+          <b>{{ th.authorName }}</b>
+          <span>{{ th.authorRole }}</span>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:10px;">
+          <button type="button" class="stat-btn" [class.active]="th.isLiked" (click)="toggleLike(th)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:3px;"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path></svg>
+            Upvote ({{ th.likesCount }})
+          </button>
+        </div>
+      </div>
+
+      <div class="tm-body">
+        <p>{{ th.body }}</p>
+        @if (th.tags && th.tags.length > 0) {
+          <div class="mc-tags" style="margin-top:16px">
+            @for (tag of th.tags; track tag) {
+              <span class="m-tag2">{{ tag }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Replies & Answers Section -->
+      <div class="tm-replies-sec">
+        <div class="panel-h">
+          <h3>{{ (th.comments || []).length }} Responses</h3>
+          <span class="mono-k">Peer &amp; Mentor Perspectives</span>
+        </div>
+
+        <div class="replies-list">
+          @for (c of th.comments || []; track c.id) {
+            <div class="reply-card card card-pad">
+              <div class="rc-head">
+                <img [src]="c.authorAvatar || '/images/avatars/default.svg'" [alt]="c.authorName" class="ava ava-32" />
+                <div>
+                  <b>{{ c.authorName }}</b>
+                  <span>{{ c.authorRole || 'Verified Contributor' }} · <small>{{ c.createdAt }}</small></span>
+                </div>
+              </div>
+              <div class="rc-body">
+                <p>{{ c.body }}</p>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Post a Reply Form -->
+        <div style="border-top:1px solid var(--line-2);padding-top:18px">
+          <label class="field">
+            <span>Contribute your perspective or answer</span>
+            <textarea
+              class="input"
+              rows="3"
+              placeholder="Share concrete production experience, architecture trade-offs, or questions..."
+              [ngModel]="newReplyBody()"
+              (ngModelChange)="newReplyBody.set($event)"
+            ></textarea>
+          </label>
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button type="button" class="btn btn-ghost btn-sm" (click)="closeThread()">Close</button>
+            <button
+              type="button"
+              class="btn btn-blue btn-sm"
+              [disabled]="!newReplyBody().trim() || postingReply()"
+              (click)="submitReply()"
+            >
+              {{ postingReply() ? 'Posting…' : 'Submit Response' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Create Discussion Modal -->
+@if (showCreateModal()) {
+  <div class="modal-veil open show" (click)="closeCreateModal()">
+    <div class="modal" style="max-width:640px" (click)="$event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px">
+        <div>
+          <span class="mono-k">COMMUNITY FORUM</span>
+          <h3 style="font-size:20px;margin-top:4px">Start a Discussion or Ask a Question</h3>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="closeCreateModal()" aria-label="Close modal">✕</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 16px" class="pf-grid">
+        <label class="field">
+          <span>Thread type</span>
+          <select class="input" [ngModel]="newPostType()" (ngModelChange)="newPostType.set($event)">
+            <option value="discussion">Community Discussion</option>
+            <option value="question">Technical Question (Q&amp;A)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Category</span>
+          <select class="input" [ngModel]="newPostCategory()" (ngModelChange)="newPostCategory.set($event)">
+            <option value="System Architecture">System Architecture</option>
+            <option value="Distributed Systems">Distributed Systems</option>
+            <option value="Artificial Intelligence">Artificial Intelligence &amp; MLOps</option>
+            <option value="Frontend Engineering">Frontend Engineering</option>
+            <option value="Career Growth">Career Growth &amp; Staff Strategy</option>
+            <option value="Technical Q&A">Technical Q&amp;A</option>
+          </select>
+        </label>
+
+        <label class="field" style="grid-column: 1 / -1;">
+          <span>Title</span>
+          <input
+            type="text"
+            class="input"
+            placeholder="e.g. Best practices for handling backpressure in high-concurrency Go services"
+            [ngModel]="newPostTitle()"
+            (ngModelChange)="newPostTitle.set($event)"
+          />
+        </label>
+
+        <label class="field" style="grid-column: 1 / -1;">
+          <span>Tags (comma separated)</span>
+          <input
+            type="text"
+            class="input"
+            placeholder="e.g. Go, Kafka, Concurrency, Architecture"
+            [ngModel]="newPostTags()"
+            (ngModelChange)="newPostTags.set($event)"
+          />
+        </label>
+
+        <label class="field" style="grid-column: 1 / -1;">
+          <span>Body &amp; technical context</span>
+          <textarea
+            class="input"
+            rows="5"
+            placeholder="Provide background, what you have tried, constraints, and the trade-offs you want to explore..."
+            [ngModel]="newPostBody()"
+            (ngModelChange)="newPostBody.set($event)"
+          ></textarea>
+        </label>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:8px">
+        <button type="button" class="btn btn-ghost" (click)="closeCreateModal()">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-blue"
+          [disabled]="!newPostTitle().trim() || !newPostBody().trim() || creatingPost()"
+          (click)="submitCreatePost()"
+        >
+          {{ creatingPost() ? 'Publishing…' : 'Publish Discussion' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

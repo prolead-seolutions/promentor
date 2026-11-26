@@ -1,171 +1,248 @@
-<div class="mp-page-wrapper">
-  <div class="mp-nav-bar">
-    <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">
-      ← Back to Mentors
-    </a>
-  </div>
+<div style="margin-bottom:24px">
+  <a routerLink="/member/discovery" class="btn btn-quiet btn-sm">
+    ← Back to Mentors
+  </a>
+</div>
 
-  @if (loading()) {
-    <div class="card card-pad" style="text-align:center;padding:54px 24px">
-      <div class="mono-k">LOADING MENTOR DOSSIER…</div>
-      <p style="color:var(--muted);font-size:14px;margin-top:8px">Retrieving mentor credentials and availability schedule…</p>
-    </div>
-  } @else if (mentor(); as m) {
-    <div class="mp-hero card">
-      <!-- Mentor Portrait Photo -->
-      <div class="mp-photo">
+@if (loading()) {
+  <div class="card card-pad" style="text-align:center;padding:54px 24px">
+    <div class="mono-k">LOADING MENTOR DOSSIER…</div>
+    <p style="color:var(--muted);font-size:14px;margin-top:8px">Retrieving mentor credentials and availability schedule…</p>
+  </div>
+} @else if (mentor(); as m) {
+  <div class="dgrid-2">
+    <!-- Left Column: Main Mentor Profile Dossier -->
+    <div class="card card-pad mp-info-card">
+      <div class="mp-header">
         <img
-          [src]="m.avatarUrl"
+          [src]="m.avatarUrl || '/images/avatars/default.svg'"
           [alt]="m.name"
           (error)="onAvatarError($event)"
-          class="portrait-img"
+          class="ava ava-64 mp-ava"
         />
-        <div class="photo-overlay">
-          <span class="pill pill-navy"><i></i>Verified Executive</span>
-          <span class="pill pill-gold"><i></i>{{ m.matchScore || 98 }}% fit</span>
-        </div>
-      </div>
-
-      <!-- Main Profile Dossier -->
-      <div class="mp-info">
-        <div class="mp-badges">
-          <span class="pill pill-ok"><i></i>Accepting Mentees</span>
-          @if (m.badge) {
-            <span class="pill pill-gold">{{ m.badge }}</span>
-          }
-        </div>
-
-        <h1 class="mp-name">{{ m.name }}</h1>
-        <p class="mp-role">
-          {{ m.title }}{{ m.company ? ', ' + m.company : '' }} · {{ m.experienceYears || 10 }}+ years leadership
-        </p>
-
-        <div class="mp-meta">
-          <span class="meta-item">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
-              <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
-            </svg>
-            <b>{{ m.rating }}</b> average rating
-          </span>
-          <span class="meta-item">
-            <b>{{ m.reviewsCount || m.stats?.sessionsCompleted || 32 }}</b> sessions mentored
-          </span>
-          <span class="meta-item">
-            Responds in ~{{ m.stats?.avgResponseMinutes || 30 }}m
-          </span>
-        </div>
-
-        <div class="mp-bio-section">
-          <div class="mono-k">ABOUT THIS MENTOR</div>
-          <p class="mp-about">{{ m.bio }}</p>
-        </div>
-
-        <div class="mono-k" style="margin:20px 0 10px">CORE FOCUS AREAS</div>
-        <div class="mc-tags">
-          @for (topic of m.topics; track topic) {
-            <span class="m-tag2">{{ topic }}</span>
-          }
-        </div>
-
-        <div class="mp-quote">
-          <p class="serif-i">
-            "The direct tactical insight and system design principles from {{ m.name }} gave our team the exact roadmap we needed."
+        <div class="mp-title-block">
+          <div class="mp-badges">
+            <span class="pill pill-ok"><i></i>Accepting Mentees</span>
+            <span class="pill pill-gold"><i></i>{{ m.badge || 'Verified Mentor' }}</span>
+            <span class="pill pill-blue"><i></i>{{ m.matchScore || 98 }}% fit</span>
+          </div>
+          <h1 class="mp-name">{{ m.name }}</h1>
+          <p class="mp-role">
+            {{ m.title }}{{ m.company ? ', ' + m.company : '' }} · {{ m.experienceYears || 10 }}+ years leadership
           </p>
-          <span>— Verified Member Review</span>
         </div>
       </div>
 
-      <!-- Booking Sidebar -->
-      <aside class="mp-book card">
-        @if (isOwnProfile()) {
-          <div class="mono-k">YOUR MENTOR PROFILE</div>
-          <div class="mp-rate">
-            <b>${{ m.ratePerHour }}</b>
-            <span>/ 45 minutes</span>
-          </div>
+      <div class="mp-meta">
+        <span class="meta-item">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
+            <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+          </svg>
+          <b>{{ m.rating }}</b> average rating
+        </span>
+        <span class="meta-item">
+          <b>{{ m.reviewsCount || m.stats?.sessionsCompleted || 25 }}</b> sessions mentored
+        </span>
+        <span class="meta-item">
+          Responds in ~{{ m.stats?.avgResponseMinutes || 45 }}m
+        </span>
+      </div>
 
-          <div class="fair-note" style="margin-top:18px;background:var(--blue-tint2);border-color:var(--blue);color:var(--blue-deep)">
-            <span></span>This is how your verified profile appears to prospective mentees searching the directory.
-          </div>
+      <div class="mono-k" style="margin:22px 0 8px">ABOUT THIS MENTOR</div>
+      <p class="mp-about">
+        {{ m.bio || ('Executive mentor and ' + (m.title || 'Staff+ Engineer') + (m.company ? ' at ' + m.company : '') + ' specializing in ' + (m.topics.slice(0, 3).join(', ') || 'system architecture and engineering leadership') + '. Works 1-on-1 with engineers on technical strategy, architecture reviews, and career progression.') }}
+      </p>
 
-          <a
-            routerLink="/mentor/availability"
-            class="btn btn-gold btn-lg btn-block"
-            style="margin-top:18px;text-align:center;text-decoration:none;display:block"
-          >
-            Manage Availability &amp; Hours
-          </a>
-          <a
-            routerLink="/mentor/dashboard"
-            class="btn btn-ghost btn-lg btn-block"
-            style="margin-top:8px;text-align:center;text-decoration:none;display:block"
-          >
-            Go to Mentor Dashboard
-          </a>
-          <p class="mp-noc">You are previewing your own executive profile.</p>
-        } @else {
-          <div class="mono-k">BOOK A 1-ON-1 SESSION</div>
-          <div class="mp-rate">
-            <b>${{ m.ratePerHour }}</b>
-            <span>/ 45 minutes</span>
-          </div>
+      <div class="mono-k" style="margin:22px 0 10px">CORE FOCUS AREAS</div>
+      <div class="mc-tags" style="margin-top:0">
+        @for (topic of m.topics; track topic) {
+          <span class="m-tag2">{{ topic }}</span>
+        }
+      </div>
 
-          @if (bookingError()) {
-            <div class="booking-err">
-              {{ bookingError() }}
+      <div class="mono-k" style="margin:24px 0 8px">WHY THIS MENTOR IS A FIT</div>
+      <div class="evi" style="border-top:none;padding-top:4px">
+        <div class="evi-i">
+          <span class="evi-q"></span>
+          <span>Deep domain expertise in <b>{{ m.topics.slice(0, 2).join(' & ') || 'System Architecture' }}</b> aligned with your growth roadmap.</span>
+        </div>
+        <div class="evi-i">
+          <span class="evi-q"></span>
+          <span><b>{{ m.reviewsCount || m.stats?.sessionsCompleted || 25 }}</b> 1-on-1 strategy sessions delivered with a <b>{{ m.rating }}/5.0</b> member rating.</span>
+        </div>
+        <div class="evi-i">
+          <span class="evi-q"></span>
+          <span>Structured 45-minute sessions with actionable architecture and career takeaways.</span>
+        </div>
+      </div>
+
+      <div class="mono-k" style="margin:24px 0 8px">VERIFIED MEMBER REVIEW</div>
+      <div class="mp-quote">
+        <p class="serif-i">
+          "The direct tactical insight and system design principles from {{ m.name }} gave our team the exact roadmap we needed."
+        </p>
+        <span>— Verified Member Review</span>
+      </div>
+    </div>
+
+    <!-- Right Column: Booking Sidebar -->
+    <aside class="card card-pad mp-book">
+      @if (isOwnProfile()) {
+        <div class="mono-k">YOUR MENTOR PROFILE</div>
+        <div class="mp-rate">
+          <b>${{ m.ratePerHour }}</b>
+          <span>/ 45 minutes</span>
+        </div>
+
+        <div class="fair-note" style="margin-top:18px;background:var(--blue-tint2);border-color:var(--blue);color:var(--blue-deep)">
+          <span></span>This is how your verified profile appears to prospective mentees searching the directory.
+        </div>
+
+        <a
+          routerLink="/mentor/profile"
+          class="btn btn-blue btn-lg btn-block"
+          style="margin-top:18px;text-align:center;text-decoration:none;display:block"
+        >
+          Edit Profile Setup
+        </a>
+        <a
+          routerLink="/mentor/availability"
+          class="btn btn-gold btn-lg btn-block"
+          style="margin-top:8px;text-align:center;text-decoration:none;display:block"
+        >
+          Manage Availability &amp; Hours
+        </a>
+        <a
+          routerLink="/mentor/dashboard"
+          class="btn btn-ghost btn-lg btn-block"
+          style="margin-top:8px;text-align:center;text-decoration:none;display:block"
+        >
+          Go to Mentor Dashboard
+        </a>
+        <p class="mp-noc">You are previewing your own executive profile.</p>
+      } @else {
+        <div class="mono-k">BOOK A 1-ON-1 SESSION</div>
+        <div class="mp-rate">
+          <b>${{ m.ratePerHour }}</b>
+          <span>/ 45 minutes</span>
+        </div>
+
+        @if (bookingError()) {
+          <div class="booking-err">
+            {{ bookingError() }}
+          </div>
+        }
+
+        <div class="mono-k" style="margin:18px 0 8px">SELECT DAY</div>
+        <div class="chip-row">
+          @for (day of availableDays(); track day.dateStr) {
+            <button
+              type="button"
+              class="fchip"
+              [class.on]="selectedDay() === day.dateStr"
+              (click)="onSelectDay(day.dateStr)"
+            >
+              {{ day.label }}
+            </button>
+          } @empty {
+            <div style="font-size:12.5px; color:var(--muted); padding:6px 0;">
+              No open availability days found for this mentor.
             </div>
           }
+        </div>
 
-          <div class="mono-k" style="margin:18px 0 8px">SELECT DAY</div>
-          <div class="chip-row">
-            @for (day of availableDays(); track day.dateStr) {
-              <button
-                type="button"
-                class="fchip"
-                [class.on]="selectedDay() === day.dateStr"
-                (click)="selectedDay.set(day.dateStr)"
-              >
-                {{ day.label }}
-              </button>
-            }
-          </div>
+        <div class="mono-k" style="margin:16px 0 8px">TIME SLOT</div>
+        <div class="chip-row">
+          @for (t of availableTimes(); track t) {
+            <button
+              type="button"
+              class="fchip"
+              [class.on]="selectedTime() === t"
+              (click)="selectedTime.set(t)"
+            >
+              {{ t }}
+            </button>
+          } @empty {
+            <div style="font-size:12.5px; color:var(--muted); padding:6px 0;">
+              No open time slots on this date.
+            </div>
+          }
+        </div>
 
-          <div class="mono-k" style="margin:16px 0 8px">TIME SLOT</div>
-          <div class="chip-row">
-            @for (t of availableTimes(); track t) {
-              <button
-                type="button"
-                class="fchip"
-                [class.on]="selectedTime() === t"
-                (click)="selectedTime.set(t)"
-              >
-                {{ t }}
-              </button>
-            }
-          </div>
-
+        @if (availableDays().length > 0) {
           <div class="fair-note" style="margin-top:18px">
             <span></span>High match: {{ m.name }}'s schedule has open blocks aligned with your target hours.
           </div>
-
-          <button
-            type="button"
-            class="btn btn-gold btn-lg btn-block"
-            style="margin-top:18px"
-            [disabled]="isBooking()"
-            (click)="bookSession()"
-          >
-            {{ isBooking() ? 'Confirming Booking…' : 'Continue to Booking' }}
-          </button>
-          <p class="mp-noc">No upfront charge until confirmed by your mentor.</p>
+        } @else {
+          <div class="fair-note" style="margin-top:18px; color:var(--muted)">
+            <span></span>This mentor has not published open availability slots yet.
+          </div>
         }
-      </aside>
-    </div>
-  } @else {
-    <div class="card card-pad" style="text-align:center;padding:48px 20px">
-      <div class="mono-k">MENTOR NOT FOUND</div>
-      <p style="margin:8px 0 16px;color:var(--muted)">The requested mentor profile could not be loaded.</p>
-      <a routerLink="/member/discovery" class="btn btn-gold btn-sm">Browse All Mentors</a>
-    </div>
-  }
-</div>
+
+        <div class="mono-k" style="margin:20px 0 8px">SESSION TOPIC &amp; OBJECTIVE</div>
+        <input
+          type="text"
+          class="input"
+          style="font-size:13px;padding:8px 10px;margin-bottom:12px;"
+          placeholder="e.g. System Architecture &amp; Director Promotion Case"
+          [ngModel]="bookingTopic()"
+          (ngModelChange)="bookingTopic.set($event)"
+        />
+
+        <div class="mono-k" style="margin:12px 0 8px">WHAT DO YOU WANT TO WORK ON?</div>
+        <textarea
+          class="input"
+          style="min-height:72px;font-size:13px;padding:8px 10px;margin-bottom:12px;line-height:1.4"
+          placeholder="Share specific challenges, architecture questions, or context for your mentor…"
+          [ngModel]="bookingNotes()"
+          (ngModelChange)="bookingNotes.set($event)"
+        ></textarea>
+
+        <div class="mono-k" style="margin:12px 0 8px">PROPOSED 45-MIN AGENDA</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+          @for (item of agendaItems(); track $index) {
+            <div style="display:flex;align-items:center;gap:6px;background:var(--paper);border:1px solid var(--line);padding:6px 10px;font-size:12px;">
+              <span style="font-weight:700;color:var(--navy);min-width:32px;">{{ item.durationMinutes }}m</span>
+              <span style="flex:1;color:var(--ink-2)">{{ item.title }}</span>
+              <button
+                type="button"
+                (click)="removeBookingAgendaItem($index)"
+                style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 4px;"
+                title="Remove item"
+              >×</button>
+            </div>
+          }
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;">
+          <input
+            type="text"
+            class="input"
+            style="padding:6px 8px;font-size:12px;flex:1;"
+            placeholder="+ Add agenda item…"
+            [ngModel]="newAgendaTitle()"
+            (ngModelChange)="newAgendaTitle.set($event)"
+            (keyup.enter)="addBookingAgendaItem()"
+          />
+          <button type="button" class="btn btn-ghost btn-sm" (click)="addBookingAgendaItem()">Add</button>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-blue btn-lg btn-block"
+          style="margin-top:12px"
+          [disabled]="isBooking() || !selectedDay() || !selectedTime() || availableTimes().length === 0"
+          (click)="bookSession()"
+        >
+          {{ isBooking() ? 'Confirming Booking…' : 'Continue to Booking' }}
+        </button>
+        <p class="mp-noc">No upfront charge until confirmed by your mentor.</p>
+      }
+    </aside>
+  </div>
+} @else {
+  <div class="card card-pad" style="text-align:center;padding:48px 20px">
+    <div class="mono-k">MENTOR NOT FOUND</div>
+    <p style="margin:8px 0 16px;color:var(--muted)">The requested mentor profile could not be loaded.</p>
+    <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Browse All Mentors</a>
+  </div>
+}

@@ -3,7 +3,7 @@
   <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
     <div>
       <h1>Your coach, between sessions.</h1>
-      <p>Private and roadmap-aware. <b>{{ mentorName() }} only sees what you choose to share.</b></p>
+      <p>Private and roadmap-aware. <b>{{ mentorName() ? mentorName() + ' only sees what you choose to share.' : 'Mentors only see what you choose to share.' }}</b></p>
     </div>
     <button type="button" class="btn btn-ghost btn-sm" (click)="resetConversation()" title="Clear and regenerate coaching context">
       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
@@ -15,12 +15,17 @@
 
   <!-- Context Strip -->
   <div class="coach-ctx">
-    <span class="cctx"><i></i>Goal: Engineering Director case</span>
-    <span class="cctx">
-      <span class="ava ava-18" [style.background-image]="'url(' + mentorAvatar() + ')'" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>
-      Next: {{ nextSessionInfo() }}
-    </span>
-    <span class="cctx"><i></i>Milestone: {{ milestoneTitle() }} · {{ milestoneProgress() }}%</span>
+    @if (milestoneTitle()) {
+      <span class="cctx"><i></i>Milestone: {{ milestoneTitle() }} · {{ milestoneProgress() }}%</span>
+    }
+    @if (nextSessionInfo()) {
+      <span class="cctx">
+        @if (mentorAvatar()) {
+          <span class="ava ava-18" [style.background-image]="'url(' + mentorAvatar() + ')'" style="display:inline-block;vertical-align:middle;margin-right:6px"></span>
+        }
+        Next: {{ nextSessionInfo() }}
+      </span>
+    }
   </div>
 
   <!-- Main Coaching Card with Centered Column -->
@@ -38,7 +43,17 @@
             [class.active]="activeTrack() === t.id"
             (click)="selectTrack(t.id)"
           >
-            <span class="track-icon">{{ t.icon }}</span>
+            <span class="track-icon">
+              @if (t.id === 'roleplay') {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              } @else if (t.id === 'rfc') {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+              } @else if (t.id === 'negotiation') {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+              } @else {
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>
+              }
+            </span>
             <span class="track-name">{{ t.name }}</span>
           </button>
         }
@@ -61,11 +76,15 @@
             <div class="cmsg-header">
               <div class="cmsg-author">
                 @if (msg.sender === 'coach') {
-                  <span class="coach-badge-icon">⚡</span>
+                  <span class="coach-badge-icon">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                  </span>
                   <b>ProMentor AI Coach</b>
                   <span class="coach-sub">Executive Co-pilot</span>
                 } @else {
-                  <span class="user-badge-icon">👤</span>
+                  <span class="user-badge-icon">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                  </span>
                   <b>{{ firstName() }}</b>
                 }
               </div>
@@ -91,7 +110,13 @@
                     <line x1="12" y1="5" x2="12" y2="19"></line>
                     <line x1="5" y1="12" x2="19" y2="12"></line>
                   </svg>
-                  <span>{{ savedTaskId() === msg.id ? 'Added to Kanban ✓' : '+ Add to Action Tasks' }}</span>
+                  <span>
+                    @if (savedTaskId() === msg.id) {
+                      Added to Kanban <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    } @else {
+                      + Add to Action Tasks
+                    }
+                  </span>
                 </button>
 
                 <button
@@ -105,7 +130,13 @@
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                   </svg>
-                  <span>{{ copiedMessageId() === msg.id ? 'Copied! ✓' : 'Copy Advice' }}</span>
+                  <span>
+                    @if (copiedMessageId() === msg.id) {
+                      Copied! <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    } @else {
+                      Copy Advice
+                    }
+                  </span>
                 </button>
 
                 <button
@@ -113,12 +144,18 @@
                   class="caction-btn"
                   [class.ok]="bookmarkedMsgId() === msg.id"
                   (click)="bookmarkForSession(msg)"
-                  title="Flag this topic for your next session with Dr. Maya Chen"
+                  [title]="mentorName() ? 'Flag this topic for your next session with ' + mentorName() : 'Flag this topic for your next session'"
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
                   </svg>
-                  <span>{{ bookmarkedMsgId() === msg.id ? 'Saved for Session ✓' : 'Save for Session' }}</span>
+                  <span>
+                    @if (bookmarkedMsgId() === msg.id) {
+                      Saved for Session <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    } @else {
+                      Save for Session
+                    }
+                  </span>
                 </button>
 
                 <!-- Re-frame Tone Dropdown / Chips -->
@@ -139,7 +176,7 @@
           <div class="cmsg them typing-msg">
             <div class="cmsg-header">
               <div class="cmsg-author">
-                <span class="coach-badge-icon">⚡</span>
+                <span class="coach-badge-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg></span>
                 <b>ProMentor AI Coach</b>
                 <span class="coach-sub">Synthesizing advisory framework…</span>
               </div>

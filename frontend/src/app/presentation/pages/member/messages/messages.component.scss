@@ -1,3 +1,40 @@
 :host {
   display: block;
 }
+
+.chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line-2);
+  background: var(--paper);
+
+  .btn-attach {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 0 !important;
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+    color: var(--ink-2);
+
+    &:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+  }
+
+  .input {
+    flex: 1;
+    border-radius: 0 !important;
+    height: 40px;
+  }
+
+  .btn-blue {
+    border-radius: 0 !important;
+    height: 40px;
+  }
+}

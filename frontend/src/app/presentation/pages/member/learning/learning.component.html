@@ -1,32 +1,23 @@
 <div class="greet">
-  <div class="greet-text">
-    <h1>Learning & Executive Playbooks</h1>
-    <p>Curated blueprints, video teardowns, and architectural deep dives for engineering leaders.</p>
+  <div>
+    <div class="mono-k" style="margin-bottom:6px;color:var(--gold)">EXECUTIVE PLAYBOOKS &amp; BLUEPRINTS</div>
+    <h1>Learning &amp; playbooks.</h1>
+    <p>Curated architectural blueprints, system teardowns, and leadership playbooks authored by verified mentors.</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <a routerLink="/masterclasses" class="btn btn-ghost btn-sm">Masterclass Catalog</a>
+    <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor →</a>
   </div>
 </div>
 
 <!-- Featured Playbook Hero Banner -->
 @if (allCourses().length > 0) {
   @let featured = allCourses()[0];
-  <div class="card lc-continue card-hover">
-    <div class="lc-cont-ph">
-      <img
-        [src]="featured.coverImage || '/images/avatars/ph1.jpg'"
-        [alt]="featured.title"
-        (error)="onImgError($event)"
-        class="cont-img"
-      />
-      <div class="cont-play-overlay">
-        <div class="play-circle">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <polygon points="5 3 19 12 5 21 5 3"></polygon>
-          </svg>
-        </div>
-      </div>
-    </div>
+  <div class="card lc-continue">
     <div class="lc-cont-body">
       <div class="cont-meta-row">
-        <span class="cont-badge">FEATURED BLUEPRINT</span>
+        <span class="pill pill-gold"><span class="dot"></span>Featured Blueprint</span>
+        <span class="pill">{{ featured.category }}</span>
         @if (featured.duration) {
           <span class="cont-time-left">{{ featured.duration }} read</span>
         }
@@ -35,20 +26,17 @@
       <p class="cont-next-up">{{ featured.description }}</p>
     </div>
     <div class="lc-cont-actions">
-      <button type="button" class="btn btn-gold cont-resume-btn" (click)="openPreview(featured)">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-          <polygon points="5 3 19 12 5 21 5 3"></polygon>
-        </svg>
-        <span>Explore blueprint</span>
+      <button type="button" class="btn btn-gold btn-sm" (click)="openPreview(featured)">
+        Explore Blueprint →
       </button>
     </div>
   </div>
 }
 
 <!-- Search & Category Filter Bar -->
-<div class="learn-bar card">
+<div class="card card-pad learn-bar">
   <div class="learn-search">
-    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
       <circle cx="11" cy="11" r="8"></circle>
       <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
     </svg>
@@ -61,7 +49,9 @@
       aria-label="Search playbooks"
     />
     @if (searchQuery()) {
-      <button type="button" class="clear-btn" (click)="clearSearch()" aria-label="Clear search">✕</button>
+      <button type="button" class="clear-btn" (click)="clearSearch()" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
     }
   </div>
 
@@ -79,34 +69,26 @@
   </div>
 </div>
 
-<div class="panel-h">
-  <h3>Recommended for your Director case ({{ filteredCourses().length }} playbooks)</h3>
+<div class="sec-h">
+  <div>
+    <h3>Recommended Playbooks</h3>
+    <span class="sub">Showing {{ filteredCourses().length }} {{ filteredCourses().length === 1 ? 'playbook' : 'playbooks' }}{{ selectedCategory() !== 'All topics' ? ' in ' + selectedCategory() : '' }}</span>
+  </div>
 </div>
 
-<!-- Masterclasses / Playbooks Grid -->
+<!-- Playbooks Grid -->
 @if (filteredCourses().length > 0) {
   <div class="lc-grid">
     @for (c of filteredCourses(); track c.id) {
-      <article class="lc card card-hover">
-        <div class="lc-ph">
-          <img
-            [src]="c.coverImage || '/images/avatars/ph1.jpg'"
-            [alt]="c.title"
-            (error)="onImgError($event)"
-            class="lc-img"
-            loading="lazy"
-          />
-          <div class="lc-overlay"></div>
-
-          <!-- Top tags -->
+      <article class="lc card">
+        <div class="lc-top-bar">
           <div class="lc-top-tags">
-            <span class="lc-cat-pill">{{ c.category }}</span>
+            <span class="pill pill-blue">{{ c.category }}</span>
             @if (c.type) {
-              <span class="lc-diff-pill">{{ c.type | titlecase }}</span>
+              <span class="pill">{{ c.type | titlecase }}</span>
             }
           </div>
 
-          <!-- Bookmark toggle -->
           <button
             type="button"
             class="lc-fav-btn"
@@ -115,62 +97,47 @@
             [attr.aria-label]="isBookmarked(c.id) ? 'Remove from saved' : 'Save playbook'"
             title="Save playbook"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" [attr.fill]="isBookmarked(c.id) ? '#FF4D6D' : 'none'" [attr.stroke]="isBookmarked(c.id) ? '#FF4D6D' : '#ffffff'" stroke-width="2.2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+            <svg width="15" height="15" viewBox="0 0 24 24" [attr.fill]="isBookmarked(c.id) ? 'var(--gold)' : 'none'" stroke="currentColor" stroke-width="2">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
             </svg>
           </button>
-
-          <!-- Hover Play Overlay -->
-          <div class="lc-play-hover" (click)="openPreview(c)">
-            <div class="play-icon-circle">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <polygon points="5 3 19 12 5 21 5 3"></polygon>
-              </svg>
-            </div>
-          </div>
         </div>
 
         <div class="lc-body">
           <h4 class="lc-title" (click)="openPreview(c)">{{ c.title }}</h4>
-          <p class="lc-desc">{{ c.description }}</p>
+          <p class="lc-desc">{{ c.description || 'Architectural deep dive and implementation playbook for senior engineers and technical leaders.' }}</p>
 
-          <!-- Author Byline if present -->
           @if (c.instructorName) {
             <div class="lc-instructor">
-              @if (c.instructorAvatar) {
-                <img [src]="c.instructorAvatar" [alt]="c.instructorName" (error)="onImgError($event)" class="inst-avatar" />
-              }
+              <img
+                [src]="c.instructorAvatar || '/images/avatars/default.svg'"
+                [alt]="c.instructorName"
+                (error)="onImgError($event)"
+                class="ava ava-28"
+              />
               <div class="inst-meta">
                 <b class="inst-name">{{ c.instructorName }}</b>
               </div>
             </div>
           }
 
-          <!-- Likes & Duration -->
           <div class="lc-meta-row">
             <div class="lc-rating">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
-              </svg>
+              <span style="color:var(--gold)">★</span>
               <b>{{ c.likesCount }}</b>
-              <span>likes</span>
+              <span>endorsements</span>
             </div>
             @if (c.duration) {
-              <span class="lc-lessons-count">{{ c.duration }}</span>
+              <span class="lc-lessons-count">{{ c.duration }} read</span>
             }
           </div>
 
-          <!-- Actions -->
           <div class="lc-actions">
-            <button type="button" class="btn btn-ghost btn-sm btn-curriculum" (click)="openPreview(c)">
-              Overview
+            <button type="button" class="btn btn-ghost btn-sm" (click)="openPreview(c)">
+              Read Overview
             </button>
-            <a routerLink="/member/discovery" class="btn btn-navy btn-sm btn-start">
-              <span>Discuss</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
+            <a routerLink="/member/discovery" class="btn btn-blue btn-sm">
+              Discuss 1:1 →
             </a>
           </div>
         </div>
@@ -178,96 +145,114 @@
     }
   </div>
 } @else {
-  <div class="no-results card">
+  <div class="card card-pad no-results">
     <div class="no-results-icon">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
       </svg>
     </div>
+    <div class="mono-k" style="margin-bottom:6px">PLAYBOOK LIBRARY</div>
     <h3>No playbooks found</h3>
-    <p>We couldn't find any playbooks matching "<b>{{ searchQuery() }}</b>" in the selected category.</p>
-    <button type="button" class="btn btn-navy btn-sm" (click)="clearSearch(); setCategory('All topics')">
-      Reset filters
-    </button>
+    @if (searchQuery() || selectedCategory() !== 'All topics') {
+      <p>
+        No playbooks match your current filter
+        @if (searchQuery()) { (<b>"{{ searchQuery() }}"</b>) }
+        @if (selectedCategory() !== 'All topics') { in <b>{{ selectedCategory() }}</b> }.
+      </p>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="clearSearch(); setCategory('All topics')">
+        Reset Filters
+      </button>
+    } @else {
+      <p>New architectural blueprints and executive playbooks are currently being curated by our mentor network.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a routerLink="/member/discussions" class="btn btn-ghost btn-sm">Browse Discussions</a>
+        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Book 1:1 Mentor Session</a>
+      </div>
+    }
   </div>
 }
 
 <!-- Go Deeper Upsell Banner -->
-<div class="learn-upsell card">
+<div class="learn-upsell">
   <div class="upsell-copy">
     <span class="upsell-badge">EXECUTIVE MENTORSHIP</span>
     <b class="upsell-title">
-      Loved a playbook? Work 1-on-1 with an expert mentor.
+      Need bespoke architectural feedback? Work 1-on-1 with a verified mentor.
     </b>
     <p class="upsell-sub">
-      Book direct strategy sessions to review your architecture, unblock complex technical decisions, and get bespoke feedback.
+      Book direct strategy sessions to review your system architecture, unblock complex technical decisions, and accelerate your roadmap.
     </p>
   </div>
-  <a routerLink="/member/discovery" class="btn btn-gold upsell-cta">
-    <span>Find your mentor</span>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-      <line x1="5" y1="12" x2="19" y2="12"></line>
-      <polyline points="12 5 19 12 12 19"></polyline>
-    </svg>
+  <a routerLink="/member/discovery" class="btn btn-gold btn-sm">
+    Find Your Mentor →
   </a>
 </div>
 
 <!-- Playbook Overview Modal -->
 @if (selectedCourseModal(); as modal) {
-  <div class="modal-backdrop" (click)="closePreview()">
-    <div class="modal-card course-modal" (click)="$event.stopPropagation()">
+  <div class="modal-veil open show" (click)="closePreview()">
+    <div class="modal card card-pad course-modal" (click)="$event.stopPropagation()">
       <div class="modal-header">
         <div>
-          <span class="modal-cat">{{ modal.category }} @if (modal.type) { · {{ modal.type | titlecase }} }</span>
+          <div class="mono-k" style="color:var(--gold);margin-bottom:4px">
+            {{ modal.category }} @if (modal.type) { · {{ modal.type | titlecase }} }
+          </div>
           <h2>{{ modal.title }}</h2>
         </div>
-        <button type="button" class="close-btn" (click)="closePreview()" aria-label="Close">✕</button>
+        <button type="button" class="close-btn" (click)="closePreview()" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
       </div>
 
       <div class="modal-body">
         @if (modal.instructorName) {
           <div class="modal-instructor-box">
-            @if (modal.instructorAvatar) {
-              <img [src]="modal.instructorAvatar" [alt]="modal.instructorName" (error)="onImgError($event)" class="modal-inst-ava" />
-            }
+            <img
+              [src]="modal.instructorAvatar || '/images/avatars/default.svg'"
+              [alt]="modal.instructorName"
+              (error)="onImgError($event)"
+              class="ava ava-40"
+            />
             <div>
-              <b>Author: {{ modal.instructorName }}</b>
+              <b>{{ modal.instructorName }}</b>
               @if (modal.publishedAt) {
                 <span>Published {{ modal.publishedAt }}</span>
+              } @else {
+                <span>Verified ProMentor Author</span>
               }
             </div>
             <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-ghost btn-sm book-inst-btn">
-              Find related mentors
+              Find Related Mentors
             </a>
           </div>
         }
 
         <div class="modal-section">
-          <h4>Overview</h4>
-          <p class="modal-desc-text" style="font-size:14px;line-height:1.6;color:var(--ink-2);margin-top:6px;">
+          <div class="mono-k" style="margin-bottom:6px">EXECUTIVE SUMMARY</div>
+          <p class="modal-desc-text">
             {{ modal.description }}
           </p>
         </div>
 
         <div class="modal-section">
-          <h4>Details</h4>
+          <div class="mono-k" style="margin-bottom:8px">SPECIFICATIONS</div>
           <div class="included-chips">
-            <span class="inc-chip">Category: {{ modal.category }}</span>
+            <span class="m-tag2">Category: {{ modal.category }}</span>
             @if (modal.type) {
-              <span class="inc-chip">Type: {{ modal.type | titlecase }}</span>
+              <span class="m-tag2">Format: {{ modal.type | titlecase }}</span>
             }
             @if (modal.duration) {
-              <span class="inc-chip">Duration: {{ modal.duration }}</span>
+              <span class="m-tag2">Reading Time: {{ modal.duration }}</span>
             }
-            <span class="inc-chip">Likes: {{ modal.likesCount }}</span>
+            <span class="m-tag2">Endorsements: {{ modal.likesCount }}</span>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost btn-sm" (click)="closePreview()">Close</button>
-        <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-navy btn-sm">
+        <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-blue btn-sm">
           Discuss With a Mentor →
         </a>
       </div>

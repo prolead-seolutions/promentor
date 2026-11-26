@@ -1,20 +1,22 @@
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
-import { MentorshipSession } from '@core/domain/models/session.model';
+import { MentorshipSession, SessionAgendaItem } from '@core/domain/models/session.model';
 
 export type SessionTab = 'upcoming' | 'pending' | 'past' | 'cancelled';
 
 @Component({
   selector: 'app-sessions',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FormsModule],
   templateUrl: './sessions.component.html',
   styleUrl: './sessions.component.scss'
 })
 export class SessionsComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
+  private readonly route = inject(ActivatedRoute);
 
   readonly allSessions = signal<MentorshipSession[]>([]);
   readonly activeTab = signal<SessionTab>('upcoming');
@@ -22,13 +24,18 @@ export class SessionsComponent implements OnInit {
   readonly activeOptionsMenuId = signal<string | null>(null);
   readonly selectedPrepSession = signal<MentorshipSession | null>(null);
   readonly sessionToCancel = signal<MentorshipSession | null>(null);
+  readonly prepAgendaItems = signal<SessionAgendaItem[]>([]);
+  readonly isSavingPrepAgenda = signal<boolean>(false);
+  readonly prepAgendaSaveNotice = signal<boolean>(false);
+  readonly newPrepAgendaTitle = signal<string>('');
+  readonly newPrepAgendaDuration = signal<number>(10);
 
   readonly upcomingCount = computed(() =>
-    this.allSessions().filter(s => s.status === 'scheduled' || s.status === 'confirmed').length
+    this.allSessions().filter(s => (s.status === 'scheduled' || s.status === 'confirmed') && s.bookingStatus !== 'pending_approval').length
   );
 
   readonly pendingCount = computed(() =>
-    this.allSessions().filter(s => s.status === 'pending').length
+    this.allSessions().filter(s => s.status === 'pending' || s.bookingStatus === 'pending_approval').length
   );
 
   readonly pastCount = computed(() =>
@@ -43,10 +50,10 @@ export class SessionsComponent implements OnInit {
     const tab = this.activeTab();
     const list = this.allSessions();
     if (tab === 'upcoming') {
-      return list.filter(s => s.status === 'scheduled' || s.status === 'confirmed');
+      return list.filter(s => (s.status === 'scheduled' || s.status === 'confirmed') && s.bookingStatus !== 'pending_approval');
     }
     if (tab === 'pending') {
-      return list.filter(s => s.status === 'pending');
+      return list.filter(s => s.status === 'pending' || s.bookingStatus === 'pending_approval');
     }
     if (tab === 'past') {
       return list.filter(s => s.status === 'completed');
@@ -55,6 +62,12 @@ export class SessionsComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe(params => {
+      const tab = params.get('tab') as SessionTab;
+      if (tab && ['upcoming', 'pending', 'past', 'cancelled'].includes(tab)) {
+        this.activeTab.set(tab);
+      }
+    });
     this.loadSessions();
   }
 
@@ -175,15 +188,15 @@ export class SessionsComponent implements OnInit {
   }
 
   getPillClass(s: MentorshipSession): string {
+    if (s.status === 'pending' || s.bookingStatus === 'pending_approval') return 'pill-blue';
     if (s.status === 'confirmed' || s.status === 'scheduled') return 'pill-ok';
-    if (s.status === 'pending') return 'pill-blue';
     if (s.status === 'completed') return 'pill-ok';
     return 'pill-bad';
   }
 
   getPillLabel(s: MentorshipSession): string {
+    if (s.status === 'pending' || s.bookingStatus === 'pending_approval') return 'Pending confirmation';
     if (s.status === 'confirmed' || s.status === 'scheduled') return 'Confirmed';
-    if (s.status === 'pending') return 'Pending confirmation';
     if (s.status === 'completed') return 'Completed';
     return 'Cancelled';
   }
@@ -261,6 +274,82 @@ export class SessionsComponent implements OnInit {
 
   openPrepModal(s: MentorshipSession): void {
     this.selectedPrepSession.set(s);
+    this.prepAgendaSaveNotice.set(false);
+    this.newPrepAgendaTitle.set('');
+
+    this.sessionRepo.getAgenda(s.id).subscribe({
+      next: (ag) => {
+        if (ag?.items && ag.items.length > 0) {
+          this.prepAgendaItems.set(ag.items);
+        } else {
+          const defaultItems: SessionAgendaItem[] = [
+            { id: '1', title: 'Warm-up & Context Alignment', durationMinutes: 5, completed: false },
+            { id: '2', title: `Deep Dive: ${s.topic || 'Core Strategy & Architecture'}`, durationMinutes: 25, completed: false },
+            { id: '3', title: `Strategic Feedback & Recommendations from ${s.mentorName}`, durationMinutes: 10, completed: false },
+            { id: '4', title: 'Action Plan & Next Sprint Deliverables', durationMinutes: 5, completed: false }
+          ];
+          this.prepAgendaItems.set(defaultItems);
+        }
+      },
+      error: () => {
+        const defaultItems: SessionAgendaItem[] = [
+          { id: '1', title: 'Warm-up & Context Alignment', durationMinutes: 5, completed: false },
+          { id: '2', title: `Deep Dive: ${s.topic || 'Core Strategy & Architecture'}`, durationMinutes: 25, completed: false },
+          { id: '3', title: `Strategic Feedback & Recommendations from ${s.mentorName}`, durationMinutes: 10, completed: false },
+          { id: '4', title: 'Action Plan & Next Sprint Deliverables', durationMinutes: 5, completed: false }
+        ];
+        this.prepAgendaItems.set(defaultItems);
+      }
+    });
+  }
+
+  addPrepAgendaItem(): void {
+    const title = this.newPrepAgendaTitle().trim();
+    if (!title) return;
+    const dur = this.newPrepAgendaDuration() || 10;
+    const newItem: SessionAgendaItem = {
+      id: 'ag_' + Date.now(),
+      title,
+      durationMinutes: dur,
+      completed: false
+    };
+    this.prepAgendaItems.update(list => [...list, newItem]);
+    this.newPrepAgendaTitle.set('');
+    this.savePrepAgenda();
+  }
+
+  removePrepAgendaItem(index: number): void {
+    this.prepAgendaItems.update(list => list.filter((_, i) => i !== index));
+    this.savePrepAgenda();
+  }
+
+  resetPrepAgendaToTemplate(): void {
+    const s = this.selectedPrepSession();
+    if (!s) return;
+    const defaultItems: SessionAgendaItem[] = [
+      { id: '1', title: 'Warm-up & Context Alignment', durationMinutes: 5, completed: false },
+      { id: '2', title: `Deep Dive: ${s.topic || 'Core Strategy & Architecture'}`, durationMinutes: 25, completed: false },
+      { id: '3', title: `Strategic Feedback & Recommendations from ${s.mentorName}`, durationMinutes: 10, completed: false },
+      { id: '4', title: 'Action Plan & Next Sprint Deliverables', durationMinutes: 5, completed: false }
+    ];
+    this.prepAgendaItems.set(defaultItems);
+    this.savePrepAgenda();
+  }
+
+  savePrepAgenda(): void {
+    const s = this.selectedPrepSession();
+    if (!s) return;
+    this.isSavingPrepAgenda.set(true);
+    this.sessionRepo.saveAgenda(s.id, this.prepAgendaItems()).subscribe({
+      next: () => {
+        this.isSavingPrepAgenda.set(false);
+        this.prepAgendaSaveNotice.set(true);
+        setTimeout(() => this.prepAgendaSaveNotice.set(false), 3000);
+      },
+      error: () => {
+        this.isSavingPrepAgenda.set(false);
+      }
+    });
   }
 
   closePrepModal(): void {
@@ -305,6 +394,6 @@ export class SessionsComponent implements OnInit {
 
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
-    img.src = '/images/avatars/ph1.jpg';
+    img.src = '/images/avatars/default.svg';
   }
 }
