@@ -39,3 +39,19 @@ func TestValidateInvalidToken(t *testing.T) {
 		t.Error("expected error for invalid token, got nil")
 	}
 }
+
+func TestTokenRevocation(t *testing.T) {
+	token, err := GenerateToken("user-revoke-1", "mentee")
+	if err != nil {
+		t.Fatalf("failed to generate token: %v", err)
+	}
+	if IsTokenRevoked(t.Context(), token) {
+		t.Fatalf("newly issued token should not be revoked")
+	}
+	if err := RevokeToken(t.Context(), token); err != nil {
+		t.Fatalf("RevokeToken failed: %v", err)
+	}
+	if !IsTokenRevoked(t.Context(), token) {
+		t.Fatalf("token should be marked revoked after RevokeToken")
+	}
+}

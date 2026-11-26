@@ -10,10 +10,15 @@ import (
 	"promentor/pkg/telemetry"
 
 	"github.com/stripe/stripe-go/v82"
+	"github.com/stripe/stripe-go/v82/account"
+	"github.com/stripe/stripe-go/v82/accountlink"
 	"github.com/stripe/stripe-go/v82/checkout/session"
 	"github.com/stripe/stripe-go/v82/customer"
+	"github.com/stripe/stripe-go/v82/loginlink"
 	"github.com/stripe/stripe-go/v82/paymentintent"
+	"github.com/stripe/stripe-go/v82/paymentmethod"
 	"github.com/stripe/stripe-go/v82/refund"
+	"github.com/stripe/stripe-go/v82/setupintent"
 	"github.com/stripe/stripe-go/v82/subscription"
 	"github.com/stripe/stripe-go/v82/transfer"
 	"github.com/stripe/stripe-go/v82/webhook"
@@ -316,3 +321,221 @@ func ConstructWebhookEvent(payload []byte, sigHeader, secret string) (*stripe.Ev
 	}
 	return &event, nil
 }
+
+// ──────────────────────────────────────────────────────────────────────────────
+// SetupIntents & Saved PaymentMethods (Zero card storage locally)
+// ──────────────────────────────────────────────────────────────────────────────
+
+// SetupIntentResult holds the client secret for the frontend to save a card.
+type SetupIntentResult struct {
+	ID           string `json:"id"`
+	ClientSecret string `json:"client_secret"`
+	Status       string `json:"status"`
+}
+
+// SavedPaymentMethod holds non-sensitive metadata for cards saved in Stripe.
+type SavedPaymentMethod struct {
+	ID        string `json:"id"`
+	Brand     string `json:"brand"`
+	Last4     string `json:"last4"`
+	ExpMonth  int64  `json:"exp_month"`
+	ExpYear   int64  `json:"exp_year"`
+	IsDefault bool   `json:"is_default"`
+}
+
+// CreateSetupIntent creates a Stripe SetupIntent for a customer.
+func CreateSetupIntent(ctx context.Context, customerID string) (*SetupIntentResult, error) {
+	params := &stripe.SetupIntentParams{
+		Customer: stripe.String(customerID),
+		AutomaticPaymentMethods: &stripe.SetupIntentAutomaticPaymentMethodsParams{
+			Enabled: stripe.Bool(true),
+		},
+	}
+	params.Context = ctx
+
+	var si *stripe.SetupIntent
+	err := stripeBreaker.Execute(func() error {
+		var execErr error
+		si, execErr = setupintent.New(params)
+		return execErr
+	})
+	if err != nil {
+		return nil, fmt.Errorf("stripe: create setup intent: %w", err)
+	}
+
+	return &SetupIntentResult{
+		ID:           si.ID,
+		ClientSecret: si.ClientSecret,
+		Status:       string(si.Status),
+	}, nil
+}
+
+// ListCustomerPaymentMethods retrieves saved card payment methods for a customer.
+func ListCustomerPaymentMethods(ctx context.Context, customerID string) ([]SavedPaymentMethod, error) {
+	params := &stripe.PaymentMethodListParams{
+		Customer: stripe.String(customerID),
+		Type:     stripe.String(string(stripe.PaymentMethodTypeCard)),
+	}
+	params.Context = ctx
+
+	var methods []SavedPaymentMethod
+	err := stripeBreaker.Execute(func() error {
+		i := paymentmethod.List(params)
+		for i.Next() {
+			pm := i.PaymentMethod()
+			cardInfo := SavedPaymentMethod{
+				ID: pm.ID,
+			}
+			if pm.Card != nil {
+				cardInfo.Brand = string(pm.Card.Brand)
+				cardInfo.Last4 = pm.Card.Last4
+				cardInfo.ExpMonth = pm.Card.ExpMonth
+				cardInfo.ExpYear = pm.Card.ExpYear
+			}
+			methods = append(methods, cardInfo)
+		}
+		return i.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("stripe: list payment methods: %w", err)
+	}
+
+	return methods, nil
+}
+
+// DetachPaymentMethod detaches a payment method from a customer.
+func DetachPaymentMethod(ctx context.Context, pmID string) error {
+	params := &stripe.PaymentMethodDetachParams{}
+	params.Context = ctx
+
+	err := stripeBreaker.Execute(func() error {
+		_, execErr := paymentmethod.Detach(pmID, params)
+		return execErr
+	})
+	if err != nil {
+		return fmt.Errorf("stripe: detach payment method: %w", err)
+	}
+	return nil
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// Stripe Connect (Mentor onboarding, dashboard links, account status)
+// ──────────────────────────────────────────────────────────────────────────────
+
+// ConnectAccountResult contains Stripe Connect account information.
+type ConnectAccountResult struct {
+	AccountID        string `json:"account_id"`
+	ChargesEnabled   bool   `json:"charges_enabled"`
+	PayoutsEnabled   bool   `json:"payouts_enabled"`
+	DetailsSubmitted bool   `json:"details_submitted"`
+	Email            string `json:"email"`
+}
+
+// CreateConnectAccount creates an Express account for a mentor on Stripe Connect.
+func CreateConnectAccount(ctx context.Context, email, country, mentorID string) (*ConnectAccountResult, error) {
+	if country == "" {
+		country = "US"
+	}
+	params := &stripe.AccountParams{
+		Type:         stripe.String(string(stripe.AccountTypeExpress)),
+		Country:      stripe.String(country),
+		Email:        stripe.String(email),
+		BusinessType: stripe.String(string(stripe.AccountBusinessTypeIndividual)),
+		Capabilities: &stripe.AccountCapabilitiesParams{
+			CardPayments: &stripe.AccountCapabilitiesCardPaymentsParams{
+				Requested: stripe.Bool(true),
+			},
+			Transfers: &stripe.AccountCapabilitiesTransfersParams{
+				Requested: stripe.Bool(true),
+			},
+		},
+	}
+	params.Context = ctx
+	params.AddMetadata("mentor_id", mentorID)
+
+	var acct *stripe.Account
+	err := stripeBreaker.Execute(func() error {
+		var execErr error
+		acct, execErr = account.New(params)
+		return execErr
+	})
+	if err != nil {
+		return nil, fmt.Errorf("stripe: create connect account: %w", err)
+	}
+
+	return &ConnectAccountResult{
+		AccountID:        acct.ID,
+		ChargesEnabled:   acct.ChargesEnabled,
+		PayoutsEnabled:   acct.PayoutsEnabled,
+		DetailsSubmitted: acct.DetailsSubmitted,
+		Email:            acct.Email,
+	}, nil
+}
+
+// CreateAccountLink generates an onboarding link for the mentor to complete Stripe Express onboarding.
+func CreateAccountLink(ctx context.Context, accountID, refreshURL, returnURL string) (string, error) {
+	params := &stripe.AccountLinkParams{
+		Account:    stripe.String(accountID),
+		RefreshURL: stripe.String(refreshURL),
+		ReturnURL:  stripe.String(returnURL),
+		Type:       stripe.String("account_onboarding"),
+	}
+	params.Context = ctx
+
+	var link *stripe.AccountLink
+	err := stripeBreaker.Execute(func() error {
+		var execErr error
+		link, execErr = accountlink.New(params)
+		return execErr
+	})
+	if err != nil {
+		return "", fmt.Errorf("stripe: create account link: %w", err)
+	}
+
+	return link.URL, nil
+}
+
+// GetConnectAccount retrieves the status of a mentor's connected Stripe account.
+func GetConnectAccount(ctx context.Context, accountID string) (*ConnectAccountResult, error) {
+	params := &stripe.AccountParams{}
+	params.Context = ctx
+
+	var acct *stripe.Account
+	err := stripeBreaker.Execute(func() error {
+		var execErr error
+		acct, execErr = account.GetByID(accountID, params)
+		return execErr
+	})
+	if err != nil {
+		return nil, fmt.Errorf("stripe: get connect account %s: %w", accountID, err)
+	}
+
+	return &ConnectAccountResult{
+		AccountID:        acct.ID,
+		ChargesEnabled:   acct.ChargesEnabled,
+		PayoutsEnabled:   acct.PayoutsEnabled,
+		DetailsSubmitted: acct.DetailsSubmitted,
+		Email:            acct.Email,
+	}, nil
+}
+
+// CreateLoginLink creates a single-sign-on URL to the mentor's Stripe Express Dashboard.
+func CreateLoginLink(ctx context.Context, accountID string) (string, error) {
+	params := &stripe.LoginLinkParams{
+		Account: stripe.String(accountID),
+	}
+	params.Context = ctx
+
+	var link *stripe.LoginLink
+	err := stripeBreaker.Execute(func() error {
+		var execErr error
+		link, execErr = loginlink.New(params)
+		return execErr
+	})
+	if err != nil {
+		return "", fmt.Errorf("stripe: create login link for %s: %w", accountID, err)
+	}
+
+	return link.URL, nil
+}
+

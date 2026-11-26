@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"promentor/internal/developer/domain"
+	"promentor/pkg/db"
+	"promentor/pkg/models"
 	"promentor/pkg/respond"
 )
 
@@ -27,7 +29,23 @@ func APIKeyAuthMiddleware(devUsecase domain.DeveloperUsecase) func(http.Handler)
 					respond.Error(w, http.StatusUnauthorized, "invalid or expired API key: "+err.Error())
 					return
 				}
+
+				role := "mentor"
+				if db.DB != nil {
+					var u models.User
+					if err := db.DB.WithContext(r.Context()).Select("role, is_active").Where("id = ?", userID).First(&u).Error; err == nil {
+						if !u.IsActive {
+							respond.Error(w, http.StatusUnauthorized, "account is deactivated")
+							return
+						}
+						if u.Role != "" {
+							role = u.Role
+						}
+					}
+				}
+
 				ctx := context.WithValue(r.Context(), UserIDKey, userID)
+				ctx = context.WithValue(ctx, RoleKey, role)
 				next.ServeHTTP(w, r.WithContext(ctx))
 				return
 			}

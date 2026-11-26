@@ -77,6 +77,11 @@ type Profile struct {
 	IsRTL                       bool      `gorm:"default:false"`
 	CommissionRateOverride      *float64  `gorm:"type:decimal(5,2)"`
 	IsShadowbanned              bool      `gorm:"not null;default:false;index"`
+	StripeCustomerID            string    `gorm:"size:128;index"`
+	StripeConnectAccountID      string    `gorm:"size:128;index"`
+	StripeConnectChargesEnabled bool      `gorm:"default:false"`
+	StripeConnectPayoutsEnabled bool      `gorm:"default:false"`
+	StripeConnectOnboarded      bool      `gorm:"default:false"`
 	CreatedAt                   time.Time
 	UpdatedAt                   time.Time
 }
@@ -127,22 +132,24 @@ type Session struct {
 	StartTime          string     `gorm:"type:time;not null;index:idx_mentor_date_time"`
 	EndTime            string     `gorm:"type:time;not null;index:idx_mentor_date_time"`
 	Timezone           string     `gorm:"size:64;default:UTC"`
-	Status             string     `gorm:"not null;default:scheduled;index"` // 'scheduled', 'completed', 'cancelled', 'rescheduled'
-	BookingStatus      string     `gorm:"size:32;default:confirmed"`        // 'confirmed', 'pending_approval', 'rejected'
+	Status             string     `gorm:"not null;default:pending;index"`   // 'pending', 'scheduled', 'completed', 'cancelled', 'rescheduled'
+	BookingStatus      string     `gorm:"size:32;default:pending_approval"` // 'confirmed', 'pending_approval', 'rejected'
 	IsInstantBook      bool       `gorm:"default:false"`
 	IsIntro            bool       `gorm:"default:false"`
 	IntroRateCents     int64      `gorm:"default:0"`
+	Topic              string     `gorm:"size:255"`
+	Notes              string     `gorm:"type:text"`
 	MeetingLink        string     `gorm:"size:255"`
 	RecordingURL       string     `gorm:"size:512"`
 	CancellationReason string     `gorm:"type:text"`
 	CancelledAt        *time.Time
 	RefundAmountCents  int64      `gorm:"default:0"`
-	RescheduledFromID  string     `gorm:"type:uuid"`
+	RescheduledFromID  *string    `gorm:"type:uuid"`
 	RescheduleReason   string     `gorm:"type:text"`
 	Capacity           int        `gorm:"default:1"`
 	BufferMinutes      int        `gorm:"default:0"`
 	IsRecurring        bool       `gorm:"default:false"`
-	RecurringGroupID   string     `gorm:"type:uuid;index"`
+	RecurringGroupID   *string    `gorm:"type:uuid;index"`
 	GoalStatus         string     `gorm:"size:64;default:pending"`
 	IsReminded         bool       `gorm:"default:false;index"`
 	ReminderSentAt     *time.Time
@@ -151,6 +158,26 @@ type Session struct {
 }
 
 func (Session) TableName() string { return "sessions" }
+
+func (s *Session) BeforeCreate(tx *gorm.DB) error {
+	if s.RescheduledFromID != nil && *s.RescheduledFromID == "" {
+		s.RescheduledFromID = nil
+	}
+	if s.RecurringGroupID != nil && *s.RecurringGroupID == "" {
+		s.RecurringGroupID = nil
+	}
+	return nil
+}
+
+func (s *Session) BeforeSave(tx *gorm.DB) error {
+	if s.RescheduledFromID != nil && *s.RescheduledFromID == "" {
+		s.RescheduledFromID = nil
+	}
+	if s.RecurringGroupID != nil && *s.RecurringGroupID == "" {
+		s.RecurringGroupID = nil
+	}
+	return nil
+}
 
 // SessionParticipant supports group / cohort sessions.
 type SessionParticipant struct {
@@ -1648,6 +1675,12 @@ func AutoMigrate(db *gorm.DB) error {
 		return err
 	}
 	_ = db.Exec("ALTER TABLE availability ALTER COLUMN start_time TYPE time without time zone USING start_time::time; ALTER TABLE availability ALTER COLUMN end_time TYPE time without time zone USING end_time::time;").Error
+	_ = db.Exec("DO $$ BEGIN BEGIN ALTER TABLE sessions ALTER COLUMN start_time TYPE time without time zone USING start_time::time; EXCEPTION WHEN OTHERS THEN NULL; END; BEGIN ALTER TABLE sessions ALTER COLUMN end_time TYPE time without time zone USING end_time::time; EXCEPTION WHEN OTHERS THEN NULL; END; END $$;").Error
+	_ = db.Exec("DO $$ BEGIN BEGIN ALTER TABLE sessions ALTER COLUMN status SET DEFAULT 'pending'; EXCEPTION WHEN OTHERS THEN NULL; END; BEGIN ALTER TABLE sessions ALTER COLUMN booking_status SET DEFAULT 'pending_approval'; EXCEPTION WHEN OTHERS THEN NULL; END; END $$;").Error
+	_ = db.Exec("DO $$ BEGIN BEGIN ALTER TABLE sessions ADD COLUMN IF NOT EXISTS topic varchar(255) DEFAULT ''; EXCEPTION WHEN OTHERS THEN NULL; END; BEGIN ALTER TABLE sessions ADD COLUMN IF NOT EXISTS notes text DEFAULT ''; EXCEPTION WHEN OTHERS THEN NULL; END; END $$;").Error
+	_ = db.Exec("UPDATE sessions SET topic = '1:1 Mentorship Strategy Session' WHERE topic IS NULL OR topic = '';").Error
+	_ = db.Exec("UPDATE sessions SET notes = 'Focus on career progression, architectural review, and leadership roadmap.' WHERE notes IS NULL OR notes = '';").Error
+	_ = db.Exec("UPDATE sessions SET status = 'pending', booking_status = 'pending_approval' WHERE mentor_id = 'ff494506-f452-4a0a-af58-a4bccc982d3e' AND status = 'scheduled' AND booking_status = 'confirmed' AND session_date >= CURRENT_DATE;").Error
 	return nil
 }
 

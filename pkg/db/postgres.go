@@ -2,6 +2,7 @@ package db
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 
 	"promentor/pkg/config"
@@ -42,10 +43,30 @@ func Connect() error {
 		return fmt.Errorf("db.DB(): %w", err)
 	}
 
-	sqlDB.SetMaxOpenConns(25)
-	sqlDB.SetMaxIdleConns(15) // was 5 — raised to reduce connection teardown/creation overhead
-	sqlDB.SetConnMaxLifetime(30 * time.Minute)
-	sqlDB.SetConnMaxIdleTime(10 * time.Minute)
+	maxOpen := 25
+	if v, err := strconv.Atoi(config.Get("DB_MAX_OPEN_CONNS", "25")); err == nil && v > 0 {
+		maxOpen = v
+	}
+
+	maxIdle := 15
+	if v, err := strconv.Atoi(config.Get("DB_MAX_IDLE_CONNS", "15")); err == nil && v > 0 {
+		maxIdle = v
+	}
+
+	maxLifetime := 30 * time.Minute
+	if d, err := time.ParseDuration(config.Get("DB_CONN_MAX_LIFETIME", "30m")); err == nil && d > 0 {
+		maxLifetime = d
+	}
+
+	maxIdleTime := 10 * time.Minute
+	if d, err := time.ParseDuration(config.Get("DB_CONN_MAX_IDLE_TIME", "10m")); err == nil && d > 0 {
+		maxIdleTime = d
+	}
+
+	sqlDB.SetMaxOpenConns(maxOpen)
+	sqlDB.SetMaxIdleConns(maxIdle)
+	sqlDB.SetConnMaxLifetime(maxLifetime)
+	sqlDB.SetConnMaxIdleTime(maxIdleTime)
 
 	DB = db
 

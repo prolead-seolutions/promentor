@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"promentor/pkg/auth"
+	"promentor/pkg/db"
+	"promentor/pkg/models"
 	"strings"
 )
 
@@ -14,6 +16,14 @@ const RoleKey contextKey = "role"
 
 func AuthRequired(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// If already authenticated by upstream middleware (e.g. APIKeyAuthMiddleware)
+		if uid, ok := UserIDFromCtx(r); ok && uid != "" {
+			if _, okRole := RoleFromCtx(r); okRole {
+				next.ServeHTTP(w, r)
+				return
+			}
+		}
+
 		tokenStr := ""
 		authHeader := r.Header.Get("Authorization")
 		if authHeader != "" {
@@ -40,6 +50,20 @@ func AuthRequired(next http.Handler) http.Handler {
 			http.Error(w, `{"error":"invalid or expired token"}`, http.StatusUnauthorized)
 			return
 		}
+		if auth.IsTokenRevoked(r.Context(), tokenStr) {
+			http.Error(w, `{"error":"token has been revoked"}`, http.StatusUnauthorized)
+			return
+		}
+
+		if db.DB != nil {
+			var u models.User
+			if err := db.DB.WithContext(r.Context()).Select("is_active").Where("id = ?", claims.UserID).First(&u).Error; err == nil {
+				if !u.IsActive {
+					http.Error(w, `{"error":"account is deactivated or suspended"}`, http.StatusUnauthorized)
+					return
+				}
+			}
+		}
 
 		ctx := context.WithValue(r.Context(), UserIDKey, claims.UserID)
 		ctx = context.WithValue(ctx, RoleKey, claims.Role)
@@ -55,7 +79,7 @@ func OptionalAuth(next http.Handler) http.Handler {
 			parts := strings.SplitN(authHeader, " ", 2)
 			if len(parts) == 2 && parts[0] == "Bearer" {
 				claims, err := auth.ValidateToken(parts[1])
-				if err == nil {
+				if err == nil && !auth.IsTokenRevoked(r.Context(), parts[1]) {
 					ctx := context.WithValue(r.Context(), UserIDKey, claims.UserID)
 					ctx = context.WithValue(ctx, RoleKey, claims.Role)
 					next.ServeHTTP(w, r.WithContext(ctx))

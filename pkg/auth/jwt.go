@@ -1,11 +1,15 @@
 package auth
 
 import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
+	"promentor/pkg/cache"
 	"promentor/pkg/config"
 )
 
@@ -56,6 +60,36 @@ func ValidateToken(tokenStr string) (*Claims, error) {
 	}
 
 	return nil, ErrInvalidToken
+}
+
+func tokenRevocationKey(tokenStr string) string {
+	sum := sha256.Sum256([]byte(tokenStr))
+	return "jwt:revoked:" + hex.EncodeToString(sum[:])
+}
+
+// RevokeToken adds an access token to the shared revocation denylist until its natural expiry.
+func RevokeToken(ctx context.Context, tokenStr string) error {
+	if tokenStr == "" {
+		return nil
+	}
+	ttl := 24 * time.Hour
+	if claims, err := ValidateToken(tokenStr); err == nil && claims.ExpiresAt != nil {
+		if rem := time.Until(claims.ExpiresAt.Time); rem > 0 {
+			ttl = rem
+		} else {
+			return nil
+		}
+	}
+	return cache.Default().Set(ctx, tokenRevocationKey(tokenStr), "1", ttl)
+}
+
+// IsTokenRevoked returns true if the access token has been explicitly revoked (e.g. on logout).
+func IsTokenRevoked(ctx context.Context, tokenStr string) bool {
+	if tokenStr == "" {
+		return false
+	}
+	_, revoked := cache.Default().Get(ctx, tokenRevocationKey(tokenStr))
+	return revoked
 }
 
 // jwtSecret returns the JWT signing key. Panics at startup if unset in production.
