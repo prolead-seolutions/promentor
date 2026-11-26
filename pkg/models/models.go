@@ -1558,6 +1558,127 @@ type MentorshipRetainer struct {
 
 func (MentorshipRetainer) TableName() string { return "mentorship_retainers" }
 
+// CalendarSyncSettings stores OAuth 2-way sync credentials and calendar IDs.
+type CalendarSyncSettings struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID             string     `gorm:"type:uuid;not null;uniqueIndex"`
+	Provider           string     `gorm:"size:32;not null;default:'google'"` // 'google', 'outlook'
+	CalendarID         string     `gorm:"size:255"`
+	SyncEnabled        bool       `gorm:"default:true"`
+	ImportBusyBlocks   bool       `gorm:"default:true"`
+	AutoCreateEvents   bool       `gorm:"default:true"`
+	LastSyncedAt       *time.Time
+	SyncStatus         string     `gorm:"size:32;default:'active'"` // 'active', 'error', 'disconnected'
+	CreatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	UpdatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+func (CalendarSyncSettings) TableName() string { return "calendar_sync_settings" }
+
+// SessionAttendance logs room attendance, join timestamps, and automated no-show resolution.
+type SessionAttendance struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	SessionID          string     `gorm:"type:uuid;not null;uniqueIndex"`
+	MentorJoinedAt     *time.Time
+	MenteeJoinedAt     *time.Time
+	GracePeriodMinutes int        `gorm:"default:15"`
+	ResolutionStatus   string     `gorm:"size:32;default:'pending';index"` // 'pending', 'both_present', 'mentor_no_show', 'mentee_no_show', 'excused'
+	ActionApplied      string     `gorm:"size:64;default:''"`               // 'refund_issued', 'mentor_compensated', 'credit_voucher_issued', 'rescheduled'
+	ResolvedAt         *time.Time
+	CreatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	UpdatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+func (SessionAttendance) TableName() string { return "session_attendances" }
+
+// CohortProgram defines multi-week guided structured career tracks.
+type CohortProgram struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	Title              string     `gorm:"size:255;not null"`
+	Slug               string     `gorm:"size:128;uniqueIndex"`
+	Description        string     `gorm:"type:text"`
+	RoleTrack          string     `gorm:"size:64;index"` // e.g., 'Engineering Manager', 'AI Architect'
+	DurationWeeks      int        `gorm:"default:8"`
+	PriceCents         int64      `gorm:"default:0"`
+	MaxParticipants    int        `gorm:"default:25"`
+	StartDate          time.Time  `gorm:"not null"`
+	EndDate            time.Time  `gorm:"not null"`
+	Status             string     `gorm:"size:32;default:'published';index"` // 'draft', 'published', 'in_progress', 'completed'
+	CurriculumJSON     string     `gorm:"type:text"`                         // JSON array of modules & checkpoints
+	CreatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	UpdatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+func (CohortProgram) TableName() string { return "cohort_programs" }
+
+// CohortEnrollment tracks mentee participation and progress in a cohort.
+type CohortEnrollment struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	CohortID           string     `gorm:"type:uuid;not null;index"`
+	UserID             string     `gorm:"type:uuid;not null;index"`
+	Status             string     `gorm:"size:32;default:'enrolled';index"` // 'enrolled', 'completed', 'dropped'
+	ProgressPercent    int        `gorm:"default:0"`
+	CompletedModules   int        `gorm:"default:0"`
+	TotalModules       int        `gorm:"default:0"`
+	EnrolledAt         time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	CompletedAt        *time.Time
+}
+
+func (CohortEnrollment) TableName() string { return "cohort_enrollments" }
+
+// NotificationPreference stores granular multi-channel alert delivery preferences.
+type NotificationPreference struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID             string     `gorm:"type:uuid;not null;uniqueIndex"`
+	EmailSessionAlert  bool       `gorm:"default:true"`
+	EmailMarketing     bool       `gorm:"default:false"`
+	PushSessionAlert   bool       `gorm:"default:true"`
+	PushMessages       bool       `gorm:"default:true"`
+	SMSSessionAlert    bool       `gorm:"default:false"`
+	SlackWebhookURL    string     `gorm:"size:512;default:''"`
+	QuietHoursEnabled  bool       `gorm:"default:false"`
+	QuietHoursStartUTC string     `gorm:"size:8;default:'22:00'"`
+	QuietHoursEndUTC   string     `gorm:"size:8;default:'08:00'"`
+	CreatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	UpdatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+func (NotificationPreference) TableName() string { return "notification_preferences" }
+
+// VerifiedCredential stores shareable digital certificates with verification hashes.
+type VerifiedCredential struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID             string     `gorm:"type:uuid;not null;index"`
+	Title              string     `gorm:"size:255;not null"`
+	Category           string     `gorm:"size:64;not null"` // 'assessment', 'cohort', 'masterclass', 'skill_endorsement'
+	IssuerName         string     `gorm:"size:128;default:'ProMentor Platform'"`
+	VerificationHash   string     `gorm:"size:128;not null;uniqueIndex"`
+	ScorePercent       int        `gorm:"default:100"`
+	SkillTags          string     `gorm:"size:255"` // comma separated
+	MetadataJSON       string     `gorm:"type:text"`
+	IssuedAt           time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	ExpiresAt          *time.Time
+}
+
+func (VerifiedCredential) TableName() string { return "verified_credentials" }
+
+// EcosystemConnector stores webhook & third-party automation integration configs.
+type EcosystemConnector struct {
+	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID             string     `gorm:"type:uuid;not null;index"`
+	Target             string     `gorm:"size:32;not null"` // 'slack', 'linear', 'notion', 'zapier'
+	WebhookURL         string     `gorm:"size:512"`
+	APITokenEncrypted  string     `gorm:"type:text"`
+	DatabaseOrChannel  string     `gorm:"size:128"`
+	SyncOnComplete     bool       `gorm:"default:true"`
+	SyncOnActionItem   bool       `gorm:"default:true"`
+	IsActive           bool       `gorm:"default:true"`
+	CreatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+	UpdatedAt          time.Time  `gorm:"default:CURRENT_TIMESTAMP"`
+}
+
+func (EcosystemConnector) TableName() string { return "ecosystem_connectors" }
+
 // AutoMigrate migrates all models to the database schema.
 func AutoMigrate(db *gorm.DB) error {
 	err := db.AutoMigrate(
@@ -1670,6 +1791,14 @@ func AutoMigrate(db *gorm.DB) error {
 		&SurgePricingRule{},
 		&MilestoneContract{},
 		&ContractMilestone{},
+		// 15 Strategy Pillars & Extensions
+		&CalendarSyncSettings{},
+		&SessionAttendance{},
+		&CohortProgram{},
+		&CohortEnrollment{},
+		&NotificationPreference{},
+		&VerifiedCredential{},
+		&EcosystemConnector{},
 	)
 	if err != nil {
 		return err

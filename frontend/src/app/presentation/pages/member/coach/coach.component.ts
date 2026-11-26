@@ -6,6 +6,7 @@ import { AppStore } from '@presentation/state/app.store';
 import { UserRepository } from '@core/domain/repositories/user.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { GoalTaskRepository } from '@core/domain/repositories/goal-task.repository';
+import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { MentorshipSession } from '@core/domain/models/session.model';
 import { GoalTask } from '@core/domain/models/goal-task.model';
 
@@ -40,6 +41,7 @@ export class CoachComponent implements OnInit {
   private readonly userRepo = inject(UserRepository);
   private readonly sessionRepo = inject(SessionRepository);
   private readonly goalTaskRepo = inject(GoalTaskRepository);
+  private readonly api = inject(ApiClient);
 
   readonly user = this.store.currentUser;
   readonly sessions = signal<MentorshipSession[]>([]);
@@ -295,27 +297,54 @@ export class CoachComponent implements OnInit {
     this.isTyping.set(true);
     this.scrollLogToBottom();
 
-    setTimeout(() => {
-      const reply = this.generateCoachReply(userText, currentTrack);
-      this.isTyping.set(false);
-      this.messages.update(list => {
-        const updated = [
-          ...list,
-          {
-            id: 'c_' + Date.now(),
-            sender: 'coach' as const,
-            text: reply,
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            track: currentTrack
-          }
-        ];
-        try {
-          localStorage.setItem('pm_coach_messages', JSON.stringify(updated));
-        } catch {}
-        return updated;
-      });
-      this.scrollLogToBottom();
-    }, 700);
+    this.api.post<{ reply: string; track: string; key_moments?: string[]; action_items?: string[] }>('/sessions/ai-copilot/chat', {
+      message: userText,
+      track: currentTrack
+    }).subscribe({
+      next: (resp) => {
+        this.isTyping.set(false);
+        const replyText = resp?.reply || this.generateCoachReply(userText, currentTrack);
+        this.messages.update(list => {
+          const updated = [
+            ...list,
+            {
+              id: 'c_' + Date.now(),
+              sender: 'coach' as const,
+              text: replyText,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              track: currentTrack
+            }
+          ];
+          try {
+            localStorage.setItem('pm_coach_messages', JSON.stringify(updated));
+          } catch {}
+          return updated;
+        });
+        this.scrollLogToBottom();
+      },
+      error: () => {
+        // Fallback to offline grounded synthesis if network is temporarily disconnected
+        const reply = this.generateCoachReply(userText, currentTrack);
+        this.isTyping.set(false);
+        this.messages.update(list => {
+          const updated = [
+            ...list,
+            {
+              id: 'c_' + Date.now(),
+              sender: 'coach' as const,
+              text: reply,
+              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              track: currentTrack
+            }
+          ];
+          try {
+            localStorage.setItem('pm_coach_messages', JSON.stringify(updated));
+          } catch {}
+          return updated;
+        });
+        this.scrollLogToBottom();
+      }
+    });
   }
 
   copyMessage(msg: ChatMessage): void {

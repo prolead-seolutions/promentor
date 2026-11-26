@@ -429,6 +429,14 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.RequirePermission(middleware.Perm_Enterprise_ManageOrg)).Post("/{id}/stipends", enterpriseH.AllocateStipend)
 			r.With(middleware.RequirePermission(middleware.Perm_Enterprise_ManageOrg)).Get("/{id}/stipends", enterpriseH.GetOrgStipends)
 			r.With(middleware.RequirePermission(middleware.Perm_Enterprise_ManageOrg)).Get("/{id}/skill-matrix", enterpriseH.GetOrgSkillMatrix)
+			r.With(middleware.RequirePermission(middleware.Perm_Enterprise_ManageOrg)).Get("/{id}/skill-gap-matrix", enterpriseH.GetSkillGapMatrix)
+		})
+
+		// ── Structured Cohort Programs ────────────────────────────────────────
+		r.Route("/cohorts", func(r chi.Router) {
+			r.Get("/", enterpriseH.ListCohortPrograms)
+			r.With(middleware.AuthRequired).Post("/", enterpriseH.CreateCohortProgram)
+			r.With(middleware.AuthRequired).Post("/{id}/enroll", enterpriseH.EnrollInCohort)
 		})
 
 		r.Route("/learning-paths", func(r chi.Router) {
@@ -488,6 +496,15 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/reschedule", sessionH.RescheduleSession)
 			r.Get("/calendar/feed.ics", sessionH.GetCalendarFeed)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/calendar.ics", sessionH.GetCalendarICS)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/calendar/sync", sessionH.GetCalendarSyncSettings)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Put("/calendar/sync", sessionH.UpdateCalendarSyncSettings)
+
+			// Context-Aware AI Copilot Chat (Mentee grounded roadmap & Kanban)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/ai-copilot/chat", sessionH.HandleAICopilotChat)
+
+			// Session Attendance & Automated No-Show Resolution
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/{id}/attendance", sessionH.RecordSessionAttendance)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/{id}/no-show", sessionH.ResolveNoShow)
 
 			// Group Sessions: mentee or admin can join
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_JoinGroup)).Post("/{id}/join", sessionH.JoinGroupSession)
@@ -824,6 +841,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Use(middleware.AuthRequired)
 			r.Get("/", notifH.GetNotifications)
 			r.Get("/unread-count", notifH.GetUnreadCount)
+			r.Get("/preferences", notifH.GetNotificationPreferences)
+			r.Put("/preferences", notifH.UpdateNotificationPreferences)
 			r.Patch("/read-all", notifH.MarkAllAsRead)
 			r.Put("/read-all", notifH.MarkAllAsRead)
 			r.Patch("/{id}/read", notifH.MarkAsRead)
@@ -831,6 +850,14 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Post("/push/subscribe", notifH.SubscribePush)
 			r.Delete("/push/unsubscribe", notifH.UnsubscribePush)
 		})
+
+		// ── Verified Digital Certificates & Credentials ──────────────────────
+		r.Get("/certificates/verify/{hash}", notifH.VerifyCertificate)
+		r.With(middleware.AuthRequired).Get("/certificates/me", notifH.GetUserCertificates)
+
+		// ── Ecosystem Integrations & Automation Connectors ───────────────────
+		r.With(middleware.AuthRequired).Get("/developer/connectors", notifH.GetUserConnectors)
+		r.With(middleware.AuthRequired).Post("/developer/connectors", notifH.SaveUserConnector)
 
 		// ── Admin Governance, Moderation & Applications ──────────────────────
 		r.Route("/admin", func(r chi.Router) {
