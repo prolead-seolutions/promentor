@@ -1,6 +1,6 @@
 # Binaries & build artifacts
-server
-service
+/server
+/service
 bin/
 dist/
 coverage.out

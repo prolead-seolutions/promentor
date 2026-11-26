@@ -24,6 +24,7 @@ type Store interface {
 	DeletePattern(ctx context.Context, pattern string) (int64, error)
 	IncrWithTTL(ctx context.Context, key string, ttl time.Duration) (int64, error)
 	Publish(ctx context.Context, channel, message string) error
+	Close() error
 	IsRedis() bool
 }
 
@@ -67,6 +68,18 @@ func SetDefault(s Store) {
 	defaultMu.Lock()
 	defer defaultMu.Unlock()
 	defaultStore = s
+}
+
+// Close shuts down the process-wide cache Store and releases open connections.
+func Close() error {
+	defaultMu.Lock()
+	defer defaultMu.Unlock()
+	if defaultStore != nil {
+		err := defaultStore.Close()
+		defaultStore = nil
+		return err
+	}
+	return nil
 }
 
 // ── In-Memory Fallback Store ──────────────────────────────────────────────────
@@ -172,6 +185,13 @@ func (m *memoryStore) IncrWithTTL(_ context.Context, key string, ttl time.Durati
 }
 
 func (m *memoryStore) Publish(ctx context.Context, channel, message string) error {
+	return nil
+}
+
+func (m *memoryStore) Close() error {
+	m.mu.Lock()
+	m.items = make(map[string]memItem)
+	m.mu.Unlock()
 	return nil
 }
 
@@ -385,4 +405,20 @@ func (r *redisStore) IncrWithTTL(ctx context.Context, key string, ttl time.Durat
 func (r *redisStore) Publish(ctx context.Context, channel, message string) error {
 	_, err := r.do(ctx, "PUBLISH", channel, message)
 	return err
+}
+
+func (r *redisStore) Close() error {
+	if r.pool == nil {
+		return nil
+	}
+	for {
+		select {
+		case pc := <-r.pool:
+			if pc != nil && pc.conn != nil {
+				_ = pc.conn.Close()
+			}
+		default:
+			return nil
+		}
+	}
 }
