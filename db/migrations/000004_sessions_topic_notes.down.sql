@@ -1,0 +1,3 @@
+ALTER TABLE sessions DROP COLUMN IF EXISTS topic;
+ALTER TABLE sessions DROP COLUMN IF EXISTS notes;
+

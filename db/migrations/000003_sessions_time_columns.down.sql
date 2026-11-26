@@ -1,0 +1,11 @@
+DO $$ BEGIN
+    BEGIN
+        ALTER TABLE sessions ALTER COLUMN start_time TYPE text;
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+    BEGIN
+        ALTER TABLE sessions ALTER COLUMN end_time TYPE text;
+    EXCEPTION WHEN OTHERS THEN NULL;
+    END;
+END $$;
+
