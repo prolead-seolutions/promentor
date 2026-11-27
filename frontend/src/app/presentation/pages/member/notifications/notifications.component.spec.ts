@@ -23,7 +23,7 @@ describe('NotificationsComponent', () => {
           message: 'Starts in 15 minutes',
           type: 'session',
           isRead: false,
-          actionUrl: '/member/sessions',
+          actionUrl: '/mentee/sessions',
           createdAt: new Date().toISOString()
         },
         {
@@ -33,7 +33,7 @@ describe('NotificationsComponent', () => {
           message: 'Review received',
           type: 'message',
           isRead: true,
-          actionUrl: '/member/messages',
+          actionUrl: '/mentee/messages',
           createdAt: new Date().toISOString()
         }
       ])),

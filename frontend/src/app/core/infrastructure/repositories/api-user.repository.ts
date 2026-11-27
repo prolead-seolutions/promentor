@@ -22,10 +22,10 @@ export class ApiUserRepository extends UserRepository {
     return this.api.get<any>('/users/me').pipe(
       map(u => ({
         id: u?.id || '',
-        name: u?.first_name ? `${u.first_name} ${u.last_name || ''}`.trim() : (u?.name || u?.email?.split('@')[0] || 'Member'),
+        name: u?.first_name ? `${u.first_name} ${u.last_name || ''}`.trim() : (u?.name || u?.email?.split('@')[0] || 'Mentee'),
         email: u?.email || '',
         role: u?.role || 'mentee',
-        title: u?.experience_level || 'Member',
+        title: u?.experience_level || 'Mentee',
         company: u?.industry || '',
         avatarUrl: u?.avatar_url || '',
         goals: [],

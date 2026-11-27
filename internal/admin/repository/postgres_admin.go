@@ -2078,7 +2078,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Empower your engineering organization with external Staff+ mentorship, centralized billing, and manager dashboards.",
 				OrderIndex:  3,
 				IsActive:    true,
-				ContentJSON: `{"cta_text":"Explore Enterprise Hub","cta_link":"/member/enterprise","features":["Consolidated monthly invoicing","Manager visibility & anonymized growth metrics","Custom skill tracks & tailored mentor pools","Dedicated corporate account manager"]}`,
+				ContentJSON: `{"cta_text":"Explore Enterprise Hub","cta_link":"/mentee/enterprise","features":["Consolidated monthly invoicing","Manager visibility & anonymized growth metrics","Custom skill tracks & tailored mentor pools","Dedicated corporate account manager"]}`,
 			},
 			{
 				PageKey:     "pricing",

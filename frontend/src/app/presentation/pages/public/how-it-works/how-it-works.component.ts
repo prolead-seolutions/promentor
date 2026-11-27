@@ -177,7 +177,7 @@ export class HowItWorksComponent implements OnInit {
     },
     {
       q: 'Can my company pay for this using my L&D budget?',
-      a: 'Yes! Over 80% of our members expense ProMentor sessions through their employer’s annual Learning & Development or education stipend. We provide itemized receipts and a pre-written reimbursement request letter for your manager.',
+      a: 'Yes! Over 80% of our mentees expense ProMentor sessions through their employer’s annual Learning & Development or education stipend. We provide itemized receipts and a pre-written reimbursement request letter for your manager.',
       open: false
     },
     {

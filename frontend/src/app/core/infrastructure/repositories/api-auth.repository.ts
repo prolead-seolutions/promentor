@@ -21,10 +21,10 @@ const REFRESH_TOKEN_STORAGE_KEY = 'pm_refresh_token';
 
 const DEFAULT_USER: User = {
   id: '',
-  name: 'Platform Member',
-  email: 'member@promentor.io',
+  name: 'Platform Mentee',
+  email: 'mentee@promentor.io',
   role: 'mentee',
-  title: 'Engineering Member',
+  title: 'Engineering Mentee',
   company: 'ProMentor',
   avatarUrl: '/images/avatars/default.svg',
   goals: [],
@@ -80,7 +80,7 @@ export class ApiAuthRepository extends AuthRepository {
 
   register(payload: RegisterPayload): Observable<AuthSession> {
     const names = (payload.name || '').trim().split(' ');
-    const firstName = names[0] || 'Member';
+    const firstName = names[0] || 'Mentee';
     const lastName = names.slice(1).join(' ') || 'User';
 
     return this.api.post<any>('/auth/register', {

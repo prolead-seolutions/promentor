@@ -1,7 +1,7 @@
 <div class="users-view">
   <!-- Prototype Greeting / Header -->
   <div class="greet">
-    <h1>Members</h1>
+    <h1>Mentees</h1>
     <p>{{ store.stats().totalUsers | number }} active · manage accounts, roles, and status.</p>
   </div>
 
@@ -27,8 +27,8 @@
 
   <!-- Sub-Navigation Navigation Switcher -->
   <div style="display:flex; gap:8px; margin-bottom:16px;">
-    <button class="fchip" [class.on]="activeMainTab() === 'members'" (click)="switchMainTab('members')">
-      Members Directory
+    <button class="fchip" [class.on]="activeMainTab() === 'mentees'" (click)="switchMainTab('mentees')">
+      Mentees Directory
     </button>
     <button class="fchip" [class.on]="activeMainTab() === 'reliability'" (click)="switchMainTab('reliability')">
       Mentor Punctuality &amp; Reliability SLA
@@ -38,8 +38,8 @@
     </button>
   </div>
 
-  <!-- Tab 1: Prototype Main Module Card (Members Directory) -->
-  @if (activeMainTab() === 'members') {
+  <!-- Tab 1: Prototype Main Module Card (Mentees Directory) -->
+  @if (activeMainTab() === 'mentees') {
     <div class="card card-pad">
       <div class="mod-bar">
         <div class="disc-search">
@@ -262,7 +262,7 @@
   </div>
 }
 
-<!-- Operational Member Drawer -->
+<!-- Operational Mentee Drawer -->
 @if (selectedUser(); as user) {
   <div class="drawer-backdrop" (click)="closeUserDrawer()">
     <div class="drawer-panel" (click)="$event.stopPropagation()">

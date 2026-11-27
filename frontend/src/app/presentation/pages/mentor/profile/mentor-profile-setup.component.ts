@@ -300,9 +300,9 @@ export class MentorProfileSetupComponent implements OnInit {
   previewPublicProfile(): void {
     const id = this.mentorId() || this.store.currentUser().id;
     if (id) {
-      this.router.navigate(['/member/mentor', id]);
+      this.router.navigate(['/mentee/mentor', id]);
     } else {
-      this.router.navigate(['/member/mentor/default']);
+      this.router.navigate(['/mentee/mentor/default']);
     }
   }
 }

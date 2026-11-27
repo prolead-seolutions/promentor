@@ -61,7 +61,7 @@
         </button>
       </div>
 
-      <a routerLink="/member/discovery" class="btn btn-blue btn-sm">
+      <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;vertical-align:-1px">
           <line x1="12" y1="5" x2="12" y2="19"></line>
           <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -161,7 +161,7 @@
               </div>
             } @empty {
               <div class="empty-day-slot">
-                <a routerLink="/member/discovery" class="btn-book-empty" title="Find a mentor for this day">
+                <a routerLink="/mentee/discovery" class="btn-book-empty" title="Find a mentor for this day">
                   <span>+ Book session</span>
                 </a>
               </div>
@@ -231,7 +231,7 @@
             {{ selectedDaySessions().length }} session{{ selectedDaySessions().length === 1 ? '' : 's' }} booked for this date
           </span>
         </div>
-        <a routerLink="/member/discovery" class="btn btn-ghost btn-sm">+ Book New</a>
+        <a routerLink="/mentee/discovery" class="btn btn-ghost btn-sm">+ Book New</a>
       </div>
 
       <div class="inspector-list">
@@ -264,7 +264,7 @@
             <p>No sessions scheduled for this date.</p>
             <span class="subtext">Browse our verified engineering leaders and schedule your next 1-on-1.</span>
             <div style="margin-top:12px">
-              <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
+              <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
             </div>
           </div>
         }
@@ -392,7 +392,7 @@
           <p>No {{ agendaFilter() }} mentorship sessions found.</p>
           <span class="subtext">Browse our verified mentors to book an executive strategy session.</span>
           <div style="margin-top:16px">
-            <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
+            <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
           </div>
         </div>
       }
@@ -437,11 +437,11 @@
         } @else if (activeTab() === 'past') {
           <h3>No past sessions yet</h3>
           <p>Your completed 1-on-1 calls, executive recordings, and shared notes will appear here.</p>
-          <a routerLink="/member/discovery" class="btn btn-blue btn-sm" style="margin-top: 14px;">Browse mentors</a>
+          <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm" style="margin-top: 14px;">Browse mentors</a>
         } @else {
           <h3>No upcoming sessions scheduled</h3>
           <p>Connect with a world-class engineer to accelerate your technical roadmap.</p>
-          <a routerLink="/member/discovery" class="btn btn-blue btn-sm" style="margin-top: 14px;">Find a mentor &amp; book</a>
+          <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm" style="margin-top: 14px;">Find a mentor &amp; book</a>
         }
       </div>
     } @else {
@@ -526,7 +526,7 @@
                   <div class="sc-actions-left">
                     @if (s.status === 'scheduled' || s.status === 'confirmed') {
                       <a
-                        [routerLink]="['/member/session-room']"
+                        [routerLink]="['/mentee/session-room']"
                         [queryParams]="{ sessionId: s.id }"
                         class="btn btn-blue btn-sm sc-btn-join"
                       >

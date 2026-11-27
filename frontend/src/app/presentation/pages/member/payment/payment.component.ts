@@ -181,8 +181,8 @@ export class PaymentComponent implements OnInit {
             itemId: sess.id,
             itemType: 'session',
             priceCents: amountCents,
-            successUrl: window.location.origin + '/member/confirmed?session_id=' + sess.id,
-            cancelUrl: window.location.origin + '/member/payment?cancelled=true'
+            successUrl: window.location.origin + '/mentee/confirmed?session_id=' + sess.id,
+            cancelUrl: window.location.origin + '/mentee/payment?cancelled=true'
           }).subscribe({
             next: (checkoutRes) => {
               this.processing = false;
@@ -190,7 +190,7 @@ export class PaymentComponent implements OnInit {
                 // Redirect user to Stripe's secure hosted payment page
                 window.location.href = checkoutRes.checkoutUrl;
               } else {
-                this.router.navigate(['/member/confirmed']);
+                this.router.navigate(['/mentee/confirmed']);
               }
             },
             error: (err) => {
@@ -209,7 +209,7 @@ export class PaymentComponent implements OnInit {
           }).subscribe({
             next: () => {
               this.processing = false;
-              this.router.navigate(['/member/confirmed']);
+              this.router.navigate(['/mentee/confirmed']);
             },
             error: (err) => {
               this.processing = false;

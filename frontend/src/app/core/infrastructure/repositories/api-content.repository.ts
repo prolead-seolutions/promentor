@@ -233,7 +233,7 @@ export class ApiContentRepository extends ContentRepository {
         title: q.title,
         body: q.body,
         authorId: q.author_id,
-        authorName: q.author_name || 'Member',
+        authorName: q.author_name || 'Mentee',
         authorAvatar: q.author_avatar || '/images/avatars/default.svg',
         tags: question.tags || [],
         upvotes: 0,

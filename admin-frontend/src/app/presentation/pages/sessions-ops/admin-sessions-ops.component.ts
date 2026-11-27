@@ -212,7 +212,7 @@ export class AdminSessionsOpsComponent implements OnInit {
       : origin.includes('4201')
         ? origin.replace('4201', '4200')
         : `${window.location.protocol}//${window.location.hostname}:4200`;
-    window.open(`${frontendBase}/member/session-room/${room.id}?observer=true`, '_blank');
+    window.open(`${frontendBase}/mentee/session-room/${room.id}?observer=true`, '_blank');
     this.showToast(`Joined Room ${room.id} in silent supervisor observer mode.`);
   }
 

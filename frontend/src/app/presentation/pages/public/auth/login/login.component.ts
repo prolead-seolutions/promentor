@@ -66,7 +66,7 @@ export class LoginComponent implements OnInit {
               } else if (u?.name) {
                 displayName = u.name;
               } else {
-                displayName = u.email ? u.email.split('@')[0] : 'Platform Member';
+                displayName = u.email ? u.email.split('@')[0] : 'Platform Mentee';
               }
 
               const userObj = {
@@ -74,7 +74,7 @@ export class LoginComponent implements OnInit {
                 name: displayName,
                 email: u.email,
                 role: u.role || 'mentee',
-                title: prof?.experience_level || 'Platform Member',
+                title: prof?.experience_level || 'Platform Mentee',
                 company: prof?.industry || 'Tech Enterprise',
                 avatarUrl: prof?.avatar_url || '/images/avatars/default.svg',
                 goals: [],
@@ -109,7 +109,7 @@ export class LoginComponent implements OnInit {
               name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name || u.email,
               email: u.email,
               role: u.role || 'mentee',
-              title: u.experience_level || 'Platform Member',
+              title: u.experience_level || 'Platform Mentee',
               company: u.industry || 'ProMentor',
               avatarUrl: u.avatar_url || '/images/avatars/default.svg',
               goals: [],
@@ -125,7 +125,7 @@ export class LoginComponent implements OnInit {
           }
         },
         error: () => {
-          const target = q['redirect'] || '/member/dashboard';
+          const target = q['redirect'] || '/mentee/dashboard';
           this.router.navigateByUrl(target);
         }
       });
@@ -259,8 +259,10 @@ export class LoginComponent implements OnInit {
       const isComplete = user.profileComplete || (
         user.name &&
         user.name !== 'Platform Member' &&
+        user.name !== 'Platform Mentee' &&
         user.title &&
-        user.title !== 'Engineering Member'
+        user.title !== 'Engineering Member' &&
+        user.title !== 'Engineering Mentee'
       );
       if (!isComplete) {
         this.router.navigate(['/mentor/profile'], { queryParams: { onboarding: 'setup' } });
@@ -276,7 +278,7 @@ export class LoginComponent implements OnInit {
     } else if (role === 'admin' || role === 'super_admin' || role === 'enterprise_admin') {
       this.router.navigate(['/admin/dashboard']);
     } else {
-      this.router.navigate(['/member/dashboard']);
+      this.router.navigate(['/mentee/dashboard']);
     }
   }
 }

@@ -426,7 +426,7 @@ export class MentorSessionsComponent implements OnInit {
 
   joinRoom(session: MentorshipSession): void {
     if (session.id) {
-      this.router.navigate(['/member/session-room'], { queryParams: { sessionId: session.id } });
+      this.router.navigate(['/mentee/session-room'], { queryParams: { sessionId: session.id } });
     } else if (session.roomUrl) {
       window.open(session.roomUrl, '_blank', 'noopener,noreferrer');
     }

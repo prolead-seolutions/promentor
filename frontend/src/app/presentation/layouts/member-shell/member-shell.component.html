@@ -2,27 +2,27 @@
   <!-- Mobile Navigation Backdrop Veil -->
   <div class="snav-veil" (click)="closeMobileNav()"></div>
 
-  <!-- Persistent Member Sidebar Navigation -->
-  <aside class="snav" aria-label="Member navigation">
-    <a class="logo" routerLink="/member/dashboard">
+  <!-- Persistent Mentee Sidebar Navigation -->
+  <aside class="snav" aria-label="Mentee navigation">
+    <a class="logo" routerLink="/mentee/dashboard">
       <span class="logo-mark">P</span>
       <span class="logo-text">Pro<b>Mentor</b></span>
     </a>
 
     <div class="sn-k">My growth</div>
 
-    <a routerLink="/member/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }"
+    <a routerLink="/mentee/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }"
       (click)="closeMobileNav()">
       <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
       <span>Today</span>
     </a>
 
-    <a routerLink="/member/discovery" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/discovery" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-disc"><i></i><i></i></span>
       <span>Find a mentor</span>
     </a>
 
-    <a routerLink="/member/sessions" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/sessions" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-cal"><i></i><i></i><i></i></span>
       <span>Sessions</span>
       @if (upcomingSessionsCount() > 0) {
@@ -30,39 +30,39 @@
       }
     </a>
 
-    <a routerLink="/member/coach" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/coach" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-spark"><i></i><i></i><i></i></span>
       <span>Coach</span>
     </a>
 
-    <a routerLink="/member/roadmap" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/roadmap" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
       <span>Roadmap</span>
     </a>
 
-    <a routerLink="/member/learning" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/learning" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-book"><i></i><i></i></span>
       <span>Learning</span>
     </a>
 
-    <a routerLink="/member/discussions" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/discussions" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-msg"><i></i><i></i></span>
       <span>Discussions</span>
     </a>
 
-    <!-- <a routerLink="/member/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
+    <!-- <a routerLink="/mentee/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-disc"><i></i><i></i></span>
       <span>Code Reviews</span>
     </a> -->
 
-    <a routerLink="/member/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
       <span>Action Tasks</span>
     </a>
 
     <div class="sn-k">Account</div>
 
-    <a routerLink="/member/messages" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/messages" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-msg"><i></i><i></i></span>
       <span>Messages</span>
       @if (unreadMessagesCount() > 0) {
@@ -70,19 +70,19 @@
       }
     </a>
 
-    <a routerLink="/member/billing" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/billing" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-card"><i></i><i></i></span>
       <span>Billing</span>
     </a>
 
-    <a routerLink="/member/profile" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/profile" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-user"><i></i><i></i></span>
       <span>Profile</span>
     </a>
 
     <!-- Sidebar Bottom User & Live Role Switcher -->
     <div class="sn-foot">
-      <a routerLink="/member/profile" class="sn-user" title="Profile settings" (click)="closeMobileNav()"
+      <a routerLink="/mentee/profile" class="sn-user" title="Profile settings" (click)="closeMobileNav()"
         style="text-decoration:none;cursor:pointer;">
         <span class="ava ava-40" [style.background-image]="'url(' + userAvatar() + ')'"></span>
         <div class="user-meta">
@@ -111,10 +111,10 @@
         <i></i>
       </button>
 
-      <span class="crumb">Member / <b>{{ currentTitle() }}</b></span>
+      <span class="crumb">Mentee / <b>{{ currentTitle() }}</b></span>
 
       <div class="stop-right">
-        <button class="icon-btn" routerLink="/member/notifications" aria-label="Notifications">
+        <button class="icon-btn" routerLink="/mentee/notifications" aria-label="Notifications">
           <svg width="16" height="17" viewBox="0 0 16 17" fill="none" aria-hidden="true">
             <path
               d="M8 1.5a4.5 4.5 0 0 0-4.5 4.5c0 3.6-1.5 5-1.5 5h12s-1.5-1.4-1.5-5A4.5 4.5 0 0 0 8 1.5zM6.6 14a1.5 1.5 0 0 0 2.8 0"
@@ -125,7 +125,7 @@
           }
         </button>
 
-        <button class="icon-btn" routerLink="/member/discovery" aria-label="Search">
+        <button class="icon-btn" routerLink="/mentee/discovery" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
             <circle cx="7" cy="7" r="5" stroke="#14161C" stroke-width="1.5" />
             <path d="M11 11l3.5 3.5" stroke="#14161C" stroke-width="1.5" />

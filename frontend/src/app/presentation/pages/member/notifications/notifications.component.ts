@@ -85,20 +85,20 @@ export class NotificationsComponent implements OnInit {
         this.notifications = (items || []).map(item => {
           let cat: 'sessions' | 'messages' | 'account' = 'account';
           let icon: 'q-blue' | 'q-gold' | 'q-navy' | 'q-ok' = 'q-navy';
-          let route = '/member/dashboard';
+          let route = '/mentee/dashboard';
 
           if (item.type === 'session') {
             cat = 'sessions';
             icon = 'q-blue';
-            route = '/member/sessions';
+            route = '/mentee/sessions';
           } else if (item.type === 'message') {
             cat = 'messages';
             icon = 'q-gold';
-            route = '/member/messages';
+            route = '/mentee/messages';
           } else if (item.type === 'milestone') {
             cat = 'sessions';
             icon = 'q-ok';
-            route = '/member/tasks';
+            route = '/mentee/tasks';
           }
 
           const timeStr = item.createdAt ? new Date(item.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' }) : 'Recently';

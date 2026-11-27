@@ -45,7 +45,7 @@
         <!-- Authenticated State: Strict separation - routes directly to user's assigned portal -->
         <div class="nav-auth-user">
           <span class="role-pill" [class.mentor-role]="currentRole() === 'mentor'">
-            {{ currentRole() === 'mentor' ? 'Mentor' : 'Member' }}
+            {{ currentRole() === 'mentor' ? 'Mentor' : 'Mentee' }}
           </span>
           <a [routerLink]="dashboardLink()" class="btn btn-gold btn-nav">
             <span>{{ dashboardLabel() }}</span>

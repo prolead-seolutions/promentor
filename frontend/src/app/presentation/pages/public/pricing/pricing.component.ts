@@ -151,7 +151,7 @@ export class PricingComponent implements OnInit {
           'Unlimited follow-up clarifying questions'
         ],
         ctaText: 'Request a Teardown',
-        ctaLink: '/member/async-reviews',
+        ctaLink: '/mentee/async-reviews',
         popular: true
       },
       {
@@ -255,7 +255,7 @@ export class PricingComponent implements OnInit {
   readonly faqs = signal<FaqItem[]>([
     {
       q: 'Can I expense ProMentor sessions with my company’s L&D stipend?',
-      a: 'Yes! Over 82% of our members expense their 1:1 sessions, async teardowns, and memberships using their annual employer education or L&D budget ($1,000 to $3,000 typical). After every booking, you receive an itemized PDF invoice detailing the technical competencies covered, complete with company VAT and Tax ID.',
+      a: 'Yes! Over 82% of our mentees expense their 1:1 sessions, async teardowns, and memberships using their annual employer education or L&D budget ($1,000 to $3,000 typical). After every booking, you receive an itemized PDF invoice detailing the technical competencies covered, complete with company VAT and Tax ID.',
       open: true
     },
     {
@@ -275,7 +275,7 @@ export class PricingComponent implements OnInit {
     },
     {
       q: 'What is the cancellation and rescheduling policy?',
-      a: 'You can reschedule any session for free up to 24 hours prior to the scheduled start time directly from your member dashboard. If an unexpected emergency occurs, our support team can reschedule you with zero penalty.',
+      a: 'You can reschedule any session for free up to 24 hours prior to the scheduled start time directly from your mentee dashboard. If an unexpected emergency occurs, our support team can reschedule you with zero penalty.',
       open: false
     },
     {

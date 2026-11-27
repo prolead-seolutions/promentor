@@ -9,7 +9,7 @@
       <p>High-priority direct communication for session follow-ups, prep notes, and strategic feedback.</p>
     </div>
     <div class="hero-actions">
-      <a routerLink="/member/discovery" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Browse Mentors</a>
+      <a routerLink="/mentee/discovery" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Browse Mentors</a>
     </div>
   </div>
 </div>
@@ -19,7 +19,7 @@
     @if (threads().length === 0) {
       <div style="padding:28px 16px;text-align:center;color:var(--muted);font-size:13px;">
         <p style="margin:0 0 12px 0;">No conversations yet.</p>
-        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a mentor</a>
+        <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Find a mentor</a>
       </div>
     } @else {
       @for (t of threads(); track t.id) {
@@ -47,7 +47,7 @@
           <b>{{ thread.name }}</b>
           <span>{{ thread.role }}</span>
         </div>
-        <a routerLink="/member/discovery" class="btn btn-ghost btn-sm" style="margin-left:auto">
+        <a routerLink="/mentee/discovery" class="btn btn-ghost btn-sm" style="margin-left:auto">
           Profile
         </a>
       </div>

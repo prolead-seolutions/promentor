@@ -14,7 +14,7 @@
           </p>
           <div class="hero-ctas fade-up d3">
             <a
-              [routerLink]="heroContent().primary_cta_link || '/member/discovery'"
+              [routerLink]="heroContent().primary_cta_link || '/mentee/discovery'"
               class="btn btn-gold btn-lg"
               data-magnet
               (mousemove)="onMagnetMove($event)"
@@ -121,7 +121,7 @@
           }
         </div>
         <div class="how-cta">
-          <a routerLink="/member/ai-match" class="btn btn-blue">
+          <a routerLink="/mentee/ai-match" class="btn btn-blue">
             Get matched free
             <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
           </a>
@@ -137,7 +137,7 @@
         <div class="sec-head">
           <span class="eyebrow on-light">{{ sections()['masterclasses']?.kicker || 'Two ways to grow' }}</span>
           <h2>{{ sections()['masterclasses']?.title || 'Two ways to grow. One place to do it.' }}</h2>
-          <p>{{ sections()['masterclasses']?.subtitle || 'Learn a skill on your own time, or go deep with a mentor one-to-one. Most members do both — and the two feed each other.' }}</p>
+          <p>{{ sections()['masterclasses']?.subtitle || 'Learn a skill on your own time, or go deep with a mentor one-to-one. Most mentees do both — and the two feed each other.' }}</p>
         </div>
         <div class="two-grid">
           <!-- Way 1: 1:1 Mentorship -->
@@ -152,7 +152,7 @@
               <li>Pay per session — no subscription</li>
             </ul>
             <div class="way-cta">
-              <a routerLink="/member/discovery" class="btn btn-gold">Find my mentor</a>
+              <a routerLink="/mentee/discovery" class="btn btn-gold">Find my mentor</a>
             </div>
             <div class="wface">
               <img src="/images/avatars/phM.jpg" alt="Maya Chen" />
@@ -197,7 +197,7 @@
             <h2>{{ sections()['mentors']?.title || "Mentors who've done it — and love helping others do it too." }}</h2>
             <p>{{ sections()['mentors']?.subtitle || 'A few of the leaders you could be matched with this week.' }}</p>
           </div>
-          <a routerLink="/member/discovery" class="btn btn-ghost-n">
+          <a routerLink="/mentee/discovery" class="btn btn-ghost-n">
             See who matches you
             <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
           </a>
@@ -217,7 +217,7 @@
               <div class="m-meta">
                 <span class="star-icon">&#9733;</span> 4.98 · 86 sessions
               </div>
-              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
             </div>
           </article>
 
@@ -234,7 +234,7 @@
               <div class="m-meta">
                 <span class="star-icon">&#9733;</span> 4.95 · 120+ sessions
               </div>
-              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
             </div>
           </article>
 
@@ -251,7 +251,7 @@
               <div class="m-meta">
                 <span class="star-icon">&#9733;</span> 5.0 · 64 sessions
               </div>
-              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
             </div>
           </article>
         </div>
@@ -284,7 +284,7 @@
 
         <div class="loop-stat">
           <span class="big">{{ sections()['loop']?.badge || '+31%' }}</span>
-          <p>more clarity on their next move — reported by members who complete three sessions.</p>
+          <p>more clarity on their next move — reported by mentees who complete three sessions.</p>
         </div>
       </div>
     </section>
@@ -328,13 +328,13 @@
     </section>
   }
 
-  <!-- 9. MEMBER STORIES (TESTIMONIALS) -->
+  <!-- 9. MENTEE STORIES (TESTIMONIALS) -->
   @if (sections()['testimonials']?.is_active !== false) {
     <section class="sec sec-white">
       <div class="wrap">
         <div class="sec-head">
-          <span class="eyebrow on-light">{{ sections()['testimonials']?.kicker || 'Member stories' }}</span>
-          <h2>{{ sections()['testimonials']?.title || "Real momentum, in members' words." }}</h2>
+          <span class="eyebrow on-light">{{ sections()['testimonials']?.kicker || 'Mentee stories' }}</span>
+          <h2>{{ sections()['testimonials']?.title || "Real momentum, in mentees' words." }}</h2>
           @if (sections()['testimonials']?.subtitle) {
             <p>{{ sections()['testimonials']?.subtitle }}</p>
           }
@@ -378,7 +378,7 @@
               <li>Goal-based onboarding</li>
               <li>Zero commitment</li>
             </ul>
-            <a routerLink="/member/ai-match" class="btn btn-ghost-n btn-block">Get matched</a>
+            <a routerLink="/mentee/ai-match" class="btn btn-ghost-n btn-block">Get matched</a>
           </div>
 
           <div class="p-card hot">
@@ -393,7 +393,7 @@
               <li>Free reschedule up to 24h before</li>
               <li>Stripe Escrow protection</li>
             </ul>
-            <a routerLink="/member/discovery" class="btn btn-gold btn-block">Find my mentor</a>
+            <a routerLink="/mentee/discovery" class="btn btn-gold btn-block">Find my mentor</a>
           </div>
 
           <div class="p-card">
@@ -456,7 +456,7 @@
         <p>{{ sections()['final']?.subtitle || "Get matched in minutes — free, with no card and no commitment. Meet someone who's been exactly where you're standing." }}</p>
         <div class="hero-ctas">
           <a
-            [routerLink]="finalContent().primary_cta_link || '/member/discovery'"
+            [routerLink]="finalContent().primary_cta_link || '/mentee/discovery'"
             class="btn btn-gold btn-lg"
             data-magnet
             (mousemove)="onMagnetMove($event)"

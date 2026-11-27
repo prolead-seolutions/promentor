@@ -56,7 +56,7 @@ export class CmsService {
             content_json: JSON.stringify({
               highlight: "made it.",
               primary_cta_text: 'Find my mentor',
-              primary_cta_link: '/member/discovery',
+              primary_cta_link: '/mentee/discovery',
               secondary_cta_text: 'Explore masterclasses',
               secondary_cta_link: '/masterclasses',
               badges: ['4.9/5 Average Rating', '100% Verified Staff+ Mentors', '45-min Structured Sessions']
@@ -88,7 +88,7 @@ export class CmsService {
             page_key: 'landing',
             section_key: 'stats',
             title: 'Proven outcomes for engineering leaders',
-            subtitle: 'Our members grow faster with structured guidance from leaders who have walked the path.',
+            subtitle: 'Our mentees grow faster with structured guidance from leaders who have walked the path.',
             kicker: 'MEASURABLE PROOF',
             badge: 'Top Tier',
             order_index: 3,
@@ -96,7 +96,7 @@ export class CmsService {
             content_json: JSON.stringify({
               stats: [
                 { number: '4.9/5', label: 'Average session rating' },
-                { number: '12,000+', label: 'Members growing' },
+                { number: '12,000+', label: 'Mentees growing' },
                 { number: '846', label: 'Verified mentors' },
                 { number: '94%', label: 'Sessions rated worth it' }
               ]
@@ -123,7 +123,7 @@ export class CmsService {
             page_key: 'landing',
             section_key: 'masterclasses',
             title: 'Two ways to grow. One place to do it.',
-            subtitle: 'Learn a skill on your own time, or go deep with a mentor one-to-one. Most members do both.',
+            subtitle: 'Learn a skill on your own time, or go deep with a mentor one-to-one. Most mentees do both.',
             kicker: 'TWO WAYS TO GROW',
             badge: 'Curated',
             order_index: 5,
@@ -145,7 +145,7 @@ export class CmsService {
             is_active: true,
             content_json: JSON.stringify({
               cta_text: 'See who matches you',
-              cta_link: '/member/discovery'
+              cta_link: '/mentee/discovery'
             })
           },
           loop: {
@@ -184,9 +184,9 @@ export class CmsService {
           testimonials: {
             page_key: 'landing',
             section_key: 'testimonials',
-            title: "Real momentum, in members' words.",
+            title: "Real momentum, in mentees' words.",
             subtitle: 'Real feedback from software engineers, tech leads, and engineering directors.',
-            kicker: 'MEMBER STORIES',
+            kicker: 'MENTEE STORIES',
             badge: 'Verified',
             order_index: 9,
             is_active: true,
@@ -235,7 +235,7 @@ export class CmsService {
             is_active: true,
             content_json: JSON.stringify({
               primary_cta_text: 'Find my mentor',
-              primary_cta_link: '/member/discovery',
+              primary_cta_link: '/mentee/discovery',
               secondary_cta_text: 'Explore masterclasses',
               secondary_cta_link: '/masterclasses'
             })
@@ -454,7 +454,7 @@ export class CmsService {
             page_key: 'pricing',
             section_key: 'hero',
             title: 'Invest in the promotion that pays for itself.',
-            subtitle: 'No hidden fees or compulsory subscriptions. Pay per session with transparent rates set by vetted leaders, or accelerate with our Pro Member toolkit.',
+            subtitle: 'No hidden fees or compulsory subscriptions. Pay per session with transparent rates set by vetted leaders, or accelerate with our Pro Mentee toolkit.',
             kicker: 'TRANSPARENT, HIGH-ROI PRICING',
             badge: '100% Satisfaction Guarantee',
             order_index: 1,
@@ -509,7 +509,7 @@ export class CmsService {
                     'Downloadable summary for stakeholders'
                   ],
                   ctaText: 'Submit RFC for Review',
-                  ctaLink: '/member/discovery'
+                  ctaLink: '/mentee/discovery'
                 },
                 {
                   id: 'pro',
@@ -527,7 +527,7 @@ export class CmsService {
                     'Priority booking slot reservations'
                   ],
                   ctaText: 'Start 14-Day Free Trial',
-                  ctaLink: '/member/billing',
+                  ctaLink: '/mentee/billing',
                   popular: true
                 },
                 {

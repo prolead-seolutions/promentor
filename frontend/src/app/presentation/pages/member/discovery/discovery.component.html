@@ -9,7 +9,7 @@
       <p>Ranked by alignment to your technical roadmap &amp; career ambitions — with transparent neural match reasoning.</p>
     </div>
     <div class="hero-actions">
-      <a routerLink="/member/ai-match" class="btn btn-gold btn-sm">
+      <a routerLink="/mentee/ai-match" class="btn btn-gold btn-sm">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
           <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
         </svg>
@@ -78,7 +78,7 @@
 
 @if (bestMatch(); as best) {
   @if (sortBy() === 'match' && !searchQuery() && selectedFilter() === 'All topics') {
-    <div class="best-band card-hover" [routerLink]="['/member/mentor', best.id]" role="button" tabindex="0">
+    <div class="best-band card-hover" [routerLink]="['/mentee/mentor', best.id]" role="button" tabindex="0">
       <span class="bb-q"></span>
       <div class="bb-who">
         <img [src]="best.avatarUrl || '/images/avatars/default.svg'" [alt]="best.name" (error)="onImgError($event)" class="ava ava-52" />
@@ -97,7 +97,7 @@
       </div>
       <div class="bb-actions">
         <div class="bb-fit">{{ best.matchScore }}<small>% fit</small></div>
-        <a [routerLink]="['/member/mentor', best.id]" class="bb-see btn btn-gold btn-sm">See match analysis →</a>
+        <a [routerLink]="['/mentee/mentor', best.id]" class="bb-see btn btn-gold btn-sm">See match analysis →</a>
       </div>
     </div>
   }
@@ -174,7 +174,7 @@
           </div>
 
           <div class="mc-cta">
-            <a [routerLink]="['/member/mentor', m.id]" class="btn btn-blue btn-sm btn-block mc-view-btn">
+            <a [routerLink]="['/mentee/mentor', m.id]" class="btn btn-blue btn-sm btn-block mc-view-btn">
               <span>View profile →</span>
             </a>
           </div>

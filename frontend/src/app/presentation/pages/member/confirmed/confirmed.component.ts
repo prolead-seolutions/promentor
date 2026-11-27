@@ -52,13 +52,13 @@ export class ConfirmedComponent implements OnInit {
   }
 
   onPrep(): void {
-    this.router.navigate(['/member/session-room']);
+    this.router.navigate(['/mentee/session-room']);
   }
 
   onAddToCalendar(): void {
     const s = this.session();
     const title = `${this.mentorName()} — ${this.sessionTopic()} (ProMentor)`;
-    const description = `ProMentor live video mentorship session with ${this.mentorName()}.\nJoin live video room: https://promentor.io/member/session-room`;
+    const description = `ProMentor live video mentorship session with ${this.mentorName()}.\nJoin live video room: https://promentor.io/mentee/session-room`;
 
     // 1. Download real standard iCalendar (.ics) format
     const icsContent = [
@@ -71,7 +71,7 @@ export class ConfirmedComponent implements OnInit {
       `UID:${s?.id || 'promentor-' + Date.now()}@promentor.io`,
       `SUMMARY:${title}`,
       `DESCRIPTION:${description}`,
-      `LOCATION:https://promentor.io/member/session-room`,
+      `LOCATION:https://promentor.io/mentee/session-room`,
       `STATUS:CONFIRMED`,
       'END:VEVENT',
       'END:VCALENDAR'
@@ -95,13 +95,13 @@ export class ConfirmedComponent implements OnInit {
 
   openGoogleCalendar(): void {
     const title = encodeURIComponent(`${this.mentorName()} — ${this.sessionTopic()} (ProMentor)`);
-    const details = encodeURIComponent(`Mentorship Session on ProMentor.\nRoom: https://promentor.io/member/session-room`);
-    const location = encodeURIComponent('https://promentor.io/member/session-room');
+    const details = encodeURIComponent(`Mentorship Session on ProMentor.\nRoom: https://promentor.io/mentee/session-room`);
+    const location = encodeURIComponent('https://promentor.io/mentee/session-room');
     const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}&location=${location}`;
     window.open(url, '_blank');
   }
 
   onBackToDashboard(): void {
-    this.router.navigate(['/member/dashboard']);
+    this.router.navigate(['/mentee/dashboard']);
   }
 }

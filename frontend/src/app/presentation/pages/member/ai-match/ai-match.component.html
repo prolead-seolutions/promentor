@@ -15,8 +15,8 @@
         <p>Every match shows its reasoning — transparent neural alignment computed against your technical roadmap &amp; career ambitions.</p>
       </div>
       <div class="hero-actions">
-        <a [routerLink]="['/member/mentors', m.id]" class="btn btn-gold btn-sm">View Full Dossier</a>
-        <a routerLink="/member/discovery" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">All Mentors</a>
+        <a [routerLink]="['/mentee/mentors', m.id]" class="btn btn-gold btn-sm">View Full Dossier</a>
+        <a routerLink="/mentee/discovery" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">All Mentors</a>
       </div>
     </div>
   </div>
@@ -121,13 +121,13 @@
 
         <p class="quiet-q">"{{ m.bio || 'The goal isn’t generic advice. It’s your next decisive move, made with confidence.' }}"</p>
 
-        <a [routerLink]="['/member/mentor', m.id]" class="btn btn-blue btn-block" style="margin-top:18px">
+        <a [routerLink]="['/mentee/mentor', m.id]" class="btn btn-blue btn-block" style="margin-top:18px">
           View full profile &amp; schedule
         </a>
-        <a routerLink="/member/coach" class="btn btn-gold btn-block" style="margin-top:10px">
+        <a routerLink="/mentee/coach" class="btn btn-gold btn-block" style="margin-top:10px">
           Prepare with AI Coach
         </a>
-        <a routerLink="/member/discovery" class="btn btn-ghost btn-block" style="margin-top:10px">
+        <a routerLink="/mentee/discovery" class="btn btn-ghost btn-block" style="margin-top:10px">
           Back to all matches
         </a>
       </div>
@@ -145,6 +145,6 @@
     </div>
     <h3 style="font-size:18px;font-weight:800;color:var(--ink);margin-bottom:8px">No matching mentors found</h3>
     <p style="font-size:13.5px;color:var(--muted);max-width:440px;margin:0 auto 20px;">We couldn't load mentors matching your current filters from the database.</p>
-    <a routerLink="/member/discovery" class="btn btn-blue">Explore Mentor Catalog</a>
+    <a routerLink="/mentee/discovery" class="btn btn-blue">Explore Mentor Catalog</a>
   </div>
 }

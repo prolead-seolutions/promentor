@@ -49,12 +49,12 @@ export class ReviewComponent {
     this.reviewRepo.submitReview(req).subscribe({
       next: () => {
         this.submitting = false;
-        this.router.navigate(['/member/progress']);
+        this.router.navigate(['/mentee/progress']);
       },
       error: () => {
         // Fallback navigation in case offline/dummy session ID
         this.submitting = false;
-        this.router.navigate(['/member/progress']);
+        this.router.navigate(['/mentee/progress']);
       }
     });
   }

@@ -10,7 +10,7 @@
     </div>
     <div class="hero-actions">
       <a routerLink="/masterclasses" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Masterclass Catalog</a>
-      <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor →</a>
+      <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Find a Mentor →</a>
     </div>
   </div>
 </div>
@@ -141,7 +141,7 @@
             <button type="button" class="btn btn-ghost btn-sm" (click)="openPreview(c)">
               Read Overview
             </button>
-            <a routerLink="/member/discovery" class="btn btn-blue btn-sm">
+            <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">
               Discuss 1:1 →
             </a>
           </div>
@@ -171,8 +171,8 @@
     } @else {
       <p>New architectural blueprints and executive playbooks are currently being curated by our mentor network.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <a routerLink="/member/discussions" class="btn btn-ghost btn-sm">Browse Discussions</a>
-        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Book 1:1 Mentor Session</a>
+        <a routerLink="/mentee/discussions" class="btn btn-ghost btn-sm">Browse Discussions</a>
+        <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Book 1:1 Mentor Session</a>
       </div>
     }
   </div>
@@ -189,7 +189,7 @@
       Book direct strategy sessions to review your system architecture, unblock complex technical decisions, and accelerate your roadmap.
     </p>
   </div>
-  <a routerLink="/member/discovery" class="btn btn-gold btn-sm">
+  <a routerLink="/mentee/discovery" class="btn btn-gold btn-sm">
     Find Your Mentor →
   </a>
 </div>
@@ -227,7 +227,7 @@
                 <span>Verified ProMentor Author</span>
               }
             </div>
-            <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-ghost btn-sm book-inst-btn">
+            <a routerLink="/mentee/discovery" (click)="closePreview()" class="btn btn-ghost btn-sm book-inst-btn">
               Find Related Mentors
             </a>
           </div>
@@ -257,7 +257,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-ghost btn-sm" (click)="closePreview()">Close</button>
-        <a routerLink="/member/discovery" (click)="closePreview()" class="btn btn-blue btn-sm">
+        <a routerLink="/mentee/discovery" (click)="closePreview()" class="btn btn-blue btn-sm">
           Discuss With a Mentor →
         </a>
       </div>

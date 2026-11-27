@@ -51,11 +51,16 @@ export class App {
     }
 
     // Preserve Mentor Studio when mentor visits messages or session-room
-    if (userRole === 'mentor' && (url.startsWith('/member/messages') || url.startsWith('/member/session-room'))) {
+    if (userRole === 'mentor' && (
+      url.startsWith('/mentee/messages') || url.startsWith('/member/messages') ||
+      url.startsWith('/mentee/session-room') || url.startsWith('/member/session-room')
+    )) {
       return 'mentor';
     }
 
     if (
+      url.startsWith('/mentee/') ||
+      url === '/mentee' ||
       url.startsWith('/member/') ||
       url === '/member' ||
       url.startsWith('/masterclasses/player')

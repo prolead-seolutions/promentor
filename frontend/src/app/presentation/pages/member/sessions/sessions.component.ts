@@ -328,8 +328,8 @@ export class SessionsComponent implements OnInit {
       }
     });
 
-    // Check if routed specifically through /member/calendar
-    if (this.router.url.includes('/member/calendar') && !this.route.snapshot.queryParamMap.has('view')) {
+    // Check if routed specifically through /mentee/calendar or /member/calendar
+    if ((this.router.url.includes('/mentee/calendar') || this.router.url.includes('/mentee/calendar')) && !this.route.snapshot.queryParamMap.has('view')) {
       this.calTab.set('week');
     }
 
@@ -450,7 +450,7 @@ export class SessionsComponent implements OnInit {
 
   joinRoom(session: MentorshipSession): void {
     if (session.id) {
-      this.router.navigate(['/member/session-room'], { queryParams: { sessionId: session.id } });
+      this.router.navigate(['/mentee/session-room'], { queryParams: { sessionId: session.id } });
     } else if (session.roomUrl) {
       window.open(session.roomUrl, '_blank', 'noopener,noreferrer');
     }

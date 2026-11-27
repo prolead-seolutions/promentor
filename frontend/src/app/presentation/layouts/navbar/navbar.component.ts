@@ -33,7 +33,7 @@ export class NavbarComponent {
       const u = this.store.currentUser();
       if (!u.isMentorApproved) {
         const isComplete = u.profileComplete || (
-          u.name && u.name !== 'Platform Member' && u.title && u.title !== 'Engineering Member'
+          u.name && u.name !== 'Platform Member' && u.name !== 'Platform Mentee' && u.title && u.title !== 'Engineering Member' && u.title !== 'Engineering Mentee'
         );
         if (!isComplete) return '/mentor/profile';
         if (u.applicationStatus === 'none' && !u.hasMentorApplication) return '/mentor/apply';
@@ -41,7 +41,7 @@ export class NavbarComponent {
       }
       return '/mentor/dashboard';
     }
-    return '/member/dashboard';
+    return '/mentee/dashboard';
   });
 
   readonly dashboardLabel = computed<string>(() => {
@@ -49,7 +49,7 @@ export class NavbarComponent {
       const u = this.store.currentUser();
       if (!u.isMentorApproved) {
         const isComplete = u.profileComplete || (
-          u.name && u.name !== 'Platform Member' && u.title && u.title !== 'Engineering Member'
+          u.name && u.name !== 'Platform Member' && u.name !== 'Platform Mentee' && u.title && u.title !== 'Engineering Member' && u.title !== 'Engineering Mentee'
         );
         if (!isComplete) return 'Setup Profile';
         if (u.applicationStatus === 'none' && !u.hasMentorApplication) return 'Apply as Mentor';

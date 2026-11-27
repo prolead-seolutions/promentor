@@ -55,70 +55,70 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/kit/kit.component').then(m => m.KitComponent)
   },
 
-  // Member Domain (Protected)
+  // Mentee Domain (Protected)
   {
-    path: 'member/dashboard',
+    path: 'mentee/dashboard',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/dashboard/dashboard.component').then(m => m.MemberDashboardComponent)
   },
   {
-    path: 'member/discovery',
+    path: 'mentee/discovery',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/discovery/discovery.component').then(m => m.DiscoveryComponent)
   },
   {
-    path: 'member/ai-match',
+    path: 'mentee/ai-match',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/ai-match/ai-match.component').then(m => m.AiMatchComponent)
   },
   {
-    path: 'member/mentor-profile',
+    path: 'mentee/mentor-profile',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
-    path: 'member/mentors/:id',
+    path: 'mentee/mentors/:id',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
-    path: 'member/booking',
+    path: 'mentee/booking',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/booking/booking.component').then(m => m.BookingComponent)
   },
   {
-    path: 'member/payment',
+    path: 'mentee/payment',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/payment/payment.component').then(m => m.PaymentComponent)
   },
   {
-    path: 'member/confirmed',
+    path: 'mentee/confirmed',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/confirmed/confirmed.component').then(m => m.ConfirmedComponent)
   },
   {
-    path: 'member/sessions',
+    path: 'mentee/sessions',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/sessions/sessions.component').then(m => m.SessionsComponent)
   },
   {
-    path: 'member/calendar',
+    path: 'mentee/calendar',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/sessions/sessions.component').then(m => m.SessionsComponent)
   },
   {
-    path: 'member/session-room',
+    path: 'mentee/session-room',
     canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
-    path: 'member/session-room/:id',
+    path: 'mentee/session-room/:id',
     canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
     path: 'session-room/:id',
-    redirectTo: 'member/session-room/:id',
+    redirectTo: 'mentee/session-room/:id',
     pathMatch: 'full'
   },
   {
@@ -132,47 +132,47 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
-    path: 'member/review',
+    path: 'mentee/review',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/review/review.component').then(m => m.ReviewComponent)
   },
   {
-    path: 'member/progress',
+    path: 'mentee/progress',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/progress/progress.component').then(m => m.ProgressComponent)
   },
   {
-    path: 'member/coach',
+    path: 'mentee/coach',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/coach/coach.component').then(m => m.CoachComponent)
   },
   {
-    path: 'member/roadmap',
+    path: 'mentee/roadmap',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/roadmap/roadmap.component').then(m => m.RoadmapComponent)
   },
   {
-    path: 'member/learning',
+    path: 'mentee/learning',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/learning/learning.component').then(m => m.LearningComponent)
   },
   {
-    path: 'member/discussions',
+    path: 'mentee/discussions',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/discussions/discussions.component').then(m => m.DiscussionsComponent)
   },
   {
-    path: 'member/async-reviews',
+    path: 'mentee/async-reviews',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/async-reviews/async-reviews.component').then(m => m.AsyncReviewsComponent)
   },
   {
-    path: 'member/tasks',
+    path: 'mentee/tasks',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/goal-tasks/goal-tasks.component').then(m => m.GoalTasksComponent)
   },
   {
-    path: 'member/messages',
+    path: 'mentee/messages',
     canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/messages/messages.component').then(m => m.MessagesComponent)
   },
@@ -182,79 +182,122 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/member/messages/messages.component').then(m => m.MessagesComponent)
   },
   {
-    path: 'member/billing',
+    path: 'mentee/billing',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/billing/billing.component').then(m => m.BillingComponent)
   },
   {
-    path: 'member/mentor/:id',
+    path: 'mentee/mentor/:id',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
   },
   {
-    path: 'member/complete',
+    path: 'mentee/complete',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/progress/progress.component').then(m => m.ProgressComponent)
   },
   {
-    path: 'member/payments',
+    path: 'mentee/payments',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/billing/billing.component').then(m => m.BillingComponent)
   },
   {
-    path: 'career-roadmap',
-    redirectTo: 'member/roadmap',
-    pathMatch: 'full'
-  },
-  {
-    path: 'ai-coach',
-    redirectTo: 'member/coach',
-    pathMatch: 'full'
-  },
-  {
-    path: 'learning-hub',
-    redirectTo: 'member/learning',
-    pathMatch: 'full'
-  },
-  {
-    path: 'member-dashboard',
-    redirectTo: 'member/dashboard',
-    pathMatch: 'full'
-  },
-  {
-    path: 'member-sessions',
-    redirectTo: 'member/sessions',
-    pathMatch: 'full'
-  },
-  {
-    path: 'member-profile',
-    redirectTo: 'member/profile',
-    pathMatch: 'full'
-  },
-  {
-    path: 'member/notifications',
+    path: 'mentee/notifications',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/notifications/notifications.component').then(m => m.NotificationsComponent)
   },
   {
-    path: 'member/profile',
+    path: 'mentee/profile',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/profile/profile.component').then(m => m.ProfileComponent)
   },
   {
-    path: 'member/trust',
+    path: 'mentee/trust',
     canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/trust/trust.component').then(m => m.TrustCenterComponent)
   },
   {
-    path: 'member/developer',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
-    loadComponent: () => import('./presentation/pages/member/developer/developer.component').then(m => m.DeveloperPortalComponent)
+    path: 'mentee/enterprise',
+    canActivate: [authGuard, roleGuard(['mentor', 'mentee', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/enterprise/enterprise.component').then(m => m.EnterpriseHubComponent)
+  },
+
+  // Legacy Member Route Aliases (Redirects to Mentee)
+  { path: 'member/dashboard', redirectTo: 'mentee/dashboard', pathMatch: 'full' },
+  { path: 'member/discovery', redirectTo: 'mentee/discovery', pathMatch: 'full' },
+  { path: 'member/ai-match', redirectTo: 'mentee/ai-match', pathMatch: 'full' },
+  { path: 'member/mentor-profile', redirectTo: 'mentee/mentor-profile', pathMatch: 'full' },
+  { path: 'member/mentors/:id', redirectTo: 'mentee/mentors/:id', pathMatch: 'full' },
+  { path: 'member/booking', redirectTo: 'mentee/booking', pathMatch: 'full' },
+  { path: 'member/payment', redirectTo: 'mentee/payment', pathMatch: 'full' },
+  { path: 'member/confirmed', redirectTo: 'mentee/confirmed', pathMatch: 'full' },
+  { path: 'member/sessions', redirectTo: 'mentee/sessions', pathMatch: 'full' },
+  { path: 'member/calendar', redirectTo: 'mentee/calendar', pathMatch: 'full' },
+  { path: 'member/session-room', redirectTo: 'mentee/session-room', pathMatch: 'full' },
+  { path: 'member/session-room/:id', redirectTo: 'mentee/session-room/:id', pathMatch: 'full' },
+  { path: 'member/review', redirectTo: 'mentee/review', pathMatch: 'full' },
+  { path: 'member/progress', redirectTo: 'mentee/progress', pathMatch: 'full' },
+  { path: 'member/coach', redirectTo: 'mentee/coach', pathMatch: 'full' },
+  { path: 'member/roadmap', redirectTo: 'mentee/roadmap', pathMatch: 'full' },
+  { path: 'member/learning', redirectTo: 'mentee/learning', pathMatch: 'full' },
+  { path: 'member/discussions', redirectTo: 'mentee/discussions', pathMatch: 'full' },
+  { path: 'member/async-reviews', redirectTo: 'mentee/async-reviews', pathMatch: 'full' },
+  { path: 'member/tasks', redirectTo: 'mentee/tasks', pathMatch: 'full' },
+  { path: 'member/messages', redirectTo: 'mentee/messages', pathMatch: 'full' },
+  { path: 'member/billing', redirectTo: 'mentee/billing', pathMatch: 'full' },
+  { path: 'member/mentor/:id', redirectTo: 'mentee/mentor/:id', pathMatch: 'full' },
+  { path: 'member/complete', redirectTo: 'mentee/complete', pathMatch: 'full' },
+  { path: 'member/payments', redirectTo: 'mentee/payments', pathMatch: 'full' },
+  { path: 'member/notifications', redirectTo: 'mentee/notifications', pathMatch: 'full' },
+  { path: 'member/profile', redirectTo: 'mentee/profile', pathMatch: 'full' },
+  { path: 'member/trust', redirectTo: 'mentee/trust', pathMatch: 'full' },
+  { path: 'member/enterprise', redirectTo: 'mentee/enterprise', pathMatch: 'full' },
+  { path: 'member/developer', redirectTo: 'mentor/developer', pathMatch: 'full' },
+
+  {
+    path: 'career-roadmap',
+    redirectTo: 'mentee/roadmap',
+    pathMatch: 'full'
   },
   {
-    path: 'member/enterprise',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
-    loadComponent: () => import('./presentation/pages/member/enterprise/enterprise.component').then(m => m.EnterpriseHubComponent)
+    path: 'ai-coach',
+    redirectTo: 'mentee/coach',
+    pathMatch: 'full'
+  },
+  {
+    path: 'learning-hub',
+    redirectTo: 'mentee/learning',
+    pathMatch: 'full'
+  },
+  {
+    path: 'mentee-dashboard',
+    redirectTo: 'mentee/dashboard',
+    pathMatch: 'full'
+  },
+  {
+    path: 'member-dashboard',
+    redirectTo: 'mentee/dashboard',
+    pathMatch: 'full'
+  },
+  {
+    path: 'mentee-sessions',
+    redirectTo: 'mentee/sessions',
+    pathMatch: 'full'
+  },
+  {
+    path: 'member-sessions',
+    redirectTo: 'mentee/sessions',
+    pathMatch: 'full'
+  },
+  {
+    path: 'mentee-profile',
+    redirectTo: 'mentee/profile',
+    pathMatch: 'full'
+  },
+  {
+    path: 'member-profile',
+    redirectTo: 'mentee/profile',
+    pathMatch: 'full'
   },
   {
     path: 'mentor/developer',

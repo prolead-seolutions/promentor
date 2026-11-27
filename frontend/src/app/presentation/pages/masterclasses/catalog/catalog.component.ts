@@ -267,7 +267,7 @@ export class MasterclassCatalogComponent implements OnInit {
 
   goToMentorProfile(authorId?: string): void {
     if (authorId) {
-      this.router.navigate(['/member/mentor', authorId]);
+      this.router.navigate(['/mentee/mentor', authorId]);
     } else {
       this.router.navigate(['/mentors']);
     }

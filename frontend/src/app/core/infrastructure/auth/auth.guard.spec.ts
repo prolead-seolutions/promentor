@@ -110,7 +110,7 @@ describe('Auth & Mentor Guards', () => {
         isMentorApproved: false
       });
 
-      const [route, state] = mockSnapshot('/member/dashboard');
+      const [route, state] = mockSnapshot('/mentee/dashboard');
       const result = TestBed.runInInjectionContext(() => mentorApprovalGuard(route, state));
       expect(result).toBe(true);
     });

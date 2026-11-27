@@ -93,6 +93,6 @@ export class OnboardingComponent {
       company: this.company,
       goals: goals.length > 0 ? goals : ['Director Promotion']
     }));
-    this.router.navigate(['/member/ai-match']);
+    this.router.navigate(['/mentee/ai-match']);
   }
 }

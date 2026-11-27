@@ -111,7 +111,7 @@ export class PublicMentorsComponent implements OnInit {
   }
 
   bookMentor(mentor: Mentor): void {
-    this.router.navigate(['/member/mentor', mentor.id]);
+    this.router.navigate(['/mentee/mentor', mentor.id]);
   }
 
   onAvatarError(event: Event): void {

@@ -158,7 +158,7 @@ export class SignupComponent implements OnInit {
       email: targetEmail,
       password: this.password,
       role: this.accountType,
-      title: this.accountType === 'mentor' ? 'Senior Technical Mentor' : 'Platform Member'
+      title: this.accountType === 'mentor' ? 'Senior Technical Mentor' : 'Platform Mentee'
     }).subscribe({
       next: (session) => {
         this.isLoading.set(false);

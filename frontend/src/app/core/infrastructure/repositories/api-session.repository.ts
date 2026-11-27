@@ -78,7 +78,7 @@ export class ApiSessionRepository extends SessionRepository {
       menteeName: s.mentee_name || 'Mentee',
       menteeAvatar: s.mentee_avatar || '',
       menteeTitle: s.mentee_title || 'Platform Engineer',
-      menteeCompany: s.mentee_company || 'Platform Member',
+      menteeCompany: s.mentee_company || 'Platform Mentee',
       menteeBio: s.mentee_bio || '',
       menteeEmail: s.mentee_email || '',
       scheduledAt: s.start_time || s.session_date || '',

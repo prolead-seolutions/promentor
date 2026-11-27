@@ -11,8 +11,8 @@
         <p>You're on a <b>{{ streakWeeks() }}-week streak</b> — {{ nextSessionLead() }}.</p>
       </div>
       <div class="hero-actions">
-        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
-        <a routerLink="/member/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Calendar</a>
+        <a routerLink="/mentee/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
+        <a routerLink="/mentee/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Calendar</a>
       </div>
     </div>
   </div>
@@ -33,7 +33,7 @@
         <span>{{ sess.time }} · Video</span>
       </div>
       <div class="cd">
-        <a [routerLink]="['/member/session-room']" [queryParams]="{ sessionId: sess.id }" class="btn btn-gold">Prepare</a>
+        <a [routerLink]="['/mentee/session-room']" [queryParams]="{ sessionId: sess.id }" class="btn btn-gold">Prepare</a>
       </div>
     </div>
   } @else {
@@ -47,7 +47,7 @@
         </div>
       </div>
       <div class="cd">
-        <a routerLink="/member/discovery" class="btn btn-gold">Find a Mentor &rarr;</a>
+        <a routerLink="/mentee/discovery" class="btn btn-gold">Find a Mentor &rarr;</a>
       </div>
     </div>
   }
@@ -79,7 +79,7 @@
       <div class="card card-pad">
         <div class="panel-h">
           <h3>Today's focus</h3>
-          <a routerLink="/member/roadmap" class="see">View roadmap</a>
+          <a routerLink="/mentee/roadmap" class="see">View roadmap</a>
         </div>
 
         @for (task of tasks(); track task.id) {
@@ -107,7 +107,7 @@
       <div class="card card-pad">
         <div class="panel-h">
           <h3>Upcoming sessions</h3>
-          <a routerLink="/member/sessions" class="see">Manage all</a>
+          <a routerLink="/mentee/sessions" class="see">Manage all</a>
         </div>
 
         @for (s of upcomingSessionsList(); track s.id) {
@@ -125,7 +125,7 @@
           <div class="empty-widget">
             <p>No upcoming sessions scheduled.</p>
             <span>Book a 1:1 session with an industry leader to get personalized guidance.</span>
-            <a routerLink="/member/discovery" class="btn btn-outline btn-sm" style="margin-top:10px">Find a Mentor</a>
+            <a routerLink="/mentee/discovery" class="btn btn-outline btn-sm" style="margin-top:10px">Find a Mentor</a>
           </div>
         }
       </div>
@@ -153,7 +153,7 @@
           <div class="empty-widget" style="margin-bottom:12px">
             <p>No growth skills added yet</p>
             <span>Specify your target competencies in your profile to track progress.</span>
-            <a routerLink="/member/profile" class="btn btn-outline btn-sm" style="margin-top:6px">Add Skills</a>
+            <a routerLink="/mentee/profile" class="btn btn-outline btn-sm" style="margin-top:6px">Add Skills</a>
           </div>
         }
 
@@ -178,7 +178,7 @@
             </div>
           </div>
           <div class="mfit">{{ match.matchScore }}<small>% fit</small></div>
-          <a [routerLink]="['/member/ai-match']" class="btn btn-ghost" style="margin-top:14px;border-color:rgba(22,34,74,.4);color:var(--navy)">
+          <a [routerLink]="['/mentee/ai-match']" class="btn btn-ghost" style="margin-top:14px;border-color:rgba(22,34,74,.4);color:var(--navy)">
             See why
           </a>
         </div>
@@ -186,7 +186,7 @@
         <div class="card card-pad empty-widget">
           <p>No mentor matches available</p>
           <span>Update your profile preferences to see tailored leader recommendations.</span>
-          <a routerLink="/member/discovery" class="btn btn-outline btn-sm" style="margin-top:8px">Explore Mentors</a>
+          <a routerLink="/mentee/discovery" class="btn btn-outline btn-sm" style="margin-top:8px">Explore Mentors</a>
         </div>
       }
     </div>

@@ -10,7 +10,7 @@
 <div class="conf-wrap">
   <div class="card card-pad conf-card">
     <span class="okq big-ok"></span>
-    <h1 style="font-size:clamp(26px,3vw,36px)">You're booked, {{ user()?.name?.split(' ')?.at(0) || 'Member' }}.</h1>
+    <h1 style="font-size:clamp(26px,3vw,36px)">You're booked, {{ user()?.name?.split(' ')?.at(0) || 'Mentee' }}.</h1>
     <p style="color:var(--muted);margin-top:8px">Escrow receipt <b style="color:var(--ink)">PM-{{ (session()?.id || '2496').substring(0, 6) | uppercase }}</b> · confirmation sent to {{ user()?.email || 'your email' }}</p>
     
     <div class="conf-sess">
@@ -35,6 +35,6 @@
       <button type="button" class="btn btn-quiet" (click)="onBackToDashboard()">Back to Today</button>
     </div>
 
-    <p class="conf-tip">Members who prep get <b>2× more</b> out of the first session — two minutes is enough.</p>
+    <p class="conf-tip">Mentees who prep get <b>2× more</b> out of the first session — two minutes is enough.</p>
   </div>
 </div>

@@ -421,8 +421,8 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       return;
     }
     const title = encodeURIComponent(`Mentorship Session with ${this.mentorName}`);
-    const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/member/session-room/${this.sessionId}`);
-    const location = encodeURIComponent(`${window.location.origin}/member/session-room/${this.sessionId}`);
+    const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/mentee/session-room/${this.sessionId}`);
+    const location = encodeURIComponent(`${window.location.origin}/mentee/session-room/${this.sessionId}`);
     const d = new Date();
     const startIso = d.toISOString().replace(/-|:|\.\d\d\d/g, '');
     const endIso = new Date(d.getTime() + 45 * 60000).toISOString().replace(/-|:|\.\d\d\d/g, '');
@@ -439,8 +439,8 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       return;
     }
     const title = encodeURIComponent(`Mentorship Session with ${this.mentorName}`);
-    const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/member/session-room/${this.sessionId}`);
-    const location = encodeURIComponent(`${window.location.origin}/member/session-room/${this.sessionId}`);
+    const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/mentee/session-room/${this.sessionId}`);
+    const location = encodeURIComponent(`${window.location.origin}/mentee/session-room/${this.sessionId}`);
     const d = new Date();
     const startIso = d.toISOString();
     const endIso = new Date(d.getTime() + 45 * 60000).toISOString();
@@ -668,7 +668,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   }
 
   onLeaveQuietly(): void {
-    this.router.navigate(['/member/sessions']);
+    this.router.navigate(['/mentee/sessions']);
   }
 
   onEndSession(): void {
@@ -692,7 +692,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     this.api.post(`/sessions/${this.sessionId}/quick-feedback`, { score: 5 }).subscribe({
       error: () => {}
     });
-    this.router.navigate(['/member/review']);
+    this.router.navigate(['/mentee/review']);
   }
 
   onProleadMeetingEnded(event: ProLeadEndedEvent): void {

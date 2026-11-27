@@ -57,7 +57,7 @@ export class MemberDashboardComponent implements OnInit {
       const prefix = u.email.split('@')[0];
       return prefix.charAt(0).toUpperCase() + prefix.slice(1);
     }
-    return 'Member';
+    return 'Mentee';
   });
 
   readonly greetingTime = computed(() => {

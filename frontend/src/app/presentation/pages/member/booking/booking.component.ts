@@ -67,7 +67,7 @@ export class BookingComponent implements OnInit {
   }
 
   onBack(): void {
-    this.router.navigate(['/member/mentor', this.mentor().id]);
+    this.router.navigate(['/mentee/mentor', this.mentor().id]);
   }
 
   onContinue(): void {
@@ -82,6 +82,6 @@ export class BookingComponent implements OnInit {
       time: this.bookingTime(),
       price: this.calculatedPrice()
     });
-    this.router.navigate(['/member/payment']);
+    this.router.navigate(['/mentee/payment']);
   }
 }

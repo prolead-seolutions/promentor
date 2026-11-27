@@ -295,16 +295,16 @@ export class MentorProfileComponent implements OnInit {
           this.sessionRepo.saveAgenda(sess.id, itemsToSave).subscribe({
             next: () => {
               this.isBooking.set(false);
-              this.router.navigate(['/member/sessions'], { queryParams: { tab: 'pending' } });
+              this.router.navigate(['/mentee/sessions'], { queryParams: { tab: 'pending' } });
             },
             error: () => {
               this.isBooking.set(false);
-              this.router.navigate(['/member/sessions'], { queryParams: { tab: 'pending' } });
+              this.router.navigate(['/mentee/sessions'], { queryParams: { tab: 'pending' } });
             }
           });
         } else {
           this.isBooking.set(false);
-          this.router.navigate(['/member/sessions'], { queryParams: { tab: 'pending' } });
+          this.router.navigate(['/mentee/sessions'], { queryParams: { tab: 'pending' } });
         }
       },
       error: (err) => {

@@ -93,6 +93,6 @@ describe('BookingComponent', () => {
         price: 180
       })
     );
-    expect(mockRouter.navigate).toHaveBeenCalledWith(['/member/payment']);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/mentee/payment']);
   });
 });

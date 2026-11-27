@@ -297,7 +297,7 @@ func (h *UserHandler) OAuthCallback(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	redirectPath := "/member/dashboard"
+	redirectPath := "/mentee/dashboard"
 	if resp.User.Role == "mentor" {
 		redirectPath = "/mentor/dashboard"
 	}

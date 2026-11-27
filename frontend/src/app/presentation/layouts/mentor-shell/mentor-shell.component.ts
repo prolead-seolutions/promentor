@@ -165,7 +165,7 @@ export class MentorShellComponent implements OnInit {
     } else if (role === 'admin') {
       this.router.navigate(['/admin/dashboard']);
     } else {
-      this.router.navigate(['/member/dashboard']);
+      this.router.navigate(['/mentee/dashboard']);
     }
     this.closeMobileNav();
   }

@@ -114,7 +114,7 @@ export class MemberShellComponent implements OnInit {
     if (role === 'mentor') {
       this.router.navigate(['/mentor/dashboard']);
     } else {
-      this.router.navigate(['/member/dashboard']);
+      this.router.navigate(['/mentee/dashboard']);
     }
     this.closeMobileNav();
   }
@@ -139,12 +139,12 @@ export class MemberShellComponent implements OnInit {
 
   readonly displayName = computed(() => {
     const u = this.store.currentUser();
-    return u?.name || 'Member';
+    return u?.name || 'Mentee';
   });
 
   readonly displayTitle = computed(() => {
     const u = this.store.currentUser();
-    return u?.title || 'Member';
+    return u?.title || 'Mentee';
   });
 
   readonly userAvatar = computed(() => {

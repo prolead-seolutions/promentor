@@ -14,7 +14,7 @@ import { AdminUserSummary, MentorApplication, AdminRole, MentorReliabilityScorec
 export class AdminUsersComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeMainTab = signal<'members' | 'reliability' | 'rbac'>('members');
+  readonly activeMainTab = signal<'mentees' | 'reliability' | 'rbac'>('mentees');
   readonly selectedRole = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly selectedUser = signal<AdminUserSummary | null>(null);
@@ -39,7 +39,7 @@ export class AdminUsersComponent implements OnInit {
     this.store.loadMentorReliability();
   }
 
-  switchMainTab(tab: 'members' | 'reliability' | 'rbac'): void {
+  switchMainTab(tab: 'mentees' | 'reliability' | 'rbac'): void {
     this.activeMainTab.set(tab);
     if (tab === 'reliability') {
       this.store.loadMentorReliability();
@@ -157,7 +157,7 @@ export class AdminUsersComponent implements OnInit {
         this.isProcessing.set(false);
         this.actionToast.set(`Impersonation session created for ${user.email}`);
         try {
-          const targetUrl = `http://localhost:4200/login?impersonate_token=${encodeURIComponent(res.token)}&redirect=/member/dashboard`;
+          const targetUrl = `http://localhost:4200/login?impersonate_token=${encodeURIComponent(res.token)}&redirect=/mentee/dashboard`;
           window.open(targetUrl, '_blank');
         } catch {
           this.actionToast.set(`Token generated: ${res.token.slice(0, 16)}...`);

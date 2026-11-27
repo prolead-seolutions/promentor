@@ -92,7 +92,7 @@ export class LandingComponent implements OnInit {
     }>(this.sections()['hero']?.content_json, {
       highlight: "made it.",
       primary_cta_text: 'Find my mentor',
-      primary_cta_link: '/member/discovery',
+      primary_cta_link: '/mentee/discovery',
       secondary_cta_text: 'Explore masterclasses',
       secondary_cta_link: '/masterclasses',
       badges: ['4.9/5 Average Rating', '100% Verified Staff+ Mentors', '45-min Structured Sessions']
@@ -130,7 +130,7 @@ export class LandingComponent implements OnInit {
     const parsed = this.cms.parseJson<{ stats?: StatItem[] }>(this.sections()['stats']?.content_json, {
       stats: [
         { number: '4.9/5', label: 'Average session rating' },
-        { number: '12,000+', label: 'Members growing' },
+        { number: '12,000+', label: 'Mentees growing' },
         { number: '846', label: 'Verified mentors' },
         { number: '94%', label: 'Sessions rated worth it' }
       ]
@@ -139,7 +139,7 @@ export class LandingComponent implements OnInit {
       ? parsed.stats
       : [
           { number: '4.9/5', label: 'Average session rating' },
-          { number: '12,000+', label: 'Members growing' },
+          { number: '12,000+', label: 'Mentees growing' },
           { number: '846', label: 'Verified mentors' },
           { number: '94%', label: 'Sessions rated worth it' }
         ];
@@ -190,7 +190,7 @@ export class LandingComponent implements OnInit {
       secondary_cta_link?: string;
     }>(this.sections()['final']?.content_json, {
       primary_cta_text: 'Find my mentor',
-      primary_cta_link: '/member/discovery',
+      primary_cta_link: '/mentee/discovery',
       secondary_cta_text: 'Explore masterclasses',
       secondary_cta_link: '/masterclasses'
     });

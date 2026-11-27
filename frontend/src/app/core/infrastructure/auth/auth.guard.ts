@@ -37,7 +37,7 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
 
     const currentRole = store.currentRole();
     if (!allowedRoles.includes(currentRole)) {
-      return router.createUrlTree([currentRole === 'mentor' ? '/mentor/dashboard' : '/member/dashboard']);
+      return router.createUrlTree([currentRole === 'mentor' ? '/mentor/dashboard' : '/mentee/dashboard']);
     }
 
     return true;
@@ -81,8 +81,10 @@ export const mentorApprovalGuard: CanActivateFn = (route: ActivatedRouteSnapshot
   const isProfileComplete = user.profileComplete || (
     user.name &&
     user.name !== 'Platform Member' &&
+    user.name !== 'Platform Mentee' &&
     user.title &&
-    user.title !== 'Engineering Member'
+    user.title !== 'Engineering Member' &&
+    user.title !== 'Engineering Mentee'
   );
 
   if (!isProfileComplete) {

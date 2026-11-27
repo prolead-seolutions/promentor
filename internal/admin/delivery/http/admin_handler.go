@@ -3021,7 +3021,7 @@ func (h *AdminHandler) DispatchInstantMatch(w http.ResponseWriter, r *http.Reque
 	respond.OK(w, map[string]interface{}{
 		"status":      "matched",
 		"room_id":     roomID,
-		"room_url":    fmt.Sprintf("http://localhost:4200/member/session-room/%s", roomID),
+		"room_url":    fmt.Sprintf("http://localhost:4200/mentee/session-room/%s", roomID),
 		"message":     "Instant match successfully routed! Both participants redirected to live WebRTC room.",
 		"dispatched_at": time.Now().UTC().Format(time.RFC3339),
 	})
