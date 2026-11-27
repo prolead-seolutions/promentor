@@ -116,6 +116,20 @@ dev-all:
 dev-all-down:
 	docker compose -f docker-compose.ecosystem.yml down
 
+## doctor: Inspect system dependencies, ports, compilers, and Docker health
+doctor:
+	@echo "=== System Environment Health Check ==="
+	@which go >/dev/null && echo "✓ Go compiler:      $$(go version)" || echo "✗ Go missing"
+	@which node >/dev/null && echo "✓ Node.js runtime:  $$(node -v)" || echo "✗ Node missing"
+	@which npm >/dev/null && echo "✓ NPM package tool: $$(npm -v)" || echo "✗ NPM missing"
+	@which docker >/dev/null && echo "✓ Docker engine:    $$(docker --version)" || echo "✗ Docker missing"
+	@which docker compose >/dev/null && echo "✓ Docker Compose:   installed" || echo "✗ Docker compose missing"
+	@echo "Checking key ecosystem port bindings..."
+	@nc -z localhost 5432 2>/dev/null && echo "  - Postgres (5432):  Online" || echo "  - Postgres (5432):  Not listening"
+	@nc -z localhost 6379 2>/dev/null && echo "  - Redis (6379):     Online" || echo "  - Redis (6379):     Not listening"
+	@nc -z localhost 3478 2>/dev/null && echo "  - Coturn (3478):    Online" || echo "  - Coturn (3478):    Not listening"
+	@echo "✓ Doctor diagnostic check complete."
+
 ## clean: Remove build artifacts
 clean:
 	rm -rf $(BUILD_DIR) $(COVER_FILE)

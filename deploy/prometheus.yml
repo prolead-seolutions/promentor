@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # 1. ProMentor Core API
+  - job_name: 'promentor-api'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['localhost:8080']
+        labels:
+          service: 'promentor-core'
+          env: 'production'
+
+  # 2. ProLead Meet SFU & WebRTC Signaling
+  - job_name: 'prolead-meet-sfu'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['localhost:8085']
+        labels:
+          service: 'prolead-meet'
+          env: 'production'
