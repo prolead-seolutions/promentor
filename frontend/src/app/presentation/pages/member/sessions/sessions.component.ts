@@ -69,6 +69,9 @@ export class SessionsComponent implements OnInit {
   readonly prepAgendaSaveNotice = signal<boolean>(false);
   readonly newPrepAgendaTitle = signal<string>('');
   readonly newPrepAgendaDuration = signal<number>(10);
+  readonly prepAgendaTotalMinutes = computed(() => {
+    return this.prepAgendaItems().reduce((acc, it) => acc + (it.durationMinutes || 0), 0);
+  });
 
   // Computed Metrics
   readonly todayString = computed(() => new Date().toISOString().split('T')[0]);

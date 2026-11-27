@@ -776,64 +776,129 @@
 <!-- PREP & AGENDA MODAL -->
 @if (selectedPrepSession()) {
   <div class="modal-veil open show" (click)="closePrepModal()">
-    <div class="modal card card-pad modal-prep" (click)="$event.stopPropagation()">
-      <div class="modal-head">
-        <div>
-          <div class="mono-k">SESSION PREPARATION</div>
-          <h2>Collaborative Agenda &amp; Questions</h2>
-          <p class="modal-sub">
-            Prepare your objectives with <b>{{ selectedPrepSession()?.mentorName }}</b> for
-            <i>"{{ selectedPrepSession()?.topic }}"</i>.
+    <div class="modal modal-prep" (click)="$event.stopPropagation()">
+      <div class="prep-modal-header">
+        <div class="prep-header-info">
+          <div class="prep-kicker">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+              <polyline points="10 9 9 9 8 9"></polyline>
+            </svg>
+            <span>SESSION PREPARATION</span>
+          </div>
+          <h2 class="prep-title-heading">Collaborative Agenda &amp; Questions</h2>
+          <p class="prep-modal-sub">
+            Prepare your objectives with <strong class="prep-highlight-name">{{ selectedPrepSession()?.mentorName }}</strong> for
+            <em class="prep-highlight-topic">"{{ selectedPrepSession()?.topic }}"</em>.
           </p>
         </div>
-        <button type="button" class="close-x" (click)="closePrepModal()" title="Close">&times;</button>
+        <button type="button" class="prep-close-btn" (click)="closePrepModal()" title="Close dialog">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
-      @if (prepAgendaSaveNotice()) {
-        <div class="pill pill-ok prep-save-alert">Agenda synced with mentor room</div>
-      }
+      <!-- Sync Status & Overview Bar -->
+      <div class="prep-meta-bar">
+        <div class="prep-time-allocation">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span><strong>{{ prepAgendaTotalMinutes() }}m</strong> allocated</span>
+          <span class="prep-meta-dot">·</span>
+          <span>{{ prepAgendaItems().length }} discussion topics</span>
+        </div>
 
+        @if (prepAgendaSaveNotice()) {
+          <div class="prep-save-alert">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>Agenda synced with room</span>
+          </div>
+        }
+      </div>
+
+      <!-- Agenda List Items -->
       <div class="prep-agenda-list">
         @for (item of prepAgendaItems(); track item.id; let i = $index) {
           <div class="prep-item">
             <span class="prep-num">{{ i + 1 }}</span>
             <div class="prep-item-content">
-              <span class="prep-title">{{ item.title }}</span>
-              <span class="prep-duration">{{ item.durationMinutes }} mins</span>
+              <span class="prep-item-title">{{ item.title }}</span>
+              <span class="prep-duration-badge">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                {{ item.durationMinutes }}m
+              </span>
             </div>
-            <button type="button" class="btn-icon-subtle" (click)="removePrepAgendaItem(i)" title="Remove item">&times;</button>
+            <button type="button" class="btn-remove-prep" (click)="removePrepAgendaItem(i)" title="Remove item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
           </div>
         }
       </div>
 
+      <!-- Add Agenda Item Dock -->
       <div class="prep-add-box">
-        <input
-          type="text"
-          class="input input-sm"
-          placeholder="Add agenda topic or question for mentor…"
-          [ngModel]="newPrepAgendaTitle()"
-          (ngModelChange)="newPrepAgendaTitle.set($event)"
-          (keydown.enter)="addPrepAgendaItem()"
-        />
-        <select
-          class="input input-sm prep-time-sel"
-          [ngModel]="newPrepAgendaDuration()"
-          (ngModelChange)="newPrepAgendaDuration.set(+($event))"
-        >
-          <option [value]="5">5m</option>
-          <option [value]="10">10m</option>
-          <option [value]="15">15m</option>
-          <option [value]="20">20m</option>
-          <option [value]="30">30m</option>
-        </select>
-        <button type="button" class="btn btn-ghost btn-sm" (click)="addPrepAgendaItem()">+ Add</button>
+        <div class="prep-input-wrap">
+          <input
+            type="text"
+            class="prep-add-input"
+            placeholder="Add agenda topic or question for mentor…"
+            [ngModel]="newPrepAgendaTitle()"
+            (ngModelChange)="newPrepAgendaTitle.set($event)"
+            (keydown.enter)="addPrepAgendaItem()"
+          />
+        </div>
+        <div class="prep-time-select-wrap">
+          <select
+            class="prep-time-select"
+            [ngModel]="newPrepAgendaDuration()"
+            (ngModelChange)="newPrepAgendaDuration.set(+($event))"
+          >
+            <option [value]="5">5m</option>
+            <option [value]="10">10m</option>
+            <option [value]="15">15m</option>
+            <option [value]="20">20m</option>
+            <option [value]="25">25m</option>
+            <option [value]="30">30m</option>
+          </select>
+        </div>
+        <button type="button" class="btn-prep-add" (click)="addPrepAgendaItem()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add</span>
+        </button>
       </div>
 
-      <div class="modal-foot">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="resetPrepAgendaToTemplate()">Load Standard Agenda</button>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn btn-blue btn-sm" (click)="closePrepModal()">Done</button>
-        </div>
+      <!-- Modal Footer -->
+      <div class="prep-modal-foot">
+        <button type="button" class="btn-prep-template" (click)="resetPrepAgendaToTemplate()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+          <span>Load Standard Agenda</span>
+        </button>
+        <button type="button" class="btn-prep-done" (click)="closePrepModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>Done</span>
+        </button>
       </div>
     </div>
   </div>
@@ -844,12 +909,17 @@
   <div class="modal-veil open show" (click)="closeCancelModal()">
     <div class="modal card card-pad modal-cancel" (click)="$event.stopPropagation()">
       <div class="modal-head">
-        <h3 style="color: var(--bad);">Cancel Mentorship Session?</h3>
-        <button type="button" class="close-x" (click)="closeCancelModal()">&times;</button>
+        <h3 style="color: #fb7185;">Cancel Mentorship Session?</h3>
+        <button type="button" class="close-x" (click)="closeCancelModal()" title="Close dialog">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <p style="font-size: 13.5px; line-height: 1.5; color: var(--text);">
-        Are you sure you want to cancel your session with <b>{{ sessionToCancel()?.mentorName }}</b> on
-        <b>{{ sessionToCancel()?.date }} at {{ sessionToCancel()?.time }}</b>?
+      <p style="font-size: 13.5px; line-height: 1.5; color: #cbd5e1;">
+        Are you sure you want to cancel your session with <b style="color: #fff;">{{ sessionToCancel()?.mentorName }}</b> on
+        <b style="color: #fff;">{{ sessionToCancel()?.date }} at {{ sessionToCancel()?.time }}</b>?
       </p>
       <div class="cancel-policy-note">
         Notice: Sessions cancelled with less than 24h notice may forfeit refundable credits according to platform policy.
