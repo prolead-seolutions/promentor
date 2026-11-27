@@ -956,6 +956,9 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Post("/sessions-ops/rooms/{id}/whisper", adminH.WhisperToMentor)
 				r.Get("/sessions-ops/supervisor/audit", adminH.GetSupervisorAudits)
 				r.Get("/analytics/engagement-velocity", adminH.GetEngagementVelocityAnalytics)
+				r.Get("/sessions-ops/rooms/{id}/multi-track-replay", adminH.GetMultiTrackSessionReplay)
+				r.Get("/sessions-ops/translation-switchboard", adminH.GetTranslationSwitchboard)
+				r.Post("/sessions-ops/translation-dispatch", adminH.DispatchTranslationBridge)
 			})
 
 			// Financial, Escrow, Payouts, Coupons & Pricing Operations
@@ -979,6 +982,9 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/finance/chargebacks", adminH.ListChargebackDisputes)
 				r.Post("/finance/chargebacks/{id}/package-evidence", adminH.PackageDisputeEvidence)
 				r.Post("/finance/chargebacks/{id}/submit-stripe", adminH.SubmitStripeDispute)
+				r.Get("/finance/cancellation-underwriting", adminH.GetMentorCancellationUnderwriting)
+				r.Post("/finance/cancellation-reserve", adminH.AdjustMentorRollingReserve)
+				r.Post("/finance/cancellation-apology-voucher", adminH.IssueApologyVoucher)
 			})
 
 			// Compliance, Audit Logs, Tax Reports, GDPR & Fraud Alerts
@@ -1053,6 +1059,12 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/system/watermark-policy", adminH.GetWatermarkPolicy)
 				r.Put("/system/watermark-policy", adminH.UpdateWatermarkPolicy)
 				r.Post("/system/watermark-decode", adminH.DecodeWatermark)
+				r.Get("/system/codec-policies", adminH.GetCodecPolicies)
+				r.Put("/system/codec-policies", adminH.UpdateCodecPolicy)
+				r.Get("/system/telephony-gateway", adminH.GetTelephonyGatewayStatus)
+				r.Delete("/system/telephony-legs/{id}", adminH.DropTelephonyBridgeParticipant)
+				r.Get("/enterprise/branding", adminH.GetEnterpriseBranding)
+				r.Put("/enterprise/branding", adminH.UpdateEnterpriseBranding)
 				r.Get("/system/webhooks", adminH.ListSystemWebhooks)
 				r.Post("/system/webhooks/replay", adminH.ReplayDeadLetterWebhook)
 				r.Get("/system/sfu-gateway", adminH.GetSFUGatewayMetrics)

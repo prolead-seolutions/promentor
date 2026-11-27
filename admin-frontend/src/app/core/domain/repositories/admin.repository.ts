@@ -66,7 +66,14 @@ import {
   CuratedVideoClip,
   BiometricLivenessAudit,
   WatermarkPolicyConfig,
-  WatermarkDecodeResult
+  WatermarkDecodeResult,
+  MultiTrackSessionReplay,
+  TranslationSwitchboardReport,
+  CodecPolicyProfile,
+  TelephonyGatewayReport,
+  CancellationUnderwritingReport,
+  ApologyVoucherResult,
+  EnterpriseWhiteLabelBranding
 } from '../models';
 
 export * from './index';
@@ -266,4 +273,28 @@ export abstract class AdminRepository {
   abstract getWatermarkPolicy(): Observable<WatermarkPolicyConfig>;
   abstract updateWatermarkPolicy(policy: Partial<WatermarkPolicyConfig>): Observable<{ status: string; message: string }>;
   abstract decodeWatermark(payload?: any): Observable<WatermarkDecodeResult>;
+
+  // Multi-Track Session Replay & Interactive Forensic Timeline
+  abstract getMultiTrackReplay(sessionId: string): Observable<MultiTrackSessionReplay>;
+
+  // Codec & Simulcast Policy Governor
+  abstract getCodecPolicies(): Observable<CodecPolicyProfile[]>;
+  abstract updateCodecPolicy(policy: Partial<CodecPolicyProfile>): Observable<{ status: string; message: string }>;
+
+  // Enterprise SIP / PSTN Telephony Gateway
+  abstract getTelephonyGatewayStatus(): Observable<TelephonyGatewayReport>;
+  abstract dropTelephonyBridgeParticipant(legId: string): Observable<{ status: string; message: string }>;
+
+  // Live Multilingual Translation Switchboard
+  abstract getTranslationSwitchboard(): Observable<TranslationSwitchboardReport>;
+  abstract dispatchTranslationBridge(sessionId: string, sourceLang: string, targetLang: string, voiceDubbing: boolean): Observable<{ status: string; message: string }>;
+
+  // Mentor Cancellation Liability & Automated Rolling Reserve Engine
+  abstract getCancellationUnderwriting(): Observable<CancellationUnderwritingReport>;
+  abstract adjustMentorRollingReserve(mentorId: string, holdPercent: number, reason: string): Observable<{ status: string; message: string }>;
+  abstract issueApologyVoucher(mentorId: string, menteeEmail: string, sessionId: string): Observable<ApologyVoucherResult>;
+
+  // Enterprise White-Label Branding & Room Canvas Studio
+  abstract getEnterpriseBranding(): Observable<EnterpriseWhiteLabelBranding[]>;
+  abstract updateEnterpriseBranding(branding: Partial<EnterpriseWhiteLabelBranding>): Observable<{ status: string; message: string }>;
 }

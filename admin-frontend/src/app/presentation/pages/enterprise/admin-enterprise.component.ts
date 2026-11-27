@@ -14,11 +14,19 @@ import { EnterpriseOrg } from '../../../core/domain/models/admin.model';
 export class AdminEnterpriseComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeTab = signal<'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla'>('orgs');
+  readonly activeTab = signal<'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla' | 'branding'>('orgs');
   readonly toastMessage = signal<string | null>(null);
 
   readonly organizations = computed(() => this.store.enterpriseOrgs());
   readonly slaMetrics = computed(() => this.store.enterpriseSLAMetrics());
+  readonly enterpriseBranding = computed(() => this.store.enterpriseBranding());
+
+  // White-Label Canvas Studio State
+  readonly selectedBrandingOrg = signal<any | null>(null);
+  readonly showBrandingModal = signal<boolean>(false);
+  brandingCustomDomain = 'mentorship.globalcloud.internal';
+  brandingPrimaryColor = '#0284c7';
+  brandingWatermarkText = 'GLOBAL CLOUD CONFIDENTIAL · INTERNAL USE ONLY';
 
   readonly totalSeats = computed(() => {
     return this.organizations().reduce((acc, o) => acc + (o.seatsAllocated || 0), 0);
@@ -75,6 +83,7 @@ export class AdminEnterpriseComponent implements OnInit {
     this.store.loadSCIMSyncLogs();
     this.store.loadSCIMDirectoryDrift();
     this.store.loadEnterpriseSLAMetrics();
+    this.store.loadEnterpriseBranding();
   }
 
   showToast(msg: string): void {
@@ -82,11 +91,36 @@ export class AdminEnterpriseComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla'): void {
+  switchTab(tab: 'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla' | 'branding'): void {
     this.activeTab.set(tab);
     if (tab === 'sla') {
       this.store.loadEnterpriseSLAMetrics();
     }
+    if (tab === 'branding') {
+      this.store.loadEnterpriseBranding();
+    }
+  }
+
+  openBrandingEditor(b: any): void {
+    this.selectedBrandingOrg.set(b);
+    this.brandingCustomDomain = b.custom_domain;
+    this.brandingPrimaryColor = b.primary_color;
+    this.brandingWatermarkText = b.canvas_watermark_text;
+    this.showBrandingModal.set(true);
+  }
+
+  saveBranding(): void {
+    const org = this.selectedBrandingOrg();
+    if (!org) return;
+    this.store.updateEnterpriseBranding({
+      org_id: org.org_id,
+      custom_domain: this.brandingCustomDomain,
+      primary_color: this.brandingPrimaryColor,
+      canvas_watermark_text: this.brandingWatermarkText
+    }, () => {
+      this.showBrandingModal.set(false);
+      this.showToast(`White-label room canvas branding updated for ${org.org_name}.`);
+    });
   }
 
   claimSLARefund(breachId: string, orgId?: string): void {

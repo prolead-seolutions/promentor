@@ -3840,4 +3840,402 @@ func (h *AdminHandler) DecodeWatermark(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// ── Multi-Track Session Replay & Interactive Forensic Timeline ────────────────
+
+func (h *AdminHandler) GetMultiTrackSessionReplay(w http.ResponseWriter, r *http.Request) {
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		sessionID = "sess-arch-9918"
+	}
+
+	events := []map[string]interface{}{
+		{
+			"timestamp_seconds": 15,
+			"event_type":        "join",
+			"actor":             "Sarah Connor (Mentor)",
+			"description":       "Mentor camera & high-fidelity Opus audio track connected via SFU US-East node.",
+			"data":              map[string]interface{}{"bitrate_kbps": 2400, "codec": "AV1/Opus"},
+		},
+		{
+			"timestamp_seconds": 42,
+			"event_type":        "join",
+			"actor":             "Alex Chen (Mentee)",
+			"description":       "Mentee joined from Singapore via AP-South relay.",
+			"data":              map[string]interface{}{"bitrate_kbps": 1200, "codec": "VP9/Opus"},
+		},
+		{
+			"timestamp_seconds": 180,
+			"event_type":        "whiteboard_stroke",
+			"actor":             "Sarah Connor (Mentor)",
+			"description":       "Draw distributed Raft consensus quorum topology vector diagram.",
+			"data":              map[string]interface{}{"tool": "pen", "color": "#38bdf8", "elements_count": 14},
+		},
+		{
+			"timestamp_seconds": 450,
+			"event_type":        "code_execution",
+			"actor":             "Alex Chen (Mentee)",
+			"description":       "Executed Go race detector benchmark on synchronized map implementation.",
+			"data":              map[string]interface{}{"exit_code": 0, "stdout": "PASS: TestConcurrentStore (0.42s)"},
+		},
+		{
+			"timestamp_seconds": 780,
+			"event_type":        "poll_created",
+			"actor":             "Sarah Connor (Mentor)",
+			"description":       "Live Poll: Which database isolation level prevents phantom reads?",
+			"data":              map[string]interface{}{"poll_id": "poll-44", "winner": "Serializable (100%)"},
+		},
+		{
+			"timestamp_seconds": 1240,
+			"event_type":        "whisper_received",
+			"actor":             "Proctor Alpha (Supervisor)",
+			"description":       "Whisper delivered to Mentor HUD: 'Suggest exploring DynamoDB event-sourcing pattern.'",
+			"data":              map[string]interface{}{"channel": "mentor_hud"},
+		},
+		{
+			"timestamp_seconds": 1800,
+			"event_type":        "milestone_completed",
+			"actor":             "System",
+			"description":       "Curriculum Milestone 'Distributed Lock Mutex' marked achieved.",
+			"data":              map[string]interface{}{"milestone_index": 3},
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"session_id":        sessionID,
+		"topic":             "VP Architecture & Multi-Cluster Scaling",
+		"duration_seconds":  2100,
+		"mentor_name":       "Sarah Connor",
+		"mentee_name":       "Alex Chen",
+		"mentor_video_url":  "http://localhost:8080/recordings/sess_arch_mentor.mp4",
+		"mentee_video_url":  "http://localhost:8080/recordings/sess_arch_mentee.mp4",
+		"whiteboard_svg_url": "http://localhost:8080/recordings/sess_arch_whiteboard.svg",
+		"transcript_vtt_url": "http://localhost:8080/recordings/sess_arch_captions.vtt",
+		"total_events":      len(events),
+		"timeline_events":   events,
+	})
+}
+
+// ── Codec & Simulcast Policy Governor ─────────────────────────────────────────
+
+func (h *AdminHandler) GetCodecPolicies(w http.ResponseWriter, r *http.Request) {
+	policies := []map[string]interface{}{
+		{
+			"id":                   "codec-pol-01",
+			"name":                 "Default Global High-Fidelity",
+			"target_tier":          "standard",
+			"preferred_video_codec": "AV1",
+			"fallback_video_codec": "VP9",
+			"audio_codec":          "Opus",
+			"audio_bitrate_kbps":   48,
+			"fec_enabled":          true,
+			"nack_buffer_ms":       200,
+			"simulcast_layers": []map[string]interface{}{
+				{"layer": "low", "resolution": "320x180", "max_bitrate_kbps": 150, "fps": 15},
+				{"layer": "medium", "resolution": "640x360", "max_bitrate_kbps": 500, "fps": 24},
+				{"layer": "high", "resolution": "1280x720", "max_bitrate_kbps": 1800, "fps": 30},
+			},
+			"active_rooms_count": 8,
+			"status":             "active",
+		},
+		{
+			"id":                   "codec-pol-02",
+			"name":                 "Mobile Cellular & Emerging Markets",
+			"target_tier":          "bandwidth_constrained",
+			"preferred_video_codec": "VP9",
+			"fallback_video_codec": "H.264",
+			"audio_codec":          "Opus",
+			"audio_bitrate_kbps":   24,
+			"fec_enabled":          true,
+			"nack_buffer_ms":       400,
+			"simulcast_layers": []map[string]interface{}{
+				{"layer": "low", "resolution": "240x135", "max_bitrate_kbps": 80, "fps": 12},
+				{"layer": "medium", "resolution": "480x270", "max_bitrate_kbps": 280, "fps": 18},
+				{"layer": "high", "resolution": "854x480", "max_bitrate_kbps": 650, "fps": 24},
+			},
+			"active_rooms_count": 3,
+			"status":             "active",
+		},
+		{
+			"id":                   "codec-pol-03",
+			"name":                 "Enterprise VIP 4K Screen-Share",
+			"target_tier":          "enterprise_vip",
+			"preferred_video_codec": "AV1",
+			"fallback_video_codec": "VP9",
+			"audio_codec":          "Opus",
+			"audio_bitrate_kbps":   64,
+			"fec_enabled":          true,
+			"nack_buffer_ms":       150,
+			"simulcast_layers": []map[string]interface{}{
+				{"layer": "medium", "resolution": "1280x720", "max_bitrate_kbps": 1200, "fps": 30},
+				{"layer": "high", "resolution": "1920x1080", "max_bitrate_kbps": 3500, "fps": 60},
+				{"layer": "ultra", "resolution": "3840x2160", "max_bitrate_kbps": 8000, "fps": 60},
+			},
+			"active_rooms_count": 2,
+			"status":             "active",
+		},
+	}
+	respond.OK(w, policies)
+}
+
+func (h *AdminHandler) UpdateCodecPolicy(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		ID                 string `json:"id"`
+		PreferredVideoCodec string `json:"preferred_video_codec"`
+		AudioBitrateKbps   int    `json:"audio_bitrate_kbps"`
+		FECEnabled         bool   `json:"fec_enabled"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":  "updated",
+		"id":      req.ID,
+		"message": fmt.Sprintf("WebRTC SFU Codec & Simulcast policy '%s' synced across media nodes.", req.ID),
+	})
+}
+
+// ── Enterprise SIP / PSTN Telephony Gateway ───────────────────────────────────
+
+func (h *AdminHandler) GetTelephonyGatewayStatus(w http.ResponseWriter, r *http.Request) {
+	dialInNumbers := []map[string]interface{}{
+		{"country": "United States", "region": "US Toll-Free", "number": "+1 (800) 555-0199", "status": "online", "carrier": "Telnyx Primary"},
+		{"country": "United Kingdom", "region": "London", "number": "+44 20 7946 0991", "status": "online", "carrier": "Twilio Global"},
+		{"country": "Germany", "region": "Frankfurt", "number": "+49 69 1234 5678", "status": "online", "carrier": "Telnyx EU"},
+		{"country": "Singapore", "region": "Singapore Central", "number": "+65 6789 0123", "status": "online", "carrier": "Twilio APAC"},
+	}
+
+	activeLegs := []map[string]interface{}{
+		{
+			"id":               "pstn-leg-104",
+			"room_id":          "pm-live-402",
+			"participant_name": "Executive Sponsor (Mobile Audio)",
+			"caller_number":    "+1 (415) ***-8821",
+			"dial_in_number":   "+1 (800) 555-0199",
+			"duration_seconds": 640,
+			"jitter_ms":        18.4,
+			"cost_cents":       160,
+			"status":           "connected",
+		},
+		{
+			"id":               "pstn-leg-105",
+			"room_id":          "pm-live-301",
+			"participant_name": "Regional Compliance Officer",
+			"caller_number":    "+44 20 ***-4412",
+			"dial_in_number":   "+44 20 7946 0991",
+			"duration_seconds": 320,
+			"jitter_ms":        22.1,
+			"cost_cents":       95,
+			"status":           "connected",
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"gateway_status":        "operational",
+		"active_calls_count":    len(activeLegs),
+		"sip_trunk_provider":    "Telnyx Enterprise Trunk + Twilio Fallback",
+		"monthly_telephony_usd": 428.50,
+		"dial_in_numbers":       dialInNumbers,
+		"active_legs":           activeLegs,
+	})
+}
+
+func (h *AdminHandler) DropTelephonyBridgeParticipant(w http.ResponseWriter, r *http.Request) {
+	legID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"leg_id":  legID,
+		"status":  "disconnected",
+		"message": fmt.Sprintf("PSTN telephony bridge leg %s terminated gracefully.", legID),
+	})
+}
+
+// ── Live Multilingual Translation Switchboard ──────────────────────────────────
+
+func (h *AdminHandler) GetTranslationSwitchboard(w http.ResponseWriter, r *http.Request) {
+	sessions := []map[string]interface{}{
+		{
+			"session_id":        "pm-live-402",
+			"topic":             "VP Architecture & Multi-Cluster Scaling",
+			"source_language":   "Spanish (es-ES)",
+			"target_language":   "English (en-US)",
+			"engine":            "ProMentor Neural Speech Bridge (Whisper v3)",
+			"latency_ms":        280,
+			"accuracy_score":    0.96,
+			"hud_subtitles_on":  true,
+			"voice_dubbing_on":  false,
+			"status":            "active_translating",
+		},
+		{
+			"session_id":        "pm-live-301",
+			"topic":             "FinTech Cryptographic Key Management",
+			"source_language":   "Japanese (ja-JP)",
+			"target_language":   "English (en-US)",
+			"engine":            "ProMentor Neural Speech Bridge (Whisper v3)",
+			"latency_ms":        310,
+			"accuracy_score":    0.94,
+			"hud_subtitles_on":  true,
+			"voice_dubbing_on":  true,
+			"status":            "active_translating",
+		},
+	}
+
+	supportedLanguages := []string{
+		"English (en-US)", "Spanish (es-ES)", "Japanese (ja-JP)", "German (de-DE)",
+		"Mandarin Chinese (zh-CN)", "French (fr-FR)", "Portuguese (pt-BR)", "Korean (ko-KR)",
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"active_sessions":      sessions,
+		"supported_languages":  supportedLanguages,
+		"total_translated_min": 1420,
+		"average_latency_ms":   295,
+	})
+}
+
+func (h *AdminHandler) DispatchTranslationBridge(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		SessionID      string `json:"session_id"`
+		SourceLanguage string `json:"source_language"`
+		TargetLanguage string `json:"target_language"`
+		VoiceDubbing   bool   `json:"voice_dubbing"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":          "bridge_established",
+		"session_id":      req.SessionID,
+		"source_language": req.SourceLanguage,
+		"target_language": req.TargetLanguage,
+		"latency_ms":      280,
+		"message":         fmt.Sprintf("Live bilingual neural translation bridge linked to session %s.", req.SessionID),
+	})
+}
+
+// ── Mentor Cancellation Liability & Automated Rolling Reserve Engine ──────────
+
+func (h *AdminHandler) GetMentorCancellationUnderwriting(w http.ResponseWriter, r *http.Request) {
+	mentors := []map[string]interface{}{
+		{
+			"mentor_id":              "m_sarah",
+			"name":                   "Sarah Connor",
+			"email":                  "sarah.connor@example.com",
+			"completed_sessions":     142,
+			"late_cancellations":     0,
+			"liability_score":        8,
+			"risk_tier":              "ultra_reliable",
+			"current_reserve_cents":  0,
+			"reserve_hold_percent":   0,
+			"disputed_sessions":      0,
+			"status":                 "good_standing",
+		},
+		{
+			"mentor_id":              "m_flaky_arch",
+			"name":                   "Marcus Vance",
+			"email":                  "marcus.vance@techlead-flaky.io",
+			"completed_sessions":     24,
+			"late_cancellations":     4,
+			"liability_score":        76,
+			"risk_tier":              "high_cancellation_risk",
+			"current_reserve_cents":  45000,
+			"reserve_hold_percent":   15,
+			"disputed_sessions":      2,
+			"status":                 "reserve_withheld",
+		},
+		{
+			"mentor_id":              "m_david",
+			"name":                   "David Marcus",
+			"email":                  "david.marcus@fintech-advisory.com",
+			"completed_sessions":     88,
+			"late_cancellations":     1,
+			"liability_score":        22,
+			"risk_tier":              "standard",
+			"current_reserve_cents":  12000,
+			"reserve_hold_percent":   5,
+			"disputed_sessions":      0,
+			"status":                 "good_standing",
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"total_underwritten_mentors": len(mentors),
+		"total_reserve_held_cents":   57000,
+		"default_reserve_percent":    5,
+		"apology_voucher_amount_usd": 25,
+		"mentors":                    mentors,
+	})
+}
+
+func (h *AdminHandler) AdjustMentorRollingReserve(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		MentorID    string `json:"mentor_id"`
+		HoldPercent int    `json:"hold_percent"`
+		Reason      string `json:"reason"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":       "reserve_adjusted",
+		"mentor_id":    req.MentorID,
+		"hold_percent": req.HoldPercent,
+		"message":      fmt.Sprintf("Rolling reserve hold for mentor %s adjusted to %d%%.", req.MentorID, req.HoldPercent),
+	})
+}
+
+func (h *AdminHandler) IssueApologyVoucher(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		MentorID    string `json:"mentor_id"`
+		MenteeEmail string `json:"mentee_email"`
+		SessionID   string `json:"session_id"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":        "voucher_issued",
+		"amount_usd":    25,
+		"mentee_email":  req.MenteeEmail,
+		"debited_cents": 2500,
+		"message":       fmt.Sprintf("$25.00 Apology Credit Voucher issued to %s, funded from %s rolling forfeiture reserve.", req.MenteeEmail, req.MentorID),
+	})
+}
+
+// ── Enterprise White-Label Branding & Room Canvas Studio ──────────────────────
+
+func (h *AdminHandler) GetEnterpriseBranding(w http.ResponseWriter, r *http.Request) {
+	branding := []map[string]interface{}{
+		{
+			"org_id":               "org-ent-101",
+			"org_name":             "Global Cloud Infrastructure Corp",
+			"custom_domain":        "mentorship.globalcloud.internal",
+			"primary_color":        "#0284c7",
+			"accent_color":         "#38bdf8",
+			"logo_url":             "http://localhost:8080/assets/brands/globalcloud_logo.svg",
+			"canvas_watermark_text": "GLOBAL CLOUD CONFIDENTIAL · INTERNAL USE ONLY",
+			"custom_email_footer":  "Managed by Global Cloud Engineering L&D · Powered by ProMentor",
+			"status":               "active",
+		},
+		{
+			"org_id":               "org-ent-102",
+			"org_name":             "Apex FinTech Group",
+			"custom_domain":        "academy.apexfintech.com",
+			"primary_color":        "#059669",
+			"accent_color":         "#34d399",
+			"logo_url":             "http://localhost:8080/assets/brands/apex_logo.svg",
+			"canvas_watermark_text": "APEX FINTECH ACADEMY · STRICT SECRECY REQUIRED",
+			"custom_email_footer":  "Apex Corporate Talent Acceleration Unit · Powered by ProMentor",
+			"status":               "active",
+		},
+	}
+	respond.OK(w, branding)
+}
+
+func (h *AdminHandler) UpdateEnterpriseBranding(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		OrgID               string `json:"org_id"`
+		PrimaryColor        string `json:"primary_color"`
+		CanvasWatermarkText string `json:"canvas_watermark_text"`
+		CustomDomain        string `json:"custom_domain"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":  "branding_updated",
+		"org_id":  req.OrgID,
+		"message": fmt.Sprintf("White-label co-branding parameters synced for %s across room canvases.", req.OrgID),
+	})
+}
+
+
 

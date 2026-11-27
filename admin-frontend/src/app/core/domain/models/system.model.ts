@@ -200,3 +200,54 @@ export interface WatermarkDecodeResult {
   fingerprint_key: string;
   message: string;
 }
+
+export interface SimulcastLayerConfig {
+  layer: 'low' | 'medium' | 'high' | 'ultra' | string;
+  resolution: string;
+  max_bitrate_kbps: number;
+  fps: number;
+}
+
+export interface CodecPolicyProfile {
+  id: string;
+  name: string;
+  target_tier: string;
+  preferred_video_codec: 'AV1' | 'VP9' | 'H.264' | string;
+  fallback_video_codec: 'VP9' | 'H.264' | string;
+  audio_codec: 'Opus' | string;
+  audio_bitrate_kbps: number;
+  fec_enabled: boolean;
+  nack_buffer_ms: number;
+  simulcast_layers: SimulcastLayerConfig[];
+  active_rooms_count: number;
+  status: 'active' | 'draft' | string;
+}
+
+export interface PSTNDialInNumber {
+  country: string;
+  region: string;
+  number: string;
+  status: 'online' | 'maintenance' | string;
+  carrier: string;
+}
+
+export interface PSTNActiveCallLeg {
+  id: string;
+  room_id: string;
+  participant_name: string;
+  caller_number: string;
+  dial_in_number: string;
+  duration_seconds: number;
+  jitter_ms: number;
+  cost_cents: number;
+  status: 'connected' | 'ringing' | 'disconnected' | string;
+}
+
+export interface TelephonyGatewayReport {
+  gateway_status: string;
+  active_calls_count: number;
+  sip_trunk_provider: string;
+  monthly_telephony_usd: number;
+  dial_in_numbers: PSTNDialInNumber[];
+  active_legs: PSTNActiveCallLeg[];
+}

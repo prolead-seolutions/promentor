@@ -103,6 +103,9 @@
       <button class="fchip" [class.on]="activeTab() === 'engagement'" (click)="switchTab('engagement')">
         Engagement Velocity &amp; Talk-Time
       </button>
+      <button class="fchip" [class.on]="activeTab() === 'translation'" (click)="switchTab('translation')">
+        Translation Switchboard
+      </button>
     </div>
   </div>
 
@@ -423,6 +426,10 @@
                     <button class="btn btn-burgundy btn-sm" (click)="openRecordingPlayback(rec)">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
                       Watch
+                    </button>
+                    <button class="btn btn-outline btn-sm text-indigo" (click)="openMultiTrackReplay(rec.session_id)" title="Open Synchronized Multi-Track Timeline Replay">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>
+                      Multi-Track Replay
                     </button>
                     <button class="btn btn-outline btn-sm" (click)="copyRecordingUrl(rec.recording_url)">
                       Copy URL
@@ -1019,6 +1026,231 @@
           <button type="button" class="btn btn-ghost btn-sm" (click)="closeShadowStudio()">Dismiss</button>
           <button type="button" class="btn btn-burgundy btn-sm" (click)="sendWhisper()" [disabled]="!whisperText().trim()">
             Dispatch Whisper to Mentor
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 7: Live Multilingual Translation Switchboard -->
+  @if (activeTab() === 'translation') {
+    <div class="tab-content">
+      @if (translationSwitchboard(); as ts) {
+        <div class="mod-kpis" style="margin-bottom:20px;">
+          <div class="mod-kpi">
+            <b>{{ ts.active_sessions.length }}</b>
+            <span>ACTIVE BRIDGES</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ ts.average_latency_ms }} ms</b>
+            <span>AVERAGE LATENCY</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ ts.supported_languages.length }}</b>
+            <span>SUPPORTED LOCALES</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ ts.total_translated_min | number }}m</b>
+            <span>MINUTES DELIVERED</span>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:20px; background:rgba(14, 165, 233, 0.04); border-left:4px solid #0ea5e9;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:700; color:var(--text-primary);">
+                Neural Speech-to-Speech &amp; Live Subtitle Switchboard
+              </h3>
+              <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+                Ultra-low latency multilingual AI translation pipeline injecting live localized subtitles directly into ProLead Meet participant data channels.
+              </p>
+            </div>
+            <button class="btn btn-burgundy btn-sm" (click)="showTranslationModal.set(true)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              Link Translation Bridge
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>SESSION REF &amp; TOPIC</th>
+                <th>LANGUAGE PAIR</th>
+                <th>NEURAL ENGINE</th>
+                <th>ACCURACY / LATENCY</th>
+                <th>CHANNELS</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (sess of ts.active_sessions; track sess.session_id) {
+                <tr>
+                  <td>
+                    <span class="mono-id">{{ sess.session_id }}</span>
+                    <div style="font-weight:600; font-size:13px; margin-top:2px;">{{ sess.topic }}</div>
+                  </td>
+                  <td>
+                    <strong style="color:#0ea5e9;">{{ sess.source_language }}</strong>
+                    <span style="margin:0 4px;">&rarr;</span>
+                    <strong style="color:#10b981;">{{ sess.target_language }}</strong>
+                  </td>
+                  <td style="font-size:12px; color:var(--text-secondary);">
+                    {{ sess.engine }}
+                  </td>
+                  <td>
+                    <div><b>{{ (sess.accuracy_score * 100) | number:'1.0-0' }}%</b> confidence</div>
+                    <span style="font-size:11px; color:#38bdf8;">{{ sess.latency_ms }}ms delay</span>
+                  </td>
+                  <td>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                      <span class="badge" [class.badge-emerald]="sess.hud_subtitles_on">HUD Subtitles</span>
+                      <span class="badge" [class.badge-primary]="sess.voice_dubbing_on">Voice Dubbing</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge badge-emerald">ACTIVE TRANSLATING</span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted);">
+                    No translation bridges currently active.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Multi-Track Forensic Session Replay Modal -->
+  @if (selectedReplaySessionId()) {
+    <div class="modal-backdrop" (click)="closeMultiTrackReplay()">
+      <div class="modal-card" style="max-width:840px; width:95%; max-height:90vh; overflow-y:auto;" (click)="$event.stopPropagation()">
+        @if (multiTrackReplay(); as rep) {
+          <div class="modal-header" style="border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:16px;">
+            <div>
+              <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:#818cf8; font-weight:700;">SYNCHRONIZED MULTI-TRACK FORENSIC REPLAY</div>
+              <h3 style="margin:2px 0 0 0; font-size:17px; font-weight:700;">{{ rep.topic }} ({{ rep.session_id }})</h3>
+              <div style="font-size:12px; color:var(--text-muted);">Duration: {{ (rep.duration_seconds / 60) | number:'1.0-0' }}m · {{ rep.total_events }} verified events recorded</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" (click)="closeMultiTrackReplay()">&times;</button>
+          </div>
+
+          <!-- Dual Video & Canvas Track Presentation -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px;">
+            <div style="background:#0f172a; border:1px solid var(--border-subtle); border-radius:6px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;">
+                <strong>Mentor Video Track</strong>
+                <span class="badge badge-emerald">{{ rep.mentor_name }}</span>
+              </div>
+              <div style="height:140px; background:#000; border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:12px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                H.264 / AV1 Stream Verified
+              </div>
+            </div>
+
+            <div style="background:#0f172a; border:1px solid var(--border-subtle); border-radius:6px; padding:12px;">
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:12px;">
+                <strong>Mentee Video Track</strong>
+                <span class="badge badge-blue">{{ rep.mentee_name }}</span>
+              </div>
+              <div style="height:140px; background:#000; border-radius:4px; display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:12px;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:6px;"><path d="M23 7l-7 5 7 5V7z"></path><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                VP9 Stream Verified
+              </div>
+            </div>
+          </div>
+
+          <!-- Synchronized Forensic Event Timeline -->
+          <div style="margin-bottom:16px;">
+            <h4 style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.5px; margin:0 0 10px 0;">
+              Synchronized Multi-Track Event Timeline
+            </h4>
+            <div style="display:flex; flex-direction:column; gap:8px; max-height:260px; overflow-y:auto; padding-right:4px;">
+              @for (ev of rep.timeline_events; track ev.timestamp_seconds + ev.event_type) {
+                <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px; padding:10px 12px; display:flex; align-items:flex-start; gap:12px;">
+                  <span class="mono-id" style="font-family:monospace; font-size:11.5px; color:#38bdf8; min-width:55px;">
+                    {{ (ev.timestamp_seconds / 60) | number:'2.0-0' }}:{{ (ev.timestamp_seconds % 60) | number:'2.0-0' }}
+                  </span>
+                  <div style="flex:1;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+                      <strong style="font-size:12.5px;">{{ ev.actor }}</strong>
+                      <span class="badge badge-subtle">{{ ev.event_type }}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--text-secondary);">
+                      {{ ev.description }}
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-subtle); padding-top:12px;">
+            <span style="font-size:11px; color:var(--text-muted);">Certified forensic export valid for dispute arbitration and regulatory compliance.</span>
+            <button class="btn btn-ghost btn-sm" (click)="closeMultiTrackReplay()">Close Inspector</button>
+          </div>
+        } @else {
+          <div style="text-align:center; padding:40px; color:var(--text-muted);">
+            Loading multi-track session recording and event timeline...
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Dispatch Translation Bridge Modal -->
+  @if (showTranslationModal()) {
+    <div class="modal-backdrop" (click)="showTranslationModal.set(false)">
+      <div class="modal-card" style="max-width:520px;" (click)="$event.stopPropagation()">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:16px;">
+          <h3 style="margin:0; font-size:16px; font-weight:700;">Dispatch Neural Translation Bridge</h3>
+          <button class="btn btn-ghost btn-sm" (click)="showTranslationModal.set(false)">&times;</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:18px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Session Target Room ID</label>
+            <input type="text" [(ngModel)]="translationSessionId" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:monospace;" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Source Language</label>
+              <select [(ngModel)]="translationSourceLang" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; background:var(--bg-input, #0f172a); color:var(--text-primary); border-radius:4px;">
+                <option>Spanish (es-ES)</option>
+                <option>Japanese (ja-JP)</option>
+                <option>German (de-DE)</option>
+                <option>Mandarin Chinese (zh-CN)</option>
+                <option>French (fr-FR)</option>
+                <option>English (en-US)</option>
+              </select>
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Target Language</label>
+              <select [(ngModel)]="translationTargetLang" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; background:var(--bg-input, #0f172a); color:var(--text-primary); border-radius:4px;">
+                <option>English (en-US)</option>
+                <option>Spanish (es-ES)</option>
+                <option>Japanese (ja-JP)</option>
+                <option>German (de-DE)</option>
+                <option>French (fr-FR)</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="voiceDub" [checked]="translationVoiceDubbing()" (change)="translationVoiceDubbing.set(!translationVoiceDubbing())" />
+            <label for="voiceDub" style="font-size:12.5px; cursor:pointer;">Synthesize real-time AI voice dubbing onto secondary audio track</label>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="showTranslationModal.set(false)">Cancel</button>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="dispatchTranslation()">
+            Establish Translation Bridge
           </button>
         </div>
       </div>

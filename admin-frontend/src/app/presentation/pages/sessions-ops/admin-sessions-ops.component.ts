@@ -20,7 +20,7 @@ import {
 export class AdminSessionsOpsComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeTab = signal<'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement'>('live');
+  readonly activeTab = signal<'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement' | 'translation'>('live');
   readonly toastMessage = signal<string | null>(null);
 
   readonly liveRooms = computed(() => this.store.liveRooms());
@@ -32,6 +32,8 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly instantRadar = computed(() => this.store.instantRadar());
   readonly supervisorAudits = computed(() => this.store.supervisorAudits());
   readonly engagementVelocity = computed(() => this.store.engagementVelocity());
+  readonly translationSwitchboard = computed(() => this.store.translationSwitchboard());
+  readonly multiTrackReplay = computed(() => this.store.multiTrackReplay());
 
   readonly selectedRescueRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedStandbyMentorId = signal<string>('');
@@ -43,11 +45,22 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly selectedWhiteboardRoom = signal<LiveSessionRoom | null>(null);
   readonly sessionWhiteboard = computed(() => this.store.sessionWhiteboard());
 
+  // Multi-Track Forensic Replay State
+  readonly selectedReplaySessionId = signal<string | null>(null);
+  readonly selectedReplayFilter = signal<string>('all');
+
   // Supervisor Shadowing & Whispering Studio State
   readonly selectedShadowRoom = signal<LiveSessionRoom | null>(null);
   readonly whisperText = signal<string>('');
   readonly whisperChannel = signal<'mentor_hud' | 'mentor_earpiece'>('mentor_hud');
   readonly activeObserverToken = signal<string | null>(null);
+
+  // Live Multilingual Translation Switchboard State
+  readonly showTranslationModal = signal<boolean>(false);
+  readonly translationSessionId = signal<string>('pm-live-402');
+  readonly translationSourceLang = signal<string>('Spanish (es-ES)');
+  readonly translationTargetLang = signal<string>('English (en-US)');
+  readonly translationVoiceDubbing = signal<boolean>(false);
 
   readonly standbyMentors = computed(() => {
     return this.store.users()
@@ -69,6 +82,7 @@ export class AdminSessionsOpsComponent implements OnInit {
     this.store.loadInstantRadar();
     this.store.loadSupervisorAudits();
     this.store.loadEngagementVelocity();
+    this.store.loadTranslationSwitchboard();
   }
 
   showToast(msg: string): void {
@@ -76,7 +90,7 @@ export class AdminSessionsOpsComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement'): void {
+  switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement' | 'translation'): void {
     this.activeTab.set(tab);
     if (tab === 'recordings') {
       this.store.loadSessionRecordings();
@@ -90,6 +104,31 @@ export class AdminSessionsOpsComponent implements OnInit {
     if (tab === 'engagement') {
       this.store.loadEngagementVelocity();
     }
+    if (tab === 'translation') {
+      this.store.loadTranslationSwitchboard();
+    }
+  }
+
+  openMultiTrackReplay(sessionId: string): void {
+    this.selectedReplaySessionId.set(sessionId);
+    this.store.loadMultiTrackReplay(sessionId);
+  }
+
+  closeMultiTrackReplay(): void {
+    this.selectedReplaySessionId.set(null);
+  }
+
+  dispatchTranslation(): void {
+    this.store.dispatchTranslationBridge(
+      this.translationSessionId(),
+      this.translationSourceLang(),
+      this.translationTargetLang(),
+      this.translationVoiceDubbing(),
+      () => {
+        this.showTranslationModal.set(false);
+        this.showToast('Neural speech translation bridge linked to session HUD.');
+      }
+    );
   }
 
   openShadowStudio(room: LiveSessionRoom): void {

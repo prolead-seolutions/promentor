@@ -49,6 +49,10 @@ export class AdminSystemComponent implements OnInit {
   readonly bandwidthAttribution = computed(() => this.store.bandwidthAttribution());
   readonly sfuMeshTopology = computed(() => this.store.sfuMeshTopology());
 
+  // Codec Governor & Telephony Gateway State
+  readonly codecPolicies = computed(() => this.store.codecPolicies());
+  readonly telephonyGateway = computed(() => this.store.telephonyGateway());
+
   // Dynamic Forensic Video Watermarking & Anti-Leak Vault State
   readonly watermarkPolicy = computed(() => this.store.watermarkPolicy());
   readonly decodedWatermarkResult = computed(() => this.store.decodedWatermarkResult());
@@ -70,6 +74,8 @@ export class AdminSystemComponent implements OnInit {
     this.store.loadBandwidthAttribution();
     this.store.loadSFUMeshTopology();
     this.store.loadWatermarkPolicy();
+    this.store.loadCodecPolicies();
+    this.store.loadTelephonyGateway();
   }
 
   showToast(msg: string): void {
@@ -226,6 +232,18 @@ export class AdminSystemComponent implements OnInit {
     this.store.decodeWatermark({ session_id: this.decodeLeakedSessionId() }, (res) => {
       this.isDecodingWatermark.set(false);
       this.showToast(res.message);
+    });
+  }
+
+  updatePolicyCodec(policyId: string, codec: string, bitrate: number): void {
+    this.store.updateCodecPolicy({ id: policyId, preferred_video_codec: codec as any, audio_bitrate_kbps: bitrate }, () => {
+      this.showToast(`WebRTC codec policy ${policyId} updated to ${codec} (${bitrate}kbps Opus).`);
+    });
+  }
+
+  dropPSTNParticipant(legId: string): void {
+    this.store.dropTelephonyBridgeParticipant(legId, () => {
+      this.showToast(`PSTN call leg ${legId} dropped.`);
     });
   }
 }

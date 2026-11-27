@@ -51,7 +51,14 @@ import {
   CuratedVideoClip,
   BiometricLivenessAudit,
   WatermarkPolicyConfig,
-  WatermarkDecodeResult
+  WatermarkDecodeResult,
+  MultiTrackSessionReplay,
+  TranslationSwitchboardReport,
+  CodecPolicyProfile,
+  TelephonyGatewayReport,
+  CancellationUnderwritingReport,
+  ApologyVoucherResult,
+  EnterpriseWhiteLabelBranding
 } from '../../domain/models/admin.model';
 import { ApiClient } from '../api/api-client.service';
 
@@ -976,6 +983,91 @@ export class ApiAdminRepository extends AdminRepository {
 
   decodeWatermark(payload?: any): Observable<WatermarkDecodeResult> {
     return this.api.post<any>('/admin/system/watermark-decode', payload || {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getMultiTrackReplay(sessionId: string): Observable<MultiTrackSessionReplay> {
+    return this.api.get<any>(`/admin/sessions-ops/rooms/${sessionId}/multi-track-replay`).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getCodecPolicies(): Observable<CodecPolicyProfile[]> {
+    return this.api.get<any>('/admin/system/codec-policies').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  updateCodecPolicy(policy: Partial<CodecPolicyProfile>): Observable<{ status: string; message: string }> {
+    return this.api.put<any>('/admin/system/codec-policies', policy).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getTelephonyGatewayStatus(): Observable<TelephonyGatewayReport> {
+    return this.api.get<any>('/admin/system/telephony-gateway').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  dropTelephonyBridgeParticipant(legId: string): Observable<{ status: string; message: string }> {
+    return this.api.delete<any>(`/admin/system/telephony-legs/${legId}`).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getTranslationSwitchboard(): Observable<TranslationSwitchboardReport> {
+    return this.api.get<any>('/admin/sessions-ops/translation-switchboard').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  dispatchTranslationBridge(sessionId: string, sourceLang: string, targetLang: string, voiceDubbing: boolean): Observable<{ status: string; message: string }> {
+    return this.api.post<any>('/admin/sessions-ops/translation-dispatch', {
+      session_id: sessionId,
+      source_language: sourceLang,
+      target_language: targetLang,
+      voice_dubbing: voiceDubbing
+    }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getCancellationUnderwriting(): Observable<CancellationUnderwritingReport> {
+    return this.api.get<any>('/admin/finance/cancellation-underwriting').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  adjustMentorRollingReserve(mentorId: string, holdPercent: number, reason: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>('/admin/finance/cancellation-reserve', {
+      mentor_id: mentorId,
+      hold_percent: holdPercent,
+      reason
+    }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  issueApologyVoucher(mentorId: string, menteeEmail: string, sessionId: string): Observable<ApologyVoucherResult> {
+    return this.api.post<any>('/admin/finance/cancellation-apology-voucher', {
+      mentor_id: mentorId,
+      mentee_email: menteeEmail,
+      session_id: sessionId
+    }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getEnterpriseBranding(): Observable<EnterpriseWhiteLabelBranding[]> {
+    return this.api.get<any>('/admin/enterprise/branding').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  updateEnterpriseBranding(branding: Partial<EnterpriseWhiteLabelBranding>): Observable<{ status: string; message: string }> {
+    return this.api.put<any>('/admin/enterprise/branding', branding).pipe(
       map(res => res?.data || res)
     );
   }

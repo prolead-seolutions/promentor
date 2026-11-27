@@ -27,13 +27,14 @@ interface HoldItem {
 export class AdminFinanceComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly mainTab = signal<'escrow' | 'tax' | 'commission' | 'chargebacks'>('escrow');
+  readonly mainTab = signal<'escrow' | 'tax' | 'commission' | 'chargebacks' | 'underwriting'>('escrow');
   readonly selectedTaxYear = signal<number>(2026);
   readonly taxReport = computed(() => this.store.taxReport());
   readonly commissionTiersOverview = computed(() => this.store.commissionTiersOverview());
   readonly commissionTiers = computed(() => this.store.commissionTiersOverview()?.commission_tiers || []);
   readonly surgeSchedules = computed(() => this.store.commissionTiersOverview()?.surge_schedules || []);
   readonly retainedGmv = computed(() => this.store.commissionTiersOverview()?.retained_gmv_projected || 0);
+  readonly cancellationUnderwriting = computed(() => this.store.cancellationUnderwriting());
 
   // Chargebacks & Evidence Packager State
   readonly chargebackDisputes = computed(() => this.store.chargebackDisputes());
@@ -56,6 +57,7 @@ export class AdminFinanceComponent implements OnInit {
     this.store.loadTaxReport(this.selectedTaxYear());
     this.store.loadCommissionTiers();
     this.store.loadChargebackDisputes();
+    this.store.loadCancellationUnderwriting();
     if (this.holds().length === 0) {
       this.holds.set([
         {
@@ -198,6 +200,18 @@ export class AdminFinanceComponent implements OnInit {
     this.store.submitStripeDispute(disputeId, (res) => {
       this.showToast(res?.message || 'Evidence package submitted to Stripe arbitration.');
       this.showEvidenceModal.set(false);
+    });
+  }
+
+  adjustReserve(mentorId: string, holdPercent: number): void {
+    this.store.adjustMentorRollingReserve(mentorId, holdPercent, 'Updated per platform underwriting risk profile', () => {
+      this.showToast(`Rolling reserve for mentor ${mentorId} set to ${holdPercent}%.`);
+    });
+  }
+
+  issueApologyVoucher(mentorId: string, menteeEmail: string, sessionId: string): void {
+    this.store.issueApologyVoucher(mentorId, menteeEmail, sessionId, (res) => {
+      this.showToast(res.message);
     });
   }
 }

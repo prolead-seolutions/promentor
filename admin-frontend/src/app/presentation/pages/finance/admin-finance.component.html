@@ -65,6 +65,9 @@
       <button class="fchip" [class.active]="mainTab() === 'chargebacks'" (click)="mainTab.set('chargebacks')">
         Stripe Chargebacks &amp; Defense Packager
       </button>
+      <button class="fchip" [class.active]="mainTab() === 'underwriting'" (click)="mainTab.set('underwriting')">
+        Cancellation Liability &amp; Rolling Reserve
+      </button>
     </div>
   </div>
 
@@ -509,6 +512,104 @@
           </tbody>
         </table>
       </div>
+    </div>
+  }
+
+  <!-- Tab 5: Mentor Cancellation Liability & Automated Rolling Reserve Engine -->
+  @if (mainTab() === 'underwriting') {
+    <div class="card card-pad">
+      @if (cancellationUnderwriting(); as under) {
+        <div class="dgrid" style="margin-bottom:20px;">
+          <div class="stat">
+            <div class="sv" style="color:#10b981;">{{ under.total_underwritten_mentors }}</div>
+            <div class="sk">UNDERWRITTEN MENTORS</div>
+            <div class="st up">Platform actuarial risk profile</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#ef4444;">${{ (under.total_reserve_held_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">TOTAL ROLLING FORFEITURE RESERVE</div>
+            <div class="st">Collateral held against late ghosting</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#f59e0b;">{{ under.default_reserve_percent }}%</div>
+            <div class="sk">BASELINE HOLD RATE</div>
+            <div class="st">Auto-calculated by reliability score</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#38bdf8;">${{ under.apology_voucher_amount_usd }}.00</div>
+            <div class="sk">INSTANT MENTEE APOLOGY VOUCHER</div>
+            <div class="st up">Debited from mentor reserve</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>MENTOR ID &amp; NAME</th>
+                <th>COMPLETED SESSIONS</th>
+                <th>LATE CANCELS</th>
+                <th>LIABILITY SCORE</th>
+                <th>RISK TIER</th>
+                <th>CURRENT RESERVE HELD</th>
+                <th>STATUS</th>
+                <th style="text-align:right;">UNDERWRITING DISPATCH</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of under.mentors; track m.mentor_id) {
+                <tr>
+                  <td>
+                    <strong>{{ m.name }}</strong>
+                    <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">{{ m.mentor_id }} · {{ m.email }}</div>
+                  </td>
+                  <td><b>{{ m.completed_sessions }}</b></td>
+                  <td>
+                    <span [style.color]="m.late_cancellations > 0 ? '#ef4444' : '#10b981'" style="font-weight:700;">
+                      {{ m.late_cancellations }} late
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.liability_score < 20" [class.badge-gold]="m.liability_score >= 20 && m.liability_score < 60" [class.badge-rose]="m.liability_score >= 60">
+                      Score: {{ m.liability_score }}/100
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-indigo">{{ m.risk_tier | uppercase }}</span>
+                  </td>
+                  <td>
+                    <strong style="color:#f59e0b;">${{ (m.current_reserve_cents / 100) | number:'1.2-2' }}</strong>
+                    <span style="font-size:11px; color:var(--text-muted);"> ({{ m.reserve_hold_percent }}% hold)</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.status === 'good_standing'" [class.badge-rose]="m.status !== 'good_standing'">
+                      {{ m.status | uppercase }}
+                    </span>
+                  </td>
+                  <td style="text-align:right;">
+                    <div style="display:flex; justify-content:flex-end; gap:6px;">
+                      @if (m.late_cancellations > 0) {
+                        <button type="button" class="btn btn-burgundy btn-sm" (click)="issueApologyVoucher(m.mentor_id, 'mentee@client.com', 'sess-sample')">
+                          Issue $25 Apology Credit
+                        </button>
+                      }
+                      <button type="button" class="btn btn-outline btn-sm" (click)="adjustReserve(m.mentor_id, m.reserve_hold_percent === 15 ? 5 : 15)">
+                        {{ m.reserve_hold_percent === 15 ? 'Lower Reserve (5%)' : 'Raise Reserve (15%)' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                    No mentor accounts flagged for cancellation liability.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   }
 

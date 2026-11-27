@@ -83,3 +83,15 @@ export interface SLARefundClaimResult {
   message: string;
   credited_at: string;
 }
+
+export interface EnterpriseWhiteLabelBranding {
+  org_id: string;
+  org_name: string;
+  custom_domain: string;
+  primary_color: string;
+  accent_color: string;
+  logo_url: string;
+  canvas_watermark_text: string;
+  custom_email_footer: string;
+  status: 'active' | 'pending_verification' | string;
+}

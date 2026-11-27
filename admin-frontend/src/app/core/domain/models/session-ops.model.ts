@@ -209,3 +209,45 @@ export interface EngagementVelocityReport {
   monologue_rate_pct: number;
   sessions: SessionEngagementRecord[];
 }
+
+export interface ReplayTimelineEvent {
+  timestamp_seconds: number;
+  event_type: 'join' | 'whiteboard_stroke' | 'code_execution' | 'poll_created' | 'whisper_received' | 'milestone_completed' | string;
+  actor: string;
+  description: string;
+  data?: Record<string, any>;
+}
+
+export interface MultiTrackSessionReplay {
+  session_id: string;
+  topic: string;
+  duration_seconds: number;
+  mentor_name: string;
+  mentee_name: string;
+  mentor_video_url: string;
+  mentee_video_url: string;
+  whiteboard_svg_url?: string;
+  transcript_vtt_url?: string;
+  total_events: number;
+  timeline_events: ReplayTimelineEvent[];
+}
+
+export interface TranslationBridgeSession {
+  session_id: string;
+  topic: string;
+  source_language: string;
+  target_language: string;
+  engine: string;
+  latency_ms: number;
+  accuracy_score: number;
+  hud_subtitles_on: boolean;
+  voice_dubbing_on: boolean;
+  status: 'active_translating' | 'paused' | string;
+}
+
+export interface TranslationSwitchboardReport {
+  active_sessions: TranslationBridgeSession[];
+  supported_languages: string[];
+  total_translated_min: number;
+  average_latency_ms: number;
+}

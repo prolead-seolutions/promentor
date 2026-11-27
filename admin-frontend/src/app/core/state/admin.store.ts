@@ -62,7 +62,14 @@ import {
   CuratedVideoClip,
   BiometricLivenessAudit,
   WatermarkPolicyConfig,
-  WatermarkDecodeResult
+  WatermarkDecodeResult,
+  MultiTrackSessionReplay,
+  TranslationSwitchboardReport,
+  CodecPolicyProfile,
+  TelephonyGatewayReport,
+  CancellationUnderwritingReport,
+  ApologyVoucherResult,
+  EnterpriseWhiteLabelBranding
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -166,6 +173,12 @@ export class AdminStore {
   readonly livenessAudits = signal<BiometricLivenessAudit[]>([]);
   readonly watermarkPolicy = signal<WatermarkPolicyConfig | null>(null);
   readonly decodedWatermarkResult = signal<WatermarkDecodeResult | null>(null);
+  readonly multiTrackReplay = signal<MultiTrackSessionReplay | null>(null);
+  readonly codecPolicies = signal<CodecPolicyProfile[]>([]);
+  readonly telephonyGateway = signal<TelephonyGatewayReport | null>(null);
+  readonly translationSwitchboard = signal<TranslationSwitchboardReport | null>(null);
+  readonly cancellationUnderwriting = signal<CancellationUnderwritingReport | null>(null);
+  readonly enterpriseBranding = signal<EnterpriseWhiteLabelBranding[]>([]);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -1104,6 +1117,102 @@ export class AdminStore {
       next: res => {
         this.decodedWatermarkResult.set(res);
         if (cb) cb(res);
+      }
+    });
+  }
+
+  loadMultiTrackReplay(sessionId: string): void {
+    this.adminRepo.getMultiTrackReplay(sessionId).subscribe({
+      next: replay => this.multiTrackReplay.set(replay),
+      error: () => this.multiTrackReplay.set(null)
+    });
+  }
+
+  loadCodecPolicies(): void {
+    this.adminRepo.getCodecPolicies().subscribe({
+      next: policies => this.codecPolicies.set(policies),
+      error: () => this.codecPolicies.set([])
+    });
+  }
+
+  updateCodecPolicy(policy: Partial<CodecPolicyProfile>, cb?: () => void): void {
+    this.adminRepo.updateCodecPolicy(policy).subscribe({
+      next: () => {
+        this.loadCodecPolicies();
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadTelephonyGateway(): void {
+    this.adminRepo.getTelephonyGatewayStatus().subscribe({
+      next: report => this.telephonyGateway.set(report),
+      error: () => this.telephonyGateway.set(null)
+    });
+  }
+
+  dropTelephonyBridgeParticipant(legId: string, cb?: () => void): void {
+    this.adminRepo.dropTelephonyBridgeParticipant(legId).subscribe({
+      next: () => {
+        this.loadTelephonyGateway();
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadTranslationSwitchboard(): void {
+    this.adminRepo.getTranslationSwitchboard().subscribe({
+      next: data => this.translationSwitchboard.set(data),
+      error: () => this.translationSwitchboard.set(null)
+    });
+  }
+
+  dispatchTranslationBridge(sessionId: string, sourceLang: string, targetLang: string, voiceDubbing: boolean, cb?: () => void): void {
+    this.adminRepo.dispatchTranslationBridge(sessionId, sourceLang, targetLang, voiceDubbing).subscribe({
+      next: () => {
+        this.loadTranslationSwitchboard();
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadCancellationUnderwriting(): void {
+    this.adminRepo.getCancellationUnderwriting().subscribe({
+      next: data => this.cancellationUnderwriting.set(data),
+      error: () => this.cancellationUnderwriting.set(null)
+    });
+  }
+
+  adjustMentorRollingReserve(mentorId: string, holdPercent: number, reason: string, cb?: () => void): void {
+    this.adminRepo.adjustMentorRollingReserve(mentorId, holdPercent, reason).subscribe({
+      next: () => {
+        this.loadCancellationUnderwriting();
+        if (cb) cb();
+      }
+    });
+  }
+
+  issueApologyVoucher(mentorId: string, menteeEmail: string, sessionId: string, cb?: (res: ApologyVoucherResult) => void): void {
+    this.adminRepo.issueApologyVoucher(mentorId, menteeEmail, sessionId).subscribe({
+      next: res => {
+        this.loadCancellationUnderwriting();
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadEnterpriseBranding(): void {
+    this.adminRepo.getEnterpriseBranding().subscribe({
+      next: branding => this.enterpriseBranding.set(branding),
+      error: () => this.enterpriseBranding.set([])
+    });
+  }
+
+  updateEnterpriseBranding(branding: Partial<EnterpriseWhiteLabelBranding>, cb?: () => void): void {
+    this.adminRepo.updateEnterpriseBranding(branding).subscribe({
+      next: () => {
+        this.loadEnterpriseBranding();
+        if (cb) cb();
       }
     });
   }
