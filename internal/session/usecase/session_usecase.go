@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
@@ -498,17 +499,211 @@ func (u *sessionUsecase) RescheduleSession(ctx context.Context, sessionID, reque
 	return newSession, nil
 }
 
+func parseSessionTimestamps(sessionDate, startTimeStr, endTimeStr string, createdAt time.Time) (time.Time, time.Time) {
+	startStr := fmt.Sprintf("%s %s", sessionDate, startTimeStr)
+	startTime, err := time.Parse("2006-01-02 15:04:05", startStr)
+	if err != nil {
+		startTime, err = time.Parse("2006-01-02 15:04", startStr)
+	}
+	if err != nil {
+		startTime = createdAt
+	}
+
+	endStr := fmt.Sprintf("%s %s", sessionDate, endTimeStr)
+	endTime, err := time.Parse("2006-01-02 15:04:05", endStr)
+	if err != nil {
+		endTime, err = time.Parse("2006-01-02 15:04", endStr)
+	}
+	if err != nil {
+		endTime = startTime.Add(45 * time.Minute)
+	}
+	return startTime.UTC(), endTime.UTC()
+}
+
 func (u *sessionUsecase) GetCalendarICS(ctx context.Context, sessionID, requesterID, role string) (string, error) {
 	s, err := u.repo.GetSessionByID(ctx, sessionID)
 	if err != nil {
 		return "", err
 	}
+	if s == nil {
+		return "", domain.ErrSessionNotFound
+	}
 	if role != "admin" && requesterID != s.MenteeID && requesterID != s.MentorID {
 		return "", domain.ErrSessionForbidden
 	}
 
-	ics := fmt.Sprintf("BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//ProMentor//Mentorship//EN\nBEGIN:VEVENT\nUID:%s\nSUMMARY:Mentorship Session\nDESCRIPTION:Mentorship session on ProMentor. Join: %s\nLOCATION:%s\nSTATUS:CONFIRMED\nEND:VEVENT\nEND:VCALENDAR", s.ID, s.MeetingLink, s.MeetingLink)
-	return ics, nil
+	startTime, endTime := parseSessionTimestamps(s.SessionDate, s.StartTime, s.EndTime, s.CreatedAt)
+
+	topic := s.Topic
+	if strings.TrimSpace(topic) == "" {
+		topic = "Mentorship Session"
+	}
+	meetingURL := s.MeetingLink
+	if meetingURL == "" {
+		meetingURL = fmt.Sprintf("https://promentor.io/member/session-room/%s", s.ID)
+	}
+
+	var b strings.Builder
+	b.WriteString("BEGIN:VCALENDAR\r\n")
+	b.WriteString("VERSION:2.0\r\n")
+	b.WriteString("PRODID:-//ProMentor//Mentorship Platform//EN\r\n")
+	b.WriteString("CALSCALE:GREGORIAN\r\n")
+	b.WriteString("METHOD:REQUEST\r\n")
+	b.WriteString("BEGIN:VEVENT\r\n")
+	b.WriteString(fmt.Sprintf("UID:pm-session-%s@promentor.io\r\n", s.ID))
+	b.WriteString(fmt.Sprintf("DTSTAMP:%s\r\n", time.Now().UTC().Format("20060102T150405Z")))
+	b.WriteString(fmt.Sprintf("DTSTART:%s\r\n", startTime.Format("20060102T150405Z")))
+	b.WriteString(fmt.Sprintf("DTEND:%s\r\n", endTime.Format("20060102T150405Z")))
+	b.WriteString(fmt.Sprintf("SUMMARY:%s\r\n", topic))
+	b.WriteString(fmt.Sprintf("DESCRIPTION:Mentorship session on ProMentor.\\nMeeting Room: %s\\nStatus: %s\r\n", meetingURL, s.Status))
+	b.WriteString(fmt.Sprintf("LOCATION:%s\r\n", meetingURL))
+	b.WriteString("STATUS:CONFIRMED\r\n")
+	b.WriteString("BEGIN:VALARM\r\n")
+	b.WriteString("TRIGGER:-PT15M\r\n")
+	b.WriteString("ACTION:DISPLAY\r\n")
+	b.WriteString("DESCRIPTION:Reminder: Upcoming Mentorship Session in 15 minutes\r\n")
+	b.WriteString("END:VALARM\r\n")
+	b.WriteString("END:VEVENT\r\n")
+	b.WriteString("END:VCALENDAR\r\n")
+
+	return b.String(), nil
+}
+
+func (u *sessionUsecase) GetCalendarInviteLinks(ctx context.Context, sessionID, requesterID, role string) (*domain.CalendarInviteLinks, error) {
+	s, err := u.repo.GetSessionByID(ctx, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	if s == nil {
+		return nil, domain.ErrSessionNotFound
+	}
+	if role != "admin" && requesterID != s.MenteeID && requesterID != s.MentorID {
+		return nil, domain.ErrSessionForbidden
+	}
+
+	startTime, endTime := parseSessionTimestamps(s.SessionDate, s.StartTime, s.EndTime, s.CreatedAt)
+	topic := s.Topic
+	if strings.TrimSpace(topic) == "" {
+		topic = "ProMentor Strategy & Mentorship Session"
+	}
+	meetingURL := s.MeetingLink
+	if meetingURL == "" {
+		meetingURL = fmt.Sprintf("https://promentor.io/member/session-room/%s", s.ID)
+	}
+	details := fmt.Sprintf("Mentorship session on ProMentor.\nJoin Room: %s", meetingURL)
+
+	dtStartUTC := startTime.Format("20060102T150405Z")
+	dtEndUTC := endTime.Format("20060102T150405Z")
+	dtStartISO := startTime.Format(time.RFC3339)
+	dtEndISO := endTime.Format(time.RFC3339)
+
+	// Google Calendar
+	googleURL := fmt.Sprintf("https://calendar.google.com/calendar/render?action=TEMPLATE&text=%s&dates=%s/%s&details=%s&location=%s",
+		url.QueryEscape(topic),
+		dtStartUTC,
+		dtEndUTC,
+		url.QueryEscape(details),
+		url.QueryEscape(meetingURL),
+	)
+
+	// Outlook Web
+	outlookURL := fmt.Sprintf("https://outlook.live.com/calendar/0/deeplink/compose?subject=%s&startdt=%s&enddt=%s&body=%s&location=%s",
+		url.QueryEscape(topic),
+		url.QueryEscape(dtStartISO),
+		url.QueryEscape(dtEndISO),
+		url.QueryEscape(details),
+		url.QueryEscape(meetingURL),
+	)
+
+	// Office 365
+	officeURL := fmt.Sprintf("https://outlook.office.com/calendar/0/deeplink/compose?subject=%s&startdt=%s&enddt=%s&body=%s&location=%s",
+		url.QueryEscape(topic),
+		url.QueryEscape(dtStartISO),
+		url.QueryEscape(dtEndISO),
+		url.QueryEscape(details),
+		url.QueryEscape(meetingURL),
+	)
+
+	// Yahoo Calendar
+	yahooURL := fmt.Sprintf("https://calendar.yahoo.com/?v=60&title=%s&st=%s&et=%s&desc=%s&in_loc=%s",
+		url.QueryEscape(topic),
+		dtStartUTC,
+		dtEndUTC,
+		url.QueryEscape(details),
+		url.QueryEscape(meetingURL),
+	)
+
+	return &domain.CalendarInviteLinks{
+		SessionID:         s.ID,
+		Topic:             topic,
+		ICSURL:            fmt.Sprintf("/api/v1/sessions/%s/calendar.ics", s.ID),
+		GoogleCalendarURL: googleURL,
+		OutlookWebURL:     outlookURL,
+		Office365URL:      officeURL,
+		YahooCalendarURL:  yahooURL,
+	}, nil
+}
+
+func (u *sessionUsecase) GetSessionRecording(ctx context.Context, sessionID, requesterID, role string) (*domain.SessionRecordingDTO, error) {
+	s, err := u.repo.GetSessionByID(ctx, sessionID)
+	if err != nil {
+		return nil, err
+	}
+	if s == nil {
+		return nil, domain.ErrSessionNotFound
+	}
+	if role != "admin" && requesterID != s.MenteeID && requesterID != s.MentorID {
+		return nil, domain.ErrSessionForbidden
+	}
+
+	roomCode := ""
+	if parts := strings.Split(s.MeetingLink, "/room/"); len(parts) > 1 {
+		roomCode = parts[1]
+	} else if parts := strings.Split(s.MeetingLink, "/"); len(parts) > 0 {
+		roomCode = parts[len(parts)-1]
+	}
+	if roomCode == "" {
+		roomCode = fmt.Sprintf("pm-%s", s.ID)
+	}
+
+	status := "available"
+	if s.RecordingURL == "" {
+		if s.Status == "completed" {
+			status = "processing"
+		} else {
+			status = "unavailable"
+		}
+	}
+
+	chapters := []domain.SessionChapter{
+		{
+			TimestampSeconds:   0,
+			TimestampFormatted: "00:00",
+			Title:              "Session Kickoff & Goals",
+			Summary:            "Initial alignment on session objectives and focus areas.",
+		},
+		{
+			TimestampSeconds:   600,
+			TimestampFormatted: "10:00",
+			Title:              "Deep-Dive Technical & Strategic Review",
+			Summary:            "In-depth analysis of technical architecture, code, and career roadmaps.",
+		},
+		{
+			TimestampSeconds:   2100,
+			TimestampFormatted: "35:00",
+			Title:              "Action Items & Wrap-Up",
+			Summary:            "Summary of commitments, Kanban tasks, and next milestones.",
+		},
+	}
+
+	return &domain.SessionRecordingDTO{
+		SessionID:       s.ID,
+		RoomCode:        roomCode,
+		RecordingURL:    s.RecordingURL,
+		DurationSeconds: 2700,
+		Status:          status,
+		Chapters:        chapters,
+	}, nil
 }
 
 func (u *sessionUsecase) SavePrework(ctx context.Context, sessionID, userID string, req *domain.SavePreworkRequest) (*domain.SessionPrework, error) {

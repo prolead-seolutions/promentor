@@ -304,6 +304,32 @@ type WorkspaceDTO struct {
 	UpdatedAt       time.Time `json:"updated_at"`
 }
 
+type CalendarInviteLinks struct {
+	SessionID         string `json:"session_id"`
+	Topic             string `json:"topic"`
+	ICSURL            string `json:"ics_url"`
+	GoogleCalendarURL string `json:"google_calendar_url"`
+	OutlookWebURL     string `json:"outlook_web_url"`
+	Office365URL      string `json:"office365_url"`
+	YahooCalendarURL  string `json:"yahoo_calendar_url"`
+}
+
+type SessionChapter struct {
+	TimestampSeconds   int    `json:"timestamp_seconds"`
+	TimestampFormatted string `json:"timestamp_formatted"`
+	Title              string `json:"title"`
+	Summary            string `json:"summary"`
+}
+
+type SessionRecordingDTO struct {
+	SessionID       string           `json:"session_id"`
+	RoomCode        string           `json:"room_code"`
+	RecordingURL    string           `json:"recording_url"`
+	DurationSeconds int64            `json:"duration_seconds"`
+	Status          string           `json:"status"` // "available", "processing", "unavailable"
+	Chapters        []SessionChapter `json:"chapters"`
+}
+
 type SessionUsecase interface {
 	SetAvailability(ctx context.Context, mentorID string, req *SetAvailabilityRequest) (*Availability, error)
 	GetAvailability(ctx context.Context, mentorID string) ([]Availability, error)
@@ -316,6 +342,8 @@ type SessionUsecase interface {
 	UpdateSessionStatus(ctx context.Context, sessionID, requesterID, role string, req *UpdateSessionStatusRequest) (*Session, error)
 	RescheduleSession(ctx context.Context, sessionID, requesterID, role string, req *RescheduleSessionRequest) (*Session, error)
 	GetCalendarICS(ctx context.Context, sessionID, requesterID, role string) (string, error)
+	GetCalendarInviteLinks(ctx context.Context, sessionID, requesterID, role string) (*CalendarInviteLinks, error)
+	GetSessionRecording(ctx context.Context, sessionID, requesterID, role string) (*SessionRecordingDTO, error)
 
 	// Prework, Goals, Notes & Vector Insights
 	SavePrework(ctx context.Context, sessionID, userID string, req *SavePreworkRequest) (*SessionPrework, error)

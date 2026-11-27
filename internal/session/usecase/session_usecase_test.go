@@ -161,6 +161,73 @@ func TestGetCalendarICS(t *testing.T) {
 	if !strings.Contains(ics, "LOCATION:https://meet.promentor.internal/session/123") {
 		t.Errorf("ICS missing location link: %s", ics)
 	}
+	if !strings.Contains(ics, "BEGIN:VALARM") {
+		t.Errorf("ICS missing VALARM reminder: %s", ics)
+	}
+}
+
+func TestGetCalendarInviteLinks(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:          "sess-123",
+			MenteeID:    "mentee-1",
+			MentorID:    "mentor-1",
+			SessionDate: "2026-09-15",
+			StartTime:   "14:00:00",
+			EndTime:     "15:00:00",
+			Status:      "scheduled",
+			MeetingLink: "https://meet.promentor.internal/session/123",
+			Topic:       "Architecture Mentorship",
+		},
+	}
+
+	uc := NewSessionUsecase(mockRepo, nil)
+	links, err := uc.GetCalendarInviteLinks(context.Background(), "sess-123", "mentee-1", "mentee")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if !strings.Contains(links.GoogleCalendarURL, "calendar.google.com") {
+		t.Errorf("expected Google calendar URL, got %s", links.GoogleCalendarURL)
+	}
+	if !strings.Contains(links.OutlookWebURL, "outlook.live.com") {
+		t.Errorf("expected Outlook URL, got %s", links.OutlookWebURL)
+	}
+	if !strings.Contains(links.Office365URL, "outlook.office.com") {
+		t.Errorf("expected Office 365 URL, got %s", links.Office365URL)
+	}
+	if links.ICSURL != "/api/v1/sessions/sess-123/calendar.ics" {
+		t.Errorf("unexpected ICS URL: %s", links.ICSURL)
+	}
+}
+
+func TestGetSessionRecording(t *testing.T) {
+	mockRepo := &mockSessionRepo{
+		session: &domain.Session{
+			ID:           "sess-123",
+			MenteeID:     "mentee-1",
+			MentorID:     "mentor-1",
+			Status:       "completed",
+			MeetingLink:  "https://meet.promentor.internal/room/pm-sess-123",
+			RecordingURL: "https://meet.promentor.internal/recordings/rec-123.webm",
+		},
+	}
+
+	uc := NewSessionUsecase(mockRepo, nil)
+	rec, err := uc.GetSessionRecording(context.Background(), "sess-123", "mentee-1", "mentee")
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+
+	if rec.Status != "available" {
+		t.Errorf("expected status available, got %s", rec.Status)
+	}
+	if rec.RecordingURL != "https://meet.promentor.internal/recordings/rec-123.webm" {
+		t.Errorf("unexpected recording URL: %s", rec.RecordingURL)
+	}
+	if len(rec.Chapters) == 0 {
+		t.Errorf("expected chapters, got empty")
+	}
 }
 
 func TestRescheduleSession(t *testing.T) {

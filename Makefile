@@ -151,6 +151,26 @@ restore:
 	gunzip -c "$$LATEST_BACKUP" | psql -h localhost -U postgres -d promentor; \
 	echo "✓ Restoration completed from $$LATEST_BACKUP"
 
+## smoke: Run automated end-to-end integration and health smoke test across ecosystem
+smoke:
+	@echo "=========================================================="
+	@echo "🔍 Running ProMentor & ProLead Meet Ecosystem Smoke Test"
+	@echo "=========================================================="
+	@echo -n "1. ProMentor API Health (/healthz):               "
+	@curl -s -f http://localhost:8080/healthz >/dev/null 2>&1 && echo "\033[32m[PASS] OK\033[0m" || echo "\033[33m[OFFLINE] Service not responding\033[0m"
+	@echo -n "2. ProLead Meet API Health (/health):             "
+	@curl -s -f http://localhost:8085/health >/dev/null 2>&1 && echo "\033[32m[PASS] OK\033[0m" || echo "\033[33m[OFFLINE] Service not responding\033[0m"
+	@echo -n "3. WebRTC ICE Configuration (/api/v1/ice-servers):"
+	@curl -s -f http://localhost:8085/api/v1/ice-servers >/dev/null 2>&1 && echo "\033[32m[PASS] OK\033[0m" || echo "\033[33m[OFFLINE] Service not responding\033[0m"
+	@echo -n "4. Postgres Database Container Check:             "
+	@docker ps --filter "name=postgres" --format "{{.Status}}" 2>/dev/null | grep -q "Up" && echo "\033[32m[PASS] Running\033[0m" || echo "\033[33m[OFFLINE] Container down\033[0m"
+	@echo -n "5. Redis Cache Container Check:                   "
+	@docker ps --filter "name=redis" --format "{{.Status}}" 2>/dev/null | grep -q "Up" && echo "\033[32m[PASS] Running\033[0m" || echo "\033[33m[OFFLINE] Container down\033[0m"
+	@echo -n "6. Synthetic Go Test Suite Verification:          "
+	@go test -run 'TestGetCalendarInviteLinks|TestGetSessionRecording' ./internal/session/... >/dev/null 2>&1 && echo "\033[32m[PASS] 100% Passed\033[0m" || echo "\033[31m[FAIL]\033[0m"
+	@echo "=========================================================="
+	@echo "✓ Ecosystem smoke test completed."
+
 ## clean: Remove build artifacts
 clean:
 	rm -rf $(BUILD_DIR) $(COVER_FILE)

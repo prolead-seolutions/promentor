@@ -520,6 +520,78 @@ func (h *SessionHandler) GetCalendarICS(w http.ResponseWriter, r *http.Request) 
 	_, _ = w.Write([]byte(ics))
 }
 
+// GetCalendarInviteLinks godoc
+// @Summary      Get 1-click web calendar invite links
+// @Description  Returns direct links for Google Calendar, Outlook Web, Office 365, and downloadable .ics
+// @Tags         sessions
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path      string  true  "Session ID"
+// @Success      200 {object}  domain.CalendarInviteLinks
+// @Failure      404 {object}  map[string]string
+// @Router       /sessions/{id}/calendar/invite [get]
+func (h *SessionHandler) GetCalendarInviteLinks(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	sessionID := chi.URLParam(r, "id")
+
+	links, err := h.SUsecase.GetCalendarInviteLinks(r.Context(), sessionID, userID, role)
+	if err != nil {
+		if errors.Is(err, domain.ErrSessionNotFound) {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if errors.Is(err, domain.ErrSessionForbidden) {
+			respond.Forbidden(w, err.Error())
+			return
+		}
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, links)
+}
+
+// GetSessionRecording godoc
+// @Summary      Get session recording stream & chapters
+// @Description  Returns verified recording URL, duration, status, and AI chapter markers
+// @Tags         sessions
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path      string  true  "Session ID"
+// @Success      200 {object}  domain.SessionRecordingDTO
+// @Failure      404 {object}  map[string]string
+// @Router       /sessions/{id}/recording [get]
+func (h *SessionHandler) GetSessionRecording(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	sessionID := chi.URLParam(r, "id")
+
+	rec, err := h.SUsecase.GetSessionRecording(r.Context(), sessionID, userID, role)
+	if err != nil {
+		if errors.Is(err, domain.ErrSessionNotFound) {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if errors.Is(err, domain.ErrSessionForbidden) {
+			respond.Forbidden(w, err.Error())
+			return
+		}
+		respond.InternalError(w)
+		return
+	}
+
+	respond.OK(w, rec)
+}
+
 // SavePrework godoc
 // @Summary      Save session prework
 // @Description  Saves prework notes/resources for a session

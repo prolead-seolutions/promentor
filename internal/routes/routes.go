@@ -518,6 +518,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Get("/{id}/video-duration", commH.GetVideoCallDuration)
 			r.Get("/calendar/feed.ics", sessionH.GetCalendarFeed)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/calendar.ics", sessionH.GetCalendarICS)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/calendar/invite", sessionH.GetCalendarInviteLinks)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/recording", sessionH.GetSessionRecording)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/calendar/sync", sessionH.GetCalendarSyncSettings)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Put("/calendar/sync", sessionH.UpdateCalendarSyncSettings)
 
