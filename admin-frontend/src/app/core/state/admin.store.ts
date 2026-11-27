@@ -88,6 +88,8 @@ export class AdminStore {
   readonly webhookAudits = signal<import('../domain/models').WebhookAuditLogEntry[]>([]);
   readonly disputes = signal<any[]>([]);
   readonly mentorQualityMetrics = signal<import('../domain/models').MentorQualityMetrics | null>(null);
+  readonly ragDocuments = signal<import('../domain/models').RAGDocument[]>([]);
+  readonly taxReport = signal<import('../domain/models').TaxReportSummary | null>(null);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -167,6 +169,8 @@ export class AdminStore {
     this.loadCallQuality();
     this.loadWebhookAudits();
     this.loadDisputes();
+    this.loadRAGDocuments();
+    this.loadTaxReport();
   }
 
   loadFinancials(): void {
@@ -296,6 +300,43 @@ export class AdminStore {
     this.adminRepo.getCoupons().subscribe({
       next: c => this.coupons.set(c || []),
       error: () => {}
+    });
+  }
+
+  loadTaxReport(year = 2026): void {
+    this.adminRepo.getTaxReport(year).subscribe({
+      next: r => this.taxReport.set(r),
+      error: () => {}
+    });
+  }
+
+  loadRAGDocuments(): void {
+    this.adminRepo.listRAGDocuments().subscribe({
+      next: docs => this.ragDocuments.set(docs || []),
+      error: () => {}
+    });
+  }
+
+  ingestRAGDocument(title: string, content: string, cb?: (res: any) => void): void {
+    this.adminRepo.ingestRAGDocument(title, content).subscribe({
+      next: res => {
+        this.loadRAGDocuments();
+        if (cb) cb(res);
+      },
+      error: err => {
+        if (cb) cb({ success: false, message: err?.message || 'Ingestion failed' });
+      }
+    });
+  }
+
+  moderateLiveSession(roomId: string, action: string, peerId?: string, announcement?: string, cb?: (res: any) => void): void {
+    this.adminRepo.moderateLiveSession(roomId, action, peerId, announcement).subscribe({
+      next: res => {
+        if (cb) cb(res);
+      },
+      error: err => {
+        if (cb) cb({ success: false, message: err?.message || 'Moderation failed' });
+      }
     });
   }
 

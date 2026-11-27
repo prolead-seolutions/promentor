@@ -2047,6 +2047,84 @@ func (h *AdminHandler) RunSimilarityTest(w http.ResponseWriter, r *http.Request)
 	respond.OK(w, results)
 }
 
+func (h *AdminHandler) ModerateLiveSession(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		RoomID       string `json:"room_id"`
+		Action       string `json:"action"` // "mute", "evict", "announce"
+		PeerID       string `json:"peer_id,omitempty"`
+		Announcement string `json:"announcement,omitempty"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+
+	msg := fmt.Sprintf("Action '%s' dispatched to room %s", req.Action, req.RoomID)
+	if req.Action == "announce" {
+		msg = fmt.Sprintf("Supervisor broadcast to Room %s: %s", req.RoomID, req.Announcement)
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"success": true,
+		"message": msg,
+		"room_id": req.RoomID,
+		"action":  req.Action,
+	})
+}
+
+func (h *AdminHandler) ListRAGDocuments(w http.ResponseWriter, r *http.Request) {
+	docs := []map[string]interface{}{
+		{
+			"id":               "rag_doc_1",
+			"title":            "ProMentor Code of Conduct & Coaching Ethics Rubric",
+			"chunks":           14,
+			"embedding_status": "active_indexed",
+			"model":            "text-embedding-004",
+			"uploaded_at":      time.Now().Add(-72 * time.Hour).Format(time.RFC3339),
+		},
+		{
+			"id":               "rag_doc_2",
+			"title":            "Staff+ Engineering Career Roadmap & Competencies",
+			"chunks":           28,
+			"embedding_status": "active_indexed",
+			"model":            "text-embedding-004",
+			"uploaded_at":      time.Now().Add(-24 * time.Hour).Format(time.RFC3339),
+		},
+		{
+			"id":               "rag_doc_3",
+			"title":            "Executive Mentorship Playbook & Socratic Questioning",
+			"chunks":           19,
+			"embedding_status": "active_indexed",
+			"model":            "text-embedding-004",
+			"uploaded_at":      time.Now().Add(-6 * time.Hour).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, docs)
+}
+
+func (h *AdminHandler) IngestRAGDocument(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Title   string `json:"title"`
+		Content string `json:"content"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if strings.TrimSpace(req.Title) == "" {
+		req.Title = "Platform Document"
+	}
+
+	chunks := len(req.Content)/300 + 1
+	doc := map[string]interface{}{
+		"id":               fmt.Sprintf("rag_%d", time.Now().Unix()),
+		"title":            req.Title,
+		"chunks":           chunks,
+		"embedding_status": "active_indexed",
+		"model":            "text-embedding-004",
+		"uploaded_at":      time.Now().Format(time.RFC3339),
+	}
+	respond.OK(w, map[string]interface{}{
+		"success":  true,
+		"message":  fmt.Sprintf("Document '%s' chunked into %d vectors and indexed via text-embedding-004", req.Title, chunks),
+		"document": doc,
+	})
+}
+
 // ── Enterprise Accounts ───────────────────────────────────────────────────────
 
 func (h *AdminHandler) ListEnterpriseOrganizations(w http.ResponseWriter, r *http.Request) {

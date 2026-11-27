@@ -14,3 +14,12 @@ export interface AITokenUsage {
   outputTokens: number;
   totalCostUsd: number;
 }
+
+export interface RAGDocument {
+  id: string;
+  title: string;
+  chunks: number;
+  embedding_status: string;
+  model: string;
+  uploaded_at: string;
+}

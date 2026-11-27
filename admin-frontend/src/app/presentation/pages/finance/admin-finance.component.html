@@ -50,6 +50,19 @@
     </div>
   </div>
 
+  <!-- Main Finance Tabs -->
+  <div class="card card-pad" style="margin-bottom: 20px; padding: 12px 18px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="fchip" [class.active]="mainTab() === 'escrow'" (click)="mainTab.set('escrow')">
+        Escrow &amp; Dispute Arbitration Ledger
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'tax'" (click)="mainTab.set('tax')">
+        Annual IRS Form 1099-K &amp; Tax Compliance
+      </button>
+    </div>
+  </div>
+
+  @if (mainTab() === 'escrow') {
   <!-- Escrow Ledger Table Card -->
   <div class="card card-pad">
     <div class="panel-h" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
@@ -204,6 +217,97 @@
           </button>
         </div>
       </div>
+    </div>
+  }
+  }
+
+  @if (mainTab() === 'tax') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:var(--text-primary); margin:0;">
+            Annual Tax &amp; Form 1099-K Compliance Summary
+          </h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Regulatory earnings reporting for accredited mentors exceeding IRS filing thresholds.
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select [ngModel]="selectedTaxYear()" (ngModelChange)="onTaxYearChange($event)" style="padding:6px 12px; background:var(--bg-card); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;">
+            <option [value]="2026">Tax Year 2026 (Current)</option>
+            <option [value]="2025">Tax Year 2025</option>
+            <option [value]="2024">Tax Year 2024</option>
+          </select>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="downloadTaxSummaryCSV()">
+            Export 1099-K CSV
+          </button>
+        </div>
+      </div>
+
+      @if (taxReport(); as r) {
+        <div class="dgrid" style="margin-bottom:20px;">
+          <div class="stat">
+            <div class="sv">${{ (r.total_gross_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">ANNUAL GROSS VOLUME</div>
+            <div class="st">Total billings processed</div>
+          </div>
+          <div class="stat">
+            <div class="sv">${{ (r.total_net_payouts_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">DISBURSED PAYOUTS</div>
+            <div class="st">Net mentor disbursements</div>
+          </div>
+          <div class="stat">
+            <div class="sv">${{ (r.total_platform_fees_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">PLATFORM COMMISSIONS</div>
+            <div class="st">ProMentor take-rate revenue</div>
+          </div>
+          <div class="stat">
+            <div class="sv">{{ r.mentors_count }}</div>
+            <div class="sk">REPORTABLE MENTORS</div>
+            <div class="st">1099-K / NEC filing queue</div>
+          </div>
+        </div>
+
+        <div class="table-card" style="overflow-x:auto;">
+          <table class="data-table" style="min-width:700px;">
+            <thead>
+              <tr>
+                <th>MENTOR</th>
+                <th>GROSS BILLED</th>
+                <th>NET EARNED</th>
+                <th>PLATFORM FEE</th>
+                <th>SESSIONS</th>
+                <th>IRS 1099-NEC STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of r.mentors; track m.mentor_id) {
+                <tr>
+                  <td>
+                    <div style="font-weight:600;">{{ m.mentor_name }}</div>
+                    <div class="text-muted" style="font-size:11px;">{{ m.mentor_email }}</div>
+                  </td>
+                  <td class="font-mono"><b>${{ (m.gross_earnings_cents / 100) | number:'1.2-2' }}</b></td>
+                  <td class="font-mono">${{ (m.net_payout_cents / 100) | number:'1.2-2' }}</td>
+                  <td class="font-mono text-muted">${{ (m.platform_fee_cents / 100) | number:'1.2-2' }}</td>
+                  <td>{{ m.sessions_count }} completed</td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.eligible_1099_nec" [class.badge-muted]="!m.eligible_1099_nec">
+                      {{ m.eligible_1099_nec ? '1099-NEC Mandatory (> $600)' : 'Below Threshold' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                    No reportable mentor payouts recorded for tax year {{ r.tax_year }}.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   }
 

@@ -933,6 +933,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/sessions-ops/rooms", adminH.ListLiveSessionRooms)
 				r.Get("/sessions-ops/liquidity", adminH.ListSupplyDemandLiquidity)
 				r.Post("/sessions-ops/rescue", adminH.RescueSession)
+				r.Post("/sessions-ops/moderate", adminH.ModerateLiveSession)
 			})
 
 			// Financial, Escrow, Payouts, Coupons & Pricing Operations
@@ -1001,6 +1002,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Put("/ai/prompts/{id}", adminH.UpdateAIPrompt)
 				r.Get("/ai/usage", adminH.GetAIUsage)
 				r.Post("/ai/similarity-test", adminH.RunSimilarityTest)
+				r.Get("/ai/rag/documents", adminH.ListRAGDocuments)
+				r.Post("/ai/rag/ingest", adminH.IngestRAGDocument)
 				r.Get("/enterprise/organizations", adminH.ListEnterpriseOrganizations)
 				r.Get("/system/webhooks", adminH.ListSystemWebhooks)
 				r.Get("/webhooks/audit", adminH.GetWebhookAuditLogs)

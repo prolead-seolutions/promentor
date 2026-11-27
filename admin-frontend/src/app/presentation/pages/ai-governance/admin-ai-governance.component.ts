@@ -29,11 +29,16 @@ export class AdminAiGovernanceComponent implements OnInit {
   readonly querySimulator = signal<string>('Staff engineer transition to Director of Engineering in FinTech');
   readonly similarityResults = signal<Array<{ mentor: string; cosine_distance: number; match_confidence: string; tags: string[] }>>([]);
 
-  readonly ragDocs = signal<Array<{ title: string; chunks: number; embeddingStatus: string; uploadedAt: string }>>([]);
+  readonly ragDocs = computed(() => this.store.ragDocuments());
+  readonly showIngestModal = signal<boolean>(false);
+  readonly ingestTitle = signal<string>('Executive Coaching Playbook & Socratic Framework');
+  readonly ingestContent = signal<string>('Mentorship sessions follow structured Socratic questioning, goal setting, action item breakdown, and 1-week execution milestones.');
+  readonly isIngesting = signal<boolean>(false);
 
   ngOnInit(): void {
     this.store.loadAIPrompts();
     this.store.loadAIUsage();
+    this.store.loadRAGDocuments();
     this.runVectorTest();
   }
 
@@ -63,6 +68,21 @@ export class AdminAiGovernanceComponent implements OnInit {
   }
 
   ingestDocument(): void {
-    this.showToast('Document parsed into semantic chunks and indexed in PostgreSQL pgvector.');
+    this.showIngestModal.set(true);
+  }
+
+  confirmIngest(): void {
+    const title = this.ingestTitle().trim();
+    const content = this.ingestContent().trim();
+    if (!title || !content) {
+      this.showToast('Please provide both document title and reference content.');
+      return;
+    }
+    this.isIngesting.set(true);
+    this.store.ingestRAGDocument(title, content, (res) => {
+      this.isIngesting.set(false);
+      this.showIngestModal.set(false);
+      this.showToast(res?.message || 'Document indexed into pgvector successfully.');
+    });
   }
 }

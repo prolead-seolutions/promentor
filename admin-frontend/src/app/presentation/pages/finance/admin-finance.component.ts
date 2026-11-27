@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
@@ -26,6 +26,10 @@ interface HoldItem {
 export class AdminFinanceComponent implements OnInit {
   readonly store = inject(AdminStore);
 
+  readonly mainTab = signal<'escrow' | 'tax'>('escrow');
+  readonly selectedTaxYear = signal<number>(2026);
+  readonly taxReport = computed(() => this.store.taxReport());
+
   readonly toastMessage = signal<string | null>(null);
   readonly showPayoutModal = signal<boolean>(false);
   readonly selectedHold = signal<HoldItem | null>(null);
@@ -37,6 +41,7 @@ export class AdminFinanceComponent implements OnInit {
   ngOnInit(): void {
     this.store.loadFinancials();
     this.store.loadDisputes();
+    this.store.loadTaxReport(this.selectedTaxYear());
     if (this.holds().length === 0) {
       this.holds.set([
         {
@@ -117,5 +122,37 @@ export class AdminFinanceComponent implements OnInit {
     this.store.processBatchPayouts();
     this.showPayoutModal.set(false);
     this.showToast('Batch payout successfully dispatched: $84,200.00 transferred across 247 mentors.');
+  }
+
+  onTaxYearChange(year: number): void {
+    this.selectedTaxYear.set(year);
+    this.store.loadTaxReport(year);
+  }
+
+  downloadTaxSummaryCSV(): void {
+    const report = this.taxReport();
+    if (!report) return;
+    const rows = [
+      ['Tax Year', 'Mentor Name', 'Mentor Email', 'Gross Earnings ($)', 'Net Payouts ($)', 'Platform Fees ($)', 'Sessions Count', '1099-NEC Eligible'],
+      ...((report.mentors || []).map((m: any) => [
+        report.tax_year.toString(),
+        m.mentor_name,
+        m.mentor_email,
+        (m.gross_earnings_cents / 100).toFixed(2),
+        (m.net_payout_cents / 100).toFixed(2),
+        (m.platform_fee_cents / 100).toFixed(2),
+        m.sessions_count.toString(),
+        m.eligible_1099_nec ? 'YES' : 'NO'
+      ]))
+    ];
+    const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', `promentor_tax_report_${report.tax_year}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    this.showToast(`IRS Form 1099-K tax summary report for ${report.tax_year} exported.`);
   }
 }

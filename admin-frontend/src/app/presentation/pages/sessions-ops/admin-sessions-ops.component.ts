@@ -112,4 +112,33 @@ export class AdminSessionsOpsComponent implements OnInit {
   generateRecordingUrl(roomId: string): void {
     this.showToast(`Pre-signed AWS S3 URL generated for session ${roomId} (valid for 60 minutes).`);
   }
+
+  readonly selectedRoomForAnnouncement = signal<LiveSessionRoom | null>(null);
+  readonly proctorAnnouncementText = signal<string>('Please note: This executive mentorship session is being monitored by ProMentor proctoring for accreditation compliance.');
+
+  remoteMute(room: LiveSessionRoom): void {
+    this.store.moderateLiveSession(room.id, 'mute', undefined, undefined, (res) => {
+      this.showToast(res?.message || `Remote mute dispatched to Room ${room.id}`);
+    });
+  }
+
+  evictParticipant(room: LiveSessionRoom): void {
+    this.store.moderateLiveSession(room.id, 'evict', undefined, undefined, (res) => {
+      this.showToast(res?.message || `Disruptive peer eviction command sent to Room ${room.id}`);
+    });
+  }
+
+  openAnnouncementModal(room: LiveSessionRoom): void {
+    this.selectedRoomForAnnouncement.set(room);
+  }
+
+  sendProctorAnnouncement(): void {
+    const room = this.selectedRoomForAnnouncement();
+    const text = this.proctorAnnouncementText().trim();
+    if (!room || !text) return;
+    this.store.moderateLiveSession(room.id, 'announce', undefined, text, (res) => {
+      this.selectedRoomForAnnouncement.set(null);
+      this.showToast(res?.message || `Announcement broadcasted to Room ${room.id}`);
+    });
+  }
 }

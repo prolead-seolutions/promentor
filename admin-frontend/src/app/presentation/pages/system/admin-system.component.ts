@@ -19,6 +19,9 @@ export class AdminSystemComponent implements OnInit {
   readonly isBackingUp = signal<boolean>(false);
   readonly isPurgingCache = signal<boolean>(false);
   readonly cacheKey = signal<string>('');
+  readonly showExportModal = signal<boolean>(false);
+  readonly exportDatasetType = signal<string>('users');
+  readonly isExporting = signal<boolean>(false);
   readonly maintenanceMode = signal<boolean>(false);
   readonly maintenanceMessage = signal<string>('Platform undergoing scheduled infrastructure upgrade. All active sessions remain secure.');
   readonly toastMessage = signal<string | null>(null);
@@ -63,6 +66,30 @@ export class AdminSystemComponent implements OnInit {
       this.cacheKey.set('');
       this.showToast(key ? `Cache key "${key}" purged.` : 'Global Redis and in-memory caches invalidated.');
     }, 600);
+  }
+
+  triggerDatasetExport(): void {
+    const ds = this.exportDatasetType();
+    this.isExporting.set(true);
+    this.adminRepo.exportDataset(ds).subscribe({
+      next: (blob) => {
+        this.isExporting.set(false);
+        this.showExportModal.set(false);
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `promentor_${ds}_export_${new Date().toISOString().split('T')[0]}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+        this.showToast(`Platform dataset "${ds}" exported as CSV.`);
+      },
+      error: () => {
+        this.isExporting.set(false);
+        this.showToast(`Failed to export dataset ${ds}`);
+      }
+    });
   }
 
   retryOutbox(event: OutboxEvent): void {

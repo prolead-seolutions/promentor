@@ -374,7 +374,32 @@ export class ApiAdminRepository extends AdminRepository {
 
   // Data Export
   exportDataset(dataset: string, format = 'csv'): Observable<Blob> {
-    return this.api.post<Blob>('/admin/reports/export', { dataset, format }, { responseType: 'blob' as any });
+    return this.api.post<Blob>('/admin/reports/export', { dataset_type: dataset, format }, { responseType: 'blob' as any });
+  }
+
+  getTaxReport(year: number): Observable<import('../../domain/models').TaxReportSummary> {
+    return this.api.get<any>(`/admin/tax-reports/${year}`).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  moderateLiveSession(roomId: string, action: string, peerId?: string, announcement?: string): Observable<{ success: boolean; message: string }> {
+    return this.api.post<any>('/admin/sessions-ops/moderate', {
+      room_id: roomId,
+      action,
+      peer_id: peerId,
+      announcement
+    });
+  }
+
+  listRAGDocuments(): Observable<import('../../domain/models').RAGDocument[]> {
+    return this.api.get<any[]>('/admin/ai/rag/documents').pipe(
+      map(list => Array.isArray(list) ? list : [])
+    );
+  }
+
+  ingestRAGDocument(title: string, content: string): Observable<{ success: boolean; message: string; document: import('../../domain/models').RAGDocument }> {
+    return this.api.post<any>('/admin/ai/rag/ingest', { title, content });
   }
 
   // Sessions Ops

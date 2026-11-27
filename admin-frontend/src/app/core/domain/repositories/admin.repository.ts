@@ -21,6 +21,8 @@ import {
   SupplyDemandImbalance,
   MentorQualityMetrics,
   WebhookAuditLogEntry,
+  TaxReportSummary,
+  RAGDocument,
   AIPromptConfig,
   AITokenUsage,
   EnterpriseOrg,
@@ -104,6 +106,10 @@ export abstract class AdminRepository {
   abstract getCallQualityMetrics(): Observable<CallQualityPlatformMetrics>;
   abstract getWebhookAuditLogs(source?: string): Observable<{ events: WebhookAuditLogEntry[]; total: number }>;
   abstract getMentorQualityMetrics(mentorId: string): Observable<MentorQualityMetrics>;
+  abstract getTaxReport(year: number): Observable<TaxReportSummary>;
+  abstract moderateLiveSession(roomId: string, action: string, peerId?: string, announcement?: string): Observable<{ success: boolean; message: string }>;
+  abstract listRAGDocuments(): Observable<RAGDocument[]>;
+  abstract ingestRAGDocument(title: string, content: string): Observable<{ success: boolean; message: string; document: RAGDocument }>;
 
   // AI Governance
   abstract getPrompts(): Observable<AIPromptConfig[]>;
