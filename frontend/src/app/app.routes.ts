@@ -102,6 +102,11 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/member/sessions/sessions.component').then(m => m.SessionsComponent)
   },
   {
+    path: 'member/calendar',
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
+    loadComponent: () => import('./presentation/pages/member/sessions/sessions.component').then(m => m.SessionsComponent)
+  },
+  {
     path: 'member/session-room',
     canActivate: [authGuard, roleGuard(['mentee', 'mentor', 'admin'])],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
