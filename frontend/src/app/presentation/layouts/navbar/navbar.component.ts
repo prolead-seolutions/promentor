@@ -29,11 +29,35 @@ export class NavbarComponent {
   });
 
   readonly dashboardLink = computed<string>(() => {
-    return this.currentRole() === 'mentor' ? '/mentor/dashboard' : '/member/dashboard';
+    if (this.currentRole() === 'mentor') {
+      const u = this.store.currentUser();
+      if (!u.isMentorApproved) {
+        const isComplete = u.profileComplete || (
+          u.name && u.name !== 'Platform Member' && u.title && u.title !== 'Engineering Member'
+        );
+        if (!isComplete) return '/mentor/profile';
+        if (u.applicationStatus === 'none' && !u.hasMentorApplication) return '/mentor/apply';
+        return '/mentor/submitted';
+      }
+      return '/mentor/dashboard';
+    }
+    return '/member/dashboard';
   });
 
   readonly dashboardLabel = computed<string>(() => {
-    return this.currentRole() === 'mentor' ? 'Mentor Studio' : 'Dashboard';
+    if (this.currentRole() === 'mentor') {
+      const u = this.store.currentUser();
+      if (!u.isMentorApproved) {
+        const isComplete = u.profileComplete || (
+          u.name && u.name !== 'Platform Member' && u.title && u.title !== 'Engineering Member'
+        );
+        if (!isComplete) return 'Setup Profile';
+        if (u.applicationStatus === 'none' && !u.hasMentorApplication) return 'Apply as Mentor';
+        return 'Review Status';
+      }
+      return 'Mentor Studio';
+    }
+    return 'Dashboard';
   });
 
   readonly displayName = computed<string>(() => {

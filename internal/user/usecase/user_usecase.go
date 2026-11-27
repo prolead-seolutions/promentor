@@ -153,6 +153,7 @@ func (u *userUsecase) Login(ctx context.Context, req *domain.LoginRequest) (*dom
 	}
 
 	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+	u.enrichUserWithProfile(ctx, user, profile)
 
 	return &domain.AuthResponse{
 		Token:        token,
@@ -306,6 +307,7 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 	refreshToken, _ := u.issueRefreshToken(ctx, user.ID)
 
 	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+	u.enrichUserWithProfile(ctx, user, profile)
 
 	return &domain.AuthResponse{
 		Token:        token,
@@ -378,6 +380,7 @@ func (u *userUsecase) SwitchRole(ctx context.Context, userID, targetRole string)
 	}
 
 	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+	u.enrichUserWithProfile(ctx, user, profile)
 
 	return &domain.AuthResponse{
 		Token:        token,
@@ -387,8 +390,36 @@ func (u *userUsecase) SwitchRole(ctx context.Context, userID, targetRole string)
 	}, nil
 }
 
+func (u *userUsecase) enrichUserWithProfile(ctx context.Context, user *domain.User, prof *domain.Profile) {
+	if user == nil {
+		return
+	}
+	profile := prof
+	if profile == nil {
+		profile, _ = u.userRepo.GetProfileByUserID(ctx, user.ID)
+	}
+	if profile != nil {
+		user.FirstName = profile.FirstName
+		user.LastName = profile.LastName
+		user.AvatarURL = profile.AvatarURL
+		user.Industry = profile.Industry
+		user.ExperienceLevel = profile.ExperienceLevel
+		user.IsMentorApproved = profile.IsMentorApproved
+		user.ProfileComplete = profile.ProfileCompleteness >= 50 || (profile.FirstName != "" && (profile.Bio != "" || profile.Industry != ""))
+	}
+	if app, err := u.userRepo.GetApplicationByUserID(ctx, user.ID); err == nil && app != nil {
+		user.HasMentorApplication = true
+		user.ApplicationStatus = app.Status
+	}
+}
+
 func (u *userUsecase) GetMe(ctx context.Context, userID string) (*domain.User, error) {
-	return u.userRepo.GetUserByID(ctx, userID)
+	user, err := u.userRepo.GetUserByID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	u.enrichUserWithProfile(ctx, user, nil)
+	return user, nil
 }
 
 func (u *userUsecase) GetProfile(ctx context.Context, userID string) (*domain.Profile, error) {

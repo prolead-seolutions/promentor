@@ -64,7 +64,11 @@ export class ApiAuthRepository extends AuthRepository {
           company: prof?.industry || 'Tech Enterprise',
           avatarUrl: prof?.avatar_url || '/images/avatars/default.svg',
           goals: ['Scale to Staff Architect'],
-          joinedAt: u?.created_at ? u.created_at.split('T')[0] : '2026-10-17'
+          joinedAt: u?.created_at ? u.created_at.split('T')[0] : '2026-10-17',
+          isMentorApproved: prof?.is_mentor_approved ?? u?.is_mentor_approved ?? false,
+          profileComplete: (prof?.profile_completeness ?? 0) >= 50 || u?.profile_complete || false,
+          hasMentorApplication: u?.has_mentor_application ?? false,
+          applicationStatus: u?.application_status || (prof?.is_mentor_approved ? 'approved' : 'none')
         };
         const token = res.token || '';
         const refreshToken = res.refresh_token || res.refreshToken || '';

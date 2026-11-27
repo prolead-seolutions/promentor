@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, roleGuard } from './core/infrastructure/auth/auth.guard';
+import { authGuard, roleGuard, mentorApprovalGuard } from './core/infrastructure/auth/auth.guard';
 
 export const routes: Routes = [
   // Public & Marketing Pages
@@ -123,12 +123,12 @@ export const routes: Routes = [
   },
   {
     path: 'mentor/session-room',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
     path: 'mentor/session-room/:id',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/member/session-room/session-room.component').then(m => m.SessionRoomComponent)
   },
   {
@@ -289,17 +289,17 @@ export const routes: Routes = [
   // Mentor Domain (Protected Portal)
   {
     path: 'mentor/activation',
-    canActivate: [authGuard],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/activation/activation.component').then(m => m.MentorActivationComponent)
   },
   {
     path: 'mentor/dashboard',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/dashboard/mentor-dashboard.component').then(m => m.MentorDashboardComponent)
   },
   {
     path: 'mentor/sessions',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/sessions/mentor-sessions.component').then(m => m.MentorSessionsComponent)
   },
   {
@@ -309,52 +309,52 @@ export const routes: Routes = [
   },
   {
     path: 'mentor/prep',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/prep/prep.component').then(m => m.MentorPrepComponent)
   },
   {
     path: 'mentor/availability',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/availability/availability.component').then(m => m.MentorAvailabilityComponent)
   },
   {
     path: 'mentor/earnings',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/earnings/earnings.component').then(m => m.MentorEarningsComponent)
   },
   {
     path: 'mentor/requests',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/requests/requests.component').then(m => m.MentorRequestsComponent)
   },
   {
     path: 'mentor/requests/:id',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/requests/request-detail.component').then(m => m.MentorRequestDetailComponent)
   },
   {
     path: 'mentor/mentees',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/mentees/mentees.component').then(m => m.MentorMenteesComponent)
   },
   {
     path: 'mentor/masterclasses',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/masterclasses/mentor-masterclasses.component').then(m => m.MentorMasterclassesComponent)
   },
   {
     path: 'mentor/async-reviews',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/member/async-reviews/async-reviews.component').then(m => m.AsyncReviewsComponent)
   },
   {
     path: 'mentor/tasks',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/member/goal-tasks/goal-tasks.component').then(m => m.GoalTasksComponent)
   },
   {
     path: 'mentor/discussions',
-    canActivate: [authGuard, roleGuard(['mentor', 'admin'])],
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/member/discussions/discussions.component').then(m => m.DiscussionsComponent)
   },
 

@@ -11,7 +11,9 @@ import (
 	"slices"
 	"sync"
 
+	"promentor/pkg/db"
 	"promentor/pkg/metrics"
+	"promentor/pkg/models"
 	"promentor/pkg/respond"
 )
 
@@ -281,6 +283,39 @@ func RequireStepUpAuth(next http.Handler) http.Handler {
 			// Also allow query or cookie if configured, otherwise require header
 			respond.Forbidden(w, "step-up authentication required for high-impact action: provide X-Step-Up-Auth header")
 			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+// RequireMentorApproved ensures that if a user has the role "mentor", their profile must have is_mentor_approved == true.
+// Platform administrators ("admin", "super_admin") bypass this check.
+func RequireMentorApproved(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		role, ok := RoleFromCtx(r)
+		if !ok || role == "" {
+			respond.Unauthorized(w, "authentication required")
+			return
+		}
+		if role == "admin" || role == "super_admin" {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if role == "mentor" {
+			userID, _ := UserIDFromCtx(r)
+			if db.DB != nil && userID != "" {
+				var isApproved bool
+				err := db.DB.WithContext(r.Context()).
+					Model(&models.Profile{}).
+					Select("is_mentor_approved").
+					Where("user_id = ?", userID).
+					Scan(&isApproved).Error
+				if err != nil || !isApproved {
+					metrics.IncAuthzDenial(role, "mentor_unapproved")
+					respond.Forbidden(w, "mentor accreditation pending admin approval")
+					return
+				}
+			}
 		}
 		next.ServeHTTP(w, r)
 	})

@@ -14,6 +14,10 @@ export interface User {
   joinedAt: string;
   status?: 'active' | 'suspended' | 'pending';
   verified?: boolean;
+  isMentorApproved?: boolean;
+  profileComplete?: boolean;
+  hasMentorApplication?: boolean;
+  applicationStatus?: 'none' | 'pending' | 'approved' | 'rejected';
 }
 
 export interface UserProfile extends User {

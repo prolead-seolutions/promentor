@@ -29,7 +29,11 @@ export class ApiUserRepository extends UserRepository {
         company: u?.industry || '',
         avatarUrl: u?.avatar_url || '',
         goals: [],
-        joinedAt: u?.created_at ? u.created_at.split('T')[0] : ''
+        joinedAt: u?.created_at ? u.created_at.split('T')[0] : '',
+        isMentorApproved: u?.is_mentor_approved ?? false,
+        profileComplete: u?.profile_complete ?? false,
+        hasMentorApplication: u?.has_mentor_application ?? false,
+        applicationStatus: u?.application_status || (u?.is_mentor_approved ? 'approved' : 'none')
       }))
     );
   }

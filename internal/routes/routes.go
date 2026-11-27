@@ -563,11 +563,11 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/recording", sessionH.AttachRecording)
 
 			// Mentor Availability & Policy
-			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Post("/availability", sessionH.SetAvailability)
-			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Put("/availability", sessionH.SetAvailability)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail), middleware.RequireMentorApproved).Post("/availability", sessionH.SetAvailability)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail), middleware.RequireMentorApproved).Put("/availability", sessionH.SetAvailability)
 			r.Get("/availability", sessionH.GetAvailability)
 			r.Get("/mentors/{mentorID}/availability", sessionH.GetAvailability)
-			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetPolicy)).Post("/cancellation-policy", sessionH.SetCancellationPolicy)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetPolicy), middleware.RequireMentorApproved).Post("/cancellation-policy", sessionH.SetCancellationPolicy)
 			r.Get("/cancellation-policy/{mentorID}", sessionH.GetCancellationPolicy)
 			r.Get("/mentors/{mentorID}/cancellation-policy", sessionH.GetCancellationPolicy)
 
@@ -598,11 +598,11 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 		r.Route("/mentor", func(r chi.Router) {
 			r.Use(middleware.AuthRequired)
 			r.Get("/availability", sessionH.GetAvailability)
-			r.Post("/availability", sessionH.SetAvailability)
-			r.Put("/availability", sessionH.SetAvailability)
+			r.With(middleware.RequireMentorApproved).Post("/availability", sessionH.SetAvailability)
+			r.With(middleware.RequireMentorApproved).Put("/availability", sessionH.SetAvailability)
 			r.Get("/cancellation-policy", sessionH.GetCancellationPolicy)
-			r.Post("/cancellation-policy", sessionH.SetCancellationPolicy)
-			r.Put("/cancellation-policy", sessionH.SetCancellationPolicy)
+			r.With(middleware.RequireMentorApproved).Post("/cancellation-policy", sessionH.SetCancellationPolicy)
+			r.With(middleware.RequireMentorApproved).Put("/cancellation-policy", sessionH.SetCancellationPolicy)
 		})
 
 		// ── Communication & Messaging ────────────────────────────────────────

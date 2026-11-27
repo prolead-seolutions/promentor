@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { UserRepository } from '@core/domain/repositories/user.repository';
 import { AppStore } from '@presentation/state/app.store';
 import { UserProfile } from '@core/domain/models/user.model';
@@ -16,7 +16,11 @@ import { UserProfile } from '@core/domain/models/user.model';
 export class MentorProfileSetupComponent implements OnInit {
   private readonly userRepo = inject(UserRepository);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   readonly store = inject(AppStore);
+
+  readonly isApproved = computed(() => !!this.store.currentUser().isMentorApproved);
+  readonly notice = signal<string | null>(null);
 
   readonly loading = signal<boolean>(true);
   readonly saving = signal<boolean>(false);
@@ -88,6 +92,11 @@ export class MentorProfileSetupComponent implements OnInit {
   ];
 
   ngOnInit(): void {
+    const q = this.route.snapshot.queryParams;
+    if (q['setup'] === 'required' || q['onboarding']) {
+      this.notice.set('setup_required');
+    }
+
     const user = this.store.currentUser();
     if (user) {
       this.mentorId.set(user.id);
@@ -145,7 +154,7 @@ export class MentorProfileSetupComponent implements OnInit {
     });
   }
 
-  saveProfile(): void {
+  saveProfile(onSuccess?: () => void): void {
     this.saving.set(true);
     this.errorMessage.set('');
     this.saveSuccess.set(false);
@@ -185,13 +194,19 @@ export class MentorProfileSetupComponent implements OnInit {
             name: fullName || u.name,
             title: this.title() || u.title,
             company: this.company() || u.company,
-            avatarUrl: this.avatarUrl() || u.avatarUrl
+            avatarUrl: this.avatarUrl() || u.avatarUrl,
+            profileComplete: true
           };
           try {
             localStorage.setItem('pm_auth_user', JSON.stringify(next));
           } catch {}
           return next;
         });
+
+        if (onSuccess) {
+          onSuccess();
+          return;
+        }
 
         setTimeout(() => {
           this.saveSuccess.set(false);
@@ -201,6 +216,12 @@ export class MentorProfileSetupComponent implements OnInit {
         this.saving.set(false);
         this.errorMessage.set(err?.error?.message || err?.message || 'Failed to update profile. Please try again.');
       }
+    });
+  }
+
+  saveAndContinueToApply(): void {
+    this.saveProfile(() => {
+      this.router.navigate(['/mentor/apply']);
     });
   }
 

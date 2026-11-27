@@ -211,6 +211,11 @@ export class MentorApplyComponent implements OnInit {
         next: () => {
           this.submitting.set(false);
           this.store.switchRole('mentor');
+          this.store.currentUser.update(u => {
+            const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
+            try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
+            return next;
+          });
           this.router.navigate(['/mentor/submitted']);
         },
         error: (err) => {
@@ -242,6 +247,11 @@ export class MentorApplyComponent implements OnInit {
         next: () => {
           this.submitting.set(false);
           this.store.switchRole('mentor');
+          this.store.currentUser.update(u => {
+            const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
+            try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
+            return next;
+          });
           this.router.navigate(['/mentor/submitted']);
         },
         error: (err) => {
@@ -249,6 +259,11 @@ export class MentorApplyComponent implements OnInit {
           const msg = err?.error?.error || err?.error?.message || '';
           if (msg.includes('already') || err.status === 200 || err.status === 201) {
             this.store.switchRole('mentor');
+            this.store.currentUser.update(u => {
+              const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
+              try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
+              return next;
+            });
             this.router.navigate(['/mentor/submitted']);
           } else {
             this.errorMessage.set(msg || 'Unable to submit application at this time.');

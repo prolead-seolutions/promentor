@@ -78,12 +78,15 @@ export class LoginComponent implements OnInit {
                 company: prof?.industry || 'Tech Enterprise',
                 avatarUrl: prof?.avatar_url || '/images/avatars/default.svg',
                 goals: [],
-                joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18'
+                joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18',
+                isMentorApproved: prof?.is_mentor_approved ?? u?.is_mentor_approved ?? false,
+                profileComplete: (prof?.profile_completeness ?? 0) >= 50 || u?.profile_complete || false,
+                hasMentorApplication: u?.has_mentor_application ?? false,
+                applicationStatus: u?.application_status || (prof?.is_mentor_approved ? 'approved' : 'none')
               };
               localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
               this.store.currentUser.set(userObj);
-              const target = q['redirect'] || (userObj.role === 'mentor' ? '/mentor/dashboard' : '/member/dashboard');
-              this.router.navigateByUrl(target);
+              this.navigateToRolePortal(userObj, q['redirect']);
             }
           }
         },
@@ -106,16 +109,19 @@ export class LoginComponent implements OnInit {
               name: `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.name || u.email,
               email: u.email,
               role: u.role || 'mentee',
-              title: 'Platform Member',
-              company: 'ProMentor',
-              avatarUrl: '/images/avatars/default.svg',
+              title: u.experience_level || 'Platform Member',
+              company: u.industry || 'ProMentor',
+              avatarUrl: u.avatar_url || '/images/avatars/default.svg',
               goals: [],
-              joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18'
+              joinedAt: u.created_at ? u.created_at.split('T')[0] : '2026-10-18',
+              isMentorApproved: u.is_mentor_approved ?? false,
+              profileComplete: u.profile_complete ?? false,
+              hasMentorApplication: u.has_mentor_application ?? false,
+              applicationStatus: u.application_status || (u.is_mentor_approved ? 'approved' : 'none')
             };
             localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
             this.store.currentUser.set(userObj);
-            const target = q['redirect'] || (userObj.role === 'mentor' ? '/mentor/dashboard' : '/member/dashboard');
-            this.router.navigateByUrl(target);
+            this.navigateToRolePortal(userObj, q['redirect']);
           }
         },
         error: () => {
@@ -197,13 +203,7 @@ export class LoginComponent implements OnInit {
               next: (session) => {
                 this.passkeyLoading.set(false);
                 this.store.currentUser.set(session.user);
-                if (session.user.role === 'mentor') {
-                  this.router.navigate(['/mentor/dashboard']);
-                } else if (session.user.role === 'admin') {
-                  this.router.navigate(['/admin/dashboard']);
-                } else {
-                  this.router.navigate(['/member/dashboard']);
-                }
+                this.navigateToRolePortal(session.user);
               },
               error: () => {
                 this.passkeyLoading.set(false);
@@ -240,24 +240,44 @@ export class LoginComponent implements OnInit {
         this.isLoading.set(false);
         this.store.currentUser.set(session.user);
         const returnUrl = this.route.snapshot.queryParams['returnUrl'] || this.route.snapshot.queryParams['redirect'];
-        if (returnUrl) {
-          this.router.navigateByUrl(returnUrl);
-          return;
-        }
-        const targetRole = session.user.role || this.selectedRole;
-        if (targetRole === 'mentor') {
-          this.router.navigate(['/mentor/dashboard']);
-        } else if (targetRole === 'admin') {
-          this.router.navigate(['/admin/dashboard']);
-        } else {
-          this.router.navigate(['/member/dashboard']);
-        }
+        this.navigateToRolePortal(session.user, returnUrl);
       },
       error: (err) => {
         this.isLoading.set(false);
         this.errorMessage.set(err.error?.error || 'Invalid email or password. Please try again.');
       }
     });
+  }
+
+  private navigateToRolePortal(user: any, redirectUrl?: string): void {
+    if (redirectUrl) {
+      this.router.navigateByUrl(redirectUrl);
+      return;
+    }
+    const role = user?.role || this.selectedRole;
+    if (role === 'mentor') {
+      const isComplete = user.profileComplete || (
+        user.name &&
+        user.name !== 'Platform Member' &&
+        user.title &&
+        user.title !== 'Engineering Member'
+      );
+      if (!isComplete) {
+        this.router.navigate(['/mentor/profile'], { queryParams: { onboarding: 'setup' } });
+      } else if (!user.isMentorApproved) {
+        if (user.applicationStatus === 'none' && !user.hasMentorApplication) {
+          this.router.navigate(['/mentor/apply']);
+        } else {
+          this.router.navigate(['/mentor/submitted']);
+        }
+      } else {
+        this.router.navigate(['/mentor/dashboard']);
+      }
+    } else if (role === 'admin' || role === 'super_admin' || role === 'enterprise_admin') {
+      this.router.navigate(['/admin/dashboard']);
+    } else {
+      this.router.navigate(['/member/dashboard']);
+    }
   }
 }
 

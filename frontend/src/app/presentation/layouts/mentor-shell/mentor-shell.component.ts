@@ -32,6 +32,12 @@ export class MentorShellComponent implements OnInit {
   readonly upcomingSessionsCount = signal<number>(0);
   readonly unreadMessagesCount = signal<number>(0);
 
+  readonly isApproved = computed(() => !!this.store.currentUser().isMentorApproved);
+  readonly isAdmin = computed(() => {
+    const role = this.store.currentUser().role;
+    return role === 'admin' || role === 'super_admin' || role === 'enterprise_admin';
+  });
+
   constructor() {
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)

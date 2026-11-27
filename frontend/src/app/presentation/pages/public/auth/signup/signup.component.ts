@@ -97,7 +97,7 @@ export class SignupComponent implements OnInit {
 
   proceedToApp(): void {
     if (this.accountType === 'mentor') {
-      this.router.navigate(['/mentor/apply']);
+      this.router.navigate(['/mentor/profile'], { queryParams: { onboarding: 'true' } });
     } else {
       this.router.navigate(['/onboarding']);
     }

@@ -19,18 +19,27 @@ var (
 )
 
 type User struct {
-	ID              string     `json:"id"`
-	Email           string     `json:"email"`
-	PasswordHash    string     `json:"-"`
-	Role            string     `json:"role"`
-	IsActive        bool       `json:"is_active"`
-	OAuthProvider   string     `json:"oauth_provider,omitempty"`
-	OAuthID         string     `json:"oauth_id,omitempty"`
-	MFASecret       string     `json:"-"`
-	IsMFAEnabled    bool       `json:"is_mfa_enabled"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at,omitempty"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID                   string     `json:"id"`
+	Email                string     `json:"email"`
+	PasswordHash         string     `json:"-"`
+	Role                 string     `json:"role"`
+	IsActive             bool       `json:"is_active"`
+	OAuthProvider        string     `json:"oauth_provider,omitempty"`
+	OAuthID              string     `json:"oauth_id,omitempty"`
+	MFASecret            string     `json:"-"`
+	IsMFAEnabled         bool       `json:"is_mfa_enabled"`
+	EmailVerifiedAt      *time.Time `json:"email_verified_at,omitempty"`
+	CreatedAt            time.Time  `json:"created_at"`
+	UpdatedAt            time.Time  `json:"updated_at"`
+	FirstName            string     `json:"first_name,omitempty"`
+	LastName             string     `json:"last_name,omitempty"`
+	AvatarURL            string     `json:"avatar_url,omitempty"`
+	Industry             string     `json:"industry,omitempty"`
+	ExperienceLevel      string     `json:"experience_level,omitempty"`
+	IsMentorApproved     bool       `json:"is_mentor_approved"`
+	ProfileComplete      bool       `json:"profile_complete"`
+	HasMentorApplication bool       `json:"has_mentor_application"`
+	ApplicationStatus    string     `json:"application_status,omitempty"`
 }
 
 type EmailVerificationToken struct {

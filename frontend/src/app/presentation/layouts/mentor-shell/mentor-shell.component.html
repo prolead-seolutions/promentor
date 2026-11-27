@@ -11,6 +11,16 @@
 
     <div class="sn-k">Practice</div>
 
+    @if (!isApproved() && !isAdmin()) {
+      <a routerLink="/mentor/submitted" routerLinkActive="cur" (click)="closeMobileNav()" class="sn-review-badge-link">
+        <span class="sn-ic" style="display:inline-flex;align-items:center;justify-content:center">
+          <span class="pulse-indicator-small"></span>
+        </span>
+        <span style="font-weight:700;color:var(--gold,#F8C040)">Review Status</span>
+        <span class="sn-badge" style="background:var(--gold,#F8C040);color:var(--navy,#16224A);font-weight:800">Pending</span>
+      </a>
+    }
+
     <a routerLink="/mentor/dashboard" routerLinkActive="cur" [routerLinkActiveOptions]="{ exact: true }"
       (click)="closeMobileNav()">
       <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
@@ -143,6 +153,21 @@
         </button>
       </div>
     </header>
+
+    @if (!isApproved() && !isAdmin()) {
+      <div class="mentor-under-review-strip">
+        <div class="strip-left">
+          <span class="pulse-indicator"></span>
+          <div>
+            <b class="strip-title">Mentor Application Under Review</b>
+            <span class="strip-sub">Your accreditation is being vetted by administrators. Client booking, availability, and earnings are restricted until approved.</span>
+          </div>
+        </div>
+        <a routerLink="/mentor/submitted" class="btn-strip-review">
+          Review Status &rarr;
+        </a>
+      </div>
+    }
 
     <div class="sbody">
       <ng-content></ng-content>
