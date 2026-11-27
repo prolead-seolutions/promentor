@@ -36,6 +36,7 @@ interface AgendaItem {
 export class SessionRoomComponent implements OnInit, OnDestroy {
   @ViewChild('selfVideo') selfVideoRef!: ElementRef<HTMLVideoElement>;
   @ViewChild('screenVideo') screenVideoRef!: ElementRef<HTMLVideoElement>;
+  @ViewChild('recordingPlayer') recordingPlayerRef?: ElementRef<HTMLVideoElement>;
 
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -51,6 +52,8 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   readonly videoLoading = signal<boolean>(true);
   readonly callMetrics = signal<VideoCallMetrics | null>(null);
   readonly calendarInviteLinks = signal<CalendarInviteLinks | null>(null);
+  readonly recordingData = signal<any | null>(null);
+  showRecordingModal = false;
   private metricsPollTimer: any;
 
   loadedSession: MentorshipSession | null = null;
@@ -456,6 +459,31 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       setTimeout(() => this.calendarNotice = '', 3000);
     }
     this.calendarDropdownOpen = false;
+  }
+
+  loadRecording(): void {
+    if (this.sessionId && this.sessionId !== 'live-session') {
+      this.api.get<any>(`/sessions/${this.sessionId}/recording`).subscribe({
+        next: (data) => this.recordingData.set(data),
+        error: () => {}
+      });
+    }
+  }
+
+  openRecordingModal(): void {
+    this.loadRecording();
+    this.showRecordingModal = true;
+  }
+
+  closeRecordingModal(): void {
+    this.showRecordingModal = false;
+  }
+
+  seekToChapter(timestampSeconds: number): void {
+    if (this.recordingPlayerRef?.nativeElement) {
+      this.recordingPlayerRef.nativeElement.currentTime = timestampSeconds;
+      this.recordingPlayerRef.nativeElement.play();
+    }
   }
 
   generateAISummary(): void {

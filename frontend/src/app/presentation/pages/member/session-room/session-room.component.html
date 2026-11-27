@@ -66,6 +66,17 @@
         Full Video Window ↗
       </button>
 
+      <button
+        type="button"
+        class="btn btn-sm btn-ghost-w"
+        (click)="openRecordingModal()"
+        title="Review recorded session video with AI chapter markers"
+        style="display:inline-flex;align-items:center;gap:6px"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+        Recording 🎬
+      </button>
+
       @if (networkQuality(); as q) {
         <div class="network-badge" [attr.data-quality]="q.quality" [title]="'Latency: ' + q.rtt + 'ms | Packet Loss: ' + q.packetLoss + '% | Bitrate: ' + q.bitrate + ' kbps'">
           <span class="net-dot" [style.background]="q.quality === 'excellent' ? '#10b981' : q.quality === 'good' ? '#f59e0b' : '#ef4444'"></span>
@@ -439,4 +450,61 @@
       }
     </aside>
   </div>
+
+  @if (showRecordingModal) {
+    <div (click)="closeRecordingModal()" style="position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+      <div (click)="$event.stopPropagation()" style="background:#0f172a;border:1px solid #334155;border-radius:12px;width:100%;max-width:850px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 25px 50px -12px rgba(0,0,0,0.7)">
+        <div style="padding:16px 20px;border-bottom:1px solid #1e293b;display:flex;align-items:center;justify-content:space-between">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="font-size:18px">🎬</span>
+            <b style="color:#f8fafc;font-size:16px">Session Recording & AI Chapters</b>
+            @if (recordingData(); as r) {
+              <span class="pill pill-gold" style="font-size:10px;text-transform:uppercase">{{ r.status }}</span>
+            }
+          </div>
+          <button type="button" class="btn btn-sm btn-ghost" (click)="closeRecordingModal()" style="color:#94a3b8;font-size:18px;line-height:1;padding:4px 8px">✕</button>
+        </div>
+
+        <div style="padding:20px;overflow-y:auto;flex:1">
+          @if (recordingData(); as r) {
+            @if (r.recording_url) {
+              <div style="background:#020617;border-radius:8px;overflow:hidden;margin-bottom:20px;display:flex;justify-content:center">
+                <video #recordingPlayer controls [src]="r.recording_url" style="width:100%;max-height:380px;border-radius:6px"></video>
+              </div>
+            } @else {
+              <div style="padding:30px;text-align:center;color:#94a3b8;background:#1e293b;border-radius:8px;margin-bottom:20px">
+                <p style="margin:0 0 8px 0;font-size:15px;color:#f8fafc;font-weight:600">Recording is currently being processed or unavailable</p>
+                <p style="margin:0;font-size:13px">When your call completes, the recording file is processed by ProLead Meet and synced automatically.</p>
+              </div>
+            }
+
+            @if (r.chapters && r.chapters.length > 0) {
+              <div>
+                <h4 style="color:#e2e8f0;font-size:13px;margin:0 0 12px 0;text-transform:uppercase;letter-spacing:0.5px">Interactive AI Chapters</h4>
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  @for (ch of r.chapters; track ch.timestamp_seconds) {
+                    <div
+                      (click)="seekToChapter(ch.timestamp_seconds)"
+                      style="padding:10px 14px;background:#1e293b;border:1px solid #334155;border-radius:6px;display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:background 0.15s ease"
+                    >
+                      <span class="pill" style="background:#0284c7;color:#fff;font-weight:700;font-size:11px;padding:2px 8px">{{ ch.timestamp_formatted }}</span>
+                      <div style="flex:1">
+                        <b style="color:#f8fafc;font-size:13px;display:block">{{ ch.title }}</b>
+                        <span style="color:#94a3b8;font-size:12px">{{ ch.summary }}</span>
+                      </div>
+                      <span style="color:#38bdf8;font-size:12px;font-weight:600">Seek ➔</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          } @else {
+            <div style="text-align:center;padding:40px;color:#94a3b8">
+              Loading session recording metadata...
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>

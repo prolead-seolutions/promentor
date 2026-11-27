@@ -44,4 +44,23 @@ func TestHandleProLeadWebhook_SignatureVerification(t *testing.T) {
 	if rec2.Code != http.StatusOK {
 		t.Errorf("expected 200 for valid signature, got %d: %s", rec2.Code, rec2.Body.String())
 	}
+
+	// 3. Rotation: Valid signature using previous secret during rotation rollover
+	os.Setenv("PROLEAD_MEET_SECRET", "new_active_secret_key")
+	os.Setenv("PROLEAD_MEET_SECRET_PREVIOUS", "old_expiring_secret_key")
+	defer os.Unsetenv("PROLEAD_MEET_SECRET_PREVIOUS")
+
+	macPrev := hmac.New(sha256.New, []byte("old_expiring_secret_key"))
+	macPrev.Write([]byte(payload))
+	prevSig := "sha256=" + hex.EncodeToString(macPrev.Sum(nil))
+
+	req3 := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/prolead-meet", bytes.NewBufferString(payload))
+	req3.Header.Set("Content-Type", "application/json")
+	req3.Header.Set("X-ProLead-Signature-256", prevSig)
+	rec3 := httptest.NewRecorder()
+
+	h.HandleProLeadWebhook(rec3, req3)
+	if rec3.Code != http.StatusOK {
+		t.Errorf("expected 200 for previous key during rotation rollover, got %d: %s", rec3.Code, rec3.Body.String())
+	}
 }

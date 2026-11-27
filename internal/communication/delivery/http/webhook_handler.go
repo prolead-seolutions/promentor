@@ -50,17 +50,46 @@ func (h *CommunicationHandler) HandleProLeadWebhook(w http.ResponseWriter, r *ht
 		return
 	}
 
-	// 1. Signature Verification via HMAC-SHA256
-	expectedSecret := config.Get("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")
+	// 1. Signature Verification via HMAC-SHA256 with Candidate Secrets Rotation Support
 	sigHeader := r.Header.Get("X-ProLead-Signature")
+	if sigHeader == "" {
+		sigHeader = r.Header.Get("X-ProLead-Signature-256")
+	}
 
-	if expectedSecret != "" && sigHeader != "" {
-		mac := hmac.New(sha256.New, []byte(expectedSecret))
-		mac.Write(bodyBytes)
-		computedSig := "sha256=" + hex.EncodeToString(mac.Sum(nil))
+	primarySecret := config.Get("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")
+	prevSecret := config.Get("PROLEAD_MEET_SECRET_PREVIOUS", "")
+	multipleSecrets := config.Get("PROLEAD_MEET_SECRETS", "")
 
-		if !hmac.Equal([]byte(sigHeader), []byte(computedSig)) {
-			logger.Log.Warn("ProLead Meet webhook signature verification failed",
+	candidateSecrets := make([]string, 0, 4)
+	if primarySecret != "" {
+		candidateSecrets = append(candidateSecrets, primarySecret)
+	}
+	if prevSecret != "" {
+		candidateSecrets = append(candidateSecrets, prevSecret)
+	}
+	if multipleSecrets != "" {
+		for _, s := range strings.Split(multipleSecrets, ",") {
+			s = strings.TrimSpace(s)
+			if s != "" {
+				candidateSecrets = append(candidateSecrets, s)
+			}
+		}
+	}
+
+	if len(candidateSecrets) > 0 && sigHeader != "" {
+		sigValid := false
+		for _, secret := range candidateSecrets {
+			mac := hmac.New(sha256.New, []byte(secret))
+			mac.Write(bodyBytes)
+			computedSig := "sha256=" + hex.EncodeToString(mac.Sum(nil))
+			if hmac.Equal([]byte(sigHeader), []byte(computedSig)) {
+				sigValid = true
+				break
+			}
+		}
+
+		if !sigValid {
+			logger.Log.Warn("ProLead Meet webhook signature verification failed across all candidate keys",
 				zap.String("received_sig", sigHeader),
 			)
 			respond.Unauthorized(w, "invalid webhook signature")

@@ -124,10 +124,14 @@ doctor:
 	@which npm >/dev/null && echo "✓ NPM package tool: $$(npm -v)" || echo "✗ NPM missing"
 	@which docker >/dev/null && echo "✓ Docker engine:    $$(docker --version)" || echo "✗ Docker missing"
 	@which docker compose >/dev/null && echo "✓ Docker Compose:   installed" || echo "✗ Docker compose missing"
-	@echo "Checking key ecosystem port bindings..."
-	@nc -z localhost 5432 2>/dev/null && echo "  - Postgres (5432):  Online" || echo "  - Postgres (5432):  Not listening"
-	@nc -z localhost 6379 2>/dev/null && echo "  - Redis (6379):     Online" || echo "  - Redis (6379):     Not listening"
-	@nc -z localhost 3478 2>/dev/null && echo "  - Coturn (3478):    Online" || echo "  - Coturn (3478):    Not listening"
+	@echo "Checking key ecosystem port bindings & services..."
+	@nc -z localhost 5432 2>/dev/null && echo "  - Postgres (5432):     Online" || echo "  - Postgres (5432):     Not listening"
+	@nc -z localhost 6379 2>/dev/null && echo "  - Redis (6379):        Online" || echo "  - Redis (6379):        Not listening"
+	@nc -z localhost 3478 2>/dev/null && echo "  - Coturn (3478):       Online" || echo "  - Coturn (3478):       Not listening"
+	@nc -z localhost 8085 2>/dev/null && echo "  - ProLead Meet (8085): Online" || echo "  - ProLead Meet (8085): Not listening"
+	@echo "Checking runtime container states..."
+	@docker ps --filter "name=postgres" --format "  - Postgres container:  {{.Status}}" 2>/dev/null | grep -q "Up" && docker ps --filter "name=postgres" --format "  - Postgres container:  {{.Status}}" || echo "  - Postgres container:  Stopped / Not found"
+	@docker ps --filter "name=redis" --format "  - Redis container:     {{.Status}}" 2>/dev/null | grep -q "Up" && docker ps --filter "name=redis" --format "  - Redis container:     {{.Status}}" || echo "  - Redis container:     Stopped / Not found"
 	@echo "✓ Doctor diagnostic check complete."
 
 ## backup: Generate compressed point-in-time PostgreSQL database snapshot
