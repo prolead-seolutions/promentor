@@ -407,8 +407,28 @@ export class ApiAdminRepository extends AdminRepository {
     );
   }
 
-  rescueSession(roomId: string): Observable<{ success: boolean; message: string }> {
-    return this.api.post<any>('/admin/sessions-ops/rescue', { room_id: roomId });
+  rescueSession(roomId: string, targetMentorId?: string): Observable<{ success: boolean; message: string }> {
+    return this.api.post<any>('/admin/sessions-ops/rescue', { room_id: roomId, target_mentor_id: targetMentorId });
+  }
+
+  getCallQualityMetrics(): Observable<import('../../domain/models').CallQualityPlatformMetrics> {
+    return this.api.get<any>('/admin/analytics/call-quality');
+  }
+
+  getWebhookAuditLogs(source?: string): Observable<{ events: import('../../domain/models').WebhookAuditLogEntry[]; total: number }> {
+    const params = source ? { source } : undefined;
+    return this.api.get<any>('/admin/webhooks/audit', { params }).pipe(
+      map(res => ({
+        events: Array.isArray(res?.events) ? res.events : [],
+        total: res?.total || (Array.isArray(res?.events) ? res.events.length : 0)
+      }))
+    );
+  }
+
+  getMentorQualityMetrics(mentorId: string): Observable<import('../../domain/models').MentorQualityMetrics> {
+    return this.api.get<any>(`/admin/mentors/${mentorId}/quality-metrics`).pipe(
+      map(res => res?.data || res)
+    );
   }
 
   // AI Governance

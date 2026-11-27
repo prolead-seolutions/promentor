@@ -33,6 +33,17 @@ export interface UserStrike {
   createdAt: string;
 }
 
+export interface MentorQualityMetrics {
+  mentor_id: string;
+  average_rating: number;
+  total_reviews: number;
+  completed_sessions: number;
+  cancelled_sessions: number;
+  cancellation_rate: number;
+  response_time_mins: number;
+  quality_score: number;
+}
+
 export interface AdminRole {
   id: string;
   name: string;

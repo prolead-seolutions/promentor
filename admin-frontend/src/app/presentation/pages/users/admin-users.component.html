@@ -197,6 +197,61 @@
           }
         </div>
 
+        <!-- Mentor 360 Quality Scorecard -->
+        @if (user.role === 'mentor' || user.isMentorApproved) {
+          <div class="card card-pad" style="border:1px solid #10b981; background:rgba(16, 185, 129, 0.03); margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <div class="mono-k" style="font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:#10b981; font-weight:700;">
+                MENTOR 360° QUALITY SCORECARD
+              </div>
+              @if (store.mentorQualityMetrics(); as q) {
+                <span class="badge" [class.badge-emerald]="q.quality_score >= 80" [class.badge-gold]="q.quality_score >= 60 && q.quality_score < 80" [class.badge-burgundy]="q.quality_score < 60">
+                  Composite Score: {{ q.quality_score }} / 100
+                </span>
+              }
+            </div>
+
+            @if (store.mentorQualityMetrics(); as q) {
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap:10px; font-size:12px; margin-bottom:12px;">
+                <div style="padding:8px 10px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+                  <span style="color:var(--muted); font-size:10.5px; display:block;">AVG RATING</span>
+                  <strong style="font-size:15px; color:#f59e0b;">★ {{ q.average_rating | number:'1.1-1' }}</strong>
+                  <span style="font-size:10px; color:var(--muted); display:block;">({{ q.total_reviews }} reviews)</span>
+                </div>
+                <div style="padding:8px 10px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+                  <span style="color:var(--muted); font-size:10.5px; display:block;">COMPLETION</span>
+                  <strong style="font-size:15px; color:#10b981;">{{ q.completed_sessions }}</strong>
+                  <span style="font-size:10px; color:var(--muted); display:block;">completed</span>
+                </div>
+                <div style="padding:8px 10px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+                  <span style="color:var(--muted); font-size:10.5px; display:block;">CANCELLATION</span>
+                  <strong style="font-size:15px;" [style.color]="q.cancellation_rate > 10 ? '#ef4444' : '#10b981'">
+                    {{ q.cancellation_rate }}%
+                  </strong>
+                  <span style="font-size:10px; color:var(--muted); display:block;">({{ q.cancelled_sessions }} cancel)</span>
+                </div>
+                <div style="padding:8px 10px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+                  <span style="color:var(--muted); font-size:10.5px; display:block;">REPLY TIME</span>
+                  <strong style="font-size:15px; color:#38bdf8;">{{ q.response_time_mins }}m</strong>
+                  <span style="font-size:10px; color:var(--muted); display:block;">booking reply</span>
+                </div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; background:var(--paper); padding:8px 12px; font-size:11.5px; border:1px solid var(--border-subtle-2);">
+                <span><b>Tier:</b> {{ q.quality_score >= 85 ? 'Premier Executive (12% Take Rate)' : (q.quality_score >= 70 ? 'Standard Mentor (15% Take Rate)' : 'Probationary (20% Take Rate)') }}</span>
+                @if (q.quality_score >= 85 && user.commissionRateOverride !== 12) {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="commissionOverride.set(12); saveCommission(user)" style="font-size:10.5px; padding:2px 8px;">
+                    Apply Premier 12%
+                  </button>
+                }
+              </div>
+            } @else {
+              <div style="padding:10px; text-align:center; color:var(--muted); font-size:12px;">
+                Loading mentor performance scorecard...
+              </div>
+            }
+          </div>
+        }
+
         <!-- Mentor Accreditation & Verification Review -->
         @if (user.role === 'mentor' || getUserApplication(user.id)) {
           <div class="card card-pad" style="border:1px solid var(--border-subtle); background:var(--bg-card);">

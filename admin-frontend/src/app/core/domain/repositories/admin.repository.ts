@@ -17,7 +17,10 @@ import {
   SystemBackup,
   AdminRole,
   LiveSessionRoom,
+  CallQualityPlatformMetrics,
   SupplyDemandImbalance,
+  MentorQualityMetrics,
+  WebhookAuditLogEntry,
   AIPromptConfig,
   AITokenUsage,
   EnterpriseOrg,
@@ -97,7 +100,10 @@ export abstract class AdminRepository {
   // Sessions Ops
   abstract getLiveRooms(): Observable<LiveSessionRoom[]>;
   abstract getLiquidityMetrics(): Observable<SupplyDemandImbalance[]>;
-  abstract rescueSession(roomId: string): Observable<{ success: boolean; message: string }>;
+  abstract rescueSession(roomId: string, targetMentorId?: string): Observable<{ success: boolean; message: string }>;
+  abstract getCallQualityMetrics(): Observable<CallQualityPlatformMetrics>;
+  abstract getWebhookAuditLogs(source?: string): Observable<{ events: WebhookAuditLogEntry[]; total: number }>;
+  abstract getMentorQualityMetrics(mentorId: string): Observable<MentorQualityMetrics>;
 
   // AI Governance
   abstract getPrompts(): Observable<AIPromptConfig[]>;

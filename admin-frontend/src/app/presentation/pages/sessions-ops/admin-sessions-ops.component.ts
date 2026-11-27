@@ -19,6 +19,11 @@ export class AdminSessionsOpsComponent implements OnInit {
 
   readonly liveRooms = computed(() => this.store.liveRooms());
   readonly liquidityMetrics = computed(() => this.store.liquidityMetrics());
+  readonly callQuality = computed(() => this.store.callQuality());
+
+  readonly selectedRescueRoom = signal<LiveSessionRoom | null>(null);
+  readonly selectedStandbyMentorId = signal<string>('');
+  readonly isRescuing = signal<boolean>(false);
 
   readonly standbyMentors = computed(() => {
     return this.store.users()
@@ -35,6 +40,7 @@ export class AdminSessionsOpsComponent implements OnInit {
   ngOnInit(): void {
     this.store.loadLiveRooms();
     this.store.loadLiquidityMetrics();
+    this.store.loadCallQuality();
   }
 
   showToast(msg: string): void {
@@ -57,8 +63,33 @@ export class AdminSessionsOpsComponent implements OnInit {
     this.showToast(`Joined Room ${room.id} in silent supervisor observer mode.`);
   }
 
+  openRescueModal(room: LiveSessionRoom): void {
+    this.selectedRescueRoom.set(room);
+    const available = this.standbyMentors();
+    if (available.length > 0) {
+      this.selectedStandbyMentorId.set(available[0].id);
+    }
+  }
+
+  closeRescueModal(): void {
+    this.selectedRescueRoom.set(null);
+  }
+
+  confirmRescue(): void {
+    const room = this.selectedRescueRoom();
+    if (!room) return;
+    this.isRescuing.set(true);
+    const mentorId = this.selectedStandbyMentorId().trim() || undefined;
+
+    this.store.rescueSession(room.id, mentorId, (res) => {
+      this.isRescuing.set(false);
+      this.closeRescueModal();
+      this.showToast(res?.message || `Session ${room.id} successfully rescued.`);
+    });
+  }
+
   rescueSession(room: LiveSessionRoom): void {
-    this.showToast(`Emergency Session Rescue triggered for Room ${room.id}. Rerouting mentee ${room.menteeName} to on-call standby mentor.`);
+    this.openRescueModal(room);
   }
 
   terminateRoom(room: LiveSessionRoom): void {

@@ -84,6 +84,10 @@ export class AdminStore {
   readonly roadmaps = signal<RoadmapTemplate[]>([]);
   readonly webhooks = signal<WebhookSubscription[]>([]);
   readonly coupons = signal<any[]>([]);
+  readonly callQuality = signal<import('../domain/models').CallQualityPlatformMetrics | null>(null);
+  readonly webhookAudits = signal<import('../domain/models').WebhookAuditLogEntry[]>([]);
+  readonly disputes = signal<any[]>([]);
+  readonly mentorQualityMetrics = signal<import('../domain/models').MentorQualityMetrics | null>(null);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -160,6 +164,9 @@ export class AdminStore {
     this.loadDiscussions();
     this.loadRoadmaps();
     this.loadWebhooks();
+    this.loadCallQuality();
+    this.loadWebhookAudits();
+    this.loadDisputes();
   }
 
   loadFinancials(): void {
@@ -229,6 +236,59 @@ export class AdminStore {
     this.adminRepo.getWebhooks().subscribe({
       next: w => this.webhooks.set(w || []),
       error: () => {}
+    });
+  }
+
+  loadCallQuality(): void {
+    this.adminRepo.getCallQualityMetrics().subscribe({
+      next: q => this.callQuality.set(q),
+      error: () => {}
+    });
+  }
+
+  loadWebhookAudits(source?: string): void {
+    this.adminRepo.getWebhookAuditLogs(source).subscribe({
+      next: res => this.webhookAudits.set(res?.events || []),
+      error: () => {}
+    });
+  }
+
+  loadDisputes(status?: string): void {
+    this.adminRepo.getDisputes(status).subscribe({
+      next: d => this.disputes.set(d || []),
+      error: () => {}
+    });
+  }
+
+  loadMentorQuality(mentorId: string): void {
+    this.adminRepo.getMentorQualityMetrics(mentorId).subscribe({
+      next: m => this.mentorQualityMetrics.set(m),
+      error: () => {}
+    });
+  }
+
+  rescueSession(roomId: string, targetMentorId?: string, cb?: (res: any) => void): void {
+    this.adminRepo.rescueSession(roomId, targetMentorId).subscribe({
+      next: res => {
+        this.loadLiveRooms();
+        if (cb) cb(res);
+      },
+      error: err => {
+        if (cb) cb({ success: false, message: err?.message || 'Rescue failed' });
+      }
+    });
+  }
+
+  arbitrateDispute(disputeId: string, ruling: string, refundCents: number, cb?: (res: any) => void): void {
+    this.adminRepo.arbitrateDispute(disputeId, ruling, refundCents).subscribe({
+      next: res => {
+        this.loadDisputes();
+        this.loadFinancials();
+        if (cb) cb(res);
+      },
+      error: err => {
+        if (cb) cb({ success: false, message: err?.message || 'Arbitration failed' });
+      }
     });
   }
 

@@ -35,6 +35,14 @@ export interface AuditLogEntry {
   details?: Record<string, any>;
 }
 
+export interface WebhookAuditLogEntry {
+  id: string;
+  event_id: string;
+  source: 'prolead_meet' | 'stripe' | string;
+  created_at: string;
+  payload?: any;
+}
+
 export interface OutboxEvent {
   id: string;
   topic?: string;

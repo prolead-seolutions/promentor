@@ -196,6 +196,9 @@
           <button class="btn btn-outline btn-sm" style="border:1px solid var(--bad); color:var(--bad);" (click)="refundPayout(h.id); selectedHold.set(null)">
             Issue Full Refund (${{ h.amount }})
           </button>
+          <button class="btn btn-outline btn-sm" style="border:1px solid var(--gold); color:var(--gold);" (click)="splitPayout(h.id); selectedHold.set(null)">
+            50/50 Split (${{ (h.amount / 2) | number:'1.2-2' }})
+          </button>
           <button class="btn btn-burgundy btn-sm" (click)="releasePayout(h.id); selectedHold.set(null)">
             Release to Mentor (${{ h.amount }})
           </button>

@@ -69,6 +69,9 @@ export class AdminUsersComponent implements OnInit {
     this.actionToast.set(null);
     this.strikeReason.set('');
     this.commissionOverride.set(user.commissionRateOverride || 15);
+    if (user.role === 'mentor' || user.isMentorApproved) {
+      this.store.loadMentorQuality(user.id);
+    }
   }
 
   closeUserDrawer(): void {
