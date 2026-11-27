@@ -146,6 +146,38 @@ export interface CancellationPolicy {
   noShowFeePercent: number;
 }
 
+export interface AvailabilitySetting {
+  timezone: string;
+  minNoticeHours: number;
+  bookingWindowWeeks: number;
+  maxPerDay: number;
+  bufferMinutes: number;
+  isAcceptingMentees: boolean;
+}
+
+export interface AvailabilityOverride {
+  id: string;
+  mentorId?: string;
+  mentor_id?: string;
+  date: string;
+  isUnavailable?: boolean;
+  is_unavailable?: boolean;
+  startTime?: string;
+  start_time?: string;
+  endTime?: string;
+  end_time?: string;
+  reason?: string;
+  createdAt?: string;
+  created_at?: string;
+}
+
+export interface FullAvailabilityResponse {
+  slots: { id?: string; mentor_id?: string; day_of_week: number; start_time: string; end_time: string }[];
+  schedule: { day_of_week: number; active: boolean; slots: { start_time: string; end_time: string }[] }[];
+  settings: AvailabilitySetting;
+  overrides: AvailabilityOverride[];
+}
+
 export interface CoMentorSplit {
   sessionId: string;
   leadMentorId: string;

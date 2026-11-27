@@ -26,6 +26,24 @@ func (m *mockSessionRepo) SetDaySlots(ctx context.Context, mentorID string, dayO
 func (m *mockSessionRepo) GetAvailability(ctx context.Context, mentorID string) ([]domain.Availability, error) {
 	return nil, nil
 }
+func (m *mockSessionRepo) SetWeeklyAvailability(ctx context.Context, mentorID string, req *domain.SetWeeklyAvailabilityRequest) error {
+	return nil
+}
+func (m *mockSessionRepo) GetFullAvailability(ctx context.Context, mentorID string) (*domain.FullAvailabilityResponse, error) {
+	return &domain.FullAvailabilityResponse{}, nil
+}
+func (m *mockSessionRepo) GetAvailabilitySettings(ctx context.Context, mentorID string) (*domain.AvailabilitySettingDTO, error) {
+	return &domain.AvailabilitySettingDTO{Timezone: "UTC"}, nil
+}
+func (m *mockSessionRepo) GetAvailabilityOverrides(ctx context.Context, mentorID string) ([]domain.AvailabilityOverrideDTO, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) AddAvailabilityOverride(ctx context.Context, mentorID string, override *domain.AvailabilityOverrideDTO) (*domain.AvailabilityOverrideDTO, error) {
+	return override, nil
+}
+func (m *mockSessionRepo) DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error {
+	return nil
+}
 func (m *mockSessionRepo) HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error) {
 	return m.hasOverlap, nil
 }

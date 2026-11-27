@@ -1,147 +1,599 @@
-<div class="member-hero mentor-hero">
-  <div class="hero-content">
-    <div class="hero-text">
-      <div class="hero-kicker gold">
-        <span class="hero-kicker-dot"></span>
-        CALENDAR GOVERNOR &amp; RECURRING HOURS
+<div class="availability-page">
+  <!-- Hero Header -->
+  <div class="member-hero mentor-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker gold">
+          <span class="hero-kicker-dot"></span>
+          CALENDAR GOVERNOR &amp; RECURRING HOURS
+        </div>
+        <h1>Practice <span class="hero-highlight-gold">availability.</span></h1>
+        <p>Control when you can be booked for 1:1 strategy calls. Changes sync in real-time to mentee search.</p>
+        
+        <div class="hero-metrics-row">
+          <span class="metric-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <strong>{{ activeDaysCount() }}</strong> Active Days
+          </span>
+          <span class="metric-pill">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <strong>{{ totalWeeklyHours() }}h</strong> / week
+          </span>
+          <span class="metric-pill" [title]="'Current timezone: ' + timezone()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+            {{ timezone() }}
+          </span>
+        </div>
       </div>
-      <h1>Practice <span class="hero-highlight-gold">availability.</span></h1>
-      <p>Control when you can be booked for 1:1 strategy calls. Changes sync in real-time to mentee search.</p>
-    </div>
-    <div class="hero-actions">
-      <span class="pill" [ngClass]="openToRequests() ? 'pill-ok' : 'pill-warn'" [style.background]="openToRequests() ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)'" [style.color]="openToRequests() ? '#34d399' : '#fbbf24'" [style.borderColor]="openToRequests() ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)'">
-        <i></i>{{ openToRequests() ? 'Open to Requests' : 'Requests Paused' }}
-      </span>
-      <a routerLink="/mentor/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">View Calendar</a>
-    </div>
-  </div>
-</div>
 
-@if (errorMessage()) {
-  <div class="error-alert" style="margin-bottom:20px">
-    <div style="display:flex;align-items:center;gap:10px">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12.01" y2="16"></line>
-      </svg>
-      <span>{{ errorMessage() }}</span>
-    </div>
-    <button type="button" class="err-close" (click)="errorMessage.set('')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-  </div>
-}
-
-<div class="card card-pad">
-  <div class="avail-toggle" style="border-bottom:1px solid var(--line-2);padding-bottom:18px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center">
-    <div>
-      <b id="avT2" style="font-size:14px;display:block">{{ openToRequests() ? 'Open to requests' : 'Requests paused' }}</b>
-      <span id="avS2" style="font-size:12px;color:var(--muted)">{{ openToRequests() ? 'You appear in mentee search' : 'Hidden from mentee search' }}</span>
-    </div>
-    <button
-      class="tgl"
-      [class.on]="openToRequests()"
-      (click)="openToRequests.set(!openToRequests())"
-      role="switch"
-      [attr.aria-checked]="openToRequests()"
-    >
-      <i></i>
-    </button>
-  </div>
-
-  <div class="mono-k" style="margin-bottom:14px">WEEKLY HOURS</div>
-  @for (day of weekDays(); track day.name) {
-    <div class="av-day">
-      <div class="av-dn">
+      <div class="hero-actions">
         <button
-          class="tgl2"
-          [class.on]="day.active"
-          (click)="toggleDay(day)"
-          role="switch"
-          [attr.aria-checked]="day.active"
+          type="button"
+          class="pill-toggle-btn"
+          [class.on]="openToRequests()"
+          (click)="openToRequests.set(!openToRequests())"
+          [title]="openToRequests() ? 'Click to pause incoming booking requests' : 'Click to open for bookings'"
         >
-          <i></i>
+          <span class="pulse-dot" [class.active]="openToRequests()"></span>
+          <span>{{ openToRequests() ? 'Open to Requests' : 'Requests Paused' }}</span>
         </button>
-        <b>{{ day.name }}</b>
+
+        <a routerLink="/mentor/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          View Calendar
+        </a>
       </div>
-      <div class="av-times">
-        @if (day.active) {
-          @for (time of day.times; track time; let timeIdx = $index) {
-            <span class="chip-static">
-              {{ formatSlotDisplay(time) }}
-              <button type="button" class="slot-remove" title="Remove slot" (click)="removeSlot(day, timeIdx)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-            </span>
-          }
-          <button type="button" class="btn-slot-add" (click)="openAddSlotModal(day)">+ Add</button>
-        } @else {
-          <span class="av-off">Unavailable</span>
+    </div>
+  </div>
+
+  <!-- Notification & Error Banners -->
+  @if (errorMessage()) {
+    <div class="error-alert">
+      <div class="err-text">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button type="button" class="err-close" (click)="errorMessage.set('')" title="Dismiss error">✕</button>
+    </div>
+  }
+
+  @if (savedNotice()) {
+    <div class="success-banner">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      <span>Availability schedule and calendar governance successfully saved to database!</span>
+    </div>
+  }
+
+  <!-- Segmented Navigation Tabs -->
+  <nav class="avail-tabs" role="tablist">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'weekly'"
+      (click)="activeTab.set('weekly')"
+      role="tab"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+      <span>Weekly Recurring Hours</span>
+      <span class="tab-badge">{{ activeDaysCount() }}/7 active</span>
+    </button>
+
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'overrides'"
+      (click)="activeTab.set('overrides')"
+      role="tab"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg>
+      <span>Date Overrides &amp; Blackout Dates</span>
+      @if (overrides().length > 0) {
+        <span class="tab-badge badge-warn">{{ overrides().length }} dates</span>
+      }
+    </button>
+
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'governance'"
+      (click)="activeTab.set('governance')"
+      role="tab"
+    >
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Booking Rules &amp; Timezone</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: WEEKLY RECURRING SCHEDULE -->
+  @if (activeTab() === 'weekly') {
+    <div class="card card-pad avail-card">
+      <div class="section-topbar">
+        <div>
+          <h3 class="card-title">Recurring Weekly Hours</h3>
+          <p class="card-subtitle">Select which days you offer mentorship calls and configure multiple time windows per day.</p>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="presets-row">
+          <span class="preset-label">Presets:</span>
+          <button type="button" class="btn-preset" (click)="applyPreset('standard')">9am–5pm Weekdays</button>
+          <button type="button" class="btn-preset" (click)="applyPreset('morning')">Morning (8am–12pm)</button>
+          <button type="button" class="btn-preset" (click)="applyPreset('evening')">Evening (5pm–8pm)</button>
+          <button type="button" class="btn-preset preset-clear" (click)="applyPreset('clear')">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Schedule Matrix -->
+      <div class="schedule-matrix">
+        @for (day of weekDays(); track day.name) {
+          <div class="day-row" [class.day-active]="day.active">
+            <!-- Day Selector & Toggle -->
+            <div class="day-col-left">
+              <button
+                type="button"
+                class="tgl2"
+                [class.on]="day.active"
+                (click)="toggleDay(day)"
+                role="switch"
+                [attr.aria-checked]="day.active"
+                [title]="day.active ? 'Disable ' + day.fullName : 'Enable ' + day.fullName"
+              >
+                <i></i>
+              </button>
+              <div class="day-name-block">
+                <span class="day-code">{{ day.name }}</span>
+                <span class="day-full">{{ day.fullName }}</span>
+              </div>
+            </div>
+
+            <!-- Time Slots -->
+            <div class="day-col-slots">
+              @if (day.active) {
+                <div class="slots-list">
+                  @for (time of day.times; track time; let timeIdx = $index) {
+                    <div class="slot-pill">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                      <span>{{ formatSlotDisplay(time) }}</span>
+                      <button
+                        type="button"
+                        class="slot-remove"
+                        title="Remove time window"
+                        (click)="removeSlot(day, timeIdx)"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                      </button>
+                    </div>
+                  }
+                  <button type="button" class="btn-slot-add" (click)="openAddSlotModal(day)">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Add Slot</span>
+                  </button>
+                </div>
+              } @else {
+                <span class="slot-off-text">Unavailable / Closed</span>
+              }
+            </div>
+
+            <!-- Day Quick Actions -->
+            <div class="day-col-actions">
+              @if (day.active && day.times.length > 0) {
+                <button
+                  type="button"
+                  class="btn-copy-action"
+                  (click)="copyDayToWeekdays(day)"
+                  title="Copy these hours to all weekdays (Mon–Fri)"
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                  <span>Copy to Mon–Fri</span>
+                </button>
+              }
+            </div>
+          </div>
         }
       </div>
     </div>
   }
-</div>
 
-<div class="dgrid" style="grid-template-columns:1fr 1fr 1fr;margin-top:20px;margin-bottom:24px">
-  <div class="card card-pad">
-    <div class="mono-k" style="margin-bottom:8px">MINIMUM NOTICE</div>
-    <select class="policy-select" [ngModel]="minNoticeHours()" (ngModelChange)="minNoticeHours.set($event)">
-      @for (opt of noticeOptions; track opt.value) {
-        <option [value]="opt.value">{{ opt.label }}</option>
-      }
-    </select>
-  </div>
+  <!-- TAB 2: DATE OVERRIDES & BLACKOUT DATES -->
+  @if (activeTab() === 'overrides') {
+    <div class="card card-pad avail-card">
+      <div class="section-topbar">
+        <div>
+          <h3 class="card-title">Date Overrides &amp; Blackout Periods</h3>
+          <p class="card-subtitle">Set specific dates when your availability changes, such as holidays, vacations, or conferences.</p>
+        </div>
 
-  <div class="card card-pad">
-    <div class="mono-k" style="margin-bottom:8px">BOOKING WINDOW</div>
-    <select class="policy-select" [ngModel]="bookingWindowWeeks()" (ngModelChange)="bookingWindowWeeks.set($event)">
-      @for (opt of windowOptions; track opt.value) {
-        <option [value]="opt.value">{{ opt.label }}</option>
-      }
-    </select>
-  </div>
-
-  <div class="card card-pad">
-    <div class="mono-k" style="margin-bottom:8px">MAX PER DAY</div>
-    <select class="policy-select" [ngModel]="maxPerDay()" (ngModelChange)="maxPerDay.set($event)">
-      @for (num of maxPerDayOptions; track num) {
-        <option [value]="num">{{ num }} {{ num === 1 ? 'session' : 'sessions' }}</option>
-      }
-    </select>
-  </div>
-</div>
-
-<div style="display:flex;align-items:center;gap:14px">
-  <button type="button" class="btn btn-blue" [disabled]="saving()" (click)="saveAvailability()">
-    {{ saving() ? 'SAVING…' : 'SAVE AVAILABILITY' }}
-  </button>
-  @if (savedNotice()) {
-    <span style="color:var(--ok);font-size:13.5px;font-weight:600">Availability saved.</span>
-  }
-</div>
-
-<!-- MODAL: Add Time Slot -->
-@if (activeSlotModalDay()) {
-  <div class="modal-veil open show" (click)="closeAddSlotModal()">
-    <div class="modal-box" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <h3>Add slot for {{ activeSlotModalDay()!.name }}</h3>
-        <button class="modal-close" (click)="closeAddSlotModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        <button type="button" class="btn btn-blue btn-sm" (click)="openAddOverrideModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Add Date Override
+        </button>
       </div>
-      <div class="modal-body">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-          <label class="field">
-            <span>Start Time</span>
-            <input type="time" class="input" [ngModel]="newSlotStart()" (ngModelChange)="newSlotStart.set($event)">
-          </label>
-          <label class="field">
-            <span>End Time</span>
-            <input type="time" class="input" [ngModel]="newSlotEnd()" (ngModelChange)="newSlotEnd.set($event)">
-          </label>
+
+      <!-- Overrides List -->
+      @if (overrides().length === 0) {
+        <div class="empty-overrides-state">
+          <div class="empty-icon-circle">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <h4>No Date Overrides Active</h4>
+          <p>You are currently operating on your standard weekly recurring schedule. Add overrides for vacations, public holidays, or single-day events.</p>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="openAddOverrideModal()">
+            + Add Out-of-Office Date
+          </button>
+        </div>
+      } @else {
+        <div class="overrides-table-wrapper">
+          <table class="overrides-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Status / Hours</th>
+                <th>Reason</th>
+                <th style="text-align:right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of overrides(); track item.id || item.date) {
+                <tr>
+                  <td>
+                    <div class="override-date-cell">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                      <strong>{{ item.date }}</strong>
+                    </div>
+                  </td>
+                  <td>
+                    @if (item.is_unavailable || item.isUnavailable) {
+                      <span class="status-pill pill-blocked">
+                        <span class="dot-red"></span>
+                        Unavailable / All Day Off
+                      </span>
+                    } @else {
+                      <span class="status-pill pill-custom">
+                        <span class="dot-blue"></span>
+                        Custom: {{ formatSlotDisplay((item.start_time || item.startTime || '') + ' - ' + (item.end_time || item.endTime || '')) }}
+                      </span>
+                    }
+                  </td>
+                  <td>
+                    <span class="override-reason">{{ item.reason || 'Out of Office' }}</span>
+                  </td>
+                  <td style="text-align:right">
+                    <button
+                      type="button"
+                      class="btn-delete-override"
+                      (click)="deleteOverride(item)"
+                      title="Delete this override and restore recurring schedule"
+                    >
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                      <span>Remove</span>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- TAB 3: BOOKING RULES & GOVERNANCE -->
+  @if (activeTab() === 'governance') {
+    <div class="governance-grid">
+      <!-- Timezone Configuration -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Scheduling Timezone</h4>
+            <p class="gov-desc">All hours above are interpreted in this timezone. Mentees will see slots converted to their local time automatically.</p>
+          </div>
+        </div>
+
+        <div class="gov-field">
+          <select class="custom-select" [ngModel]="timezone()" (ngModelChange)="timezone.set($event)">
+            @for (tz of timezoneOptions; track tz.value) {
+              <option [value]="tz.value">{{ tz.label }}</option>
+            }
+          </select>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn btn-quiet" (click)="closeAddSlotModal()">Cancel</button>
-        <button class="btn btn-blue" (click)="confirmAddSlot()">Add Slot</button>
+
+      <!-- Buffer Time Between Calls -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Buffer Time Between Calls</h4>
+            <p class="gov-desc">Automatically blocks padding time before and after calls so you can take notes and avoid back-to-back fatigue.</p>
+          </div>
+        </div>
+
+        <div class="gov-field">
+          <select class="custom-select" [ngModel]="bufferMinutes()" (ngModelChange)="bufferMinutes.set($event)">
+            @for (opt of bufferOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Minimum Notice -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Minimum Advance Notice</h4>
+            <p class="gov-desc">Prevent last-minute bookings. Mentees cannot schedule a call that begins sooner than this notice period.</p>
+          </div>
+        </div>
+
+        <div class="gov-field">
+          <select class="custom-select" [ngModel]="minNoticeHours()" (ngModelChange)="minNoticeHours.set($event)">
+            @for (opt of noticeOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Booking Window -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Booking Window Horizon</h4>
+            <p class="gov-desc">How far into the future mentees are permitted to book time on your calendar.</p>
+          </div>
+        </div>
+
+        <div class="gov-field">
+          <select class="custom-select" [ngModel]="bookingWindowWeeks()" (ngModelChange)="bookingWindowWeeks.set($event)">
+            @for (opt of windowOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Max Sessions Per Day -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Daily Session Cap</h4>
+            <p class="gov-desc">Maximum number of sessions you are willing to host in a single calendar day.</p>
+          </div>
+        </div>
+
+        <div class="gov-field">
+          <select class="custom-select" [ngModel]="maxPerDay()" (ngModelChange)="maxPerDay.set($event)">
+            @for (num of maxPerDayOptions; track num) {
+              <option [value]="num">{{ num }} {{ num === 1 ? 'session maximum' : 'sessions maximum' }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <!-- Mentee Search Discovery Switch -->
+      <div class="card card-pad gov-card">
+        <div class="gov-card-head">
+          <div class="gov-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </div>
+          <div>
+            <h4 class="gov-title">Mentee Marketplace Visibility</h4>
+            <p class="gov-desc">When disabled, your profile will be hidden from search and new booking requests will be temporarily paused.</p>
+          </div>
+        </div>
+
+        <div class="gov-switch-row">
+          <button
+            type="button"
+            class="tgl2"
+            [class.on]="openToRequests()"
+            (click)="openToRequests.set(!openToRequests())"
+            role="switch"
+            [attr.aria-checked]="openToRequests()"
+          >
+            <i></i>
+          </button>
+          <span class="switch-label">{{ openToRequests() ? 'Open to client requests' : 'Requests currently paused' }}</span>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Sticky / Bottom Save Action Bar -->
+  <div class="save-bar">
+    <div class="save-bar-inner">
+      <div class="save-bar-info">
+        <span class="save-status-text">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Weekly schedule, buffer &amp; timezone sync directly to PostgreSQL
+        </span>
+      </div>
+
+      <div class="save-bar-actions">
+        <button
+          type="button"
+          class="btn btn-blue btn-save-action"
+          [disabled]="saving()"
+          (click)="saveAvailability()"
+        >
+          @if (saving()) {
+            <span class="spinner-sm"></span>
+            <span>SAVING CHANGES…</span>
+          } @else {
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+            <span>SAVE ALL AVAILABILITY</span>
+          }
+        </button>
       </div>
     </div>
   </div>
-}
+
+  <!-- MODAL 1: Add Time Slot -->
+  @if (activeSlotModalDay()) {
+    <div class="modal-veil open show" (click)="closeAddSlotModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-header-text">
+            <span class="modal-kicker">SCHEDULE WINDOW</span>
+            <h3>Add Slot for {{ activeSlotModalDay()!.fullName }}</h3>
+          </div>
+          <button type="button" class="modal-close" (click)="closeAddSlotModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="time-picker-grid">
+            <label class="time-field">
+              <span class="field-label">Start Time</span>
+              <input
+                type="time"
+                class="time-input"
+                [ngModel]="newSlotStart()"
+                (ngModelChange)="newSlotStart.set($event)"
+              >
+            </label>
+
+            <label class="time-field">
+              <span class="field-label">End Time</span>
+              <input
+                type="time"
+                class="time-input"
+                [ngModel]="newSlotEnd()"
+                (ngModelChange)="newSlotEnd.set($event)"
+              >
+            </label>
+          </div>
+
+          <p class="modal-hint">
+            Ensure start time is before end time. Mentees will be able to book within this window according to your duration and buffer preferences.
+          </p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-quiet" (click)="closeAddSlotModal()">Cancel</button>
+          <button type="button" class="btn btn-blue" (click)="confirmAddSlot()">Add Window</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL 2: Add Date Override / Blackout -->
+  @if (showOverrideModal()) {
+    <div class="modal-veil open show" (click)="closeAddOverrideModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-header-text">
+            <span class="modal-kicker">CALENDAR EXCEPTION</span>
+            <h3>Add Out-of-Office / Date Override</h3>
+          </div>
+          <button type="button" class="modal-close" (click)="closeAddOverrideModal()">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Date Field -->
+          <label class="form-field">
+            <span class="field-label">Date (YYYY-MM-DD)</span>
+            <input
+              type="date"
+              class="form-input"
+              [ngModel]="newOverrideDate()"
+              (ngModelChange)="newOverrideDate.set($event)"
+            >
+          </label>
+
+          <!-- Type Toggle -->
+          <div class="override-type-selector">
+            <button
+              type="button"
+              class="type-btn"
+              [class.selected]="newOverrideUnavailable()"
+              (click)="newOverrideUnavailable.set(true)"
+            >
+              <span class="radio-circle" [class.checked]="newOverrideUnavailable()"></span>
+              <div class="type-btn-content">
+                <strong>Completely Unavailable (All Day Off)</strong>
+                <span>Block all bookings for this calendar day</span>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              class="type-btn"
+              [class.selected]="!newOverrideUnavailable()"
+              (click)="newOverrideUnavailable.set(false)"
+            >
+              <span class="radio-circle" [class.checked]="!newOverrideUnavailable()"></span>
+              <div class="type-btn-content">
+                <strong>Custom Special Hours</strong>
+                <span>Offer specific hours different from your recurring schedule</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Custom Time Range (if not all day unavailable) -->
+          @if (!newOverrideUnavailable()) {
+            <div class="time-picker-grid" style="margin-top:14px">
+              <label class="time-field">
+                <span class="field-label">Special Start Time</span>
+                <input
+                  type="time"
+                  class="time-input"
+                  [ngModel]="newOverrideStart()"
+                  (ngModelChange)="newOverrideStart.set($event)"
+                >
+              </label>
+
+              <label class="time-field">
+                <span class="field-label">Special End Time</span>
+                <input
+                  type="time"
+                  class="time-input"
+                  [ngModel]="newOverrideEnd()"
+                  (ngModelChange)="newOverrideEnd.set($event)"
+                >
+              </label>
+            </div>
+          }
+
+          <!-- Reason -->
+          <label class="form-field" style="margin-top:14px">
+            <span class="field-label">Reason or Label (Optional)</span>
+            <input
+              type="text"
+              class="form-input"
+              placeholder="e.g. Annual Vacation, Public Holiday, Tech Summit"
+              [ngModel]="newOverrideReason()"
+              (ngModelChange)="newOverrideReason.set($event)"
+            >
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-quiet" (click)="closeAddOverrideModal()">Cancel</button>
+          <button
+            type="button"
+            class="btn btn-blue"
+            [disabled]="overrideSubmitting()"
+            (click)="confirmAddOverride()"
+          >
+            {{ overrideSubmitting() ? 'Adding…' : 'Add Exception' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

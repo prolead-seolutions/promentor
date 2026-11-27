@@ -95,6 +95,35 @@ func (u *sessionUsecase) GetAvailability(ctx context.Context, mentorID string) (
 	return avail, nil
 }
 
+func (u *sessionUsecase) SetWeeklyAvailability(ctx context.Context, mentorID string, req *domain.SetWeeklyAvailabilityRequest) (*domain.FullAvailabilityResponse, error) {
+	if c := cache.Default(); c != nil {
+		_ = c.Delete(ctx, "mentor:avail:"+mentorID)
+	}
+	if err := u.repo.SetWeeklyAvailability(ctx, mentorID, req); err != nil {
+		return nil, err
+	}
+	return u.repo.GetFullAvailability(ctx, mentorID)
+}
+
+func (u *sessionUsecase) GetFullAvailability(ctx context.Context, mentorID string) (*domain.FullAvailabilityResponse, error) {
+	return u.repo.GetFullAvailability(ctx, mentorID)
+}
+
+func (u *sessionUsecase) GetAvailabilityOverrides(ctx context.Context, mentorID string) ([]domain.AvailabilityOverrideDTO, error) {
+	return u.repo.GetAvailabilityOverrides(ctx, mentorID)
+}
+
+func (u *sessionUsecase) AddAvailabilityOverride(ctx context.Context, mentorID string, override *domain.AvailabilityOverrideDTO) (*domain.AvailabilityOverrideDTO, error) {
+	if override.Date == "" {
+		return nil, errors.New("date is required (YYYY-MM-DD)")
+	}
+	return u.repo.AddAvailabilityOverride(ctx, mentorID, override)
+}
+
+func (u *sessionUsecase) DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error {
+	return u.repo.DeleteAvailabilityOverride(ctx, mentorID, overrideID)
+}
+
 func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier string, req *domain.BookSessionRequest) (*domain.Session, error) {
 	if menteeID == req.MentorID {
 		return nil, errors.New("cannot book a session with yourself")

@@ -360,6 +360,28 @@ export class ApiSessionRepository extends SessionRepository {
     return this.api.put<MentorAvailabilitySlot[]>('/mentor/availability', { slots });
   }
 
+  getFullAvailability(mentorId?: string): Observable<any> {
+    const url = mentorId ? `/sessions/availability?mentor_id=${mentorId}&full=true` : '/mentor/availability?full=true';
+    return this.api.get<any>(url);
+  }
+
+  saveWeeklyAvailability(req: any): Observable<any> {
+    return this.api.post<any>('/mentor/availability/weekly', req);
+  }
+
+  getAvailabilityOverrides(mentorId?: string): Observable<any[]> {
+    const url = mentorId ? `/sessions/availability/overrides?mentor_id=${mentorId}` : '/mentor/availability/overrides';
+    return this.api.get<any[]>(url);
+  }
+
+  addAvailabilityOverride(override: any): Observable<any> {
+    return this.api.post<any>('/mentor/availability/overrides', override);
+  }
+
+  deleteAvailabilityOverride(id: string): Observable<any> {
+    return this.api.delete<any>(`/mentor/availability/overrides/${id}`);
+  }
+
   getCancellationPolicy(mentorId: string): Observable<CancellationPolicy> {
     return this.api.get<CancellationPolicy>(`/sessions/mentors/${mentorId}/cancellation-policy`);
   }

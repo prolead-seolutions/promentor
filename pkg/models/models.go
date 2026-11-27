@@ -123,6 +123,37 @@ type Availability struct {
 
 func (Availability) TableName() string { return "availability" }
 
+// AvailabilitySetting stores governor and calendar preferences for a mentor.
+type AvailabilitySetting struct {
+	ID                 string    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	MentorID           string    `gorm:"type:uuid;not null;uniqueIndex"`
+	Timezone           string    `gorm:"size:64;default:UTC"`
+	MinNoticeHours     int       `gorm:"default:24"`
+	BookingWindowWeeks int       `gorm:"default:4"`
+	MaxPerDay          int       `gorm:"default:3"`
+	BufferMinutes      int       `gorm:"default:15"`
+	IsAcceptingMentees bool      `gorm:"default:true"`
+	CreatedAt          time.Time
+	UpdatedAt          time.Time
+}
+
+func (AvailabilitySetting) TableName() string { return "availability_settings" }
+
+// AvailabilityOverride stores date-specific blackout dates or custom hours (e.g. vacation, holidays).
+type AvailabilityOverride struct {
+	ID            string    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	MentorID      string    `gorm:"type:uuid;not null;index:idx_avail_override"`
+	Date          string    `gorm:"type:date;not null;index:idx_avail_override"` // YYYY-MM-DD
+	IsUnavailable bool      `gorm:"default:true"`
+	StartTime     string    `gorm:"size:16"`
+	EndTime       string    `gorm:"size:16"`
+	Reason        string    `gorm:"size:255"`
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
+func (AvailabilityOverride) TableName() string { return "availability_overrides" }
+
 // Session represents a scheduled mentorship session.
 type Session struct {
 	ID                 string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
@@ -1714,6 +1745,8 @@ func AutoMigrate(db *gorm.DB) error {
 		&PasswordResetToken{},
 		&FavoriteMentor{},
 		&Availability{},
+		&AvailabilitySetting{},
+		&AvailabilityOverride{},
 		&Session{},
 		&SessionParticipant{},
 		&RecurringSession{},

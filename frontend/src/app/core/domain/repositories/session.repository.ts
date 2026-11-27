@@ -62,6 +62,11 @@ export abstract class SessionRepository {
   // Availability & Cancellation Policy
   abstract getAvailability(mentorId?: string): Observable<MentorAvailabilitySlot[]>;
   abstract setAvailability(slots: MentorAvailabilitySlot[]): Observable<MentorAvailabilitySlot[]>;
+  abstract getFullAvailability(mentorId?: string): Observable<any>;
+  abstract saveWeeklyAvailability(req: any): Observable<any>;
+  abstract getAvailabilityOverrides(mentorId?: string): Observable<any[]>;
+  abstract addAvailabilityOverride(override: any): Observable<any>;
+  abstract deleteAvailabilityOverride(id: string): Observable<any>;
   abstract getCancellationPolicy(mentorId: string): Observable<CancellationPolicy>;
   abstract setCancellationPolicy(policy: CancellationPolicy): Observable<CancellationPolicy>;
 

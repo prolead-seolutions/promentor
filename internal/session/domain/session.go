@@ -137,6 +137,50 @@ type SetAvailabilityRequest struct {
 	Slots     []AvailabilitySlot `json:"slots,omitempty"`
 }
 
+type DayScheduleDTO struct {
+	DayOfWeek int                `json:"day_of_week"`
+	Active    bool               `json:"active"`
+	Slots     []AvailabilitySlot `json:"slots"`
+}
+
+type AvailabilitySettingDTO struct {
+	Timezone           string `json:"timezone"`
+	MinNoticeHours     int    `json:"min_notice_hours"`
+	BookingWindowWeeks int    `json:"booking_window_weeks"`
+	MaxPerDay          int    `json:"max_per_day"`
+	BufferMinutes      int    `json:"buffer_minutes"`
+	IsAcceptingMentees bool   `json:"is_accepting_mentees"`
+}
+
+type AvailabilityOverrideDTO struct {
+	ID            string    `json:"id"`
+	MentorID      string    `json:"mentor_id"`
+	Date          string    `json:"date"`
+	IsUnavailable bool      `json:"is_unavailable"`
+	StartTime     string    `json:"start_time,omitempty"`
+	EndTime       string    `json:"end_time,omitempty"`
+	Reason        string    `json:"reason,omitempty"`
+	CreatedAt     time.Time `json:"created_at"`
+	UpdatedAt     time.Time `json:"updated_at"`
+}
+
+type SetWeeklyAvailabilityRequest struct {
+	Schedule           []DayScheduleDTO `json:"schedule"`
+	Timezone           string           `json:"timezone,omitempty"`
+	MinNoticeHours     int              `json:"min_notice_hours,omitempty"`
+	BookingWindowWeeks int              `json:"booking_window_weeks,omitempty"`
+	MaxPerDay          int              `json:"max_per_day,omitempty"`
+	BufferMinutes      int              `json:"buffer_minutes,omitempty"`
+	IsAcceptingMentees *bool            `json:"is_accepting_mentees,omitempty"`
+}
+
+type FullAvailabilityResponse struct {
+	Slots     []Availability            `json:"slots"`
+	Schedule  []DayScheduleDTO          `json:"schedule"`
+	Settings  AvailabilitySettingDTO    `json:"settings"`
+	Overrides []AvailabilityOverrideDTO `json:"overrides"`
+}
+
 type BookSessionRequest struct {
 	MentorID      string `json:"mentor_id"`
 	SessionDate   string `json:"session_date"`
@@ -208,6 +252,12 @@ type SessionRepository interface {
 	SetAvailability(ctx context.Context, a *Availability) error
 	SetDaySlots(ctx context.Context, mentorID string, dayOfWeek int, slots []AvailabilitySlot) error
 	GetAvailability(ctx context.Context, mentorID string) ([]Availability, error)
+	SetWeeklyAvailability(ctx context.Context, mentorID string, req *SetWeeklyAvailabilityRequest) error
+	GetFullAvailability(ctx context.Context, mentorID string) (*FullAvailabilityResponse, error)
+	GetAvailabilitySettings(ctx context.Context, mentorID string) (*AvailabilitySettingDTO, error)
+	GetAvailabilityOverrides(ctx context.Context, mentorID string) ([]AvailabilityOverrideDTO, error)
+	AddAvailabilityOverride(ctx context.Context, mentorID string, override *AvailabilityOverrideDTO) (*AvailabilityOverrideDTO, error)
+	DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error
 	HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error)
 	IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error)
 	GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error)
@@ -334,6 +384,11 @@ type SessionRecordingDTO struct {
 type SessionUsecase interface {
 	SetAvailability(ctx context.Context, mentorID string, req *SetAvailabilityRequest) (*Availability, error)
 	GetAvailability(ctx context.Context, mentorID string) ([]Availability, error)
+	SetWeeklyAvailability(ctx context.Context, mentorID string, req *SetWeeklyAvailabilityRequest) (*FullAvailabilityResponse, error)
+	GetFullAvailability(ctx context.Context, mentorID string) (*FullAvailabilityResponse, error)
+	GetAvailabilityOverrides(ctx context.Context, mentorID string) ([]AvailabilityOverrideDTO, error)
+	AddAvailabilityOverride(ctx context.Context, mentorID string, override *AvailabilityOverrideDTO) (*AvailabilityOverrideDTO, error)
+	DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error
 	BookSession(ctx context.Context, menteeID, userTier string, req *BookSessionRequest) (*Session, error)
 	BookRecurringSeries(ctx context.Context, menteeID, userTier string, req *BookRecurringRequest) (*RecurringSession, []Session, error)
 	JoinGroupSession(ctx context.Context, sessionID, userID string) error

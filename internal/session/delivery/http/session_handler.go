@@ -1,8 +1,11 @@
 package http
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -76,8 +79,30 @@ func (h *SessionHandler) SetAvailability(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	bodyBytes, err := io.ReadAll(r.Body)
+	if err != nil {
+		respond.BadRequest(w, "cannot read request body")
+		return
+	}
+	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
+
+	// Check if this is a weekly schedule payload
+	if bytes.Contains(bodyBytes, []byte(`"schedule"`)) {
+		var weeklyReq domain.SetWeeklyAvailabilityRequest
+		if err := json.Unmarshal(bodyBytes, &weeklyReq); err == nil && len(weeklyReq.Schedule) > 0 {
+			res, err := h.SUsecase.SetWeeklyAvailability(r.Context(), userID, &weeklyReq)
+			if err != nil {
+				respond.BadRequest(w, err.Error())
+				return
+			}
+			respond.OK(w, res)
+			return
+		}
+	}
+
 	var req domain.SetAvailabilityRequest
-	if !respond.DecodeJSON(w, r, &req) {
+	if err := json.Unmarshal(bodyBytes, &req); err != nil {
+		respond.BadRequest(w, "invalid request body")
 		return
 	}
 	if req.DayOfWeek < 0 || req.DayOfWeek > 6 {
@@ -136,6 +161,127 @@ func (h *SessionHandler) SetAvailability(w http.ResponseWriter, r *http.Request)
 	respond.Created(w, a)
 }
 
+func (h *SessionHandler) SetWeeklyAvailability(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "mentor" && role != "admin" {
+		respond.Forbidden(w, "only mentors can set availability")
+		return
+	}
+
+	var req domain.SetWeeklyAvailabilityRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	res, err := h.SUsecase.SetWeeklyAvailability(r.Context(), userID, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
+func (h *SessionHandler) GetFullAvailability(w http.ResponseWriter, r *http.Request) {
+	mentorID := chi.URLParam(r, "mentorID")
+	if mentorID == "" {
+		mentorID = chi.URLParam(r, "id")
+	}
+	if mentorID == "" {
+		mentorID = r.URL.Query().Get("mentor_id")
+	}
+	if mentorID == "" {
+		if uid, ok := middleware.UserIDFromCtx(r); ok {
+			mentorID = uid
+		}
+	}
+	res, err := h.SUsecase.GetFullAvailability(r.Context(), mentorID)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, res)
+}
+
+func (h *SessionHandler) GetAvailabilityOverrides(w http.ResponseWriter, r *http.Request) {
+	mentorID := chi.URLParam(r, "mentorID")
+	if mentorID == "" {
+		mentorID = r.URL.Query().Get("mentor_id")
+	}
+	if mentorID == "" {
+		if uid, ok := middleware.UserIDFromCtx(r); ok {
+			mentorID = uid
+		}
+	}
+	overrides, err := h.SUsecase.GetAvailabilityOverrides(r.Context(), mentorID)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, overrides)
+}
+
+func (h *SessionHandler) AddAvailabilityOverride(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "mentor" && role != "admin" {
+		respond.Forbidden(w, "only mentors can set availability overrides")
+		return
+	}
+
+	var req domain.AvailabilityOverrideDTO
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.Date == "" {
+		respond.BadRequest(w, "date is required (YYYY-MM-DD)")
+		return
+	}
+
+	created, err := h.SUsecase.AddAvailabilityOverride(r.Context(), userID, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, created)
+}
+
+func (h *SessionHandler) DeleteAvailabilityOverride(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "mentor" && role != "admin" {
+		respond.Forbidden(w, "only mentors can delete availability overrides")
+		return
+	}
+
+	overrideID := chi.URLParam(r, "overrideID")
+	if overrideID == "" {
+		overrideID = chi.URLParam(r, "id")
+	}
+	if overrideID == "" {
+		respond.BadRequest(w, "override id is required")
+		return
+	}
+
+	if err := h.SUsecase.DeleteAvailabilityOverride(r.Context(), userID, overrideID); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{"status": "deleted", "id": overrideID})
+}
+
 // GetAvailability godoc
 // @Summary      Get mentor availability
 // @Description  Returns all availability slots for a given mentor
@@ -157,6 +303,15 @@ func (h *SessionHandler) GetAvailability(w http.ResponseWriter, r *http.Request)
 		if uid, ok := middleware.UserIDFromCtx(r); ok {
 			mentorID = uid
 		}
+	}
+	if r.URL.Query().Get("full") == "true" || r.URL.Query().Get("view") == "full" {
+		full, err := h.SUsecase.GetFullAvailability(r.Context(), mentorID)
+		if err != nil {
+			respond.InternalError(w)
+			return
+		}
+		respond.OK(w, full)
+		return
 	}
 	availabilities, err := h.SUsecase.GetAvailability(r.Context(), mentorID)
 	if err != nil {

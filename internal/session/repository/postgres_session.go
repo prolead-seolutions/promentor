@@ -97,6 +97,235 @@ func (r *postgresSessionRepository) GetAvailability(ctx context.Context, mentorI
 	return result, nil
 }
 
+func (r *postgresSessionRepository) SetWeeklyAvailability(ctx context.Context, mentorID string, req *domain.SetWeeklyAvailabilityRequest) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		// Replace availability for days specified in schedule
+		for _, day := range req.Schedule {
+			if err := tx.Where("mentor_id = ? AND day_of_week = ?", mentorID, day.DayOfWeek).Delete(&models.Availability{}).Error; err != nil {
+				return err
+			}
+			if day.Active && len(day.Slots) > 0 {
+				for _, s := range day.Slots {
+					if s.StartTime == "" || s.EndTime == "" || s.StartTime >= s.EndTime {
+						continue
+					}
+					m := &models.Availability{
+						MentorID:  mentorID,
+						DayOfWeek: day.DayOfWeek,
+						StartTime: s.StartTime,
+						EndTime:   s.EndTime,
+					}
+					if err := tx.Create(m).Error; err != nil {
+						return err
+					}
+				}
+			}
+		}
+
+		// Upsert AvailabilitySetting
+		var setting models.AvailabilitySetting
+		err := tx.Where("mentor_id = ?", mentorID).First(&setting).Error
+		isNew := errors.Is(err, gorm.ErrRecordNotFound)
+
+		if req.Timezone != "" {
+			setting.Timezone = req.Timezone
+		} else if setting.Timezone == "" {
+			setting.Timezone = "UTC"
+		}
+		if req.MinNoticeHours > 0 {
+			setting.MinNoticeHours = req.MinNoticeHours
+		} else if setting.MinNoticeHours == 0 {
+			setting.MinNoticeHours = 24
+		}
+		if req.BookingWindowWeeks > 0 {
+			setting.BookingWindowWeeks = req.BookingWindowWeeks
+		} else if setting.BookingWindowWeeks == 0 {
+			setting.BookingWindowWeeks = 4
+		}
+		if req.MaxPerDay > 0 {
+			setting.MaxPerDay = req.MaxPerDay
+		} else if setting.MaxPerDay == 0 {
+			setting.MaxPerDay = 3
+		}
+		if req.BufferMinutes >= 0 {
+			setting.BufferMinutes = req.BufferMinutes
+		}
+		if req.IsAcceptingMentees != nil {
+			setting.IsAcceptingMentees = *req.IsAcceptingMentees
+		}
+
+		setting.MentorID = mentorID
+		if isNew {
+			if err := tx.Create(&setting).Error; err != nil {
+				return err
+			}
+		} else {
+			if err := tx.Save(&setting).Error; err != nil {
+				return err
+			}
+		}
+
+		// Sync profile fields
+		profileUpdates := map[string]interface{}{}
+		if req.Timezone != "" {
+			profileUpdates["timezone"] = req.Timezone
+		}
+		if req.IsAcceptingMentees != nil {
+			profileUpdates["is_accepting_mentees"] = *req.IsAcceptingMentees
+		}
+		if len(profileUpdates) > 0 {
+			_ = tx.Model(&models.Profile{}).Where("user_id = ?", mentorID).Updates(profileUpdates).Error
+		}
+
+		// Sync cancellation policy notice hours
+		if req.MinNoticeHours > 0 {
+			var cp models.CancellationPolicy
+			if err := tx.Where("mentor_id = ?", mentorID).First(&cp).Error; errors.Is(err, gorm.ErrRecordNotFound) {
+				cp = models.CancellationPolicy{
+					MentorID:         mentorID,
+					NoticeHours:      req.MinNoticeHours,
+					RefundPercentage: 100,
+				}
+				_ = tx.Create(&cp).Error
+			} else {
+				_ = tx.Model(&cp).Update("notice_hours", req.MinNoticeHours).Error
+			}
+		}
+
+		return nil
+	})
+}
+
+func (r *postgresSessionRepository) GetAvailabilitySettings(ctx context.Context, mentorID string) (*domain.AvailabilitySettingDTO, error) {
+	var s models.AvailabilitySetting
+	err := r.db.WithContext(ctx).Where("mentor_id = ?", mentorID).First(&s).Error
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			tz, _ := r.GetMentorTimezone(ctx, mentorID)
+			if tz == "" {
+				tz = "UTC"
+			}
+			return &domain.AvailabilitySettingDTO{
+				Timezone:           tz,
+				MinNoticeHours:     24,
+				BookingWindowWeeks: 4,
+				MaxPerDay:          3,
+				BufferMinutes:      15,
+				IsAcceptingMentees: true,
+			}, nil
+		}
+		return nil, err
+	}
+	return &domain.AvailabilitySettingDTO{
+		Timezone:           s.Timezone,
+		MinNoticeHours:     s.MinNoticeHours,
+		BookingWindowWeeks: s.BookingWindowWeeks,
+		MaxPerDay:          s.MaxPerDay,
+		BufferMinutes:      s.BufferMinutes,
+		IsAcceptingMentees: s.IsAcceptingMentees,
+	}, nil
+}
+
+func (r *postgresSessionRepository) GetAvailabilityOverrides(ctx context.Context, mentorID string) ([]domain.AvailabilityOverrideDTO, error) {
+	var rows []models.AvailabilityOverride
+	err := r.db.WithContext(ctx).
+		Where("mentor_id = ?", mentorID).
+		Order("date ASC, start_time ASC").
+		Find(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.AvailabilityOverrideDTO, 0, len(rows))
+	for _, row := range rows {
+		res = append(res, domain.AvailabilityOverrideDTO{
+			ID:            row.ID,
+			MentorID:      row.MentorID,
+			Date:          row.Date,
+			IsUnavailable: row.IsUnavailable,
+			StartTime:     row.StartTime,
+			EndTime:       row.EndTime,
+			Reason:        row.Reason,
+			CreatedAt:     row.CreatedAt,
+			UpdatedAt:     row.UpdatedAt,
+		})
+	}
+	return res, nil
+}
+
+func (r *postgresSessionRepository) AddAvailabilityOverride(ctx context.Context, mentorID string, override *domain.AvailabilityOverrideDTO) (*domain.AvailabilityOverrideDTO, error) {
+	m := &models.AvailabilityOverride{
+		MentorID:      mentorID,
+		Date:          override.Date,
+		IsUnavailable: override.IsUnavailable,
+		StartTime:     override.StartTime,
+		EndTime:       override.EndTime,
+		Reason:        override.Reason,
+	}
+	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
+		return nil, err
+	}
+	override.ID = m.ID
+	override.MentorID = m.MentorID
+	override.CreatedAt = m.CreatedAt
+	override.UpdatedAt = m.UpdatedAt
+	return override, nil
+}
+
+func (r *postgresSessionRepository) DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error {
+	return r.db.WithContext(ctx).
+		Where("id = ? AND mentor_id = ?", overrideID, mentorID).
+		Delete(&models.AvailabilityOverride{}).Error
+}
+
+func (r *postgresSessionRepository) GetFullAvailability(ctx context.Context, mentorID string) (*domain.FullAvailabilityResponse, error) {
+	slots, err := r.GetAvailability(ctx, mentorID)
+	if err != nil {
+		return nil, err
+	}
+
+	settings, err := r.GetAvailabilitySettings(ctx, mentorID)
+	if err != nil || settings == nil {
+		settings = &domain.AvailabilitySettingDTO{
+			Timezone:           "UTC",
+			MinNoticeHours:     24,
+			BookingWindowWeeks: 4,
+			MaxPerDay:          3,
+			BufferMinutes:      15,
+			IsAcceptingMentees: true,
+		}
+	}
+
+	overrides, err := r.GetAvailabilityOverrides(ctx, mentorID)
+	if err != nil {
+		overrides = []domain.AvailabilityOverrideDTO{}
+	}
+
+	schedule := make([]domain.DayScheduleDTO, 7)
+	for i := 0; i < 7; i++ {
+		schedule[i] = domain.DayScheduleDTO{
+			DayOfWeek: i,
+			Active:    false,
+			Slots:     []domain.AvailabilitySlot{},
+		}
+	}
+	for _, s := range slots {
+		if s.DayOfWeek >= 0 && s.DayOfWeek < 7 {
+			schedule[s.DayOfWeek].Active = true
+			schedule[s.DayOfWeek].Slots = append(schedule[s.DayOfWeek].Slots, domain.AvailabilitySlot{
+				StartTime: s.StartTime,
+				EndTime:   s.EndTime,
+			})
+		}
+	}
+
+	return &domain.FullAvailabilityResponse{
+		Slots:     slots,
+		Schedule:  schedule,
+		Settings:  *settings,
+		Overrides: overrides,
+	}, nil
+}
+
 func (r *postgresSessionRepository) HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error) {
 	var count int64
 	q := r.db.WithContext(ctx).Model(&models.Session{}).
