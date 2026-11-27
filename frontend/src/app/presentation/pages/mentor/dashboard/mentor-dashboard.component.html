@@ -1,8 +1,21 @@
-<div class="greet">
-  <h1>Good afternoon, {{ mentorName() }}.</h1>
-  <p>
-    You have <b>{{ pendingRequests().length }} request(s)</b> to review and <b>{{ todaySessions().length }} session(s)</b> today.
-  </p>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        EXECUTIVE MENTOR PORTAL · STAFF+ PRACTICE
+      </div>
+      <h1>Good afternoon, <span class="hero-highlight-gold">{{ mentorName() }}.</span></h1>
+      <p>
+        You have <b>{{ pendingRequests().length }} request(s)</b> to review and <b>{{ todaySessions().length }} session(s)</b> today.
+      </p>
+    </div>
+    <div class="hero-actions">
+      <a routerLink="/mentor/requests" class="btn btn-gold btn-sm">Review Requests ({{ pendingRequests().length }})</a>
+      <a routerLink="/mentor/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Calendar</a>
+      <a routerLink="/mentor/availability" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Hours</a>
+    </div>
+  </div>
 </div>
 
 <!-- Key Stat Cards -->

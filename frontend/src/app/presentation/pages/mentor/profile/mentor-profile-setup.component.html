@@ -1,15 +1,21 @@
-<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-  <div>
-    <h1>Profile.</h1>
-    <p>Control how mentees see your practice, session rate, and expertise in search.</p>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <button type="button" class="btn btn-ghost btn-sm" (click)="previewPublicProfile()">
-      Preview public profile ↗
-    </button>
-    <button type="button" class="btn btn-blue btn-sm" [disabled]="saving()" (click)="saveProfile()">
-      {{ saving() ? 'Saving…' : 'Save changes' }}
-    </button>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        EXECUTIVE PRACTICE DOSSIER &amp; MARKETPLACE LISTING
+      </div>
+      <h1>Your mentor <span class="hero-highlight-gold">profile.</span></h1>
+      <p>Control how mentees see your engineering leadership, credentials, session rates, and domain expertise.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="previewPublicProfile()" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+        Preview public profile ↗
+      </button>
+      <button type="button" class="btn btn-gold btn-sm" [disabled]="saving()" (click)="saveProfile()">
+        {{ saving() ? 'Saving…' : 'Save changes' }}
+      </button>
+    </div>
   </div>
 </div>
 

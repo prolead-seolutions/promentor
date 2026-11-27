@@ -1,11 +1,19 @@
 @if (!isEditing()) {
   <!-- STUDIO OVERVIEW (#mentor-masterclasses) -->
-  <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-    <div>
-      <h1>Your masterclasses.</h1>
-      <p>Teach once, earn while you sleep. You keep <b>70%</b>.</p>
+  <div class="member-hero mentor-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker gold">
+          <span class="hero-kicker-dot"></span>
+          ARCHITECTURAL MASTERCLASS STUDIO
+        </div>
+        <h1>Your <span class="hero-highlight-gold">masterclasses.</span></h1>
+        <p>Teach once, earn while you sleep. Keep <b>70%</b> royalty on all live cohort ticket sales and recording streams.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-gold btn-sm" (click)="openEditor()">+ New Masterclass</button>
+      </div>
     </div>
-    <button class="btn btn-gold" (click)="openEditor()">+ New Masterclass</button>
   </div>
 
   @if (errorMessage()) {

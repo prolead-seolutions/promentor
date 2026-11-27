@@ -1,18 +1,24 @@
-<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-  <div>
-    <h1>Mentor Wallet &amp; Earnings.</h1>
-    <p>Manage session balances, escrow funds, and bank payouts in one place.</p>
-  </div>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <button type="button" class="btn btn-ghost btn-sm" (click)="downloadStatement()">
-      Download statement
-    </button>
-    <button type="button" class="btn btn-blue btn-sm" (click)="openPayoutModal()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
-        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-      </svg>
-      Request Payout
-    </button>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        ESCROW TREASURY &amp; FINANCIAL WALLET
+      </div>
+      <h1>Mentor Wallet &amp; <span class="hero-highlight-gold">Earnings.</span></h1>
+      <p>Manage session balances, escrow funds, 1099-K tax statements, and automated bank payouts in one place.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="downloadStatement()" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+        Download statement
+      </button>
+      <button type="button" class="btn btn-gold btn-sm" (click)="openPayoutModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        Request Payout
+      </button>
+    </div>
   </div>
 </div>
 

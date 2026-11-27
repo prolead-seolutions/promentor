@@ -1,16 +1,24 @@
-<div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-      <div>
-        <h1>Your mentees.</h1>
-        <p>{{ filteredMentees().length }} active · momentum at a glance.</p>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        ACTIVE MENTEE ROSTER &amp; COHORTS
       </div>
-      <div class="disc-search card" style="max-width:260px;padding:10px 14px">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-          <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/>
-          <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/>
+      <h1>Your <span class="hero-highlight-gold">mentees.</span></h1>
+      <p>{{ filteredMentees().length }} active mentees · roadmap velocity and milestone follow-through at a glance.</p>
+    </div>
+    <div class="hero-actions">
+      <div class="disc-search card" style="max-width:260px;padding:8px 12px;background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.18)">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="margin-right:6px">
+          <circle cx="7" cy="7" r="5" stroke="#94a3b8" stroke-width="1.5"/>
+          <path d="M11 11l3.5 3.5" stroke="#94a3b8" stroke-width="1.5"/>
         </svg>
-        <input class="disc-inp" placeholder="Search mentees…" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)">
+        <input class="disc-inp" placeholder="Search mentees…" [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" style="color:#fff">
       </div>
     </div>
+  </div>
+</div>
 
     <div class="card">
       @if (filteredMentees().length === 0) {

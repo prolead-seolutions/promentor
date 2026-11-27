@@ -1,6 +1,20 @@
-<div class="greet">
-  <h1>Availability.</h1>
-  <p>Control when you can be booked. Changes save instantly.</p>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        CALENDAR GOVERNOR &amp; RECURRING HOURS
+      </div>
+      <h1>Practice <span class="hero-highlight-gold">availability.</span></h1>
+      <p>Control when you can be booked for 1:1 strategy calls. Changes sync in real-time to mentee search.</p>
+    </div>
+    <div class="hero-actions">
+      <span class="pill" [ngClass]="openToRequests() ? 'pill-ok' : 'pill-warn'" [style.background]="openToRequests() ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)'" [style.color]="openToRequests() ? '#34d399' : '#fbbf24'" [style.borderColor]="openToRequests() ? 'rgba(16,185,129,0.3)' : 'rgba(245,158,11,0.3)'">
+        <i></i>{{ openToRequests() ? 'Open to Requests' : 'Requests Paused' }}
+      </span>
+      <a routerLink="/mentor/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">View Calendar</a>
+    </div>
+  </div>
 </div>
 
 @if (errorMessage()) {

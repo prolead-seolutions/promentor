@@ -1,6 +1,20 @@
-<div class="greet">
-  <h1>Requests.</h1>
-  <p>Accept, suggest a time, or decline — kindly. You protect fit.</p>
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        TALENT ACQUISITION &amp; BOOKING REQUESTS
+      </div>
+      <h1>Mentorship <span class="hero-highlight-gold">requests.</span></h1>
+      <p>Accept, suggest a time, or decline with respect. You protect your high-conviction fit and executive standards.</p>
+    </div>
+    <div class="hero-actions">
+      <a routerLink="/mentor/availability" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Adjust Hours</a>
+      <span class="pill pill-gold" style="background:rgba(244,189,42,0.15);color:#f4bd2a;border:1px solid rgba(244,189,42,0.3)">
+        <i></i>{{ pendingRequests().length }} pending
+      </span>
+    </div>
+  </div>
 </div>
 
 <div class="stabs">
