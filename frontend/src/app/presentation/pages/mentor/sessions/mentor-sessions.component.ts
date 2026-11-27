@@ -52,6 +52,17 @@ export class MentorSessionsComponent implements OnInit {
   readonly showRescheduleModal = signal<boolean>(false);
   readonly rescheduleDate = signal<string>('');
   readonly rescheduleTime = signal<string>('');
+  readonly modalTheme = signal<'dark' | 'light'>(
+    (typeof localStorage !== 'undefined' && (localStorage.getItem('pm_modal_theme') as 'dark' | 'light')) || 'dark'
+  );
+
+  toggleModalTheme(): void {
+    const next = this.modalTheme() === 'dark' ? 'light' : 'dark';
+    this.modalTheme.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('pm_modal_theme', next);
+    }
+  }
 
   // Computed Metrics
   readonly todayString = computed(() => new Date().toISOString().split('T')[0]);

@@ -133,22 +133,503 @@ textarea.input{resize:vertical;min-height:96px}
 .toast.show{opacity:1;transform:none}
 .toast .tq{width:8px;height:8px;background:var(--gold);flex:none}
 
-/* modal */
-.modal-veil{position:fixed;inset:0;background:rgba(16,26,58,.55);z-index:150;display:none;align-items:center;justify-content:center;padding:20px;opacity:0;transition:opacity .3s var(--ease)}
-.modal-veil.open{display:flex}
-.modal-veil.show{opacity:1}
-.modal{background:#fff;max-width:520px;width:100%;padding:34px;transform:translateY(16px);transition:transform .4s var(--ease);max-height:86vh;overflow:auto}
-.modal-veil.show .modal{transform:none}
-.modal .mk{color:var(--blue)}
-.modal h3{font-size:22px;margin:10px 0 6px}
-.modal .msub{font-size:13.5px;color:var(--muted)}
-.modal .mbody{margin:20px 0 26px;font-size:14px;color:var(--ink-2)}
-.modal .mrow{display:flex;gap:12px;justify-content:flex-end}
-.modal .msuccess{display:none;text-align:center;padding:14px 0 6px}
-.modal.done .mform{display:none}
-.modal.done .msuccess{display:block}
-.msuccess .okq{width:56px;height:56px;background:var(--gold);margin:0 auto 18px;display:grid;place-items:center}
-.msuccess .okq::after{content:"";width:12px;height:22px;border:solid var(--navy);border-width:0 3px 3px 0;transform:rotate(45deg);margin-top:-4px}
+/* ==========================================================================
+   MODAL SYSTEM - Executive Dark Glass Design
+   ========================================================================== */
+.modal-veil {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 12, 24, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  z-index: 1050;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &.open,
+  &.show {
+    display: flex;
+    opacity: 1;
+  }
+}
+
+.modal {
+  background: linear-gradient(180deg, #131d33 0%, #0e1628 100%);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 32px 80px -15px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  max-width: 540px;
+  width: 100%;
+  padding: 28px 30px;
+  transform: translateY(16px) scale(0.98);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  max-height: 88vh;
+  overflow-y: auto;
+
+  /* Typography inside modal */
+  h2, h3, h4 {
+    color: #ffffff !important;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin: 0 0 8px 0;
+  }
+
+  p {
+    color: #cbd5e1;
+    line-height: 1.55;
+    font-size: 13.5px;
+  }
+
+  .mono-k {
+    color: #f59e0b !important;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .mk {
+    color: #38bdf8 !important;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .msub {
+    font-size: 13.5px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .mbody {
+    margin: 18px 0 24px;
+    font-size: 14px;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  .mrow {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 24px;
+  }
+
+  /* Reset cards nested inside dark modal so they are never stark white */
+  .card, .modal-section {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #f1f5f9 !important;
+    border-radius: 12px;
+
+    b, strong {
+      color: #ffffff;
+    }
+  }
+
+  /* Secondary / ghost buttons inside modal */
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f1f5f9;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+  }
+
+  .btn-bad, .btn-danger {
+    background: rgba(244, 63, 94, 0.14);
+    border: 1px solid rgba(244, 63, 94, 0.35);
+    color: #fb7185;
+
+    &:hover {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #ffffff;
+    }
+  }
+
+  /* Close X button inside modal */
+  .close-x {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #94a3b8;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+  }
+
+  /* Form inputs & fields inside modal */
+  .field {
+    display: block;
+    margin-bottom: 14px;
+
+    label, .fl, span {
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
+  }
+
+  .input, input[type="text"], input[type="date"], input[type="time"], input[type="email"], input[type="password"], textarea, select {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+    border-radius: 8px !important;
+    padding: 10px 14px;
+    font-size: 13.5px;
+    width: 100%;
+    box-sizing: border-box;
+
+    &::placeholder {
+      color: #64748b;
+    }
+
+    &:focus {
+      border-color: #6366f1 !important;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
+      background: rgba(255, 255, 255, 0.08) !important;
+    }
+
+    option {
+      background: #0f172a;
+      color: #ffffff;
+    }
+  }
+
+  /* Pills & badges inside modal */
+  .pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+
+    &.pill-blue {
+      background: rgba(56, 189, 248, 0.15) !important;
+      border-color: rgba(56, 189, 248, 0.3) !important;
+      color: #38bdf8 !important;
+    }
+
+    &.pill-gold {
+      background: rgba(245, 158, 11, 0.15) !important;
+      border-color: rgba(245, 158, 11, 0.3) !important;
+      color: #fbbf24 !important;
+    }
+
+    &.pill-ok {
+      background: rgba(16, 185, 129, 0.15) !important;
+      border-color: rgba(16, 185, 129, 0.3) !important;
+      color: #34d399 !important;
+    }
+  }
+
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .modal-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .msuccess {
+    display: none;
+    text-align: center;
+    padding: 14px 0 6px;
+  }
+
+  &.done {
+    .mform { display: none; }
+    .msuccess { display: block; }
+  }
+
+  /* Modal Head Action Group (Theme toggle & close) */
+  .modal-head-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btn-theme-toggle {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #94a3b8;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0;
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #f59e0b;
+      border-color: rgba(245, 158, 11, 0.35);
+      transform: rotate(15deg);
+    }
+  }
+
+  /* ========================================================================
+     MODAL LIGHT MODE (.modal.theme-light, [data-theme="light"] .modal)
+     ======================================================================== */
+  &.theme-light,
+  &.modal-light {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 30px 80px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+
+    h2, h3, h4 {
+      color: #0f172a !important;
+    }
+
+    p {
+      color: #475569 !important;
+    }
+
+    .mono-k {
+      color: #b45309 !important;
+    }
+
+    .mk {
+      color: #0284c7 !important;
+    }
+
+    .msub {
+      color: #64748b !important;
+    }
+
+    .mbody {
+      color: #334155 !important;
+    }
+
+    .card, .modal-section {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #0f172a !important;
+
+      b, strong {
+        color: #0f172a !important;
+      }
+    }
+
+    .btn-ghost {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+
+      &:hover {
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
+      }
+    }
+
+    .btn-bad, .btn-danger {
+      background: #ffe4e6 !important;
+      border: 1px solid #fecdd3 !important;
+      color: #e11d48 !important;
+
+      &:hover {
+        background: #fecdd3 !important;
+        border-color: #f43f5e !important;
+        color: #be123c !important;
+      }
+    }
+
+    .close-x {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #64748b !important;
+
+      &:hover {
+        background: #e2e8f0 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+      }
+    }
+
+    .btn-theme-toggle {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #64748b !important;
+
+      &:hover {
+        background: #e2e8f0 !important;
+        color: #d97706 !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+
+    .field {
+      label, .fl, span {
+        color: #475569 !important;
+      }
+    }
+
+    .input, input[type="text"], input[type="date"], input[type="time"], input[type="email"], input[type="password"], textarea, select {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+
+      &::placeholder {
+        color: #94a3b8 !important;
+      }
+
+      &:focus {
+        border-color: #3b82f6 !important;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+        background: #ffffff !important;
+      }
+
+      option {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+    }
+
+    .pill {
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #334155 !important;
+
+      &.pill-blue {
+        background: #e0f2fe !important;
+        border-color: #bae6fd !important;
+        color: #0369a1 !important;
+      }
+
+      &.pill-gold {
+        background: #fef3c7 !important;
+        border-color: #fde68a !important;
+        color: #b45309 !important;
+      }
+
+      &.pill-ok {
+        background: #dcfce7 !important;
+        border-color: #bbf7d0 !important;
+        color: #15803d !important;
+      }
+    }
+
+    .modal-head, .modal-foot {
+      border-color: #e2e8f0 !important;
+    }
+  }
+}
+
+/* Light mode for [data-theme="light"] */
+[data-theme="light"] {
+  .modal-veil {
+    background: rgba(15, 23, 42, 0.48) !important;
+  }
+
+  .modal {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 30px 80px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+
+    h2, h3, h4 { color: #0f172a !important; }
+    p { color: #475569 !important; }
+    .mono-k { color: #b45309 !important; }
+    .mk { color: #0284c7 !important; }
+    .msub { color: #64748b !important; }
+    .mbody { color: #334155 !important; }
+
+    .card, .modal-section {
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      color: #0f172a !important;
+      b, strong { color: #0f172a !important; }
+    }
+
+    .btn-ghost {
+      background: #f8fafc !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #334155 !important;
+      &:hover { background: #f1f5f9 !important; border-color: #94a3b8 !important; color: #0f172a !important; }
+    }
+
+    .btn-bad, .btn-danger {
+      background: #ffe4e6 !important;
+      border: 1px solid #fecdd3 !important;
+      color: #e11d48 !important;
+      &:hover { background: #fecdd3 !important; border-color: #f43f5e !important; color: #be123c !important; }
+    }
+
+    .close-x, .btn-theme-toggle {
+      background: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #64748b !important;
+      &:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
+    }
+
+    .input, input, select, textarea {
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+      &:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important; }
+    }
+
+    .modal-head, .modal-foot { border-color: #e2e8f0 !important; }
+  }
+}
+
+.modal-veil.show .modal,
+.modal-veil.open .modal {
+  transform: translateY(0) scale(1);
+}
 
 /* ============ AUTH LAYOUT (S02/S03/S04) ============ */
 .auth{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}

@@ -621,47 +621,94 @@
 <!-- SESSION DETAIL MODAL -->
 @if (showDetailModal() && selectedDetailSession()) {
   <div class="modal-veil open show" (click)="closeSessionDetail()">
-    <div class="modal card card-pad modal-lg" (click)="$event.stopPropagation()">
+    <div
+      class="modal modal-session-detail"
+      [class.theme-dark]="modalTheme() === 'dark'"
+      [class.theme-light]="modalTheme() === 'light'"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
         <div>
-          <div class="mono-k">SESSION DETAILS</div>
-          <h2 style="font-size:22px;margin-top:4px">{{ selectedDetailSession()?.topic }}</h2>
+          <div class="mono-k">CONFIRMED MENTORSHIP SESSION</div>
+          <h2 class="session-detail-title">{{ selectedDetailSession()?.topic }}</h2>
         </div>
-        <button type="button" class="close-x" (click)="closeSessionDetail()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
+        <div class="modal-head-actions">
+          <button
+            type="button"
+            class="btn-theme-toggle"
+            (click)="toggleModalTheme()"
+            [title]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            [attr.aria-label]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          >
+            @if (modalTheme() === 'dark') {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            } @else {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            }
+          </button>
+          <button type="button" class="close-x" (click)="closeSessionDetail()" title="Close dialog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
       </div>
 
       <div class="modal-grid">
-        <div class="modal-section card card-pad">
-          <div class="mono-k" style="margin-bottom:10px">MENTOR INFORMATION</div>
-          <div style="display:flex;align-items:center;gap:12px">
+        <div class="modal-section mentor-card">
+          <div class="mono-k">MENTOR INFORMATION</div>
+          <div class="mentor-row">
             <img
               [src]="selectedDetailSession()?.mentorAvatar || '/images/avatars/default.svg'"
               [alt]="selectedDetailSession()?.mentorName"
               class="ava ava-44"
               (error)="onImgError($event)"
             />
-            <div>
-              <b style="font-size:15px;display:block;color:var(--navy)">{{ selectedDetailSession()?.mentorName }}</b>
-              <span style="font-size:12px;color:var(--muted)">
+            <div class="mentor-meta">
+              <b class="mentor-name">{{ selectedDetailSession()?.mentorName }}</b>
+              <span class="mentor-title">
                 {{ selectedDetailSession()?.mentorTitle || 'Executive Mentor · Engineering Leadership' }}
               </span>
             </div>
           </div>
         </div>
 
-        <div class="modal-section card card-pad">
-          <div class="mono-k" style="margin-bottom:10px">SCHEDULE &amp; TIMING</div>
-          <div style="font-size:13px;line-height:1.65;color:var(--ink-2)">
-            <div><b>Date:</b> {{ selectedDetailSession()?.date || 'Upcoming' }}</div>
-            <div><b>Time:</b> {{ selectedDetailSession()?.time }}</div>
-            <div><b>Duration:</b> {{ selectedDetailSession()?.durationMinutes || 45 }} minutes</div>
-            <div><b>Status:</b> <span class="pill pill-blue" style="margin-left:4px">{{ selectedDetailSession()?.status }}</span></div>
+        <div class="modal-section timing-card">
+          <div class="mono-k">SCHEDULE &amp; TIMING</div>
+          <div class="timing-details">
+            <div class="timing-row">
+              <span class="t-lbl">Date:</span>
+              <span class="t-val">{{ selectedDetailSession()?.date || 'Upcoming' }}</span>
+            </div>
+            <div class="timing-row">
+              <span class="t-lbl">Time:</span>
+              <span class="t-val">{{ selectedDetailSession()?.time }}</span>
+            </div>
+            <div class="timing-row">
+              <span class="t-lbl">Duration:</span>
+              <span class="t-val">{{ selectedDetailSession()?.durationMinutes || 45 }} minutes</span>
+            </div>
+            <div class="timing-row">
+              <span class="t-lbl">Status:</span>
+              <span class="status-pill status-pill-active">
+                {{ selectedDetailSession()?.status | uppercase }}
+              </span>
+            </div>
             @if (sessionMetrics(); as m) {
-              <div style="margin-top:4px;padding-top:4px;border-top:1px dashed var(--line-2)">
-                <b>ProLead Call Time:</b> 
-                <span class="pill" style="margin-left:6px;background:rgba(16,185,129,0.12);color:#059669;font-weight:700">
+              <div class="timing-row telemetry-row">
+                <span class="t-lbl">ProLead Call:</span> 
+                <span class="telemetry-pill">
+                  <span class="pulse-dot"></span>
                   {{ m.duration_formatted || m.durationFormatted || '0s' }}
                   {{ m.is_active || m.isActive ? '(Live Call)' : '(Completed)' }}
                 </span>
@@ -672,37 +719,42 @@
       </div>
 
       @if (selectedDetailSession()?.notes) {
-        <div class="card card-pad" style="margin-top:14px;background:var(--paper)">
-          <div class="mono-k" style="margin-bottom:6px">MEMO &amp; OBJECTIVES</div>
-          <p style="font-size:13.5px;color:var(--ink-2);margin:0">{{ selectedDetailSession()?.notes }}</p>
+        <div class="modal-section memo-card">
+          <div class="mono-k">MEMO &amp; OBJECTIVES</div>
+          <p class="memo-text">{{ selectedDetailSession()?.notes }}</p>
         </div>
       }
 
-      <div class="card card-pad" style="margin-top:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
-        <div>
+      <div class="modal-section room-card">
+        <div class="room-info">
           <div class="mono-k">PROLEAD MEET EXTERNAL ROOM</div>
-          <code style="font-size:12px;word-break:break-all;color:#93c5fd">{{ selectedDetailSession()?.roomUrl || 'ProLead Meet External Room' }}</code>
+          <code class="room-link">{{ selectedDetailSession()?.roomUrl || 'http://localhost:45731' }}</code>
         </div>
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn btn-ghost btn-sm" (click)="exportICS()">Download .ICS</button>
-          <button type="button" class="btn btn-blue btn-sm" (click)="startExternalMeeting(selectedDetailSession()!)">Launch Call (ProLead Meet ↗)</button>
+        <div class="room-actions">
+          <button type="button" class="btn-subtle" (click)="exportICS()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>Download .ICS</span>
+          </button>
+          <button type="button" class="btn-meet-launch" (click)="startExternalMeeting(selectedDetailSession()!)">
+            <span>Launch Call (ProLead Meet)</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </button>
         </div>
       </div>
 
       <div class="modal-foot">
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <div class="foot-left">
           @if (selectedDetailSession()?.status !== 'completed' && selectedDetailSession()?.status !== 'cancelled') {
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
+              class="btn-footer-ghost"
               (click)="openReschedule(selectedDetailSession()!)"
             >
               Reschedule
             </button>
             <button
               type="button"
-              class="btn btn-ghost btn-sm"
-              style="color:var(--bad);border-color:rgba(190,18,60,.3)"
+              class="btn-footer-danger"
               (click)="promptCancelSession(selectedDetailSession()!)"
             >
               Cancel Session
@@ -710,11 +762,12 @@
           }
         </div>
 
-        <div style="display:flex;gap:8px">
-          <button type="button" class="btn btn-ghost btn-sm" (click)="openPrepModal(selectedDetailSession()!)">
-            Prep Room
+        <div class="foot-right">
+          <button type="button" class="btn-footer-secondary" (click)="openPrepModal(selectedDetailSession()!)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>Prep Room</span>
           </button>
-          <button type="button" class="btn btn-blue btn-sm" (click)="closeSessionDetail()">Close</button>
+          <button type="button" class="btn-footer-close" (click)="closeSessionDetail()">Close</button>
         </div>
       </div>
     </div>
@@ -724,46 +777,80 @@
 <!-- RESCHEDULE MODAL -->
 @if (showRescheduleModal() && selectedDetailSession()) {
   <div class="modal-veil open show" (click)="closeReschedule()">
-    <div class="modal card card-pad" (click)="$event.stopPropagation()" style="max-width:440px">
+    <div
+      class="modal modal-reschedule"
+      [class.theme-dark]="modalTheme() === 'dark'"
+      [class.theme-light]="modalTheme() === 'light'"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
         <div>
           <div class="mono-k">RESCHEDULE SESSION</div>
-          <h3 style="font-size:19px;margin-top:4px">Select New Date &amp; Time</h3>
+          <h3 class="session-detail-title">Select New Date &amp; Time</h3>
         </div>
-        <button type="button" class="close-x" (click)="closeReschedule()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
+        <div class="modal-head-actions">
+          <button
+            type="button"
+            class="btn-theme-toggle"
+            (click)="toggleModalTheme()"
+            [title]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            [attr.aria-label]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          >
+            @if (modalTheme() === 'dark') {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            } @else {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            }
+          </button>
+          <button type="button" class="close-x" (click)="closeReschedule()" title="Close dialog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
       </div>
 
-      <p class="subtext" style="margin-bottom:16px;font-size:13px;color:var(--muted)">
-        Rescheduling with <b>{{ selectedDetailSession()?.mentorName }}</b>. They will receive an automated notification.
+      <p class="reschedule-subtext">
+        Rescheduling with <strong>{{ selectedDetailSession()?.mentorName }}</strong>. They will receive an automated notification.
       </p>
 
-      <div class="field" style="margin-bottom:14px">
-        <label class="fl">New Date</label>
-        <input
-          type="date"
-          class="input"
-          [ngModel]="rescheduleDate()"
-          (ngModelChange)="rescheduleDate.set($event)"
-        />
+      <div class="reschedule-fields">
+        <div class="field">
+          <label class="fl">New Date</label>
+          <input
+            type="date"
+            class="input"
+            [ngModel]="rescheduleDate()"
+            (ngModelChange)="rescheduleDate.set($event)"
+          />
+        </div>
+
+        <div class="field">
+          <label class="fl">New Start Time</label>
+          <input
+            type="time"
+            class="input"
+            [ngModel]="rescheduleTime()"
+            (ngModelChange)="rescheduleTime.set($event)"
+          />
+        </div>
       </div>
 
-      <div class="field" style="margin-bottom:20px">
-        <label class="fl">New Start Time</label>
-        <input
-          type="time"
-          class="input"
-          [ngModel]="rescheduleTime()"
-          (ngModelChange)="rescheduleTime.set($event)"
-        />
-      </div>
-
-      <div class="mrow" style="display:flex;justify-content:flex-end;gap:10px">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="closeReschedule()">Cancel</button>
+      <div class="modal-foot">
+        <button type="button" class="btn-footer-ghost" (click)="closeReschedule()">Cancel</button>
         <button
           type="button"
-          class="btn btn-blue btn-sm"
+          class="btn-footer-primary"
           [disabled]="actionLoading()"
           (click)="confirmReschedule()"
         >
@@ -777,7 +864,12 @@
 <!-- PREP & AGENDA MODAL -->
 @if (selectedPrepSession()) {
   <div class="modal-veil open show" (click)="closePrepModal()">
-    <div class="modal modal-prep" (click)="$event.stopPropagation()">
+    <div
+      class="modal modal-prep"
+      [class.theme-dark]="modalTheme() === 'dark'"
+      [class.theme-light]="modalTheme() === 'light'"
+      (click)="$event.stopPropagation()"
+    >
       <div class="prep-modal-header">
         <div class="prep-header-info">
           <div class="prep-kicker">
@@ -796,12 +888,39 @@
             <em class="prep-highlight-topic">"{{ selectedPrepSession()?.topic }}"</em>.
           </p>
         </div>
-        <button type="button" class="prep-close-btn" (click)="closePrepModal()" title="Close dialog">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <div class="modal-head-actions">
+          <button
+            type="button"
+            class="btn-theme-toggle"
+            (click)="toggleModalTheme()"
+            [title]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            [attr.aria-label]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          >
+            @if (modalTheme() === 'dark') {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            } @else {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            }
+          </button>
+          <button type="button" class="prep-close-btn" (click)="closePrepModal()" title="Close dialog">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </div>
 
       <!-- Sync Status & Overview Bar -->
@@ -908,26 +1027,62 @@
 <!-- CANCEL SESSION MODAL -->
 @if (sessionToCancel()) {
   <div class="modal-veil open show" (click)="closeCancelModal()">
-    <div class="modal card card-pad modal-cancel" (click)="$event.stopPropagation()">
+    <div
+      class="modal modal-cancel"
+      [class.theme-dark]="modalTheme() === 'dark'"
+      [class.theme-light]="modalTheme() === 'light'"
+      (click)="$event.stopPropagation()"
+    >
       <div class="modal-head">
-        <h3 style="color: #fb7185;">Cancel Mentorship Session?</h3>
-        <button type="button" class="close-x" (click)="closeCancelModal()" title="Close dialog">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <div>
+          <div class="mono-k kicker-danger">CANCEL SESSION</div>
+          <h3 class="session-detail-title title-danger">Cancel Mentorship Session?</h3>
+        </div>
+        <div class="modal-head-actions">
+          <button
+            type="button"
+            class="btn-theme-toggle"
+            (click)="toggleModalTheme()"
+            [title]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+            [attr.aria-label]="modalTheme() === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'"
+          >
+            @if (modalTheme() === 'dark') {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            } @else {
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            }
+          </button>
+          <button type="button" class="close-x" (click)="closeCancelModal()" title="Close dialog">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
       </div>
-      <p style="font-size: 13.5px; line-height: 1.5; color: #cbd5e1;">
-        Are you sure you want to cancel your session with <b style="color: #fff;">{{ sessionToCancel()?.mentorName }}</b> on
-        <b style="color: #fff;">{{ sessionToCancel()?.date }} at {{ sessionToCancel()?.time }}</b>?
+      <p class="cancel-msg">
+        Are you sure you want to cancel your session with <strong>{{ sessionToCancel()?.mentorName }}</strong> on
+        <span class="highlight-date">{{ sessionToCancel()?.date }} at {{ sessionToCancel()?.time }}</span>?
       </p>
       <div class="cancel-policy-note">
-        Notice: Sessions cancelled with less than 24h notice may forfeit refundable credits according to platform policy.
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        <span>Notice: Sessions cancelled with less than 24h notice may forfeit refundable credits according to platform policy.</span>
       </div>
       <div class="modal-foot">
-        <button type="button" class="btn btn-ghost btn-sm" (click)="closeCancelModal()">Keep Session</button>
-        <button type="button" class="btn btn-bad btn-sm" (click)="confirmCancelSession()">Confirm Cancellation</button>
+        <button type="button" class="btn-footer-ghost" (click)="closeCancelModal()">Keep Session</button>
+        <button type="button" class="btn-footer-danger-solid" (click)="confirmCancelSession()">Confirm Cancellation</button>
       </div>
     </div>
   </div>

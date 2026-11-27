@@ -57,6 +57,17 @@ export class SessionsComponent implements OnInit {
   readonly selectedDetailSession = signal<MentorshipSession | null>(null);
   readonly showDetailModal = signal<boolean>(false);
   readonly sessionMetrics = signal<VideoCallMetrics | null>(null);
+  readonly modalTheme = signal<'dark' | 'light'>(
+    (typeof localStorage !== 'undefined' && (localStorage.getItem('pm_modal_theme') as 'dark' | 'light')) || 'dark'
+  );
+
+  toggleModalTheme(): void {
+    const next = this.modalTheme() === 'dark' ? 'light' : 'dark';
+    this.modalTheme.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('pm_modal_theme', next);
+    }
+  }
 
   readonly showRescheduleModal = signal<boolean>(false);
   readonly rescheduleDate = signal<string>('');
