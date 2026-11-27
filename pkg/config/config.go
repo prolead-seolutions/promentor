@@ -61,6 +61,16 @@ func ValidateSecurity() error {
 		if strings.Contains(dbURL, "sslmode=disable") && env == "production" {
 			return fmt.Errorf("insecure DATABASE_URL in production: sslmode=disable is forbidden")
 		}
+
+		meetSecret := Get("PROLEAD_MEET_SECRET", "")
+		if len(meetSecret) < 32 || strings.Contains(meetSecret, "default_secret") || strings.Contains(meetSecret, "change_in_prod") {
+			return fmt.Errorf("insecure PROLEAD_MEET_SECRET in %s: must be >=32 characters and not use placeholder values", env)
+		}
+
+		meetKey := Get("PROLEAD_MEET_API_KEY", "")
+		if len(meetKey) < 16 || strings.Contains(meetKey, "placeholder") {
+			return fmt.Errorf("insecure PROLEAD_MEET_API_KEY in %s: must be configured", env)
+		}
 	}
 	return nil
 }

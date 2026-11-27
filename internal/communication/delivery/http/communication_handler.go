@@ -352,6 +352,43 @@ func (h *CommunicationHandler) GenerateVideoRoom(w http.ResponseWriter, r *http.
 	respond.OK(w, creds)
 }
 
+// GetVideoCallDuration godoc
+// @Summary      Get time spent on video call
+// @Description  Returns real-time or historical duration and participant attendance metrics for a video call via ProLead Meet
+// @Tags         communication
+// @Security     BearerAuth
+// @Produce      json
+// @Param        sessionID path     string true "Session ID"
+// @Success      200       {object} domain.VideoCallMetrics
+// @Failure      400       {object} respond.StandardResponse
+// @Failure      401       {object} respond.StandardResponse
+// @Failure      500       {object} respond.StandardResponse
+// @Router       /video/room/{sessionID}/duration [get]
+func (h *CommunicationHandler) GetVideoCallDuration(w http.ResponseWriter, r *http.Request) {
+	sessionID := chi.URLParam(r, "sessionID")
+	if sessionID == "" {
+		sessionID = chi.URLParam(r, "id")
+	}
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	if sessionID == "" {
+		respond.BadRequest(w, "sessionID is required")
+		return
+	}
+
+	metrics, err := h.MUsecase.GetVideoCallMetrics(r.Context(), sessionID, userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+
+	respond.OK(w, metrics)
+}
+
 var blockedMIMETypes = map[string]bool{
 	"application/x-executable": true,
 	"application/x-msdownload": true,

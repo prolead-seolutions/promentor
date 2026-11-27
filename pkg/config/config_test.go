@@ -62,13 +62,23 @@ func TestValidateSecurity_ProductionRejectsInsecureSecrets(t *testing.T) {
 	// Valid keys, but disabled SSL for production DB
 	os.Setenv("ALLOWED_ORIGINS", "https://app.promentor.io")
 	os.Setenv("DATABASE_URL", "postgres://user:pass@db:5432/db?sslmode=disable")
+	os.Setenv("PROLEAD_MEET_SECRET", "super-secret-production-meet-secret-32-bytes!")
+	os.Setenv("PROLEAD_MEET_API_KEY", "plk_live_test_api_key_valid")
 
 	if err := config.ValidateSecurity(); err == nil {
 		t.Errorf("expected error for sslmode=disable in production, got nil")
 	}
 
-	// All valid production settings
+	// Insecure ProLead Meet secret
 	os.Setenv("DATABASE_URL", "postgres://user:pass@db:5432/db?sslmode=require")
+	os.Setenv("PROLEAD_MEET_SECRET", "change_in_prod")
+	if err := config.ValidateSecurity(); err == nil {
+		t.Errorf("expected error for placeholder PROLEAD_MEET_SECRET in production, got nil")
+	}
+
+	// All valid production settings
+	os.Setenv("PROLEAD_MEET_SECRET", "super-secret-production-meet-secret-32-bytes!")
+	os.Setenv("PROLEAD_MEET_API_KEY", "plk_live_test_api_key_valid")
 	if err := config.ValidateSecurity(); err != nil {
 		t.Errorf("expected nil error for valid production settings, got: %v", err)
 	}

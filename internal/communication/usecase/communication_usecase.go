@@ -5,12 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"promentor/internal/communication/domain"
 	sessionDomain "promentor/internal/session/domain"
-	"promentor/pkg/config"
+	"promentor/pkg/proleadmeet"
 	"promentor/pkg/sanitize"
 )
 
@@ -87,8 +85,10 @@ func (u *communicationUsecase) RemoveReaction(ctx context.Context, messageID, us
 }
 
 func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID, userID string) (*domain.VideoRoomCredentials, error) {
+	var session *sessionDomain.Session
 	if u.sessionRepo != nil {
-		session, err := u.sessionRepo.GetSessionByID(ctx, sessionID)
+		var err error
+		session, err = u.sessionRepo.GetSessionByID(ctx, sessionID)
 		if err != nil {
 			return nil, err
 		}
@@ -97,35 +97,145 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 		}
 	}
 
-	domainBase := config.Get("VIDEO_DOMAIN", "meet.promentor.internal")
-	videoAppID := config.Get("VIDEO_APP_ID", "promentor")
-	videoSecret := config.Get("VIDEO_APP_SECRET", config.Get("JWT_SECRET", "local-dev-video-secret"))
+	role := "speaker"
+	participantName := "Mentee"
+	topic := "Strategy Mentorship Session"
 
-	now := time.Now().UTC()
-	jwtToken := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"aud":  "jitsi",
-		"iss":  videoAppID,
-		"sub":  domainBase,
-		"room": sessionID,
-		"iat":  now.Unix(),
-		"exp":  now.Add(2 * time.Hour).Unix(),
-		"context": map[string]interface{}{
-			"user": map[string]interface{}{
-				"id": userID,
-			},
-		},
-	})
-	signedToken, err := jwtToken.SignedString([]byte(videoSecret))
-	if err != nil {
-		return nil, fmt.Errorf("failed to sign video room token: %w", err)
+	if session != nil {
+		if session.Topic != "" {
+			topic = session.Topic
+		}
+		if userID == session.MentorID {
+			role = "host"
+			if session.MentorName != "" {
+				participantName = session.MentorName
+			} else {
+				participantName = "Mentor"
+			}
+		} else {
+			role = "speaker"
+			if session.MenteeName != "" {
+				participantName = session.MenteeName
+			} else {
+				participantName = "Mentee"
+			}
+		}
 	}
 
-	roomURL := fmt.Sprintf("https://%s/%s?jwt=%s", domainBase, sessionID, signedToken)
+	client := proleadmeet.DefaultClient()
+	roomCode := fmt.Sprintf("pro-sess-%s", sessionID)
+	if len(roomCode) > 30 {
+		roomCode = roomCode[:30]
+	}
+
+	// Create or ensure room exists on ProLead Meet via API
+	room, err := client.CreateRoom(ctx, topic, roomCode)
+	if err == nil && room != nil && room.Code != "" {
+		roomCode = room.Code
+	}
+
+	// Mint scoped participant token via ProLead Meet API
+	tokenResp, err := client.GenerateParticipantToken(ctx, roomCode, participantName, role, 4)
+	tokenStr := ""
+	if err == nil && tokenResp != nil {
+		tokenStr = tokenResp.Token
+	}
+
+	roomURL := client.BuildRoomURL(roomCode, tokenStr, participantName)
 
 	return &domain.VideoRoomCredentials{
 		RoomID:   sessionID,
+		RoomCode: roomCode,
 		RoomURL:  roomURL,
-		Token:    signedToken,
-		Provider: "webrtc_jitsi",
+		Token:    tokenStr,
+		Provider: "prolead_meet",
+	}, nil
+}
+
+func (u *communicationUsecase) GetVideoCallMetrics(ctx context.Context, sessionID, userID string) (*domain.VideoCallMetrics, error) {
+	var session *sessionDomain.Session
+	if u.sessionRepo != nil {
+		var err error
+		session, err = u.sessionRepo.GetSessionByID(ctx, sessionID)
+		if err != nil {
+			return nil, err
+		}
+		if session.MenteeID != userID && session.MentorID != userID {
+			return nil, errors.New("you are not an authorized participant of this session")
+		}
+	}
+
+	roomCode := fmt.Sprintf("pro-sess-%s", sessionID)
+	if session != nil && session.MeetingLink != "" {
+		if idx := strings.Index(session.MeetingLink, "/room/"); idx != -1 {
+			sub := session.MeetingLink[idx+len("/room/"):]
+			if qIdx := strings.Index(sub, "?"); qIdx != -1 {
+				sub = sub[:qIdx]
+			}
+			if sub != "" {
+				roomCode = sub
+			}
+		} else if idx := strings.Index(session.MeetingLink, "/meet/"); idx != -1 {
+			sub := session.MeetingLink[idx+len("/meet/"):]
+			if qIdx := strings.Index(sub, "?"); qIdx != -1 {
+				sub = sub[:qIdx]
+			}
+			if sub != "" {
+				roomCode = sub
+			}
+		}
+	}
+
+	if len(roomCode) > 30 && strings.HasPrefix(roomCode, "pro-sess-") {
+		roomCode = roomCode[:30]
+	}
+
+	client := proleadmeet.DefaultClient()
+	res, err := client.GetRoomMetrics(ctx, roomCode)
+	if err != nil || res == nil {
+		return &domain.VideoCallMetrics{
+			SessionID:              sessionID,
+			RoomCode:               roomCode,
+			IsActive:               false,
+			DurationSeconds:        0,
+			DurationMinutes:        0,
+			DurationFormatted:      "0s",
+			ActiveParticipantCount: 0,
+			TotalParticipantsSeen:  0,
+			Participants:           []domain.VideoCallParticipantMetric{},
+		}, nil
+	}
+
+	var participants []domain.VideoCallParticipantMetric
+	for _, p := range res.Participants {
+		participants = append(participants, domain.VideoCallParticipantMetric{
+			PeerID:            p.PeerID,
+			DisplayName:       p.DisplayName,
+			Role:              p.Role,
+			JoinedAt:          p.JoinedAt,
+			LeftAt:            p.LeftAt,
+			DurationSeconds:   p.DurationSeconds,
+			DurationFormatted: p.DurationFormatted,
+			IsOnline:          p.IsOnline,
+		})
+	}
+
+	durationMins := (res.DurationSeconds + 59) / 60
+	if res.DurationSeconds == 0 {
+		durationMins = 0
+	}
+
+	return &domain.VideoCallMetrics{
+		SessionID:              sessionID,
+		RoomCode:               res.RoomCode,
+		IsActive:               res.IsActive,
+		DurationSeconds:        res.DurationSeconds,
+		DurationMinutes:        durationMins,
+		DurationFormatted:      res.DurationFormatted,
+		StartedAt:              res.StartedAt,
+		EndedAt:                res.EndedAt,
+		ActiveParticipantCount: res.ActiveParticipantCount,
+		TotalParticipantsSeen:  res.TotalParticipantsSeen,
+		Participants:           participants,
 	}, nil
 }

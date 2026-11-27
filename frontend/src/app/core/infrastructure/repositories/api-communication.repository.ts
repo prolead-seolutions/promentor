@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { CommunicationRepository } from '../../domain/repositories/communication.repository';
-import { ChatMessage, VideoRoomCredentials } from '../../domain/models/communication.model';
+import { ChatMessage, VideoRoomCredentials, VideoCallMetrics } from '../../domain/models/communication.model';
 import { ApiClient } from '../api/api-client.service';
 
 @Injectable({ providedIn: 'root' })
@@ -68,5 +68,9 @@ export class ApiCommunicationRepository extends CommunicationRepository {
 
   getVideoRoomCredentials(sessionId: string): Observable<VideoRoomCredentials> {
     return this.api.get<VideoRoomCredentials>(`/video/room/${sessionId}`);
+  }
+
+  getVideoCallMetrics(sessionId: string): Observable<VideoCallMetrics> {
+    return this.api.get<VideoCallMetrics>(`/video/room/${sessionId}/duration`);
   }
 }

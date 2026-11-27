@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { ChatMessage, VideoRoomCredentials } from '../models/communication.model';
+import { ChatMessage, VideoRoomCredentials, VideoCallMetrics } from '../models/communication.model';
 
 export abstract class CommunicationRepository {
   abstract getHistory(peerId: string): Observable<ChatMessage[]>;
@@ -10,4 +10,5 @@ export abstract class CommunicationRepository {
   abstract searchHistory(peerId: string, query: string): Observable<ChatMessage[]>;
   abstract uploadAttachment(file: File): Observable<{ fileUrl: string; fileType: string }>;
   abstract getVideoRoomCredentials(sessionId: string): Observable<VideoRoomCredentials>;
+  abstract getVideoCallMetrics(sessionId: string): Observable<VideoCallMetrics>;
 }

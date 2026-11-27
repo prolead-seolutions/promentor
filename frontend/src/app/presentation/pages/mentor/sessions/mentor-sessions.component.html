@@ -405,6 +405,15 @@
             <div><b>Time:</b> {{ selectedSession()?.time }}</div>
             <div><b>Duration:</b> {{ selectedSession()?.durationMinutes || 45 }} minutes</div>
             <div><b>Status:</b> <span class="pill pill-blue" style="margin-left:4px">{{ selectedSession()?.status }}</span></div>
+            @if (sessionMetrics(); as m) {
+              <div style="margin-top:4px;padding-top:4px;border-top:1px dashed var(--line-2)">
+                <b>ProLead Call Time:</b> 
+                <span class="pill" style="margin-left:6px;background:rgba(16,185,129,0.12);color:#059669;font-weight:700">
+                  {{ m.duration_formatted || m.durationFormatted || '0s' }}
+                  {{ m.is_active || m.isActive ? '(Live Call)' : '(Completed)' }}
+                </span>
+              </div>
+            }
           </div>
         </div>
       </div>

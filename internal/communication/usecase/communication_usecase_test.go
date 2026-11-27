@@ -172,6 +172,12 @@ func TestGenerateVideoRoom_Authorization(t *testing.T) {
 	if creds.RoomURL == "" || creds.Token == "" {
 		t.Fatal("expected non-empty roomURL and token")
 	}
+	if creds.Provider != "prolead_meet" {
+		t.Fatalf("expected provider prolead_meet, got %s", creds.Provider)
+	}
+	if creds.RoomCode == "" {
+		t.Fatal("expected non-empty roomCode")
+	}
 
 	// 2. Authorized mentor generates room credentials
 	_, err = uc.GenerateVideoRoom(ctx, "sess-100", "mentor-1")
@@ -200,5 +206,37 @@ func TestCommunication_SearchAndReactions(t *testing.T) {
 	err = uc.AddReaction(ctx, "msg-1", "u1", "🚀")
 	if err != nil {
 		t.Fatalf("expected nil on AddReaction, got %v", err)
+	}
+}
+
+func TestGetVideoCallMetrics_AuthorizationAndOffline(t *testing.T) {
+	sRepo := &mockSessionRepo{
+		sessions: map[string]*sessionDomain.Session{
+			"sess-100": {
+				ID:          "sess-100",
+				MenteeID:    "mentee-1",
+				MentorID:    "mentor-1",
+				Status:      "scheduled",
+				MeetingLink: "http://localhost:4201/room/pro-test-call-1",
+			},
+		},
+	}
+	cRepo := &mockCommRepo{}
+	uc := NewCommunicationUsecase(cRepo, sRepo)
+	ctx := context.Background()
+
+	// 1. Authorized mentee gets call metrics
+	metrics, err := uc.GetVideoCallMetrics(ctx, "sess-100", "mentee-1")
+	if err != nil {
+		t.Fatalf("unexpected error for authorized mentee: %v", err)
+	}
+	if metrics.RoomCode != "pro-test-call-1" {
+		t.Errorf("expected roomCode pro-test-call-1, got %s", metrics.RoomCode)
+	}
+
+	// 2. Unauthorized third-party user is denied
+	_, err = uc.GetVideoCallMetrics(ctx, "sess-100", "intruder-999")
+	if err == nil {
+		t.Error("expected error for unauthorized user, got nil")
 	}
 }

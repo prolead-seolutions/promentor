@@ -90,7 +90,7 @@ export class ApiSessionRepository extends SessionRepository {
       bookingStatus: s.booking_status || s.bookingStatus || 'pending_approval',
       topic: s.topic || 'Mentorship Strategy Session',
       notes: s.notes || '',
-      roomUrl: s.meeting_link || `https://meet.jit.si/promentor-${s.id || 'room'}`,
+      roomUrl: s.meeting_link || `http://localhost:4201/room/pm-${s.id || 'room'}`,
       recordingUrl: s.recording_url || '',
       price: (s.price_cents !== undefined && s.price_cents !== null ? s.price_cents / 100 : s.price) || 0,
       priceCents: s.price_cents ?? (s.price ? Math.round(s.price * 100) : 0),

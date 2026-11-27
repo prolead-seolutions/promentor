@@ -9,7 +9,7 @@ CMD         := ./cmd/server
 DOCKER_IMG  := promentor-app
 COVER_FILE  := coverage.out
 
-.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status smoke-test check-all
+.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status smoke-test check-all dev-all dev-down
 
 ## all: Build the binary (default)
 all: build
@@ -107,6 +107,14 @@ docker-up:
 ## docker-down: Stop and remove all Docker Compose services
 docker-down:
 	docker compose down
+
+## dev-all: Start unified ProMentor + ProLead Meet development stack
+dev-all:
+	docker compose -f docker-compose.ecosystem.yml up -d
+
+## dev-all-down: Stop unified development stack
+dev-all-down:
+	docker compose -f docker-compose.ecosystem.yml down
 
 ## clean: Remove build artifacts
 clean:

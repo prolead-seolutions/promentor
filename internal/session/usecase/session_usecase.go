@@ -12,6 +12,7 @@ import (
 	"promentor/internal/session/domain"
 	"promentor/pkg/cache"
 	"promentor/pkg/models"
+	"promentor/pkg/proleadmeet"
 	"promentor/pkg/stripe"
 	"promentor/pkg/vector"
 )
@@ -191,6 +192,18 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 	bookingStatus := "pending_approval"
 	sessionStatus := "pending"
 
+	meetClient := proleadmeet.DefaultClient()
+	menteePrefix := menteeID
+	if len(menteePrefix) > 8 {
+		menteePrefix = menteePrefix[:8]
+	}
+	roomCode := fmt.Sprintf("pro-sess-%s-%d", menteePrefix, time.Now().Unix()%100000)
+	room, _ := meetClient.CreateRoom(ctx, req.Topic, roomCode)
+	if room != nil && room.Code != "" {
+		roomCode = room.Code
+	}
+	meetingLink := meetClient.BuildRoomURL(roomCode, "", "")
+
 	s := &domain.Session{
 		MenteeID:      menteeID,
 		MentorID:      req.MentorID,
@@ -204,7 +217,7 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 		BufferMinutes: req.BufferMinutes,
 		Topic:         req.Topic,
 		Notes:         req.Notes,
-		MeetingLink:   fmt.Sprintf("https://meet.promentor.internal/%s-%d", menteeID[:8], time.Now().Unix()),
+		MeetingLink:   meetingLink,
 	}
 
 	if err := u.repo.BookSession(ctx, s); err != nil {
@@ -246,8 +259,20 @@ func (u *sessionUsecase) BookRecurringSeries(ctx context.Context, menteeID, user
 		startDate = time.Now().UTC()
 	}
 
+	meetClient := proleadmeet.DefaultClient()
 	for i := 0; i < req.TotalWeeks; i++ {
 		sessionDate := startDate.AddDate(0, 0, i*7).Format("2006-01-02")
+		recPrefix := rec.ID
+		if len(recPrefix) > 8 {
+			recPrefix = recPrefix[:8]
+		}
+		seriesRoomCode := fmt.Sprintf("pro-ser-%s-%d", recPrefix, i+1)
+		seriesRoom, _ := meetClient.CreateRoom(ctx, fmt.Sprintf("Recurring Mentorship Session #%d", i+1), seriesRoomCode)
+		if seriesRoom != nil && seriesRoom.Code != "" {
+			seriesRoomCode = seriesRoom.Code
+		}
+		seriesMeetingLink := meetClient.BuildRoomURL(seriesRoomCode, "", "")
+
 		s := &domain.Session{
 			MenteeID:         menteeID,
 			MentorID:         req.MentorID,
@@ -257,7 +282,7 @@ func (u *sessionUsecase) BookRecurringSeries(ctx context.Context, menteeID, user
 			Timezone:         req.Timezone,
 			IsRecurring:      true,
 			RecurringGroupID: rec.ID,
-			MeetingLink:      fmt.Sprintf("https://meet.promentor.internal/series-%s-%d", rec.ID[:8], i+1),
+			MeetingLink:      seriesMeetingLink,
 		}
 		if err := u.repo.BookSession(ctx, s); err == nil {
 			_ = u.repo.AddParticipant(ctx, &domain.SessionParticipant{

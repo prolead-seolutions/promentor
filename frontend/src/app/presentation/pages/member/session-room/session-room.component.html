@@ -6,6 +6,12 @@
       <span class="pill pill-gold" style="margin-left:10px">
         <i></i><span id="roomTimer">{{ timerDisplay }}</span>
       </span>
+      @if (callMetrics(); as m) {
+        <span class="pill" style="margin-left:8px;background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.35);font-size:11px;padding:3px 8px;display:inline-flex;align-items:center" title="Time spent on video call (via ProLead Meet)">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-1px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Call Time: {{ m.duration_formatted || m.durationFormatted || '0s' }}
+        </span>
+      }
     </div>
     <div style="margin-left:auto;display:flex;align-items:center;gap:10px;position:relative">
       <!-- Calendar Integration Dropdown -->
@@ -45,6 +51,29 @@
 
       <button
         type="button"
+        class="btn btn-sm btn-ghost-w"
+        (click)="openProleadMeetFullWindow()"
+        title="Open ProLead Meet video room in a full tab"
+        style="display:inline-flex;align-items:center;gap:6px"
+      >
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+        Full Video Window ↗
+      </button>
+
+      @if (networkQuality(); as q) {
+        <div class="network-badge" [attr.data-quality]="q.quality" [title]="'Latency: ' + q.rtt + 'ms | Packet Loss: ' + q.packetLoss + '% | Bitrate: ' + q.bitrate + ' kbps'">
+          <span class="net-dot" [style.background]="q.quality === 'excellent' ? '#10b981' : q.quality === 'good' ? '#f59e0b' : '#ef4444'"></span>
+          <span>{{ q.rtt }}ms</span>
+          @if (q.quality === 'poor') {
+            <button type="button" class="btn-net-reconnect" (click)="reconnectMeeting()" title="Reconnect audio/video session">
+              Reconnect
+            </button>
+          }
+        </div>
+      }
+
+      <button
+        type="button"
         class="btn btn-sm"
         [style.background]="hasRecordedConsent ? 'var(--ok)' : 'rgba(255,255,255,0.12)'"
         [style.color]="'#fff'"
@@ -58,12 +87,23 @@
   </div>
 
   <div class="room-main">
-    <div class="stage">
-      <!-- Screen Share Stage if Active -->
-      @if (shareOn) {
-        <div class="vid screen-vid" style="width:100%;height:100%;position:relative;background:#0f172a;border-radius:0;overflow:hidden">
-          <video #screenVideo autoplay playsinline style="width:100%;height:100%;object-fit:contain"></video>
-          <span class="vid-tag" style="position:absolute;bottom:12px;left:12px">Screen Share Preview</span>
+    <div class="stage" style="position:relative;background:#0f172a;border-radius:4px;overflow:hidden;min-height:560px">
+      @if (rawProleadMeetUrl()) {
+        <prolead-meeting
+          #proleadMeetingComp
+          [roomUrl]="rawProleadMeetUrl()!"
+          width="100%"
+          height="100%"
+          style="display:block;min-height:560px"
+          (ended)="onProleadMeetingEnded($event)"
+          (leave)="onProleadMeetingLeave($event)"
+          (caption)="onProleadCaption($event)"
+          (quality)="onProleadQuality($event)"
+        ></prolead-meeting>
+      } @else if (videoLoading()) {
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:560px;gap:12px;color:#94a3b8">
+          <div style="width:36px;height:36px;border:3px solid rgba(255,255,255,0.2);border-top-color:#38bdf8;border-radius:50%;animation:spin 1s linear infinite"></div>
+          <span style="font-size:13px;letter-spacing:0.04em">Connecting ProLead Meet HD Video...</span>
         </div>
       } @else {
         <div class="vid main-vid">
@@ -78,37 +118,6 @@
           <span class="vid-tag">You</span>
         </div>
       }
-
-      <div class="room-ctrl">
-        <button
-          type="button"
-          class="rbtn"
-          [class.on]="micOn"
-          [attr.aria-pressed]="micOn"
-          (click)="toggleMic()"
-        >
-          {{ micOn ? 'Mute' : 'Unmute' }}
-        </button>
-        <button
-          type="button"
-          class="rbtn"
-          [class.on]="camOn"
-          [attr.aria-pressed]="camOn"
-          (click)="toggleCam()"
-        >
-          {{ camOn ? 'Camera on' : 'Camera off' }}
-        </button>
-        <button
-          type="button"
-          class="rbtn"
-          [class.on]="shareOn"
-          [attr.aria-pressed]="shareOn"
-          (click)="toggleShare()"
-        >
-          {{ shareOn ? 'Stop Share' : 'Share Screen' }}
-        </button>
-        <button type="button" class="rbtn end" (click)="onEndSession()">End session</button>
-      </div>
     </div>
 
     <aside class="room-side">
@@ -306,6 +315,22 @@
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M12 2l2.4 7.2L21.6 12l-7.2 2.4L12 21.6l-2.4-7.2L2.4 12l7.2-2.4L12 2z"></path></svg> Synthesize Discussion
               </button>
             </div>
+
+            @if (liveCaptions.length > 0) {
+              <div style="margin-top:14px;border:1px solid #1e293b;background:#090d16;padding:10px 12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <span style="font-size:11px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:0.05em">Live ProLead Transcripts ({{ liveCaptions.length }})</span>
+                  <span style="font-size:10.5px;color:#64748b">Streaming Real-Time</span>
+                </div>
+                <div style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:6px">
+                  @for (cap of liveCaptions; track $index) {
+                    <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4">
+                      <b style="color:#38bdf8">{{ cap.speaker }}</b> <span style="font-size:10px;color:#64748b">[{{ cap.time }}]</span>: {{ cap.text }}
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           }
 
           @if (aiSummary) {

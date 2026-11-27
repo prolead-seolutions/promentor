@@ -3,7 +3,9 @@ import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
+import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { MentorshipSession, MentorAvailabilitySlot } from '@core/domain/models/session.model';
+import { VideoCallMetrics } from '@core/domain/models/communication.model';
 
 export interface CalendarDay {
   date: Date;
@@ -26,8 +28,10 @@ export interface CalendarDay {
 })
 export class MentorSessionsComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
+  private readonly commRepo = inject(CommunicationRepository);
   private readonly router = inject(Router);
 
+  readonly sessionMetrics = signal<VideoCallMetrics | null>(null);
   readonly calTab = signal<'week' | 'month' | 'agenda'>('week');
   readonly currentDate = signal<Date>(new Date());
   readonly selectedDayDate = signal<string>(new Date().toISOString().split('T')[0]);
@@ -328,12 +332,20 @@ export class MentorSessionsComponent implements OnInit {
   // Detail Modal Actions
   openSessionDetail(session: MentorshipSession): void {
     this.selectedSession.set(session);
+    this.sessionMetrics.set(null);
     this.showDetailModal.set(true);
+    if (session.id) {
+      this.commRepo.getVideoCallMetrics(session.id).subscribe({
+        next: (m) => this.sessionMetrics.set(m),
+        error: () => {}
+      });
+    }
   }
 
   closeSessionDetail(): void {
     this.showDetailModal.set(false);
     this.selectedSession.set(null);
+    this.sessionMetrics.set(null);
   }
 
   openReschedule(session: MentorshipSession): void {

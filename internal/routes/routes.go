@@ -481,12 +481,17 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 
 		// ── Developer Platform ───────────────────────────────────────────────
 		r.Route("/webhooks", func(r chi.Router) {
-			r.Use(middleware.AuthRequired)
-			// Webhooks: mentor or admin only (mentees cannot register platform webhooks)
-			r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Post("/", devH.RegisterWebhook)
-			r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/", devH.ListWebhooks)
-			r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Delete("/{id}", devH.DeleteWebhook)
-			r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/{id}/deliveries", devH.ListDeliveries)
+			// ProLead Meet automated webhook callback (HMAC-SHA256 signature verified)
+			r.Post("/prolead-meet", commH.HandleProLeadWebhook)
+
+			r.Group(func(r chi.Router) {
+				r.Use(middleware.AuthRequired)
+				// Webhooks: mentor or admin only (mentees cannot register platform webhooks)
+				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Post("/", devH.RegisterWebhook)
+				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/", devH.ListWebhooks)
+				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Delete("/{id}", devH.DeleteWebhook)
+				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/{id}/deliveries", devH.ListDeliveries)
+			})
 		})
 
 		r.Route("/api-keys", func(r chi.Router) {
@@ -509,6 +514,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			// Manage sessions: all roles (mentor & mentee can cancel/reschedule)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Patch("/{id}/status", sessionH.UpdateSessionStatus)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/reschedule", sessionH.RescheduleSession)
+			r.Get("/{id}/video-duration", commH.GetVideoCallDuration)
 			r.Get("/calendar/feed.ics", sessionH.GetCalendarFeed)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/calendar.ics", sessionH.GetCalendarICS)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/calendar/sync", sessionH.GetCalendarSyncSettings)
@@ -550,6 +556,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			// Recording Consent: all session participants
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_SetConsent)).Post("/{id}/recording-consent", trustH.SetRecordingConsent)
 			r.With(middleware.RequirePermission(middleware.Perm_Trust_SetConsent)).Get("/{id}/recording-consent", trustH.GetRecordingConsent)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/recording", sessionH.AttachRecording)
 
 			// Mentor Availability & Policy
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_SetAvail)).Post("/availability", sessionH.SetAvailability)
@@ -620,6 +627,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 		r.Route("/video", func(r chi.Router) {
 			r.Use(middleware.AuthRequired)
 			r.Get("/room/{sessionID}", commH.GenerateVideoRoom)
+			r.Get("/room/{sessionID}/duration", commH.GetVideoCallDuration)
+			r.Get("/room/{sessionID}/metrics", commH.GetVideoCallDuration)
 		})
 
 		// ── Payments & Monetization ──────────────────────────────────────────

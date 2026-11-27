@@ -16,7 +16,9 @@
     "paths": {
       "@core/*": ["./src/app/core/*"],
       "@presentation/*": ["./src/app/presentation/*"],
-      "@env/*": ["./src/environments/*"]
+      "@env/*": ["./src/environments/*"],
+      "@prolead/meet-embed": ["../../promentor system/prolead meet/sdks/client-embed/src/index.ts"],
+      "@prolead/meet-angular": ["../../promentor system/prolead meet/sdks/angular/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

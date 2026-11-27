@@ -39,10 +39,36 @@ type ReactMessageRequest struct {
 
 type VideoRoomCredentials struct {
 	RoomID       string `json:"room_id"`
+	RoomCode     string `json:"room_code,omitempty"`
 	RoomURL      string `json:"room_url"`
 	Token        string `json:"token"`
 	Provider     string `json:"provider"`
 	RecordingURL string `json:"recording_url,omitempty"`
+}
+
+type VideoCallParticipantMetric struct {
+	PeerID            string     `json:"peer_id"`
+	DisplayName       string     `json:"display_name"`
+	Role              string     `json:"role"`
+	JoinedAt          time.Time  `json:"joined_at"`
+	LeftAt            *time.Time `json:"left_at,omitempty"`
+	DurationSeconds   int64      `json:"duration_seconds"`
+	DurationFormatted string     `json:"duration_formatted"`
+	IsOnline          bool       `json:"is_online"`
+}
+
+type VideoCallMetrics struct {
+	SessionID              string                       `json:"session_id"`
+	RoomCode               string                       `json:"room_code"`
+	IsActive               bool                         `json:"is_active"`
+	DurationSeconds        int64                        `json:"duration_seconds"`
+	DurationMinutes        int64                        `json:"duration_minutes"`
+	DurationFormatted      string                       `json:"duration_formatted"`
+	StartedAt              *time.Time                   `json:"started_at,omitempty"`
+	EndedAt                *time.Time                   `json:"ended_at,omitempty"`
+	ActiveParticipantCount int                          `json:"active_participant_count"`
+	TotalParticipantsSeen  int                          `json:"total_participants_seen"`
+	Participants           []VideoCallParticipantMetric `json:"participants"`
 }
 
 type CommunicationRepository interface {
@@ -63,4 +89,5 @@ type CommunicationUsecase interface {
 	AddReaction(ctx context.Context, messageID, userID, emoji string) error
 	RemoveReaction(ctx context.Context, messageID, userID, emoji string) error
 	GenerateVideoRoom(ctx context.Context, sessionID, userID string) (*VideoRoomCredentials, error)
+	GetVideoCallMetrics(ctx context.Context, sessionID, userID string) (*VideoCallMetrics, error)
 }

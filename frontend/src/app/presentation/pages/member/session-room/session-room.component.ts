@@ -1,13 +1,17 @@
-import { Component, inject, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, ElementRef, ViewChild, signal, HostListener } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AppStore } from '@presentation/state/app.store';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
+import { VideoRoomCredentials, VideoCallMetrics } from '@core/domain/models/communication.model';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { environment } from '@env/environment';
+import { ProLeadMeetingComponent } from '@prolead/meet-angular';
+import { ProLeadCaptionEvent, ProLeadLeaveEvent, ProLeadEndedEvent, ProLeadQualityEvent } from '@prolead/meet-embed';
 
 interface ChatMessage {
   id: number;
@@ -25,7 +29,7 @@ interface AgendaItem {
 @Component({
   selector: 'app-session-room',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ProLeadMeetingComponent],
   templateUrl: './session-room.component.html',
   styleUrl: './session-room.component.scss'
 })
@@ -39,6 +43,14 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   private readonly commRepo = inject(CommunicationRepository);
   private readonly sessionRepo = inject(SessionRepository);
   private readonly api = inject(ApiClient);
+  private readonly sanitizer = inject(DomSanitizer);
+
+  readonly videoRoomCreds = signal<VideoRoomCredentials | null>(null);
+  readonly safeProleadMeetUrl = signal<SafeResourceUrl | null>(null);
+  readonly rawProleadMeetUrl = signal<string>('');
+  readonly videoLoading = signal<boolean>(true);
+  readonly callMetrics = signal<VideoCallMetrics | null>(null);
+  private metricsPollTimer: any;
 
   loadedSession: MentorshipSession | null = null;
   routeSessionId: string | null = null;
@@ -94,6 +106,10 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   aiSummary: any = null;
   aiGoalsConverting = false;
   aiGoalsConvertedMessage = '';
+  liveCaptions: { speaker: string; text: string; time: string }[] = [];
+  readonly networkQuality = signal<ProLeadQualityEvent | null>(null);
+
+  @ViewChild('proleadMeetingComp') proleadMeetingComponent?: ProLeadMeetingComponent;
 
   timerSeconds = 45 * 60;
   timerDisplay = '45:00';
@@ -126,6 +142,11 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     this.initMediaDevices();
     this.initWebRTCSignaling();
     this.loadSessionData();
+    this.loadVideoRoom();
+
+    this.metricsPollTimer = setInterval(() => {
+      this.refreshMetrics();
+    }, 6000);
 
     this.timerInterval = setInterval(() => {
       if (this.timerSeconds > 0) {
@@ -139,6 +160,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     if (this.timerInterval) clearInterval(this.timerInterval);
+    if (this.metricsPollTimer) clearInterval(this.metricsPollTimer);
     if (this.notesDebounceTimer) clearTimeout(this.notesDebounceTimer);
 
     if (this.localMediaStream) {
@@ -418,8 +440,10 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   generateAISummary(): void {
     this.aiSummaryLoading = true;
     this.aiGoalsConvertedMessage = '';
+    const transcriptText = this.liveCaptions.map(c => `${c.speaker}: ${c.text}`).join('\n');
     this.api.post<any>(`/sessions/${this.sessionId}/ai-summary`, {
-      notes: this.notes
+      notes: this.notes,
+      transcript: transcriptText
     }).subscribe({
       next: (res) => {
         this.aiSummaryLoading = false;
@@ -543,15 +567,148 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     }, 50);
   }
 
+  loadVideoRoom(): void {
+    const sessId = this.sessionId;
+    if (!sessId) return;
+
+    this.videoLoading.set(true);
+    this.commRepo.getVideoRoomCredentials(sessId).subscribe({
+      next: (creds) => {
+        this.videoRoomCreds.set(creds);
+        const url = creds.roomUrl || creds.room_url || '';
+        if (url) {
+          this.rawProleadMeetUrl.set(url);
+          this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+        } else {
+          const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:4201'}/room/pm-${sessId}`;
+          this.rawProleadMeetUrl.set(fallbackUrl);
+          this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
+        }
+        this.videoLoading.set(false);
+        this.refreshMetrics();
+      },
+      error: (err) => {
+        console.warn('ProLead Meet room credentials note, using fallback URL:', err);
+        const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:4201'}/room/pm-${sessId}`;
+        this.rawProleadMeetUrl.set(fallbackUrl);
+        this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
+        this.videoLoading.set(false);
+        this.refreshMetrics();
+      }
+    });
+  }
+
+  refreshMetrics(): void {
+    const sessId = this.sessionId;
+    if (!sessId || sessId === 'live-session') return;
+    this.commRepo.getVideoCallMetrics(sessId).subscribe({
+      next: (m) => this.callMetrics.set(m),
+      error: () => {}
+    });
+  }
+
+  openProleadMeetFullWindow(): void {
+    const url = this.rawProleadMeetUrl();
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
   onLeaveQuietly(): void {
     this.router.navigate(['/member/sessions']);
   }
 
   onEndSession(): void {
+    // Collect accumulated live captions into a transcript
+    const transcriptText = this.liveCaptions.map(c => `${c.speaker}: ${c.text}`).join('\n');
+    
+    // Auto-trigger AI summary and action item pipeline with collected transcript
+    if (this.sessionId && (transcriptText.trim().length > 0 || this.notes.trim().length > 0)) {
+      this.api.post<any>(`/sessions/${this.sessionId}/ai-summary`, {
+        notes: this.notes,
+        transcript: transcriptText
+      }).subscribe({
+        next: (summary) => {
+          this.aiSummary = summary;
+        },
+        error: () => {}
+      });
+    }
+
     // Quick feedback submission
     this.api.post(`/sessions/${this.sessionId}/quick-feedback`, { score: 5 }).subscribe({
       error: () => {}
     });
     this.router.navigate(['/member/review']);
+  }
+
+  onProleadMeetingEnded(event: ProLeadEndedEvent): void {
+    this.refreshMetrics();
+    this.onEndSession();
+  }
+
+  onProleadMeetingLeave(event: ProLeadLeaveEvent): void {
+    this.refreshMetrics();
+  }
+
+  onProleadCaption(event: ProLeadCaptionEvent): void {
+    if (event.text) {
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      this.liveCaptions.push({
+        speaker: event.speakerName || 'Participant',
+        text: event.text,
+        time: now
+      });
+      if (this.liveCaptions.length > 50) {
+        this.liveCaptions.shift();
+      }
+    }
+  }
+
+  onProleadQuality(event: ProLeadQualityEvent): void {
+    this.networkQuality.set(event);
+  }
+
+  reconnectMeeting(): void {
+    if (this.proleadMeetingComponent) {
+      this.proleadMeetingComponent.reload();
+    } else {
+      const current = this.rawProleadMeetUrl();
+      if (current) {
+        this.rawProleadMeetUrl.set('');
+        setTimeout(() => this.rawProleadMeetUrl.set(current), 50);
+      }
+    }
+  }
+
+  @HostListener('window:message', ['$event'])
+  onProleadMeetMessage(event: MessageEvent): void {
+    const data = event.data;
+    if (!data || typeof data !== 'object') return;
+
+    switch (data.type) {
+      case 'PROLEAD_MEET_ENDED':
+        this.refreshMetrics();
+        this.onEndSession();
+        break;
+
+      case 'PROLEAD_MEET_LEAVE':
+        this.refreshMetrics();
+        break;
+
+      case 'PROLEAD_MEET_CAPTION':
+        if (data.text) {
+          const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          this.liveCaptions.push({
+            speaker: data.speakerName || 'Participant',
+            text: data.text,
+            time: now
+          });
+          if (this.liveCaptions.length > 50) {
+            this.liveCaptions.shift();
+          }
+        }
+        break;
+    }
   }
 }

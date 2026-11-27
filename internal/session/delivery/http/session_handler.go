@@ -10,7 +10,10 @@ import (
 
 	"promentor/internal/session/domain"
 	"promentor/pkg/auth"
+	"promentor/pkg/db"
 	"promentor/pkg/middleware"
+	"promentor/pkg/models"
+	"promentor/pkg/proleadmeet"
 	"promentor/pkg/respond"
 	"promentor/pkg/sandbox"
 
@@ -1131,11 +1134,50 @@ func (h *SessionHandler) GenerateAISummary(w http.ResponseWriter, r *http.Reques
 		}
 	}
 
+	// Connect to ProLead Meet AI summary pipeline if transcript or notes are provided
+	var proleadSummary *proleadmeet.AISummaryResponse
+	if session.MeetingLink != "" {
+		roomCode := session.MeetingLink
+		if idx := strings.LastIndex(roomCode, "/"); idx != -1 {
+			roomCode = roomCode[idx+1:]
+		}
+		var transcriptList []string
+		if reqBody.Transcript != "" {
+			transcriptList = append(transcriptList, reqBody.Transcript)
+		}
+		var chatList []string
+		if reqBody.Notes != "" {
+			chatList = append(chatList, reqBody.Notes)
+		}
+		meetClient := proleadmeet.DefaultClient()
+		if summary, err := meetClient.GenerateMeetingSummary(r.Context(), roomCode, transcriptList, chatList); err == nil && summary != nil {
+			proleadSummary = summary
+		}
+	}
+
 	takeaways, decisions, actionItems := extractSessionInsights(topic, corpus)
+
+	if proleadSummary != nil {
+		if len(proleadSummary.KeyDecisions) > 0 {
+			decisions = append(decisions, proleadSummary.KeyDecisions...)
+		}
+		if len(proleadSummary.ActionItems) > 0 {
+			for _, item := range proleadSummary.ActionItems {
+				actionItems = append(actionItems, AISummaryActionItem{
+					Title:    item.Task,
+					Priority: "high",
+					DueDays:  7,
+				})
+			}
+		}
+	}
 
 	var execSummary string
 	confidence := 0.88
-	if corpus != "" {
+	if proleadSummary != nil && proleadSummary.Summary != "" {
+		execSummary = fmt.Sprintf("AI Summary (ProLead Meet & ProMentor): %s", proleadSummary.Summary)
+		confidence = 0.96
+	} else if corpus != "" {
 		snippet := corpus
 		if len(snippet) > 220 {
 			snippet = snippet[:220] + "…"
@@ -1400,5 +1442,48 @@ func (h *SessionHandler) CompleteSession(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	respond.OK(w, session)
+}
+
+// AttachRecording godoc
+// @Summary      Attach recorded meeting archive
+// @Description  Stores recording URL for an archived mentorship session
+// @Tags         sessions
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id   path     string true "Session ID"
+// @Router       /sessions/{id}/recording [post]
+func (h *SessionHandler) AttachRecording(w http.ResponseWriter, r *http.Request) {
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		respond.BadRequest(w, "session ID is required")
+		return
+	}
+
+	var req struct {
+		RecordingURL string `json:"recording_url"`
+	}
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if strings.TrimSpace(req.RecordingURL) == "" {
+		respond.BadRequest(w, "recording_url is required")
+		return
+	}
+
+	if db.DB != nil {
+		if err := db.DB.WithContext(r.Context()).
+			Model(&models.Session{}).
+			Where("id = ?", sessionID).
+			Update("recording_url", req.RecordingURL).Error; err != nil {
+			respond.InternalError(w)
+			return
+		}
+	}
+
+	respond.OK(w, map[string]string{
+		"session_id":    sessionID,
+		"recording_url": req.RecordingURL,
+		"status":        "attached",
+	})
 }
 
