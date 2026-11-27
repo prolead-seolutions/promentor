@@ -72,9 +72,12 @@
           <button class="btn btn-block" style="border:1px solid var(--line);color:var(--muted)" id="reqDecline" [disabled]="isSubmitting()" (click)="decline()">Decline politely</button>
         } @else if (status() === 'accepted') {
           <div class="card card-pad" style="text-align:center;border-color:var(--ok);">
-            <span class="pill pill-ok"><i></i>Accepted</span>
-            <p style="font-size:14px;color:var(--ink);margin:12px 0 16px;">This session is confirmed and added to your calendar.</p>
-            <a routerLink="/mentor/prep" class="btn btn-blue btn-block">Go to Session Prep →</a>
+            <span class="pill pill-ok"><i></i>Accepted &amp; Room Created</span>
+            <p style="font-size:14px;color:var(--ink);margin:12px 0 16px;">This session is confirmed and meeting room is saved in ProLead Meet.</p>
+            <button type="button" class="btn btn-blue btn-block" style="margin-bottom:8px" (click)="openProleadMeeting()">
+              Start Meeting (ProLead Meet ↗)
+            </button>
+            <a routerLink="/mentor/prep" class="btn btn-ghost btn-block">Go to Session Prep →</a>
           </div>
         } @else {
           <div class="card card-pad" style="text-align:center;">

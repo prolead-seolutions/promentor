@@ -409,6 +409,27 @@ func (u *sessionUsecase) UpdateSessionStatus(ctx context.Context, sessionID, req
 		return nil, err
 	}
 
+	if req.Status == "scheduled" || req.Status == "confirmed" {
+		meetClient := proleadmeet.DefaultClient()
+		meetingLink := s.MeetingLink
+		if meetingLink == "" || !strings.Contains(meetingLink, "/room/") {
+			menteePrefix := s.MenteeID
+			if len(menteePrefix) > 8 {
+				menteePrefix = menteePrefix[:8]
+			}
+			roomCode := fmt.Sprintf("pro-sess-%s-%d", menteePrefix, time.Now().Unix()%100000)
+			room, _ := meetClient.CreateRoom(ctx, s.Topic, roomCode)
+			if room != nil && room.Code != "" {
+				roomCode = room.Code
+			}
+			meetingLink = meetClient.BuildRoomURL(roomCode, "", "")
+			_ = u.repo.UpdateSessionMeetingLink(ctx, s.ID, meetingLink)
+		} else if strings.Contains(meetingLink, "localhost:4201") {
+			meetingLink = strings.ReplaceAll(meetingLink, "localhost:4201", "localhost:45731")
+			_ = u.repo.UpdateSessionMeetingLink(ctx, s.ID, meetingLink)
+		}
+	}
+
 	return u.repo.GetSessionByID(ctx, sessionID)
 }
 

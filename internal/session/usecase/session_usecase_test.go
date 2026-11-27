@@ -57,6 +57,12 @@ func (m *mockSessionRepo) UpdateSessionStatus(ctx context.Context, id, status, r
 	}
 	return nil
 }
+func (m *mockSessionRepo) UpdateSessionMeetingLink(ctx context.Context, id, meetingLink string) error {
+	if m.session != nil {
+		m.session.MeetingLink = meetingLink
+	}
+	return nil
+}
 func (m *mockSessionRepo) RescheduleSession(ctx context.Context, oldSessionID string, newSession *domain.Session) error {
 	newSession.ID = "sess-456"
 	newSession.Status = "scheduled"

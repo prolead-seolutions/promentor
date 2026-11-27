@@ -425,11 +425,45 @@ export class MentorSessionsComponent implements OnInit {
   }
 
   joinRoom(session: MentorshipSession): void {
-    if (session.id) {
-      this.router.navigate(['/mentee/session-room'], { queryParams: { sessionId: session.id } });
-    } else if (session.roomUrl) {
-      window.open(session.roomUrl, '_blank', 'noopener,noreferrer');
+    this.startExternalMeeting(session);
+  }
+
+  startExternalMeeting(session: MentorshipSession, event?: Event): void {
+    if (event) event.stopPropagation();
+    this.statusFeedback.set('Opening ProLead Meet call in a new tab…');
+
+    const directUrl = session.roomUrl || session.meetingLink;
+    if (directUrl && (directUrl.includes('/room/') || directUrl.includes('/meet/'))) {
+      const fixedUrl = directUrl.replace('localhost:4201', 'localhost:45731');
+      window.open(fixedUrl, '_blank', 'noopener,noreferrer');
+      this.statusFeedback.set('ProLead Meet launched in external tab.');
+      setTimeout(() => this.statusFeedback.set(''), 4000);
+      return;
     }
+
+    if (!session.id) {
+      const fallback = `http://localhost:45731/room/pro-pm-${Date.now() % 100000}`;
+      window.open(fallback, '_blank', 'noopener,noreferrer');
+      this.statusFeedback.set('ProLead Meet launched in external tab.');
+      setTimeout(() => this.statusFeedback.set(''), 4000);
+      return;
+    }
+
+    this.commRepo.getVideoRoomCredentials(session.id).subscribe({
+      next: (creds) => {
+        let url = creds.roomUrl || creds.room_url || `http://localhost:45731/room/pro-sess-${session.id}`;
+        url = url.replace('localhost:4201', 'localhost:45731');
+        window.open(url, '_blank', 'noopener,noreferrer');
+        this.statusFeedback.set('ProLead Meet launched in external tab.');
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+      },
+      error: () => {
+        const fallback = `http://localhost:45731/room/pro-sess-${session.id}`;
+        window.open(fallback, '_blank', 'noopener,noreferrer');
+        this.statusFeedback.set('ProLead Meet launched in external tab.');
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+      }
+    });
   }
 
   formatSlotTime(timeStr?: string): string {

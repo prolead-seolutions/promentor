@@ -153,191 +153,98 @@
   <!-- Studio Workspace Main: Left Video Canvas + Right Side Panel -->
   <div class="studio-main" [class.full-stage]="!sidePanelOpen()">
     
-    <!-- Left: Video Stage -->
+    <!-- Left: External ProLead Meet Live Session Hub -->
     <main class="studio-stage">
-      
-      <!-- Embedded ProLead Meet If Chosen -->
-      @if (useProleadMeet() && rawProleadMeetUrl()) {
-        <div class="embedded-frame-wrap">
-          <prolead-meeting
-            #proleadMeetingComp
-            [roomUrl]="rawProleadMeetUrl()!"
-            width="100%"
-            height="100%"
-            (ended)="onProleadMeetingEnded($event)"
-            (leave)="onProleadMeetingLeave($event)"
-            (caption)="onProleadCaption($event)"
-            (quality)="onProleadQuality($event)"
-          ></prolead-meeting>
-          <button type="button" class="btn-studio-switch" (click)="toggleProleadMeet()">
-            Switch to Native Studio
-          </button>
-        </div>
-      } @else {
-        <!-- Native ProMentor HD Video Stage -->
-        <div class="stage-grid" [class.layout-split]="layoutMode() === 'grid'">
+      <div class="external-meet-stage">
+        <div class="external-meet-card">
+          <div class="meet-card-glow"></div>
           
-          <!-- Speaker Spotlight Tile (Mentor) -->
-          <div class="video-tile speaker-tile">
-            @if (shareOn) {
-              <div class="screen-share-container">
-                <video #screenVideo autoplay playsinline class="screen-video-feed"></video>
-                <div class="screen-share-badge">Screen Share · You</div>
-              </div>
-            } @else {
-              <div class="speaker-spotlight-display">
-                <div class="ambient-glow"></div>
-                <div class="avatar-ring-wrapper pulse">
-                  <span class="spotlight-avatar-img" [style.background-image]="'url(' + mentorAvatar + ')'"></span>
-                </div>
-                <div class="speaker-identity-card">
-                  <h2 class="speaker-name-title">{{ mentorName }}</h2>
-                  <span class="speaker-sub-role">Executive Platform Lead · Mentor</span>
-                  <div class="speaking-equalizer-bars">
-                    <span class="eq-bar bar-1"></span>
-                    <span class="eq-bar bar-2"></span>
-                    <span class="eq-bar bar-3"></span>
-                    <span class="eq-bar bar-4"></span>
-                    <span class="eq-bar bar-5"></span>
-                  </div>
-                </div>
-              </div>
-            }
-
-            <div class="tile-footer-bar">
-              <span class="tile-name-tag">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                {{ mentorName }}
-              </span>
-              <span class="tile-status-tag">
-                <span class="dot-green"></span> HD Audio
-              </span>
-            </div>
+          <div class="meet-status-badge">
+            <span class="live-dot-pulse"></span>
+            <span>PROLEAD MEET · EXTERNAL CONFERENCING ACTIVE</span>
           </div>
 
-          <!-- Local Self Camera Tile (Picture-in-Picture in spotlight mode, or split in grid mode) -->
-          <div class="video-tile self-tile" [class.pip-tile]="layoutMode() === 'spotlight'">
-            <div class="self-feed-wrapper">
-              <video #selfVideo autoplay muted playsinline class="self-video-element" [style.display]="camOn ? 'block' : 'none'"></video>
-              @if (!camOn) {
-                <div class="self-camera-off-state">
-                  <span class="self-avatar-circle" [style.background-image]="'url(' + userAvatar + ')'"></span>
-                  <span class="self-cam-text">Camera Off</span>
-                </div>
-              }
+          <div class="meet-mentor-profile">
+            <div class="meet-avatar-ring">
+              <span class="meet-avatar-img" [style.background-image]="'url(' + mentorAvatar + ')'"></span>
             </div>
+            <h2 class="meet-session-title">{{ session?.topic || ('Mentorship Session with ' + mentorName) }}</h2>
+            <p class="meet-session-desc">
+              Your live video, high-fidelity audio, and screen sharing are hosted in the external <strong>ProLead Meet</strong> conferencing system in another tab.
+            </p>
+          </div>
 
-            <div class="self-tile-footer">
-              <span class="self-name-label">You</span>
-              <span class="self-mic-status" [class.mic-muted]="!micOn">
-                @if (micOn) {
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path></svg>
-                } @else {
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2.5"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path></svg>
-                }
-              </span>
+          <!-- Meeting Link Box -->
+          <div class="meet-link-box">
+            <div class="meet-link-meta">
+              <span class="meet-link-label">EXTERNAL PROLEAD MEET ROOM URL</span>
+              <a [href]="rawProleadMeetUrl()" target="_blank" rel="noopener noreferrer" class="meet-link-text">
+                {{ rawProleadMeetUrl() || ('http://localhost:45731/room/pro-sess-' + sessionId) }}
+              </a>
+            </div>
+            <button type="button" class="btn-copy-link" (click)="copyMeetingLink()" title="Copy meeting link to clipboard">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+              <span>{{ linkCopiedNotice() ? 'Copied!' : 'Copy Link' }}</span>
+            </button>
+          </div>
+
+          <!-- Primary External Launch Button -->
+          <div class="meet-hub-actions">
+            <button type="button" class="btn-open-external" (click)="openProleadMeetFullWindow()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              <span>Launch / Return to ProLead Meet Call ↗</span>
+            </button>
+          </div>
+
+          <!-- Feature Highlights -->
+          <div class="meet-feature-row">
+            <div class="feature-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              <span>Encrypted WebRTC</span>
+            </div>
+            <div class="feature-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+              <span>External Full-Screen Video</span>
+            </div>
+            <div class="feature-item">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              <span>Live Attendance Telemetry</span>
             </div>
           </div>
         </div>
-      }
+      </div>
 
-      <!-- Floating Bottom Studio Control Dock -->
+      <!-- Floating Bottom Control Dock -->
       <div class="studio-dock-bar">
         <div class="dock-container">
-          <!-- Mic Toggle -->
           <button
             type="button"
-            class="dock-circle-btn"
-            [class.btn-muted]="!micOn"
-            (click)="toggleMic()"
-            [title]="micOn ? 'Mute Microphone' : 'Unmute Microphone'"
+            class="dock-hub-btn btn-launch-dock"
+            (click)="openProleadMeetFullWindow()"
+            title="Open ProLead Meet external meeting in a new tab"
           >
-            @if (micOn) {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
-            } @else {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"></line><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"></path><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"></path></svg>
-            }
-            <span class="dock-btn-label">{{ micOn ? 'Mute' : 'Unmute' }}</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            <span>Launch External Call ↗</span>
           </button>
 
-          <!-- Camera Toggle -->
           <button
             type="button"
-            class="dock-circle-btn"
-            [class.btn-muted]="!camOn"
-            (click)="toggleCam()"
-            [title]="camOn ? 'Turn Off Camera' : 'Turn On Camera'"
+            class="dock-hub-btn"
+            (click)="copyMeetingLink()"
+            title="Copy meeting link to clipboard"
           >
-            @if (camOn) {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
-            } @else {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><path d="M16 16v1a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2m5.66 0H14a2 2 0 0 1 2 2v3.34l1 1L23 7v10"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-            }
-            <span class="dock-btn-label">{{ camOn ? 'Stop Cam' : 'Start Cam' }}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span>{{ linkCopiedNotice() ? 'Link Copied!' : 'Copy Link' }}</span>
           </button>
 
-          <!-- Screen Share Toggle -->
           <button
             type="button"
-            class="dock-circle-btn"
-            [class.btn-active-feature]="shareOn"
-            (click)="toggleShare()"
-            [title]="shareOn ? 'Stop Screen Share' : 'Share Screen'"
+            class="dock-hub-btn btn-end-dock"
+            (click)="onEndSession()"
+            title="Complete session and submit review"
           >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line><polyline points="15 8 12 5 9 8"></polyline><line x1="12" y1="5" x2="12" y2="13"></line></svg>
-            <span class="dock-btn-label">{{ shareOn ? 'Sharing' : 'Share' }}</span>
-          </button>
-
-          <!-- Layout Switcher -->
-          <button
-            type="button"
-            class="dock-circle-btn"
-            (click)="toggleLayoutMode()"
-            [title]="layoutMode() === 'spotlight' ? 'Switch to Grid View' : 'Switch to Spotlight View'"
-          >
-            @if (layoutMode() === 'spotlight') {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-            } @else {
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="1"></rect></svg>
-            }
-            <span class="dock-btn-label">{{ layoutMode() === 'spotlight' ? 'Grid' : 'Spotlight' }}</span>
-          </button>
-
-          <!-- Audio Priority Mode Toggle -->
-          <button
-            type="button"
-            class="dock-circle-btn"
-            [class.btn-active-feature]="audioPriorityMode()"
-            (click)="audioPriorityMode() ? disableAudioPriorityMode() : enableAudioPriorityMode()"
-            title="Toggle Audio Priority Mode"
-          >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg>
-            <span class="dock-btn-label">Audio HD</span>
-          </button>
-
-          <div class="dock-divider-v"></div>
-
-          <!-- Toggle Right Panel -->
-          <button
-            type="button"
-            class="dock-circle-btn"
-            [class.btn-active-feature]="sidePanelOpen()"
-            (click)="toggleSidePanel()"
-            title="Toggle Workspace Side Panel"
-          >
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-            <span class="dock-btn-label">{{ activeTab | uppercase }}</span>
-          </button>
-
-          <!-- End Call Button -->
-          <button
-            type="button"
-            class="dock-circle-btn btn-danger-end"
-            (click)="onLeaveQuietly()"
-            title="Leave Session"
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.8 19.8 0 0 1-3.12-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path><line x1="23" y1="1" x2="1" y2="23"></line></svg>
-            <span class="dock-btn-label">Leave</span>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+            <span>End Session</span>
           </button>
         </div>
       </div>

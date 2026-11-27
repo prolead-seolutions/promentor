@@ -519,6 +519,10 @@ func (r *postgresSessionRepository) UpdateSessionStatus(ctx context.Context, id,
 	return nil
 }
 
+func (r *postgresSessionRepository) UpdateSessionMeetingLink(ctx context.Context, id, meetingLink string) error {
+	return r.db.WithContext(ctx).Model(&models.Session{}).Where("id = ?", id).Update("meeting_link", meetingLink).Error
+}
+
 func (r *postgresSessionRepository) RescheduleSession(ctx context.Context, oldSessionID string, newSession *domain.Session) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if r.db.Dialector != nil && r.db.Dialector.Name() == "postgres" {

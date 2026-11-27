@@ -111,7 +111,7 @@ func NewClient(apiURL, clientURL, apiKey, projectID, secret string) *Client {
 func DefaultClient() *Client {
 	once.Do(func() {
 		apiURL := config.Get("PROLEAD_MEET_API_URL", "http://localhost:8085/api/v1")
-		clientURL := config.Get("PROLEAD_MEET_CLIENT_URL", "http://localhost:4201")
+		clientURL := config.Get("PROLEAD_MEET_CLIENT_URL", "http://localhost:45731")
 		apiKey := config.Get("PROLEAD_MEET_API_KEY", "plk_live_7c17415ae783207c5ad1b235f760abf9")
 		projectID := config.Get("PROLEAD_MEET_PROJECT_ID", "0d93c23d-23ea-4ba6-871c-10f4632cc806")
 		secret := config.Get("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")

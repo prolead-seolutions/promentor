@@ -216,6 +216,7 @@ type SessionRepository interface {
 	GetUserSessions(ctx context.Context, userID, role string, opts ListOptions) ([]Session, error)
 	GetSessionByID(ctx context.Context, id string) (*Session, error)
 	UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error
+	UpdateSessionMeetingLink(ctx context.Context, id, meetingLink string) error
 	RescheduleSession(ctx context.Context, oldSessionID string, newSession *Session) error
 
 	// Participant / Group Session

@@ -30,6 +30,7 @@ export class MentorRequestDetailComponent implements OnInit {
   earnings = signal<string>('$76');
   fitScore = signal<number>(96);
   status = signal<'pending' | 'accepted' | 'declined'>('pending');
+  sessionMeetingLink = signal<string>('');
   suggestedNotice = signal<boolean>(false);
   isSubmitting = signal<boolean>(false);
 
@@ -79,6 +80,9 @@ export class MentorRequestDetailComponent implements OnInit {
               this.requestedTime.set(`${sess.date || 'Scheduled'} · ${sess.time || 'TBD'}`);
               const price = sess.priceCents || (sess.price ? sess.price * 100 : 9500);
               this.earnings.set(`$${Math.round((price * 0.8) / 100)}`);
+              if (sess.roomUrl || sess.meetingLink) {
+                this.sessionMeetingLink.set((sess.roomUrl || sess.meetingLink || '').replace('localhost:4201', 'localhost:45731'));
+              }
               if (sess.status === 'pending' || sess.bookingStatus === 'pending_approval') {
                 this.status.set('pending');
               } else if (sess.status === 'scheduled' || sess.status === 'confirmed' || sess.status === 'completed' || sess.bookingStatus === 'confirmed') {
@@ -97,8 +101,11 @@ export class MentorRequestDetailComponent implements OnInit {
   accept(): void {
     this.isSubmitting.set(true);
     this.sessionRepo.updateSessionStatus(this.requestId, 'scheduled' as SessionStatus).subscribe({
-      next: () => {
+      next: (sess) => {
         this.status.set('accepted');
+        if (sess?.roomUrl || sess?.meetingLink) {
+          this.sessionMeetingLink.set((sess.roomUrl || sess.meetingLink || '').replace('localhost:4201', 'localhost:45731'));
+        }
         this.isSubmitting.set(false);
       },
       error: () => {
@@ -106,6 +113,11 @@ export class MentorRequestDetailComponent implements OnInit {
         this.isSubmitting.set(false);
       }
     });
+  }
+
+  openProleadMeeting(): void {
+    const link = this.sessionMeetingLink() || `http://localhost:45731/room/pro-sess-${this.requestId}`;
+    window.open(link, '_blank', 'noopener,noreferrer');
   }
 
   openRescheduleModal(): void {

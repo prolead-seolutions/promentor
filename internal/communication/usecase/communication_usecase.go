@@ -124,7 +124,17 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 
 	client := proleadmeet.DefaultClient()
 	roomCode := fmt.Sprintf("pro-sess-%s", sessionID)
-	if len(roomCode) > 30 {
+	if session != nil && session.MeetingLink != "" {
+		if idx := strings.Index(session.MeetingLink, "/room/"); idx != -1 {
+			sub := session.MeetingLink[idx+len("/room/"):]
+			if qIdx := strings.Index(sub, "?"); qIdx != -1 {
+				sub = sub[:qIdx]
+			}
+			if sub != "" {
+				roomCode = sub
+			}
+		}
+	} else if len(roomCode) > 30 {
 		roomCode = roomCode[:30]
 	}
 
@@ -142,6 +152,11 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 	}
 
 	roomURL := client.BuildRoomURL(roomCode, tokenStr, participantName)
+
+	if session != nil && u.sessionRepo != nil && (session.MeetingLink == "" || strings.Contains(session.MeetingLink, "localhost:4201")) {
+		cleanBaseLink := client.BuildRoomURL(roomCode, "", "")
+		_ = u.sessionRepo.UpdateSessionMeetingLink(ctx, sessionID, cleanBaseLink)
+	}
 
 	return &domain.VideoRoomCredentials{
 		RoomID:   sessionID,

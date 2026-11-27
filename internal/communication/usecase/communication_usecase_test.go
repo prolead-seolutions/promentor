@@ -50,6 +50,12 @@ func (m *mockSessionRepo) GetSessionByID(ctx context.Context, id string) (*sessi
 func (m *mockSessionRepo) UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error {
 	return nil
 }
+func (m *mockSessionRepo) UpdateSessionMeetingLink(ctx context.Context, id, meetingLink string) error {
+	if s, ok := m.sessions[id]; ok {
+		s.MeetingLink = meetingLink
+	}
+	return nil
+}
 func (m *mockSessionRepo) RescheduleSession(ctx context.Context, oldSessionID string, newSession *sessionDomain.Session) error {
 	return nil
 }

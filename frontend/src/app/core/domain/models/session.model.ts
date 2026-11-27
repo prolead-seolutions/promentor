@@ -24,6 +24,7 @@ export interface MentorshipSession {
   agenda?: string;
   notes?: string;
   roomUrl?: string;
+  meetingLink?: string;
   recordingUrl?: string;
   price?: number;
   priceCents?: number;

@@ -10,7 +10,6 @@ import { MentorshipSession } from '@core/domain/models/session.model';
 import { VideoRoomCredentials, VideoCallMetrics, CalendarInviteLinks } from '@core/domain/models/communication.model';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { environment } from '@env/environment';
-import { ProLeadMeetingComponent } from '@prolead/meet-angular';
 import { ProLeadCaptionEvent, ProLeadLeaveEvent, ProLeadEndedEvent, ProLeadQualityEvent } from '@prolead/meet-embed';
 
 interface ChatMessage {
@@ -29,7 +28,7 @@ interface AgendaItem {
 @Component({
   selector: 'app-session-room',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProLeadMeetingComponent],
+  imports: [CommonModule, FormsModule],
   templateUrl: './session-room.component.html',
   styleUrl: './session-room.component.scss'
 })
@@ -49,6 +48,8 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   readonly videoRoomCreds = signal<VideoRoomCredentials | null>(null);
   readonly safeProleadMeetUrl = signal<SafeResourceUrl | null>(null);
   readonly rawProleadMeetUrl = signal<string>('');
+  readonly linkCopiedNotice = signal<boolean>(false);
+  private hasAutoOpenedMeet = false;
   readonly videoLoading = signal<boolean>(true);
   readonly callMetrics = signal<VideoCallMetrics | null>(null);
   readonly calendarInviteLinks = signal<CalendarInviteLinks | null>(null);
@@ -116,8 +117,6 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   readonly audioPriorityMode = signal<boolean>(false);
   pdfDownloading = false;
   private lastTelemetrySentTime = 0;
-
-  @ViewChild('proleadMeetingComp') proleadMeetingComponent?: ProLeadMeetingComponent;
 
   readonly useProleadMeet = signal<boolean>(false);
   readonly sidePanelOpen = signal<boolean>(true);
@@ -656,27 +655,48 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     this.commRepo.getVideoRoomCredentials(sessId).subscribe({
       next: (creds) => {
         this.videoRoomCreds.set(creds);
-        const url = creds.roomUrl || creds.room_url || '';
+        let url = creds.roomUrl || creds.room_url || '';
         if (url) {
+          url = url.replace('localhost:4201', 'localhost:45731');
           this.rawProleadMeetUrl.set(url);
           this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
         } else {
-          const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:4201'}/room/pm-${sessId}`;
+          const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:45731'}/room/pro-sess-${sessId}`;
           this.rawProleadMeetUrl.set(fallbackUrl);
           this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
         }
         this.videoLoading.set(false);
         this.refreshMetrics();
+        this.launchExternalMeet();
       },
       error: (err) => {
         console.warn('ProLead Meet room credentials note, using fallback URL:', err);
-        const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:4201'}/room/pm-${sessId}`;
+        const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:45731'}/room/pro-sess-${sessId}`;
         this.rawProleadMeetUrl.set(fallbackUrl);
         this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
         this.videoLoading.set(false);
         this.refreshMetrics();
+        this.launchExternalMeet();
       }
     });
+  }
+
+  launchExternalMeet(): void {
+    if (this.hasAutoOpenedMeet) return;
+    this.hasAutoOpenedMeet = true;
+    const url = this.rawProleadMeetUrl();
+    if (url) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  copyMeetingLink(): void {
+    const url = this.rawProleadMeetUrl();
+    if (url && navigator?.clipboard) {
+      navigator.clipboard.writeText(url);
+      this.linkCopiedNotice.set(true);
+      setTimeout(() => this.linkCopiedNotice.set(false), 3000);
+    }
   }
 
   refreshMetrics(): void {
@@ -783,18 +803,12 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     if (this.camOn) {
       this.toggleCam();
     }
-    if (this.proleadMeetingComponent) {
-      (this.proleadMeetingComponent as any)?.sendDataMessage?.('audio-priority', { enabled: true });
-    }
   }
 
   disableAudioPriorityMode(): void {
     this.audioPriorityMode.set(false);
     if (!this.camOn) {
       this.toggleCam();
-    }
-    if (this.proleadMeetingComponent) {
-      (this.proleadMeetingComponent as any)?.sendDataMessage?.('audio-priority', { enabled: false });
     }
   }
 
@@ -825,15 +839,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   }
 
   reconnectMeeting(): void {
-    if (this.proleadMeetingComponent) {
-      this.proleadMeetingComponent.reload();
-    } else {
-      const current = this.rawProleadMeetUrl();
-      if (current) {
-        this.rawProleadMeetUrl.set('');
-        setTimeout(() => this.rawProleadMeetUrl.set(current), 50);
-      }
-    }
+    this.openProleadMeetFullWindow();
   }
 
   @HostListener('window:message', ['$event'])
