@@ -38,3 +38,17 @@ export interface MasterclassBreakoutSession {
   message: string;
 }
 
+export interface SkillTreeNode {
+  step_index: number;
+  milestone: string;
+  competencies: string[];
+  linked_course: string;
+  duration_weeks: number;
+  status: 'core' | 'advanced' | 'specialized' | string;
+}
+
+export interface RoadmapSkillTree {
+  roadmap_id: string;
+  nodes: SkillTreeNode[];
+}
+

@@ -23,3 +23,19 @@ export interface RAGDocument {
   model: string;
   uploaded_at: string;
 }
+
+export interface RubricDimension {
+  dimension: string;
+  score: number;
+  weight: number;
+  rationale: string;
+}
+
+export interface AICoachBenchmarkResult {
+  scenario: string;
+  passed: boolean;
+  overall_score: number;
+  rubric: RubricDimension[];
+  coach_reply: string;
+  evaluated_at: string;
+}

@@ -31,6 +31,10 @@ export class AdminCurriculumComponent implements OnInit {
   readonly isProvisioningBreakouts = signal<boolean>(false);
   readonly breakoutSession = computed(() => this.store.breakoutSession());
 
+  // Skill Tree Architect State
+  readonly selectedRoadmapForTree = signal<RoadmapTemplate | null>(null);
+  readonly skillTree = computed(() => this.store.selectedSkillTree());
+
   readonly digitalResources = signal<any[]>([]);
 
   ngOnInit(): void {
@@ -86,6 +90,15 @@ export class AdminCurriculumComponent implements OnInit {
     rm.status = rm.status === 'published' ? 'draft' : 'published';
     this.store.roadmaps.update(list => list.map(item => item.id === rm.id ? { ...item, status: rm.status } : item));
     this.showToast(`Roadmap "${rm.title}" status set to ${rm.status}.`);
+  }
+
+  openSkillTree(rm: RoadmapTemplate): void {
+    this.selectedRoadmapForTree.set(rm);
+    this.store.loadRoadmapSkillTree(rm.id);
+  }
+
+  closeSkillTree(): void {
+    this.selectedRoadmapForTree.set(null);
   }
 
   reviewMasterclass(mc: AdminMasterclass): void {

@@ -29,6 +29,7 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly recordingsList = computed(() => this.store.sessionRecordings());
   readonly sessionTelemetry = computed(() => this.store.sessionTelemetry());
   readonly meetingIntelligence = computed(() => this.store.meetingIntelligence());
+  readonly instantRadar = computed(() => this.store.instantRadar());
 
   readonly selectedRescueRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedStandbyMentorId = signal<string>('');
@@ -57,6 +58,7 @@ export class AdminSessionsOpsComponent implements OnInit {
     this.store.loadLiquidityMetrics();
     this.store.loadCallQuality();
     this.store.loadSessionRecordings();
+    this.store.loadInstantRadar();
   }
 
   showToast(msg: string): void {
@@ -69,6 +71,19 @@ export class AdminSessionsOpsComponent implements OnInit {
     if (tab === 'recordings') {
       this.store.loadSessionRecordings();
     }
+    if (tab === 'instant') {
+      this.store.loadInstantRadar();
+    }
+  }
+
+  dispatchMatch(menteeId: string, mentorId: string): void {
+    if (!menteeId || !mentorId) {
+      this.showToast('Select an active standby mentor to route this request.');
+      return;
+    }
+    this.store.dispatchInstantMatch(menteeId, mentorId, (res) => {
+      this.showToast(res?.message || `Instant match dispatched! Room ${res?.room_id} generated.`);
+    });
   }
 
   openTelemetryInspector(room: LiveSessionRoom): void {

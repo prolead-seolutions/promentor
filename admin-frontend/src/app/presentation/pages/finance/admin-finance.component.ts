@@ -26,9 +26,13 @@ interface HoldItem {
 export class AdminFinanceComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly mainTab = signal<'escrow' | 'tax'>('escrow');
+  readonly mainTab = signal<'escrow' | 'tax' | 'commission'>('escrow');
   readonly selectedTaxYear = signal<number>(2026);
   readonly taxReport = computed(() => this.store.taxReport());
+  readonly commissionTiersOverview = computed(() => this.store.commissionTiersOverview());
+  readonly commissionTiers = computed(() => this.store.commissionTiersOverview()?.commission_tiers || []);
+  readonly surgeSchedules = computed(() => this.store.commissionTiersOverview()?.surge_schedules || []);
+  readonly retainedGmv = computed(() => this.store.commissionTiersOverview()?.retained_gmv_projected || 0);
 
   readonly toastMessage = signal<string | null>(null);
   readonly showPayoutModal = signal<boolean>(false);
@@ -42,6 +46,7 @@ export class AdminFinanceComponent implements OnInit {
     this.store.loadFinancials();
     this.store.loadDisputes();
     this.store.loadTaxReport(this.selectedTaxYear());
+    this.store.loadCommissionTiers();
     if (this.holds().length === 0) {
       this.holds.set([
         {
@@ -154,5 +159,21 @@ export class AdminFinanceComponent implements OnInit {
     link.click();
     link.remove();
     this.showToast(`IRS Form 1099-K tax summary report for ${report.tax_year} exported.`);
+  }
+
+  saveCommissionTiers(): void {
+    const tiers = this.commissionTiers();
+    const schedules = this.surgeSchedules();
+    this.store.updateCommissionTiers(tiers, schedules, () => {
+      this.showToast('Dynamic commission tiers and surge multiplier rules successfully synced with Stripe Connect payout engine.');
+    });
+  }
+
+  toggleSurgeSchedule(idx: number): void {
+    const schedules = [...this.surgeSchedules()];
+    if (schedules[idx]) {
+      schedules[idx].is_active = !schedules[idx].is_active;
+      this.showToast(`Surge schedule "${schedules[idx].name}" ${schedules[idx].is_active ? 'enabled' : 'paused'}.`);
+    }
   }
 }

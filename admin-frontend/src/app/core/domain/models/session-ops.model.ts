@@ -130,3 +130,29 @@ export interface SessionWhiteboardArtifacts {
   whiteboard: WhiteboardElement;
   polls: InCallPoll[];
 }
+
+export interface InstantMatchQueueItem {
+  id: string;
+  mentee_id: string;
+  mentee_name: string;
+  topic: string;
+  urgency: 'high' | 'critical' | 'standard' | string;
+  wait_duration_seconds: number;
+  preferred_tags: string[];
+}
+
+export interface OnlineStandbyMentor {
+  id: string;
+  name: string;
+  specialty: string;
+  hourly_rate_cents: number;
+  standby_duration_minutes: number;
+  status: 'idle' | 'matching' | string;
+}
+
+export interface InstantMatchRadar {
+  queue: InstantMatchQueueItem[];
+  online_standby_mentors: OnlineStandbyMentor[];
+  average_dispatch_latency_seconds: number;
+  active_queue_count: number;
+}

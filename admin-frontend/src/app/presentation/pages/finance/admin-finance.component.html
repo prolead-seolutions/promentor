@@ -59,6 +59,9 @@
       <button class="fchip" [class.active]="mainTab() === 'tax'" (click)="mainTab.set('tax')">
         Annual IRS Form 1099-K &amp; Tax Compliance
       </button>
+      <button class="fchip" [class.active]="mainTab() === 'commission'" (click)="mainTab.set('commission')">
+        Dynamic Tiered Commission &amp; Surge Engine
+      </button>
     </div>
   </div>
 
@@ -308,6 +311,122 @@
           </table>
         </div>
       }
+    </div>
+  }
+
+  <!-- Dynamic Tiered Commission & Surge Engine Tab -->
+  @if (mainTab() === 'commission') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Dynamic Tiered Commission &amp; Surge Multipliers</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Automated volume rebates rewarded to active mentors: 15% standard down to 9% executive take-rate.
+          </span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadCommissionTiers()">
+            Refresh Rates
+          </button>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="saveCommissionTiers()">
+            Deploy Commission Calibration
+          </button>
+        </div>
+      </div>
+
+      <!-- Projection Overview -->
+      <div class="dgrid" style="margin-bottom:24px;">
+        <div class="stat">
+          <div class="sv">${{ retainedGmv() | number:'1.0-0' }}</div>
+          <div class="sk">PROJECTED PLATFORM GMV</div>
+          <div class="st up">Tier-incentivized retention</div>
+        </div>
+        <div class="stat">
+          <div class="sv">15.0% &rarr; 9.0%</div>
+          <div class="sk">COMMISSION SLAB SPREAD</div>
+          <div class="st">Volume rebate engine</div>
+        </div>
+        <div class="stat">
+          <div class="sv">{{ surgeSchedules().length }} Active</div>
+          <div class="sk">SURGE SCHEDULE WINDOWS</div>
+          <div class="st up">Peak pricing multipliers</div>
+        </div>
+      </div>
+
+      <!-- Commission Tiers Cards -->
+      <div style="margin-bottom:28px;">
+        <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 14px 0;">
+          Volume Take-Rate Tiers
+        </h4>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+          @for (tier of commissionTiers(); track tier.tier_id) {
+            <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:18px; border-radius:4px; position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:700;">{{ tier.tier_name }}</h4>
+                  <span class="mono-meta" style="font-size:11px;">{{ tier.min_monthly_sessions }} - {{ tier.max_monthly_sessions > 1000 ? '∞' : tier.max_monthly_sessions }} sessions / month</span>
+                </div>
+                <span class="badge" [class.badge-emerald]="tier.platform_take_rate <= 10" [class.badge-blue]="tier.platform_take_rate > 10 && tier.platform_take_rate <= 13" [class.badge-muted]="tier.platform_take_rate > 13">
+                  {{ tier.platform_take_rate }}% TAKE-RATE
+                </span>
+              </div>
+              <div style="margin-bottom:14px;">
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Platform Commission Percentage:</div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <input type="number" step="0.5" min="5" max="30" [(ngModel)]="tier.platform_take_rate" style="width:90px; padding:6px 10px; font-size:13px; font-weight:700; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px;" />
+                  <span style="font-size:13px; color:var(--text-muted);">% (Mentor receives {{ 100 - tier.platform_take_rate }}%)</span>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border-subtle); padding-top:10px;">
+                Active mentors in tier: <strong style="color:var(--text-primary);">{{ tier.active_mentors_count }}</strong>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Surge Schedules Table -->
+      <div>
+        <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 14px 0;">
+          Dynamic Surge Pricing Windows &amp; Emergency Triggers
+        </h4>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SURGE WINDOW NAME</th>
+                <th>SCHEDULE / TRIGGER</th>
+                <th>RATE MULTIPLIER</th>
+                <th>ENGINE STATUS</th>
+                <th style="text-align:right;">TOGGLE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (surge of surgeSchedules(); track surge.name; let i = $index) {
+                <tr>
+                  <td><strong>{{ surge.name }}</strong></td>
+                  <td>
+                    <span>{{ surge.days || surge.hours || surge.trigger }}</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-emerald" style="font-weight:700;">{{ surge.multiplier }}x Multiplier</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="surge.is_active" [class.badge-muted]="!surge.is_active">
+                      {{ surge.is_active ? 'ACTIVE' : 'PAUSED' }}
+                    </span>
+                  </td>
+                  <td style="text-align:right;">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="toggleSurgeSchedule(i)">
+                      {{ surge.is_active ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   }
 

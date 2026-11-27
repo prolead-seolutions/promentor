@@ -23,7 +23,16 @@ import {
   SessionWhiteboardArtifacts,
   FlaggedDirectMessage,
   WaitlistDemandReport,
-  SFUGatewayMetrics
+  SFUGatewayMetrics,
+  EnterpriseCohort,
+  CorporateInvoice,
+  AICoachBenchmarkResult,
+  InstantMatchRadar,
+  CommissionTiersOverview,
+  CommissionTier,
+  SurgeSchedule,
+  RoadmapSkillTree,
+  ChaosSimulationResult
 } from '../../domain/models/admin.model';
 import { ApiClient } from '../api/api-client.service';
 
@@ -699,6 +708,70 @@ export class ApiAdminRepository extends AdminRepository {
 
   getSFUGatewayMetrics(): Observable<SFUGatewayMetrics> {
     return this.api.get<any>('/admin/system/sfu-gateway').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getEnterpriseCohorts(): Observable<EnterpriseCohort[]> {
+    return this.api.get<any>('/admin/enterprise/cohorts').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  createEnterpriseCohort(payload: { name: string; sponsor_name: string; scholars_count: number; monthly_stipend_cents: number }): Observable<EnterpriseCohort> {
+    return this.api.post<any>('/admin/enterprise/cohorts', payload).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getCorporateInvoices(): Observable<CorporateInvoice[]> {
+    return this.api.get<any>('/admin/enterprise/invoices').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  runAICoachBenchmark(scenario: string, promptId?: string): Observable<AICoachBenchmarkResult> {
+    return this.api.post<any>('/admin/ai/coach/benchmark', { scenario, prompt_id: promptId }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getInstantMatchRadar(): Observable<InstantMatchRadar> {
+    return this.api.get<any>('/admin/sessions-ops/instant-radar').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  dispatchInstantMatch(menteeId: string, mentorId: string): Observable<{ status: string; room_id: string; room_url: string; message: string; dispatched_at: string }> {
+    return this.api.post<any>('/admin/sessions-ops/instant-dispatch', { mentee_id: menteeId, mentor_id: mentorId }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getCommissionTiers(): Observable<CommissionTiersOverview> {
+    return this.api.get<any>('/admin/finance/commission-tiers').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  updateCommissionTiers(tiers: CommissionTier[], surgeSchedules: SurgeSchedule[]): Observable<{ status: string; message: string }> {
+    return this.api.put<any>('/admin/finance/commission-tiers', { commission_tiers: tiers, surge_schedules: surgeSchedules }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getRoadmapSkillTree(roadmapId: string): Observable<RoadmapSkillTree> {
+    return this.api.get<any>(`/admin/curriculum/roadmaps/${roadmapId}/skill-tree`).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  simulateNetworkChaos(packetLossPct: number, jitterMs: number, bandwidthKbps: number): Observable<ChaosSimulationResult> {
+    return this.api.post<any>('/admin/system/chaos-simulate', {
+      packet_loss_pct: packetLossPct,
+      jitter_ms: jitterMs,
+      bandwidth_kbps: bandwidthKbps
+    }).pipe(
       map(res => res?.data || res)
     );
   }

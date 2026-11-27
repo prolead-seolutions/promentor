@@ -38,6 +38,7 @@ export class AdminEnterpriseComponent implements OnInit {
   });
 
   readonly showOnboardModal = signal<boolean>(false);
+  readonly showCohortModal = signal<boolean>(false);
   readonly showSsoDrawer = signal<boolean>(false);
   readonly selectedSsoOrg = signal<any | null>(null);
   readonly testingSso = signal<string | null>(null);
@@ -50,30 +51,24 @@ export class AdminEnterpriseComponent implements OnInit {
   newOrgBudget = 10000;
   newOrgSso = 'Okta SAML 2.0';
 
+  // Cohort form state
+  newCohortName = '';
+  newCohortSponsor = '';
+  newCohortScholars = 20;
+  newCohortStipend = 50000;
+
   // SSO Config form state
   ssoEntityId = 'https://idp.okta.com/app/promentor/sso/saml';
   ssoAcsUrl = 'https://api.promentor.io/auth/sso/callback';
   ssoCertExpiry = '2028-06-30';
 
-  readonly fellowshipCohorts = signal<any[]>([
-    {
-      name: 'Staff Engineer Leadership Track',
-      sponsor: 'Enterprise Talent Accelerator',
-      scholarsCount: 18,
-      sessionsCompleted: 142,
-      stipendRemainingCents: 4500000
-    },
-    {
-      name: 'AI Systems & Production Architect',
-      sponsor: 'Cloud Infrastructure Foundation',
-      scholarsCount: 14,
-      sessionsCompleted: 98,
-      stipendRemainingCents: 3800000
-    }
-  ]);
+  readonly cohorts = computed(() => this.store.enterpriseCohorts());
+  readonly corporateInvoices = computed(() => this.store.corporateInvoices());
 
   ngOnInit(): void {
     this.store.loadEnterpriseOrgs();
+    this.store.loadEnterpriseCohorts();
+    this.store.loadCorporateInvoices();
   }
 
   showToast(msg: string): void {
@@ -126,6 +121,21 @@ export class AdminEnterpriseComponent implements OnInit {
     this.showOnboardModal.set(false);
     this.newOrgName = '';
     this.newOrgDomain = '';
+  }
+
+  provisionCohort(): void {
+    if (!this.newCohortName.trim()) return;
+    this.store.createEnterpriseCohort({
+      name: this.newCohortName,
+      sponsor_name: this.newCohortSponsor || 'Executive Enterprise Sponsor',
+      scholars_count: this.newCohortScholars || 15,
+      monthly_stipend_cents: (this.newCohortStipend || 25000) * 100
+    }, () => {
+      this.showToast(`Fellowship cohort "${this.newCohortName}" provisioned successfully.`);
+      this.showCohortModal.set(false);
+      this.newCohortName = '';
+      this.newCohortSponsor = '';
+    });
   }
 }
 

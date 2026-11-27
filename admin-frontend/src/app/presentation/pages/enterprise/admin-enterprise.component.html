@@ -188,31 +188,63 @@
     <!-- Tab 3: Fellowship Cohorts -->
     @if (activeTab() === 'cohorts') {
       <div class="tab-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0; font-size:15px; font-weight:700;">Departmental Fellowship Cohorts &amp; Stipends</h3>
+            <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Sponsor-funded career acceleration tracks, scholar session quotas, and grant burn rates.</p>
+          </div>
+          <button class="btn btn-burgundy btn-sm" (click)="showCohortModal.set(true)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px; vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            Provision Fellowship Cohort
+          </button>
+        </div>
         <div class="table-card">
           <table class="corp-table">
             <thead>
               <tr>
                 <th>SCHOLARSHIP / COHORT TRACK</th>
                 <th>SPONSOR FOUNDATION</th>
-                <th>SCHOLARS ENROLLED</th>
-                <th>SESSIONS REDEEMED</th>
-                <th>REMAINING GRANT STIPEND</th>
+                <th>SCHOLARS</th>
+                <th>SESSIONS</th>
+                <th>STIPEND ALLOCATION</th>
+                <th>BURN RATE</th>
+                <th>STATUS</th>
               </tr>
             </thead>
             <tbody>
-              @for (cohort of fellowshipCohorts(); track cohort.name) {
+              @for (cohort of cohorts(); track cohort.id) {
                 <tr>
-                  <td><strong>{{ cohort.name }}</strong></td>
-                  <td>{{ cohort.sponsor }}</td>
-                  <td>{{ cohort.scholarsCount }} fellows</td>
-                  <td>{{ cohort.sessionsCompleted }} sessions completed</td>
                   <td>
-                    <span class="price-val">${{ (cohort.stipendRemainingCents / 100) | number:'1.2-2' }}</span>
+                    <strong>{{ cohort.name }}</strong>
+                    <div class="mono-meta" style="font-size:11px;">ID: {{ cohort.id }}</div>
+                  </td>
+                  <td>
+                    <div>{{ cohort.sponsor_name }}</div>
+                    @if (cohort.sponsor_domain) {
+                      <span class="mono-meta" style="font-size:11px;">{{ cohort.sponsor_domain }}</span>
+                    }
+                  </td>
+                  <td><strong>{{ cohort.scholars_count }}</strong> fellows</td>
+                  <td>{{ cohort.sessions_completed }} completed</td>
+                  <td>
+                    <span class="price-val">${{ (cohort.monthly_stipend_cents / 100) | number:'1.0-0' }}</span>
+                    <div style="font-size:11px; color:var(--text-muted);">Spent: ${{ (cohort.spent_stipend_cents / 100) | number:'1.0-0' }}</div>
+                  </td>
+                  <td style="min-width:130px;">
+                    <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                      <span>{{ cohort.burn_rate_percent }}%</span>
+                    </div>
+                    <div class="bar-shell" style="height:6px; background:rgba(255,255,255,0.08); width:100%;">
+                      <div class="bar-fill" [style.width.%]="cohort.burn_rate_percent" [style.background]="cohort.burn_rate_percent > 85 ? '#ef4444' : '#10b981'" style="height:100%;"></div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge badge-emerald">{{ cohort.status | uppercase }}</span>
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                  <td colspan="7" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
                     No fellowship cohorts active at this time.
                   </td>
                 </tr>
@@ -226,35 +258,52 @@
     <!-- Tab 4: Invoicing & Billing -->
     @if (activeTab() === 'invoicing') {
       <div class="tab-content">
+        <div style="margin-bottom:14px;">
+          <h3 style="margin:0; font-size:15px; font-weight:700;">Corporate Net-30 Invoices &amp; PDF Vault</h3>
+          <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">Consolidated corporate billings, automatic remittance tracking, and generated PDF invoices.</p>
+        </div>
         <div class="table-card">
           <table class="corp-table">
             <thead>
               <tr>
+                <th>INVOICE NUMBER</th>
                 <th>CLIENT BILLING ENTITY</th>
-                <th>PAYMENT TERMS</th>
-                <th>CURRENT MONTH OUTSTANDING</th>
-                <th>REMITTANCE ROUTING</th>
-                <th style="text-align: right;">EXPORT</th>
+                <th>BILLING PERIOD</th>
+                <th>AMOUNT (USD)</th>
+                <th>DUE DATE</th>
+                <th>STATUS</th>
+                <th style="text-align: right;">INVOICE ACTIONS</th>
               </tr>
             </thead>
             <tbody>
-              @for (org of organizations(); track org.id) {
+              @for (inv of corporateInvoices(); track inv.id) {
                 <tr>
-                  <td><strong>{{ org.name }}</strong></td>
-                  <td>Net-30 Monthly Consolidated</td>
+                  <td><strong class="mono-meta" style="color:var(--burgundy-glow, #e03164);">{{ inv.id }}</strong></td>
+                  <td><strong>{{ inv.org_name }}</strong></td>
+                  <td>{{ inv.billing_period }}</td>
                   <td>
-                    <span class="price-val">${{ (org.spentCents / 100) | number:'1.2-2' }}</span>
+                    <span class="price-val" style="font-weight:700;">${{ (inv.amount_cents / 100) | number:'1.2-2' }}</span>
                   </td>
-                  <td>Wire / ACH Transfer</td>
+                  <td>{{ inv.due_date }}</td>
+                  <td>
+                    @if (inv.status === 'paid') {
+                      <span class="badge badge-emerald">PAID</span>
+                    } @else if (inv.status === 'pending') {
+                      <span class="badge badge-amber" style="background:rgba(245,158,11,0.15); color:#f59e0b; border:1px solid rgba(245,158,11,0.3);">PENDING</span>
+                    } @else {
+                      <span class="badge badge-rose">{{ inv.status | uppercase }}</span>
+                    }
+                  </td>
                   <td style="text-align: right;">
-                    <button class="btn btn-burgundy btn-sm" (click)="generateInvoice(org)">
-                      Download PDF Invoice
+                    <button class="btn btn-burgundy btn-sm" (click)="showToast('Opening verified corporate invoice PDF: ' + inv.id)">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                      PDF Invoice
                     </button>
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  <td colspan="7" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
                     No pending corporate invoices.
                   </td>
                 </tr>
@@ -306,6 +355,41 @@
       <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
         <button class="btn btn-ghost btn-sm" (click)="showOnboardModal.set(false)">Cancel</button>
         <button class="btn btn-burgundy btn-sm" (click)="onboardOrganization()">Provision Organization</button>
+      </div>
+    </div>
+  }
+
+  <!-- Provision Fellowship Cohort Modal -->
+  @if (showCohortModal()) {
+    <div class="drawer-backdrop" (click)="showCohortModal.set(false)"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:17px; font-weight:700;">Provision Fellowship Cohort &amp; Stipend</h3>
+        <button class="drawer-close-btn" (click)="showCohortModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:14px; margin-top:14px;">
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Cohort Track Name</label>
+          <input type="text" [(ngModel)]="newCohortName" placeholder="e.g. Executive Staff Engineering Fellowship 2026" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+        </div>
+        <div>
+          <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Sponsor Foundation / Entity</label>
+          <input type="text" [(ngModel)]="newCohortSponsor" placeholder="e.g. Apex FinTech Ventures" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Scholar Seats</label>
+            <input type="number" [(ngModel)]="newCohortScholars" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:12px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">Monthly Grant Stipend ($)</label>
+            <input type="number" [(ngModel)]="newCohortStipend" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+        <button class="btn btn-ghost btn-sm" (click)="showCohortModal.set(false)">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" (click)="provisionCohort()">Deploy Cohort &amp; Grant Wallet</button>
       </div>
     </div>
   }

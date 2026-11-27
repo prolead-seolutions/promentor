@@ -122,3 +122,16 @@ export interface ConversionFunnelReport {
   avg_time_to_book_hours: number;
   highest_friction_stage: string;
 }
+
+export interface ChaosSimulationResult {
+  chaos_simulation_status: string;
+  injected_packet_loss_pct: number;
+  injected_jitter_ms: number;
+  throttled_bandwidth_kbps: number;
+  audio_priority_fallback: boolean;
+  resolution_downgrade: string;
+  client_connection_state: string;
+  call_dropped: boolean;
+  recovery_time_ms: number;
+  message: string;
+}

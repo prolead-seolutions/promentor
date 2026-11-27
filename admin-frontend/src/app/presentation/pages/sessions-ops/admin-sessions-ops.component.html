@@ -243,49 +243,129 @@
     </div>
   }
 
-  <!-- Tab 3: Instant Booking Flash Queue -->
+  <!-- Tab 3: Instant Booking Flash Queue & Matchmaking Radar -->
   @if (activeTab() === 'instant') {
     <div class="tab-content">
-      <div class="table-card">
-        <table class="ops-table">
-          <thead>
-            <tr>
-              <th>MENTOR</th>
-              <th>DOMAIN SPECIALTY</th>
-              <th>INSTANT SURGE RATE</th>
-              <th>STANDBY STATUS</th>
-              <th>ADMIN CONTROLS</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (sm of standbyMentors(); track sm.id) {
-              <tr>
-                <td><strong>{{ sm.name }}</strong></td>
-                <td>{{ sm.specialty }}</td>
-                <td>
-                  <span class="badge badge-gold">{{ sm.surgeMultiplier }}x Surge Rate</span>
-                </td>
-                <td>
-                  <span class="badge" [class.badge-emerald]="sm.isOnline" [class.badge-muted]="!sm.isOnline">
-                    {{ sm.isOnline ? 'Online Ready' : 'Standby Offline' }}
-                  </span>
-                </td>
-                <td>
-                  <button class="btn btn-outline btn-sm" (click)="showToast('Ping sent to ' + sm.name + ' to confirm availability')">
-                    Ping Mentor
-                  </button>
-                </td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
-                  No mentors currently on instant booking standby.
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
+      @if (instantRadar(); as radar) {
+        <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px 20px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:15px; font-weight:700;">Real-Time On-Demand Instant Matching Radar</h3>
+            <span style="font-size:12px; color:var(--text-muted);">
+              Automated WebRTC dispatch queue: {{ radar.active_queue_count }} mentees waiting · Avg dispatch latency {{ radar.average_dispatch_latency_seconds }}s
+            </span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadInstantRadar()">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Refresh Radar
+          </button>
+        </div>
+
+        <!-- Waiting Mentees Section -->
+        <div style="margin-bottom:24px;">
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 12px 0;">
+            Waiting On-Demand Requests ({{ radar.queue.length }})
+          </h4>
+          <div class="table-card">
+            <table class="ops-table">
+              <thead>
+                <tr>
+                  <th>MENTEE &amp; TOPIC</th>
+                  <th>URGENCY</th>
+                  <th>WAIT DURATION</th>
+                  <th>DOMAIN TAGS</th>
+                  <th>MANUAL OVERRIDE DISPATCH</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of radar.queue; track item.id) {
+                  <tr>
+                    <td>
+                      <strong>{{ item.mentee_name }}</strong>
+                      <div style="font-size:12px; color:var(--text-secondary); margin-top:2px;">{{ item.topic }}</div>
+                    </td>
+                    <td>
+                      @if (item.urgency === 'critical') {
+                        <span class="badge badge-rose" style="font-weight:700;">CRITICAL · TRIAGE</span>
+                      } @else if (item.urgency === 'high') {
+                        <span class="badge badge-amber" style="background:rgba(245,158,11,0.15); color:#f59e0b; border:1px solid rgba(245,158,11,0.3);">HIGH PRIORITY</span>
+                      } @else {
+                        <span class="badge badge-muted">STANDARD</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="mono-meta" style="color:var(--burgundy-glow, #e03164); font-weight:700;">{{ item.wait_duration_seconds }}s elapsed</span>
+                    </td>
+                    <td>
+                      <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                        @for (tag of item.preferred_tags; track tag) {
+                          <span class="fchip" style="font-size:10.5px; padding:2px 6px;">{{ tag }}</span>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <div style="display:flex; gap:6px; align-items:center;">
+                        <select #mentorSelect style="padding:4px 8px; font-size:12px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px;">
+                          @for (m of radar.online_standby_mentors; track m.id) {
+                            <option [value]="m.id">{{ m.name }} (${{ (m.hourly_rate_cents / 100) | number:'1.0-0' }}/hr)</option>
+                          }
+                        </select>
+                        <button type="button" class="btn btn-burgundy btn-sm" (click)="dispatchMatch(item.mentee_id, mentorSelect.value)">
+                          Dispatch
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                      Queue empty. No mentees currently waiting for on-demand routing.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Standby Mentors Section -->
+        <div>
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 12px 0;">
+            Online Standby Mentors Pool ({{ radar.online_standby_mentors.length }})
+          </h4>
+          <div class="table-card">
+            <table class="ops-table">
+              <thead>
+                <tr>
+                  <th>MENTOR</th>
+                  <th>DOMAIN SPECIALTY</th>
+                  <th>HOURLY RATE</th>
+                  <th>STANDBY DURATION</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (sm of radar.online_standby_mentors; track sm.id) {
+                  <tr>
+                    <td><strong>{{ sm.name }}</strong></td>
+                    <td>{{ sm.specialty }}</td>
+                    <td><strong>${{ (sm.hourly_rate_cents / 100) | number:'1.0-0' }}</strong>/hr</td>
+                    <td>{{ sm.standby_duration_minutes }} min active</td>
+                    <td>
+                      <span class="badge badge-emerald">STANDBY READY</span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                      No standby mentors online.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
     </div>
   }
 

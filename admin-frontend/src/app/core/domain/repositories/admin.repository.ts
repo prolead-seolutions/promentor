@@ -38,7 +38,16 @@ import {
   SessionWhiteboardArtifacts,
   FlaggedDirectMessage,
   WaitlistDemandReport,
-  SFUGatewayMetrics
+  SFUGatewayMetrics,
+  EnterpriseCohort,
+  CorporateInvoice,
+  AICoachBenchmarkResult,
+  InstantMatchRadar,
+  CommissionTiersOverview,
+  CommissionTier,
+  SurgeSchedule,
+  RoadmapSkillTree,
+  ChaosSimulationResult
 } from '../models';
 
 export * from './index';
@@ -162,4 +171,26 @@ export abstract class AdminRepository {
   abstract resolveFlaggedDirectMessage(id: string, action: string): Observable<{ status: string; message: string }>;
   abstract getMarketplaceWaitlistDemand(): Observable<WaitlistDemandReport>;
   abstract getSFUGatewayMetrics(): Observable<SFUGatewayMetrics>;
+
+  // Enterprise Cohorts & Invoices
+  abstract getEnterpriseCohorts(): Observable<EnterpriseCohort[]>;
+  abstract createEnterpriseCohort(payload: { name: string; sponsor_name: string; scholars_count: number; monthly_stipend_cents: number }): Observable<EnterpriseCohort>;
+  abstract getCorporateInvoices(): Observable<CorporateInvoice[]>;
+
+  // AI Coach Benchmark
+  abstract runAICoachBenchmark(scenario: string, promptId?: string): Observable<AICoachBenchmarkResult>;
+
+  // Instant Matching Radar & Dispatch
+  abstract getInstantMatchRadar(): Observable<InstantMatchRadar>;
+  abstract dispatchInstantMatch(menteeId: string, mentorId: string): Observable<{ status: string; room_id: string; room_url: string; message: string; dispatched_at: string }>;
+
+  // Tiered Commissions & Dynamic Surge
+  abstract getCommissionTiers(): Observable<CommissionTiersOverview>;
+  abstract updateCommissionTiers(tiers: CommissionTier[], surgeSchedules: SurgeSchedule[]): Observable<{ status: string; message: string }>;
+
+  // Curriculum Skill Tree
+  abstract getRoadmapSkillTree(roadmapId: string): Observable<RoadmapSkillTree>;
+
+  // WebRTC Chaos Simulation
+  abstract simulateNetworkChaos(packetLossPct: number, jitterMs: number, bandwidthKbps: number): Observable<ChaosSimulationResult>;
 }

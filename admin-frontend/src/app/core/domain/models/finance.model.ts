@@ -36,3 +36,27 @@ export interface TaxReportSummary {
   mentors: MentorTaxSummaryItem[];
   generated_at: string;
 }
+
+export interface CommissionTier {
+  tier_id: string;
+  tier_name: string;
+  min_monthly_sessions: number;
+  max_monthly_sessions: number;
+  platform_take_rate: number;
+  active_mentors_count: number;
+}
+
+export interface SurgeSchedule {
+  name: string;
+  days?: string;
+  hours?: string;
+  trigger?: string;
+  multiplier: number;
+  is_active: boolean;
+}
+
+export interface CommissionTiersOverview {
+  commission_tiers: CommissionTier[];
+  surge_schedules: SurgeSchedule[];
+  retained_gmv_projected: number;
+}

@@ -34,7 +34,16 @@ import {
   SessionWhiteboardArtifacts,
   FlaggedDirectMessage,
   WaitlistDemandReport,
-  SFUGatewayMetrics
+  SFUGatewayMetrics,
+  EnterpriseCohort,
+  CorporateInvoice,
+  AICoachBenchmarkResult,
+  InstantMatchRadar,
+  CommissionTiersOverview,
+  CommissionTier,
+  SurgeSchedule,
+  RoadmapSkillTree,
+  ChaosSimulationResult
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -111,6 +120,15 @@ export class AdminStore {
   readonly waitlistDemand = signal<WaitlistDemandReport | null>(null);
   readonly sfuGatewayMetrics = signal<SFUGatewayMetrics | null>(null);
   readonly breakoutSession = signal<MasterclassBreakoutSession | null>(null);
+  readonly enterpriseCohorts = signal<EnterpriseCohort[]>([]);
+  readonly corporateInvoices = signal<CorporateInvoice[]>([]);
+  readonly coachBenchmarkResult = signal<AICoachBenchmarkResult | null>(null);
+  readonly isBenchmarking = signal<boolean>(false);
+  readonly instantRadar = signal<InstantMatchRadar | null>(null);
+  readonly commissionTiersOverview = signal<CommissionTiersOverview | null>(null);
+  readonly selectedSkillTree = signal<RoadmapSkillTree | null>(null);
+  readonly chaosSimulationResult = signal<ChaosSimulationResult | null>(null);
+  readonly isSimulatingChaos = signal<boolean>(false);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -690,6 +708,101 @@ export class AdminStore {
         this.breakoutSession.set(session);
         if (cb) cb(session);
       }
+    });
+  }
+
+  loadEnterpriseCohorts(): void {
+    this.adminRepo.getEnterpriseCohorts().subscribe({
+      next: cohorts => this.enterpriseCohorts.set(cohorts),
+      error: () => this.enterpriseCohorts.set([])
+    });
+  }
+
+  createEnterpriseCohort(payload: { name: string; sponsor_name: string; scholars_count: number; monthly_stipend_cents: number }, cb?: () => void): void {
+    this.adminRepo.createEnterpriseCohort(payload).subscribe({
+      next: created => {
+        this.enterpriseCohorts.update(list => [created, ...list]);
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadCorporateInvoices(): void {
+    this.adminRepo.getCorporateInvoices().subscribe({
+      next: invoices => this.corporateInvoices.set(invoices),
+      error: () => this.corporateInvoices.set([])
+    });
+  }
+
+  runCoachBenchmark(scenario: string, promptId?: string, cb?: () => void): void {
+    this.isBenchmarking.set(true);
+    this.adminRepo.runAICoachBenchmark(scenario, promptId).subscribe({
+      next: result => {
+        this.coachBenchmarkResult.set(result);
+        this.isBenchmarking.set(false);
+        if (cb) cb();
+      },
+      error: () => this.isBenchmarking.set(false)
+    });
+  }
+
+  loadInstantRadar(): void {
+    this.adminRepo.getInstantMatchRadar().subscribe({
+      next: radar => this.instantRadar.set(radar),
+      error: () => this.instantRadar.set(null)
+    });
+  }
+
+  dispatchInstantMatch(menteeId: string, mentorId: string, cb?: (res: any) => void): void {
+    this.adminRepo.dispatchInstantMatch(menteeId, mentorId).subscribe({
+      next: res => {
+        this.instantRadar.update(curr => {
+          if (!curr) return null;
+          return {
+            ...curr,
+            queue: curr.queue.filter(q => q.mentee_id !== menteeId),
+            online_standby_mentors: curr.online_standby_mentors.filter(m => m.id !== mentorId),
+            active_queue_count: Math.max(0, curr.active_queue_count - 1)
+          };
+        });
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadCommissionTiers(): void {
+    this.adminRepo.getCommissionTiers().subscribe({
+      next: overview => this.commissionTiersOverview.set(overview),
+      error: () => this.commissionTiersOverview.set(null)
+    });
+  }
+
+  updateCommissionTiers(tiers: CommissionTier[], schedules: SurgeSchedule[], cb?: () => void): void {
+    this.adminRepo.updateCommissionTiers(tiers, schedules).subscribe({
+      next: () => {
+        this.loadCommissionTiers();
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadRoadmapSkillTree(roadmapId: string): void {
+    this.selectedSkillTree.set(null);
+    this.adminRepo.getRoadmapSkillTree(roadmapId).subscribe({
+      next: tree => this.selectedSkillTree.set(tree),
+      error: () => this.selectedSkillTree.set(null)
+    });
+  }
+
+  runChaosSimulation(packetLoss: number, jitter: number, bandwidth: number, cb?: () => void): void {
+    this.isSimulatingChaos.set(true);
+    this.adminRepo.simulateNetworkChaos(packetLoss, jitter, bandwidth).subscribe({
+      next: result => {
+        this.chaosSimulationResult.set(result);
+        this.isSimulatingChaos.set(false);
+        if (cb) cb();
+      },
+      error: () => this.isSimulatingChaos.set(false)
     });
   }
 }

@@ -917,6 +917,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Post("/curriculum/masterclasses/{id}/breakouts", adminH.CreateMasterclassBreakouts)
 				r.Get("/curriculum/discussions", adminH.ListCurriculumDiscussions)
 				r.Get("/curriculum/roadmaps", adminH.ListCurriculumRoadmaps)
+				r.Get("/curriculum/roadmaps/{id}/skill-tree", adminH.GetRoadmapSkillTree)
 			})
 
 			// Support, Disputes, Identity Verification, Mentor Applications & Live Sessions Ops
@@ -942,6 +943,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/sessions-ops/liquidity", adminH.ListSupplyDemandLiquidity)
 				r.Post("/sessions-ops/rescue", adminH.RescueSession)
 				r.Post("/sessions-ops/moderate", adminH.ModerateLiveSession)
+				r.Get("/sessions-ops/instant-radar", adminH.GetInstantMatchmakingRadar)
+				r.Post("/sessions-ops/instant-dispatch", adminH.DispatchInstantMatch)
 			})
 
 			// Financial, Escrow, Payouts, Coupons & Pricing Operations
@@ -960,6 +963,8 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/pricing-rules", adminH.ListCategoryPricingRules)
 				r.Post("/pricing-rules", adminH.SaveCategoryPricingRule)
 				r.Delete("/pricing-rules/{id}", adminH.DeleteCategoryPricingRule)
+				r.Get("/finance/commission-tiers", adminH.GetCommissionTiers)
+				r.Put("/finance/commission-tiers", adminH.UpdateCommissionTiers)
 			})
 
 			// Compliance, Audit Logs, Tax Reports, GDPR & Fraud Alerts
@@ -1013,6 +1018,11 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Get("/ai/rag/documents", adminH.ListRAGDocuments)
 				r.Post("/ai/rag/ingest", adminH.IngestRAGDocument)
 				r.Get("/enterprise/organizations", adminH.ListEnterpriseOrganizations)
+				r.Get("/enterprise/cohorts", adminH.GetEnterpriseCohorts)
+				r.Post("/enterprise/cohorts", adminH.CreateEnterpriseCohort)
+				r.Get("/enterprise/invoices", adminH.ListCorporateInvoices)
+				r.Post("/ai/coach/benchmark", adminH.RunAICoachBenchmark)
+				r.Post("/system/chaos-simulate", adminH.SimulateNetworkChaos)
 				r.Get("/system/webhooks", adminH.ListSystemWebhooks)
 				r.Post("/system/webhooks/replay", adminH.ReplayDeadLetterWebhook)
 				r.Get("/system/sfu-gateway", adminH.GetSFUGatewayMetrics)

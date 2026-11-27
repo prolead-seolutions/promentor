@@ -38,6 +38,13 @@ export class AdminSystemComponent implements OnInit {
   readonly webhooks = computed(() => this.store.webhooks());
   readonly sfuMetrics = computed(() => this.store.sfuGatewayMetrics());
 
+  // WebRTC Network Chaos Simulator State
+  readonly chaosPacketLoss = signal<number>(12.5);
+  readonly chaosJitter = signal<number>(85);
+  readonly chaosBandwidth = signal<number>(350);
+  readonly chaosResult = computed(() => this.store.chaosSimulationResult());
+  readonly isSimulatingChaos = computed(() => this.store.isSimulatingChaos());
+
   ngOnInit(): void {
     this.store.loadOutboxEvents();
     this.store.loadSystemBackups();
@@ -166,5 +173,11 @@ export class AdminSystemComponent implements OnInit {
 
   testWebhook(wh: WebhookSubscription): void {
     this.showToast(`Ping payload dispatched to ${wh.endpointUrl}. Response: 200 OK (${Math.floor(Math.random() * 40 + 20)}ms).`);
+  }
+
+  runChaosSimulation(): void {
+    this.store.runChaosSimulation(this.chaosPacketLoss(), this.chaosJitter(), this.chaosBandwidth(), () => {
+      this.showToast('WebRTC Chaos Injection completed: client entered graceful Audio-Priority fallback.');
+    });
   }
 }

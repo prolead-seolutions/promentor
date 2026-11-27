@@ -210,6 +210,91 @@
     </div>
   }
 
+  <!-- WebRTC Network Chaos Simulator & Client Fallback Suite -->
+  <div class="card card-pad" style="margin-bottom: 24px; border-left: 4px solid #ef4444; background: rgba(239, 68, 68, 0.03);">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#ef4444;"></span>
+          <strong style="font-size:14px; text-transform:uppercase; letter-spacing:0.04em;">WebRTC Network Chaos Simulator &amp; Fallback Testing Suite</strong>
+        </div>
+        <p style="margin:4px 0 0; font-size:12.5px; color:var(--text-muted);">
+          Simulate severe WAN packet loss, high jitter spikes, and bandwidth throttling to verify client audio-priority fallback without session drop.
+        </p>
+      </div>
+      <button type="button" class="btn btn-burgundy btn-sm" [disabled]="isSimulatingChaos()" (click)="runChaosSimulation()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        {{ isSimulatingChaos() ? 'Injecting Chaos...' : 'Inject Chaos Parameters' }}
+      </button>
+    </div>
+
+    <!-- Sliders and Inputs -->
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:16px;">
+      <div style="padding:12px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+          <span style="color:var(--text-muted); text-transform:uppercase;">Packet Loss Injection</span>
+          <span style="color:#ef4444;">{{ chaosPacketLoss() }}%</span>
+        </div>
+        <input type="range" min="0" max="40" step="0.5" [ngModel]="chaosPacketLoss()" (ngModelChange)="chaosPacketLoss.set($event)" style="width:100%;" />
+        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:4px;">Audio-priority fallback triggers at &gt;8.0%</span>
+      </div>
+
+      <div style="padding:12px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+          <span style="color:var(--text-muted); text-transform:uppercase;">Jitter Spikes</span>
+          <span style="color:#f59e0b;">{{ chaosJitter() }} ms</span>
+        </div>
+        <input type="range" min="10" max="350" step="5" [ngModel]="chaosJitter()" (ngModelChange)="chaosJitter.set($event)" style="width:100%;" />
+        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:4px;">Synthetic jitter buffer expansion</span>
+      </div>
+
+      <div style="padding:12px; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:4px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+          <span style="color:var(--text-muted); text-transform:uppercase;">Throttled Bandwidth</span>
+          <span style="color:#38bdf8;">{{ chaosBandwidth() }} kbps</span>
+        </div>
+        <input type="range" min="100" max="2500" step="50" [ngModel]="chaosBandwidth()" (ngModelChange)="chaosBandwidth.set($event)" style="width:100%;" />
+        <span style="font-size:11px; color:var(--text-muted); display:block; margin-top:4px;">Resolution downgrades below 500kbps</span>
+      </div>
+    </div>
+
+    <!-- Simulation Result Card -->
+    @if (chaosResult(); as sim) {
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px; border-radius:4px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="badge badge-emerald">SIMULATION ACTIVE</span>
+            <strong style="font-size:13px; color:var(--text-primary);">{{ sim.message }}</strong>
+          </div>
+          <span class="mono-meta" style="font-size:11.5px;">Client Recovery: {{ sim.recovery_time_ms }}ms</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; font-size:12px;">
+          <div style="background:rgba(255,255,255,0.02); padding:10px; border:1px solid var(--border-subtle);">
+            <span style="color:var(--text-muted); display:block; margin-bottom:3px;">AUDIO FALLBACK</span>
+            <strong style="color:{{ sim.audio_priority_fallback ? '#10b981' : '#38bdf8' }};">
+              {{ sim.audio_priority_fallback ? 'ENGAGED (Protected)' : 'Standard Stream' }}
+            </strong>
+          </div>
+          <div style="background:rgba(255,255,255,0.02); padding:10px; border:1px solid var(--border-subtle);">
+            <span style="color:var(--text-muted); display:block; margin-bottom:3px;">RESOLUTION ADAPTATION</span>
+            <strong style="color:var(--text-primary);">{{ sim.resolution_downgrade }}</strong>
+          </div>
+          <div style="background:rgba(255,255,255,0.02); padding:10px; border:1px solid var(--border-subtle);">
+            <span style="color:var(--text-muted); display:block; margin-bottom:3px;">CLIENT CONNECTION</span>
+            <strong style="color:#10b981;">{{ sim.client_connection_state | uppercase }}</strong>
+          </div>
+          <div style="background:rgba(255,255,255,0.02); padding:10px; border:1px solid var(--border-subtle);">
+            <span style="color:var(--text-muted); display:block; margin-bottom:3px;">CALL DROPPED</span>
+            <strong style="color:{{ sim.call_dropped ? '#ef4444' : '#10b981' }};">
+              {{ sim.call_dropped ? 'DISCONNECTED' : 'FALSE (0 Drops)' }}
+            </strong>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
   <!-- Transactional Outbox Events Table -->
   <div class="data-section">
     <div class="section-top">

@@ -16,7 +16,7 @@ export class AdminAiGovernanceComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'prompts' | 'vector' | 'usage' | 'rag'>('prompts');
+  readonly activeTab = signal<'prompts' | 'vector' | 'usage' | 'rag' | 'benchmark'>('prompts');
   readonly toastMessage = signal<string | null>(null);
 
   readonly promptConfigs = computed(() => this.store.aiPrompts());
@@ -35,6 +35,11 @@ export class AdminAiGovernanceComponent implements OnInit {
   readonly ingestContent = signal<string>('Mentorship sessions follow structured Socratic questioning, goal setting, action item breakdown, and 1-week execution milestones.');
   readonly isIngesting = signal<boolean>(false);
 
+  // AI Career Coach Benchmark Studio
+  readonly benchmarkScenario = signal<string>('Mentee asking how to negotiate a Principal Engineer offer when competing offers have equity cliffs.');
+  readonly benchmarkResult = computed(() => this.store.coachBenchmarkResult());
+  readonly isBenchmarking = computed(() => this.store.isBenchmarking());
+
   ngOnInit(): void {
     this.store.loadAIPrompts();
     this.store.loadAIUsage();
@@ -47,8 +52,19 @@ export class AdminAiGovernanceComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'prompts' | 'vector' | 'usage' | 'rag'): void {
+  switchTab(tab: 'prompts' | 'vector' | 'usage' | 'rag' | 'benchmark'): void {
     this.activeTab.set(tab);
+    if (tab === 'benchmark' && !this.benchmarkResult()) {
+      this.runBenchmarkEvaluation();
+    }
+  }
+
+  runBenchmarkEvaluation(): void {
+    const scenario = this.benchmarkScenario().trim();
+    if (!scenario) return;
+    this.store.runCoachBenchmark(scenario, undefined, () => {
+      this.showToast('AI Career Coach Rubric Evaluation completed with multi-vector scoring.');
+    });
   }
 
   savePrompt(p: AIPromptConfig): void {
