@@ -156,3 +156,56 @@ export interface InstantMatchRadar {
   average_dispatch_latency_seconds: number;
   active_queue_count: number;
 }
+
+export interface SupervisorSessionAudit {
+  id: string;
+  room_id: string;
+  topic: string;
+  mentor_name: string;
+  mentee_name: string;
+  proctor_name: string;
+  duration_seconds: number;
+  whispers_count: number;
+  proctor_feedback: string;
+  session_rating: 'exemplary' | 'good' | 'needs_improvement' | string;
+  timestamp: string;
+}
+
+export interface WhisperDispatchResult {
+  room_id: string;
+  status: string;
+  channel: string;
+  timestamp: string;
+  message: string;
+}
+
+export interface ShadowSessionResult {
+  room_id: string;
+  observer_token: string;
+  role: string;
+  is_silent: boolean;
+  audio_whisper: boolean;
+  message: string;
+}
+
+export interface SessionEngagementRecord {
+  session_id: string;
+  topic: string;
+  mentor_name: string;
+  mentee_name: string;
+  mentor_talk_pct: number;
+  mentee_talk_pct: number;
+  talk_balance_status: 'optimal' | 'mentor_monologue' | 'mentee_monologue' | string;
+  interruptions_count: number;
+  cognitive_load: 'low' | 'moderate' | 'high' | string;
+  sentiment_trajectory: number[];
+  monologue_flag: boolean;
+}
+
+export interface EngagementVelocityReport {
+  average_mentor_talk_pct: number;
+  average_mentee_talk_pct: number;
+  optimal_balance_ratio: string;
+  monologue_rate_pct: number;
+  sessions: SessionEngagementRecord[];
+}

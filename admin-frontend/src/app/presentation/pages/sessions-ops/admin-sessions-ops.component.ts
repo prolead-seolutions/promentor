@@ -20,7 +20,7 @@ import {
 export class AdminSessionsOpsComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeTab = signal<'live' | 'liquidity' | 'recordings' | 'instant'>('live');
+  readonly activeTab = signal<'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement'>('live');
   readonly toastMessage = signal<string | null>(null);
 
   readonly liveRooms = computed(() => this.store.liveRooms());
@@ -30,6 +30,8 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly sessionTelemetry = computed(() => this.store.sessionTelemetry());
   readonly meetingIntelligence = computed(() => this.store.meetingIntelligence());
   readonly instantRadar = computed(() => this.store.instantRadar());
+  readonly supervisorAudits = computed(() => this.store.supervisorAudits());
+  readonly engagementVelocity = computed(() => this.store.engagementVelocity());
 
   readonly selectedRescueRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedStandbyMentorId = signal<string>('');
@@ -40,6 +42,12 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly selectedRecordingForPlayback = signal<SessionRecordingItem | null>(null);
   readonly selectedWhiteboardRoom = signal<LiveSessionRoom | null>(null);
   readonly sessionWhiteboard = computed(() => this.store.sessionWhiteboard());
+
+  // Supervisor Shadowing & Whispering Studio State
+  readonly selectedShadowRoom = signal<LiveSessionRoom | null>(null);
+  readonly whisperText = signal<string>('');
+  readonly whisperChannel = signal<'mentor_hud' | 'mentor_earpiece'>('mentor_hud');
+  readonly activeObserverToken = signal<string | null>(null);
 
   readonly standbyMentors = computed(() => {
     return this.store.users()
@@ -59,6 +67,8 @@ export class AdminSessionsOpsComponent implements OnInit {
     this.store.loadCallQuality();
     this.store.loadSessionRecordings();
     this.store.loadInstantRadar();
+    this.store.loadSupervisorAudits();
+    this.store.loadEngagementVelocity();
   }
 
   showToast(msg: string): void {
@@ -66,7 +76,7 @@ export class AdminSessionsOpsComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant'): void {
+  switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant' | 'supervisor' | 'engagement'): void {
     this.activeTab.set(tab);
     if (tab === 'recordings') {
       this.store.loadSessionRecordings();
@@ -74,6 +84,36 @@ export class AdminSessionsOpsComponent implements OnInit {
     if (tab === 'instant') {
       this.store.loadInstantRadar();
     }
+    if (tab === 'supervisor') {
+      this.store.loadSupervisorAudits();
+    }
+    if (tab === 'engagement') {
+      this.store.loadEngagementVelocity();
+    }
+  }
+
+  openShadowStudio(room: LiveSessionRoom): void {
+    this.selectedShadowRoom.set(room);
+    this.store.shadowLiveRoom(room.id, (res) => {
+      this.activeObserverToken.set(res.observer_token);
+      this.showToast(res.message);
+    });
+  }
+
+  closeShadowStudio(): void {
+    this.selectedShadowRoom.set(null);
+    this.activeObserverToken.set(null);
+    this.whisperText.set('');
+  }
+
+  sendWhisper(): void {
+    const room = this.selectedShadowRoom();
+    const text = this.whisperText().trim();
+    if (!room || !text) return;
+    this.store.whisperToMentor(room.id, this.whisperChannel(), text, (res) => {
+      this.showToast(res.message);
+      this.whisperText.set('');
+    });
   }
 
   dispatchMatch(menteeId: string, mentorId: string): void {

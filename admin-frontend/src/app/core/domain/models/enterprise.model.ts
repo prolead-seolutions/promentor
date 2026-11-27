@@ -56,3 +56,30 @@ export interface SCIMDirectoryDriftItem {
   risk_level: 'low' | 'medium' | 'high' | string;
   unspent_cents: number;
 }
+
+export interface SLABreachRecord {
+  id: string;
+  org_name: string;
+  session_id: string;
+  breach_type: 'call_quality_degraded' | 'mentor_tardiness' | 'recording_unavailable' | string;
+  description: string;
+  penalty_cents: number;
+  auto_credited: boolean;
+  refund_credited_at: string;
+  status: 'settled' | 'pending_approval' | string;
+}
+
+export interface EnterpriseSLAMetrics {
+  overall_sla_compliance_pct: number;
+  total_breaches_30d: number;
+  total_penalty_cents: number;
+  breaches: SLABreachRecord[];
+}
+
+export interface SLARefundClaimResult {
+  status: string;
+  breach_id: string;
+  amount_cents: number;
+  message: string;
+  credited_at: string;
+}

@@ -16,7 +16,7 @@ export class AdminModerationComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii'>('content');
+  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii' | 'liveness'>('content');
   readonly selectedStatus = signal<string>('pending');
   readonly toastMessage = signal<string | null>(null);
 
@@ -24,6 +24,7 @@ export class AdminModerationComponent implements OnInit {
   readonly verifications = signal<any[]>([]);
   readonly flaggedMessages = computed(() => this.store.flaggedMessages());
   readonly piiAlerts = computed(() => this.store.piiAlerts());
+  readonly livenessAudits = computed(() => this.store.livenessAudits());
 
   // Issue Strike Form State
   readonly targetUserId = signal<string>('');
@@ -44,6 +45,7 @@ export class AdminModerationComponent implements OnInit {
     this.loadVerifications();
     this.store.loadFlaggedMessages();
     this.store.loadPIIAlerts();
+    this.store.loadLivenessAudits();
   }
 
   loadDisputes(): void {
@@ -91,7 +93,7 @@ export class AdminModerationComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii'): void {
+  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii' | 'liveness'): void {
     this.activeTab.set(tab);
     if (tab === 'shield') {
       this.store.loadFlaggedMessages();
@@ -99,6 +101,15 @@ export class AdminModerationComponent implements OnInit {
     if (tab === 'pii') {
       this.store.loadPIIAlerts();
     }
+    if (tab === 'liveness') {
+      this.store.loadLivenessAudits();
+    }
+  }
+
+  flagImpersonation(auditId: string): void {
+    this.store.flagImpersonation(auditId, () => {
+      this.showToast('Session frozen immediately and mentor suspended pending biometric reverification.');
+    });
   }
 
   filterStatus(status: string): void {

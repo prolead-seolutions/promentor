@@ -443,6 +443,105 @@
     </div>
   }
 
+  <!-- Dynamic Forensic Video Watermarking & Anti-Leak Vault -->
+  <div class="card card-pad" style="margin-bottom:24px; border-left:4px solid #f59e0b; background:rgba(245, 158, 11, 0.03);">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+      <div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-primary);">
+            Dynamic Forensic Video Watermarking &amp; Anti-Leak Vault
+          </h3>
+        </div>
+        <p style="margin:4px 0 0 0; font-size:12.5px; color:var(--text-secondary);">
+          Semi-transparent, moving steganographic watermark overlay injected onto live WebRTC media canvas tracks to prevent intellectual property leaks.
+        </p>
+      </div>
+      <button class="btn btn-burgundy btn-sm" (click)="saveWatermarkPolicy()">
+        Save Watermark Policy
+      </button>
+    </div>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:20px; margin-bottom:20px;">
+      <!-- Watermark Controls -->
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:6px; padding:16px;">
+        <h4 style="margin:0 0 12px 0; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.5px;">
+          Live Steganographic Overlay Parameters
+        </h4>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:12.5px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Enforce Video Watermark</span>
+            <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" [checked]="watermarkEnabled()" (change)="watermarkEnabled.set(!watermarkEnabled())" />
+              <strong [style.color]="watermarkEnabled() ? '#10b981' : '#94a3b8'">{{ watermarkEnabled() ? 'ENABLED' : 'DISABLED' }}</strong>
+            </label>
+          </div>
+
+          <div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+              <span style="color:var(--text-muted);">Opacity Transparency</span>
+              <b>{{ (watermarkOpacity() * 100) | number:'1.0-0' }}%</b>
+            </div>
+            <input type="range" min="0.05" max="0.40" step="0.01" [ngModel]="watermarkOpacity()" (ngModelChange)="watermarkOpacity.set(+$event)" style="width:100%;" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div>
+              <span style="color:var(--text-muted); display:block; margin-bottom:4px;">Moving Speed</span>
+              <select [ngModel]="watermarkSpeed()" (ngModelChange)="watermarkSpeed.set($event)" style="width:100%; padding:6px 8px; font-size:12px; border:1px solid var(--border-subtle); border-radius:4px; background:var(--bg-input, #0f172a); color:var(--text-primary);">
+                <option value="slow">Slow Drift (Subtle)</option>
+                <option value="medium">Medium Drift</option>
+                <option value="fast">Rapid Jitter</option>
+              </select>
+            </div>
+            <div>
+              <span style="color:var(--text-muted); display:block; margin-bottom:4px;">Payload Metadata</span>
+              <div style="display:flex; flex-direction:column; gap:4px; font-size:11px;">
+                <label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" [checked]="watermarkIncludeViewer()" (change)="watermarkIncludeViewer.set(!watermarkIncludeViewer())" /> Viewer ID</label>
+                <label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" [checked]="watermarkIncludeIP()" (change)="watermarkIncludeIP.set(!watermarkIncludeIP())" /> IP Address</label>
+                <label style="display:flex; align-items:center; gap:4px;"><input type="checkbox" [checked]="watermarkIncludeTimestamp()" (change)="watermarkIncludeTimestamp.set(!watermarkIncludeTimestamp())" /> UTC Timestamp</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leak Decoder Tool -->
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:6px; padding:16px;">
+        <h4 style="margin:0 0 12px 0; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.5px;">
+          Forensic Leak Screenshot Decoder
+        </h4>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <p style="margin:0; font-size:12px; color:var(--text-secondary);">
+            Extract imperceptible high-frequency steganographic forensic watermarks from reported leaked screenshots or illegal screen recordings.
+          </p>
+          <div>
+            <label style="display:block; font-size:11px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Session Target / Leak Evidence Ref</label>
+            <input type="text" [(ngModel)]="decodeLeakedSessionId" style="width:100%; padding:7px 10px; font-size:12px; border:1px solid var(--border-subtle); border-radius:4px; font-family:var(--font-mono); background:var(--bg-input, #0f172a); color:var(--text-primary);" />
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" [disabled]="isDecodingWatermark()" (click)="triggerWatermarkDecode()">
+            {{ isDecodingWatermark() ? 'Extracting Steganographic Bitstream...' : 'Decode Leaker Identity' }}
+          </button>
+
+          @if (decodedWatermarkResult(); as dec) {
+            <div style="background:rgba(239, 68, 68, 0.08); border:1px solid rgba(239, 68, 68, 0.3); border-radius:4px; padding:10px; font-size:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <strong style="color:#ef4444;">LEAKER IDENTIFIED</strong>
+                <span class="badge badge-rose">{{ dec.fingerprint_key }}</span>
+              </div>
+              <div style="color:var(--text-primary); font-family:var(--font-mono); font-size:11.5px;">
+                <div>User ID: <b>{{ dec.leaker_user_id }}</b></div>
+                <div>Email: <b>{{ dec.leaker_email }}</b></div>
+                <div>Source IP: <b>{{ dec.leaker_ip }}</b></div>
+                <div>Session: <b>{{ dec.session_id }}</b></div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Transactional Outbox Events Table -->
   <div class="data-section">
     <div class="section-top">

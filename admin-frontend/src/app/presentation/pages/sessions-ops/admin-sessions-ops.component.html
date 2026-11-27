@@ -97,6 +97,12 @@
       <button class="fchip" [class.on]="activeTab() === 'recordings'" (click)="switchTab('recordings')">
         Session Recording Vault
       </button>
+      <button class="fchip" [class.on]="activeTab() === 'supervisor'" (click)="switchTab('supervisor')">
+        Supervisor Shadowing ({{ supervisorAudits().length }})
+      </button>
+      <button class="fchip" [class.on]="activeTab() === 'engagement'" (click)="switchTab('engagement')">
+        Engagement Velocity &amp; Talk-Time
+      </button>
     </div>
   </div>
 
@@ -155,6 +161,10 @@
                     <button class="btn btn-outline btn-sm" (click)="openWhiteboardVault(room)" title="Inspect shared whiteboard drawings & polls">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M2 3h20v14H2z"></path><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
                       Whiteboard
+                    </button>
+                    <button class="btn btn-outline btn-sm text-indigo" (click)="openShadowStudio(room)" title="Silent Observer & Private Whisper to Mentor HUD">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                      Shadow &amp; Whisper
                     </button>
                     <button class="btn btn-ghost btn-sm" (click)="spectateRoom(room)" title="Join room as silent observer">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
@@ -779,6 +789,237 @@
 
         <div style="display:flex; justify-content:flex-end; margin-top:20px;">
           <button type="button" class="btn btn-ghost btn-sm" (click)="closeWhiteboardVault()">Close Vault</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 5: Supervisor Shadowing & Whispering Audits -->
+  @if (activeTab() === 'supervisor') {
+    <div class="tab-content">
+      <div class="card card-pad" style="margin-bottom:20px; background:rgba(99, 102, 241, 0.04); border-left:4px solid #6366f1;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:700; color:var(--text-primary);">
+              Live Supervisor Shadowing &amp; Whispering Studio
+            </h3>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+              Inspect proctoring interventions, silent observer connection tokens, and private audio/data whispers delivered directly to mentor HUDs.
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" (click)="store.loadSupervisorAudits()">
+            Refresh Proctor Logs
+          </button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>AUDIT ID</th>
+              <th>ROOM ID / TOPIC</th>
+              <th>MENTOR &amp; MENTEE</th>
+              <th>SUPERVISOR PROCTOR</th>
+              <th>DURATION</th>
+              <th>WHISPERS DELIVERED</th>
+              <th>QUALITY RATING</th>
+              <th>PROCTOR FEEDBACK</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (audit of supervisorAudits(); track audit.id) {
+              <tr>
+                <td><span class="mono-id">{{ audit.id }}</span></td>
+                <td>
+                  <strong>{{ audit.room_id }}</strong>
+                  <div style="font-size:12px; color:var(--text-muted);">{{ audit.topic }}</div>
+                </td>
+                <td>
+                  <div><b>Mentor:</b> {{ audit.mentor_name }}</div>
+                  <div style="font-size:12px; color:var(--text-secondary);"><b>Mentee:</b> {{ audit.mentee_name }}</div>
+                </td>
+                <td><span class="badge badge-indigo">{{ audit.proctor_name }}</span></td>
+                <td>{{ (audit.duration_seconds / 60) | number:'1.0-0' }}m</td>
+                <td>
+                  <span class="badge badge-gold" style="font-weight:700;">
+                    {{ audit.whispers_count }} prompts
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="audit.session_rating === 'exemplary'" [class.badge-primary]="audit.session_rating === 'good'">
+                    {{ audit.session_rating | uppercase }}
+                  </span>
+                </td>
+                <td style="max-width:280px; font-size:12px; color:var(--text-secondary);">
+                  {{ audit.proctor_feedback }}
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted);">
+                  No supervisor audit logs recorded.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 6: Multimodal Engagement Velocity & Talk-Time Heatmap -->
+  @if (activeTab() === 'engagement') {
+    <div class="tab-content">
+      @if (engagementVelocity(); as eng) {
+        <div class="mod-kpis" style="margin-bottom:20px;">
+          <div class="mod-kpi">
+            <b>{{ eng.average_mentor_talk_pct }}%</b>
+            <span>AVG MENTOR TALK TIME</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ eng.average_mentee_talk_pct }}%</b>
+            <span>AVG MENTEE TALK TIME</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ eng.optimal_balance_ratio }}</b>
+            <span>GOLDEN RATIO (BENCHMARK)</span>
+          </div>
+          <div class="mod-kpi">
+            <b>{{ eng.monologue_rate_pct }}%</b>
+            <span>MONOLOGUE BREACH RATE</span>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="ops-table">
+            <thead>
+              <tr>
+                <th>SESSION ID / TOPIC</th>
+                <th>PARTICIPANTS</th>
+                <th>TALK TIME RATIO (MENTOR : MENTEE)</th>
+                <th>BALANCE STATUS</th>
+                <th>INTERRUPTIONS</th>
+                <th>COGNITIVE LOAD</th>
+                <th>SENTIMENT TRAJECTORY</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of eng.sessions; track s.session_id) {
+                <tr>
+                  <td>
+                    <span class="mono-id">{{ s.session_id }}</span>
+                    <div style="font-weight:600; font-size:13px; margin-top:2px;">{{ s.topic }}</div>
+                  </td>
+                  <td>
+                    <div><b>Mentor:</b> {{ s.mentor_name }}</div>
+                    <div style="font-size:12px; color:var(--text-secondary);"><b>Mentee:</b> {{ s.mentee_name }}</div>
+                  </td>
+                  <td style="min-width:180px;">
+                    <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px;">
+                      <span>Mentor {{ s.mentor_talk_pct }}%</span>
+                      <span>Mentee {{ s.mentee_talk_pct }}%</span>
+                    </div>
+                    <div style="display:flex; height:8px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,0.08);">
+                      <div [style.width.%]="s.mentor_talk_pct" style="background:#6366f1;"></div>
+                      <div [style.width.%]="s.mentee_talk_pct" style="background:#10b981;"></div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="s.talk_balance_status === 'optimal'" [class.badge-crimson]="s.monologue_flag">
+                      {{ s.monologue_flag ? 'MONOLOGUE ALERT' : (s.talk_balance_status | uppercase) }}
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-subtle">{{ s.interruptions_count }} events</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-gold]="s.cognitive_load === 'high'" [class.badge-primary]="s.cognitive_load === 'moderate'">
+                      {{ s.cognitive_load | uppercase }}
+                    </span>
+                  </td>
+                  <td>
+                    <div style="display:flex; align-items:center; gap:4px;">
+                      @for (val of s.sentiment_trajectory; track $index) {
+                        <span style="display:inline-block; width:14px; border-radius:2px;" 
+                              [style.height.px]="val * 24"
+                              [style.background]="val >= 0.7 ? '#10b981' : (val >= 0.5 ? '#f59e0b' : '#ef4444')"
+                              [title]="'Phase ' + ($index + 1) + ': ' + (val * 100).toFixed(0) + '% positive'">
+                        </span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div style="text-align:center; padding:48px; color:var(--text-muted);">
+          Loading multimodal engagement velocity analytics...
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Shadowing & Whispering Studio Modal Dialog -->
+  @if (selectedShadowRoom(); as room) {
+    <div class="modal-backdrop" (click)="closeShadowStudio()">
+      <div class="modal-card" style="max-width:640px;" (click)="$event.stopPropagation()">
+        <div class="modal-header" style="border-bottom:1px solid var(--border-subtle); padding-bottom:12px; margin-bottom:16px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background:#6366f1; animation:pulse 1.5s infinite;"></span>
+            <h3 style="margin:0; font-size:16px;">Live Supervisor Proctoring: Room {{ room.id }}</h3>
+          </div>
+          <button class="btn btn-ghost btn-sm" (click)="closeShadowStudio()">&times;</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; font-size:12.5px;">
+          <div style="padding:10px; background:var(--bg-card); border-radius:6px; border:1px solid var(--border-subtle);">
+            <div style="color:var(--text-muted); font-size:11px;">MENTOR TARGET</div>
+            <strong>{{ room.mentorName }}</strong>
+          </div>
+          <div style="padding:10px; background:var(--bg-card); border-radius:6px; border:1px solid var(--border-subtle);">
+            <div style="color:var(--text-muted); font-size:11px;">MENTEE (ISOLATED)</div>
+            <strong>{{ room.menteeName }}</strong>
+          </div>
+        </div>
+
+        <div class="card card-pad" style="margin-bottom:16px; background:rgba(99, 102, 241, 0.08); border:1px solid rgba(99, 102, 241, 0.2);">
+          <div style="font-size:12px; color:var(--text-secondary); margin-bottom:6px;">
+            <strong>Silent Observer Active:</strong> Invisible to mentee. WebRTC data channel and private audio stream open.
+          </div>
+          @if (activeObserverToken()) {
+            <div style="font-size:11px; font-family:monospace; color:#818cf8; word-break:break-all;">
+              Token: {{ activeObserverToken() }}
+            </div>
+          }
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">TRANSMISSION CHANNEL</label>
+          <div style="display:flex; gap:10px;">
+            <label style="font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="radio" name="whisperChan" value="mentor_hud" [checked]="whisperChannel() === 'mentor_hud'" (change)="whisperChannel.set('mentor_hud')" />
+              Mentor HUD Overlay (Text Prompt)
+            </label>
+            <label style="font-size:12px; display:flex; align-items:center; gap:4px; cursor:pointer;">
+              <input type="radio" name="whisperChan" value="mentor_earpiece" [checked]="whisperChannel() === 'mentor_earpiece'" (change)="whisperChannel.set('mentor_earpiece')" />
+              Private Voice Whispering Earpiece (Audio Bridge)
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:12px; font-weight:600; margin-bottom:6px;">DIRECT WHISPER PROMPT TO MENTOR</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="whisperText" placeholder="e.g. Mentor prompt: Remind mentee about trade-offs between CQRS and standard relational schema for this financial module..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closeShadowStudio()">Dismiss</button>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="sendWhisper()" [disabled]="!whisperText().trim()">
+            Dispatch Whisper to Mentor
+          </button>
         </div>
       </div>
     </div>

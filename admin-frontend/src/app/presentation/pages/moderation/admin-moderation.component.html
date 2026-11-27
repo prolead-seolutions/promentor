@@ -67,6 +67,9 @@
       <button class="fchip" [class.on]="activeTab() === 'pii'" (click)="switchTab('pii')">
         Live Secret &amp; PII Shield ({{ piiAlerts().length }})
       </button>
+      <button class="fchip" [class.on]="activeTab() === 'liveness'" (click)="switchTab('liveness')">
+        Biometric Liveness Proctor ({{ livenessAudits().length }})
+      </button>
     </div>
   </div>
 
@@ -495,6 +498,95 @@
               <tr>
                 <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
                   No live secret or PII exposure alerts detected in ongoing sessions.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 8: Biometric Identity & Deepfake Liveness Proctor -->
+  @if (activeTab() === 'liveness') {
+    <div class="content-tab">
+      <div class="card card-pad" style="margin-bottom:20px; background:rgba(239, 68, 68, 0.04); border-left:4px solid #ef4444;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:700; color:var(--text-primary);">
+              Biometric Identity &amp; Deepfake Liveness Proctor
+            </h3>
+            <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+              Active WebRTC video geometry scanning: verifies real-time mentor identity against accredited KYC baselines and detects generative AI deepfake impersonation.
+            </p>
+          </div>
+          <button class="btn btn-outline btn-sm" (click)="store.loadLivenessAudits()">
+            Refresh Biometric Audits
+          </button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="mod-table">
+          <thead>
+            <tr>
+              <th>AUDIT ID</th>
+              <th>SESSION REF</th>
+              <th>CLAIMED MENTOR</th>
+              <th>ID MATCH CONFIDENCE</th>
+              <th>SPOOF RISK SCORE</th>
+              <th>DEEPFAKE ANALYSIS</th>
+              <th>STATUS</th>
+              <th style="text-align: right;">DISPATCH ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (audit of livenessAudits(); track audit.id) {
+              <tr>
+                <td><span class="mono-id" style="font-family:var(--font-mono); font-size:11px;">{{ audit.id }}</span></td>
+                <td><span style="font-family:var(--font-mono); font-size:11.5px;">{{ audit.session_id }}</span></td>
+                <td>
+                  <strong>{{ audit.mentor_name }}</strong>
+                  <div style="font-size:11px; color:var(--text-muted); font-family:var(--font-mono);">{{ audit.mentor_id }}</div>
+                </td>
+                <td>
+                  <strong [style.color]="audit.id_match_confidence >= 80 ? '#10b981' : '#ef4444'" style="font-size:13px;">
+                    {{ audit.id_match_confidence | number:'1.1-1' }}%
+                  </strong>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="audit.spoof_score < 0.1" [class.badge-rose]="audit.spoof_score >= 0.5">
+                    {{ (audit.spoof_score * 100) | number:'1.0-0' }}% risk
+                  </span>
+                </td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="audit.deepfake_risk === 'none'" [class.badge-burgundy]="audit.deepfake_risk !== 'none'">
+                    {{ audit.deepfake_risk | uppercase }}
+                  </span>
+                </td>
+                <td>
+                  @if (audit.status === 'verified') {
+                    <span class="badge badge-emerald">KYC VERIFIED</span>
+                  } @else if (audit.status === 'flagged_impersonation') {
+                    <span class="badge badge-burgundy">FROZEN / SUSPENDED</span>
+                  } @else {
+                    <span class="badge badge-gold">{{ audit.status | uppercase }}</span>
+                  }
+                </td>
+                <td style="text-align: right;">
+                  @if (audit.status === 'flagged_impersonation') {
+                    <span style="font-size:11px; color:#ef4444; font-weight:700;">Account Frozen</span>
+                  } @else {
+                    <button class="btn btn-burgundy btn-sm" (click)="flagImpersonation(audit.id)">
+                      Freeze &amp; Suspend
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No biometric verification incidents detected in active sessions.
                 </td>
               </tr>
             }

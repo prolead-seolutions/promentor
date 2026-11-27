@@ -64,6 +64,9 @@
         <button class="fchip" [class.active]="activeTab() === 'resources'" (click)="switchTab('resources')">
           Digital Resources
         </button>
+        <button class="fchip" [class.active]="activeTab() === 'clips'" (click)="switchTab('clips')">
+          Viral Clip Vault ({{ curatedClips().length }})
+        </button>
       </div>
     </div>
 
@@ -285,7 +288,132 @@
         </div>
       </div>
     }
+
+    <!-- Tab 5: Smart Video Clip Extraction & Social Proof Studio -->
+    @if (activeTab() === 'clips') {
+      <div class="tab-content">
+        <div class="card card-pad" style="margin-bottom:20px; background:rgba(224, 49, 100, 0.04); border-left:4px solid var(--burgundy-glow, #e03164);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <div>
+              <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:700; color:var(--text-primary);">
+                Smart Video Clip Vault &amp; Social Proof Studio
+              </h3>
+              <p style="margin:0; font-size:13px; color:var(--text-secondary);">
+                Extract viral 30-90 second micro-insights from session recording vaults with automatic mentee video blurring and WebVTT captioning.
+              </p>
+            </div>
+            <button class="btn btn-burgundy btn-sm" (click)="showClipModal.set(true)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+              Extract Session Clip
+            </button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>CLIP ID</th>
+                <th>MOMENT TITLE</th>
+                <th>MENTOR</th>
+                <th>TIMESTAMP WINDOW</th>
+                <th>PRIVACY &amp; CAPTIONS</th>
+                <th>VIEWS</th>
+                <th>STATUS</th>
+                <th style="text-align: right;">DISCOVERY ACTION</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (clip of curatedClips(); track clip.id) {
+                <tr>
+                  <td><span class="mono-id" style="font-family:var(--font-mono); font-size:11px;">{{ clip.id }}</span></td>
+                  <td><strong>{{ clip.title }}</strong></td>
+                  <td>{{ clip.mentor_name }}</td>
+                  <td>
+                    <span class="badge badge-subtle">{{ clip.insight_moment }} ({{ clip.duration_seconds }}s)</span>
+                  </td>
+                  <td>
+                    <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                      <span class="badge badge-emerald">Mentee Blurred</span>
+                      <span class="badge badge-indigo">WebVTT Captions</span>
+                    </div>
+                  </td>
+                  <td>
+                    <b>{{ clip.views_count | number }}</b>
+                  </td>
+                  <td>
+                    @if (clip.is_published) {
+                      <span class="badge badge-emerald">PUBLISHED HERO</span>
+                    } @else {
+                      <span class="badge badge-gold">DRAFT VAULT</span>
+                    }
+                  </td>
+                  <td style="text-align: right;">
+                    @if (clip.is_published) {
+                      <span style="font-size:11.5px; color:#10b981; font-weight:600;">Live on Discovery</span>
+                    } @else {
+                      <button class="btn btn-burgundy btn-sm" (click)="publishClip(clip.id)">
+                        Publish to Discovery
+                      </button>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                    No curated insight clips in vault. Extract a session moment to showcase on social discovery.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
   </div>
+
+  <!-- Extract Clip Modal Dialog -->
+  @if (showClipModal()) {
+    <div style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="showClipModal.set(false)">
+      <div (click)="$event.stopPropagation()" style="max-width:540px; width:100%; background:var(--bg-card); border:1px solid var(--border-subtle); padding:24px; border-radius:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border-subtle); padding-bottom:12px;">
+          <h3 style="margin:0; font-size:16px; font-weight:700;">Extract Curated Insight Clip</h3>
+          <button (click)="showClipModal.set(false)" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:14px; margin-bottom:18px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Session Recording Reference</label>
+            <input type="text" [(ngModel)]="newClipSessionId" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:var(--font-mono);" />
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Start Time (HH:MM:SS)</label>
+              <input type="text" [(ngModel)]="newClipStartTime" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:var(--font-mono);" />
+            </div>
+            <div>
+              <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">End Time (HH:MM:SS)</label>
+              <input type="text" [(ngModel)]="newClipEndTime" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px; font-family:var(--font-mono);" />
+            </div>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:4px;">Viral Moment Hook Title</label>
+            <input type="text" [(ngModel)]="newClipTitle" placeholder="e.g. How Staff Engineers Align Tech Debt with Board Financials" style="width:100%; border:1px solid var(--line); padding:8px 10px; font-size:13px;" />
+          </div>
+          <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); padding:10px 12px; border-radius:4px; font-size:12px; color:var(--text-secondary);">
+            Automatic privacy protection: Mentee video frame will be Gaussian blurred and voice pitch anonymized by default.
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="showClipModal.set(false)">Cancel</button>
+          <button type="button" class="btn btn-burgundy btn-sm" [disabled]="isExtracting()" (click)="extractClip()">
+            {{ isExtracting() ? 'Extracting & Rendering...' : 'Extract & Generate Clip' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 
   <!-- Masterclass Review Modal -->
   @if (showMasterclassModal(); as mc) {

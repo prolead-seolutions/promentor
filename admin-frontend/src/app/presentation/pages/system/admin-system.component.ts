@@ -49,6 +49,19 @@ export class AdminSystemComponent implements OnInit {
   readonly bandwidthAttribution = computed(() => this.store.bandwidthAttribution());
   readonly sfuMeshTopology = computed(() => this.store.sfuMeshTopology());
 
+  // Dynamic Forensic Video Watermarking & Anti-Leak Vault State
+  readonly watermarkPolicy = computed(() => this.store.watermarkPolicy());
+  readonly decodedWatermarkResult = computed(() => this.store.decodedWatermarkResult());
+  readonly watermarkEnabled = signal<boolean>(true);
+  readonly watermarkOpacity = signal<number>(0.14);
+  readonly watermarkSpeed = signal<'slow' | 'medium' | 'fast'>('slow');
+  readonly watermarkFrequency = signal<number>(0.5);
+  readonly watermarkIncludeViewer = signal<boolean>(true);
+  readonly watermarkIncludeIP = signal<boolean>(true);
+  readonly watermarkIncludeTimestamp = signal<boolean>(true);
+  readonly isDecodingWatermark = signal<boolean>(false);
+  readonly decodeLeakedSessionId = signal<string>('sess-confidential-771');
+
   ngOnInit(): void {
     this.store.loadOutboxEvents();
     this.store.loadSystemBackups();
@@ -56,6 +69,7 @@ export class AdminSystemComponent implements OnInit {
     this.store.loadSFUGatewayMetrics();
     this.store.loadBandwidthAttribution();
     this.store.loadSFUMeshTopology();
+    this.store.loadWatermarkPolicy();
   }
 
   showToast(msg: string): void {
@@ -190,6 +204,28 @@ export class AdminSystemComponent implements OnInit {
   triggerFailover(degraded: string, target: string): void {
     this.store.triggerSFUMeshFailover(degraded, target, () => {
       this.showToast(`Zero-downtime mesh failover executed: traffic from ${degraded} diverted to ${target}.`);
+    });
+  }
+
+  saveWatermarkPolicy(): void {
+    this.store.updateWatermarkPolicy({
+      enabled: this.watermarkEnabled(),
+      opacity: this.watermarkOpacity(),
+      moving_speed: this.watermarkSpeed(),
+      render_frequency_hz: this.watermarkFrequency(),
+      include_viewer_id: this.watermarkIncludeViewer(),
+      include_ip_address: this.watermarkIncludeIP(),
+      include_timestamp: this.watermarkIncludeTimestamp()
+    }, () => {
+      this.showToast('Dynamic WebRTC watermark policy updated across media nodes.');
+    });
+  }
+
+  triggerWatermarkDecode(): void {
+    this.isDecodingWatermark.set(true);
+    this.store.decodeWatermark({ session_id: this.decodeLeakedSessionId() }, (res) => {
+      this.isDecodingWatermark.set(false);
+      this.showToast(res.message);
     });
   }
 }

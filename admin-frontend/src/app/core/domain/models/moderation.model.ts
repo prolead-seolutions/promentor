@@ -59,3 +59,16 @@ export interface PIISecurityAlert {
   detected_at: string;
 }
 
+export interface BiometricLivenessAudit {
+  id: string;
+  session_id: string;
+  mentor_id: string;
+  mentor_name: string;
+  id_match_confidence: number;
+  spoof_score: number;
+  liveness_passed: boolean;
+  deepfake_risk: 'none' | 'low' | 'medium' | 'high_facial_geometry_mismatch' | string;
+  status: 'verified' | 'flagged_impersonation' | 'pending_review' | string;
+  audited_at: string;
+}
+

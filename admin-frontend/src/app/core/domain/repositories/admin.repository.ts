@@ -56,7 +56,17 @@ import {
   MentorRankingSimulationResult,
   PIISecurityAlert,
   BandwidthAttributionReport,
-  SFUMeshTopology
+  SFUMeshTopology,
+  SupervisorSessionAudit,
+  WhisperDispatchResult,
+  ShadowSessionResult,
+  EngagementVelocityReport,
+  EnterpriseSLAMetrics,
+  SLARefundClaimResult,
+  CuratedVideoClip,
+  BiometricLivenessAudit,
+  WatermarkPolicyConfig,
+  WatermarkDecodeResult
 } from '../models';
 
 export * from './index';
@@ -230,4 +240,30 @@ export abstract class AdminRepository {
   // Multi-Region SFU Mesh Topology & Failover
   abstract getSFUMeshTopology(): Observable<SFUMeshTopology>;
   abstract triggerSFUMeshFailover(degradedNode: string, targetNode: string): Observable<{ status: string; message: string }>;
+
+  // Live Supervisor Shadowing & Whispering Studio
+  abstract shadowLiveRoom(roomId: string): Observable<ShadowSessionResult>;
+  abstract whisperToMentor(roomId: string, channel: string, message: string): Observable<WhisperDispatchResult>;
+  abstract getSupervisorAudits(): Observable<SupervisorSessionAudit[]>;
+
+  // Multimodal Engagement Velocity & Talk-Time Heatmap
+  abstract getEngagementVelocity(): Observable<EngagementVelocityReport>;
+
+  // Enterprise SLA Breach & Automatic Credit Refund Engine
+  abstract getEnterpriseSLAMetrics(): Observable<EnterpriseSLAMetrics>;
+  abstract claimEnterpriseSLARefund(breachId: string, orgId?: string): Observable<SLARefundClaimResult>;
+
+  // Smart Video Clip Extraction & Social Proof Studio
+  abstract getCuratedClips(): Observable<CuratedVideoClip[]>;
+  abstract extractVideoClip(sessionId: string, startTime: string, endTime: string, title: string): Observable<CuratedVideoClip>;
+  abstract publishCuratedClip(clipId: string): Observable<{ clip_id: string; is_published: boolean; message: string }>;
+
+  // Biometric Identity & Deepfake Liveness Proctor
+  abstract getLivenessAudits(): Observable<BiometricLivenessAudit[]>;
+  abstract flagImpersonation(auditId: string): Observable<{ audit_id: string; status: string; message: string }>;
+
+  // Dynamic Forensic Video Watermarking & Anti-Leak Vault
+  abstract getWatermarkPolicy(): Observable<WatermarkPolicyConfig>;
+  abstract updateWatermarkPolicy(policy: Partial<WatermarkPolicyConfig>): Observable<{ status: string; message: string }>;
+  abstract decodeWatermark(payload?: any): Observable<WatermarkDecodeResult>;
 }

@@ -14,10 +14,11 @@ import { EnterpriseOrg } from '../../../core/domain/models/admin.model';
 export class AdminEnterpriseComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeTab = signal<'orgs' | 'sso' | 'cohorts' | 'invoicing'>('orgs');
+  readonly activeTab = signal<'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla'>('orgs');
   readonly toastMessage = signal<string | null>(null);
 
   readonly organizations = computed(() => this.store.enterpriseOrgs());
+  readonly slaMetrics = computed(() => this.store.enterpriseSLAMetrics());
 
   readonly totalSeats = computed(() => {
     return this.organizations().reduce((acc, o) => acc + (o.seatsAllocated || 0), 0);
@@ -73,6 +74,7 @@ export class AdminEnterpriseComponent implements OnInit {
     this.store.loadCorporateInvoices();
     this.store.loadSCIMSyncLogs();
     this.store.loadSCIMDirectoryDrift();
+    this.store.loadEnterpriseSLAMetrics();
   }
 
   showToast(msg: string): void {
@@ -80,8 +82,17 @@ export class AdminEnterpriseComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'orgs' | 'sso' | 'cohorts' | 'invoicing'): void {
+  switchTab(tab: 'orgs' | 'sso' | 'cohorts' | 'invoicing' | 'sla'): void {
     this.activeTab.set(tab);
+    if (tab === 'sla') {
+      this.store.loadEnterpriseSLAMetrics();
+    }
+  }
+
+  claimSLARefund(breachId: string, orgId?: string): void {
+    this.store.claimEnterpriseSLARefund(breachId, orgId, (res) => {
+      this.showToast(res.message);
+    });
   }
 
   togglePrivatePool(org: EnterpriseOrg): void {

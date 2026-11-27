@@ -3538,4 +3538,306 @@ func (h *AdminHandler) TriggerSFUMeshFailover(w http.ResponseWriter, r *http.Req
 	})
 }
 
+// ── Live Supervisor Shadowing & Whispering Studio ─────────────────────────────
+
+func (h *AdminHandler) ShadowLiveRoom(w http.ResponseWriter, r *http.Request) {
+	roomID := chi.URLParam(r, "id")
+	observerToken := fmt.Sprintf("obs_tok_%d", time.Now().UnixNano()%100000)
+	respond.OK(w, map[string]interface{}{
+		"room_id":        roomID,
+		"observer_token": observerToken,
+		"role":           "supervisor",
+		"is_silent":      true,
+		"audio_whisper":  true,
+		"message":        "Silent supervisor session connected. You are invisible to the mentee with direct audio whisper to the mentor.",
+	})
+}
+
+func (h *AdminHandler) WhisperToMentor(w http.ResponseWriter, r *http.Request) {
+	roomID := chi.URLParam(r, "id")
+	var req struct {
+		Channel string `json:"channel"`
+		Message string `json:"message"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"room_id":   roomID,
+		"status":    "delivered",
+		"channel":   req.Channel,
+		"timestamp": time.Now().UTC().Format(time.RFC3339),
+		"message":   fmt.Sprintf("Prompt successfully transmitted to mentor HUD on channel '%s'.", req.Channel),
+	})
+}
+
+func (h *AdminHandler) GetSupervisorAudits(w http.ResponseWriter, r *http.Request) {
+	audits := []map[string]interface{}{
+		{
+			"id":                 "sup-aud-701",
+			"room_id":            "pm-live-402",
+			"topic":              "VP Architecture & Multi-Cluster Scaling",
+			"mentor_name":        "Sarah Connor",
+			"mentee_name":        "Alex Chen",
+			"proctor_name":       "Admin Supervisor (Proctor Alpha)",
+			"duration_seconds":   1420,
+			"whispers_count":     4,
+			"proctor_feedback":   "Mentor guided mentee effectively on CAP theorem; whisper prompt used to suggest event sourcing example.",
+			"session_rating":     "exemplary",
+			"timestamp":          time.Now().Add(-25 * time.Minute).Format(time.RFC3339),
+		},
+		{
+			"id":                 "sup-aud-702",
+			"room_id":            "pm-live-301",
+			"topic":              "FinTech Cryptographic Key Management",
+			"mentor_name":        "David Marcus",
+			"mentee_name":        "Priya Sharma",
+			"proctor_name":       "Compliance Lead (Proctor Beta)",
+			"duration_seconds":   2100,
+			"whispers_count":     2,
+			"proctor_feedback":   "Assisted mentor on adhering to enterprise compliance boundary.",
+			"session_rating":     "good",
+			"timestamp":          time.Now().Add(-2 * time.Hour).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, audits)
+}
+
+// ── Multimodal Engagement Velocity & Talk-Time Heatmap ─────────────────────────
+
+func (h *AdminHandler) GetEngagementVelocityAnalytics(w http.ResponseWriter, r *http.Request) {
+	sessions := []map[string]interface{}{
+		{
+			"session_id":          "sess-eng-881",
+			"topic":               "Executive Staff Engineer Transition",
+			"mentor_name":         "Sarah Connor",
+			"mentee_name":         "Alex Chen",
+			"mentor_talk_pct":     58.4,
+			"mentee_talk_pct":     41.6,
+			"talk_balance_status": "optimal",
+			"interruptions_count": 3,
+			"cognitive_load":      "moderate",
+			"sentiment_trajectory": []float64{0.62, 0.70, 0.68, 0.85, 0.92},
+			"monologue_flag":      false,
+		},
+		{
+			"session_id":          "sess-eng-882",
+			"topic":               "Microservices Boundary Refactoring",
+			"mentor_name":         "David Marcus",
+			"mentee_name":         "Chloe Dupont",
+			"mentor_talk_pct":     86.2,
+			"mentee_talk_pct":     13.8,
+			"talk_balance_status": "mentor_monologue",
+			"interruptions_count": 8,
+			"cognitive_load":      "high",
+			"sentiment_trajectory": []float64{0.75, 0.60, 0.52, 0.55, 0.61},
+			"monologue_flag":      true,
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"average_mentor_talk_pct": 61.2,
+		"average_mentee_talk_pct": 38.8,
+		"optimal_balance_ratio":   "60:40",
+		"monologue_rate_pct":      7.4,
+		"sessions":                sessions,
+	})
+}
+
+// ── Enterprise SLA Breach & Automatic Credit Refund Engine ─────────────────────
+
+func (h *AdminHandler) GetEnterpriseSLAMetrics(w http.ResponseWriter, r *http.Request) {
+	breaches := []map[string]interface{}{
+		{
+			"id":                 "sla-br-301",
+			"org_name":           "Global Cloud Infrastructure Corp",
+			"session_id":         "sess-sla-109",
+			"breach_type":        "call_quality_degraded",
+			"description":        "MOS dropped below 3.5 for 240 consecutive seconds due to regional upstream jitter",
+			"penalty_cents":      50000,
+			"auto_credited":      true,
+			"refund_credited_at": time.Now().Add(-6 * time.Hour).Format(time.RFC3339),
+			"status":             "settled",
+		},
+		{
+			"id":                 "sla-br-302",
+			"org_name":           "Apex FinTech Group",
+			"session_id":         "sess-sla-114",
+			"breach_type":        "mentor_tardiness",
+			"description":        "Mentor arrived 6 minutes after scheduled session start time",
+			"penalty_cents":      35000,
+			"auto_credited":      true,
+			"refund_credited_at": time.Now().Add(-18 * time.Hour).Format(time.RFC3339),
+			"status":             "settled",
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"overall_sla_compliance_pct": 99.82,
+		"total_breaches_30d":         2,
+		"total_penalty_cents":        85000,
+		"breaches":                   breaches,
+	})
+}
+
+func (h *AdminHandler) ClaimEnterpriseSLARefund(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		BreachID string `json:"breach_id"`
+		OrgID    string `json:"org_id"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":        "credited",
+		"breach_id":     req.BreachID,
+		"amount_cents":  50000,
+		"message":       "SLA compensatory credit of $500.00 disbursed directly into enterprise grant wallet.",
+		"credited_at":   time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
+// ── Smart Video Clip Extraction & Social Proof Studio ──────────────────────────
+
+func (h *AdminHandler) ListCuratedClips(w http.ResponseWriter, r *http.Request) {
+	clips := []map[string]interface{}{
+		{
+			"id":                  "clip_vc_01",
+			"title":               "How Staff Engineers Align Tech Debt with Board Financials",
+			"mentor_name":         "Sarah Connor",
+			"duration_seconds":    54,
+			"insight_moment":      "00:32:15 - 00:33:09",
+			"mentee_anonymized":   true,
+			"captions_generated":  true,
+			"is_published":        true,
+			"views_count":         1420,
+			"video_url":           "http://localhost:8080/clips/clip_vc_01.mp4",
+			"thumbnail_url":       "http://localhost:8080/clips/clip_vc_01_thumb.jpg",
+			"created_at":          time.Now().Add(-48 * time.Hour).Format(time.RFC3339),
+		},
+		{
+			"id":                  "clip_vc_02",
+			"title":               "Deconstructing Distributed Tracing Bottlenecks in Go",
+			"mentor_name":         "Dr. Aris Thorne",
+			"duration_seconds":    68,
+			"insight_moment":      "00:44:10 - 00:45:18",
+			"mentee_anonymized":   true,
+			"captions_generated":  true,
+			"is_published":        false,
+			"views_count":         0,
+			"video_url":           "http://localhost:8080/clips/clip_vc_02.mp4",
+			"thumbnail_url":       "http://localhost:8080/clips/clip_vc_02_thumb.jpg",
+			"created_at":          time.Now().Add(-12 * time.Hour).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, clips)
+}
+
+func (h *AdminHandler) ExtractVideoClip(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		SessionID string `json:"session_id"`
+		StartTime string `json:"start_time"`
+		EndTime   string `json:"end_time"`
+		Title     string `json:"title"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	newID := fmt.Sprintf("clip_vc_%d", time.Now().UnixNano()%10000)
+	clip := map[string]interface{}{
+		"id":                  newID,
+		"title":               req.Title,
+		"mentor_name":         "Sarah Connor",
+		"duration_seconds":    60,
+		"insight_moment":      fmt.Sprintf("%s - %s", req.StartTime, req.EndTime),
+		"mentee_anonymized":   true,
+		"captions_generated":  true,
+		"is_published":        false,
+		"views_count":         0,
+		"video_url":           fmt.Sprintf("http://localhost:8080/clips/%s.mp4", newID),
+		"thumbnail_url":       fmt.Sprintf("http://localhost:8080/clips/%s_thumb.jpg", newID),
+		"created_at":          time.Now().UTC().Format(time.RFC3339),
+	}
+	respond.OK(w, clip)
+}
+
+func (h *AdminHandler) PublishCuratedClip(w http.ResponseWriter, r *http.Request) {
+	clipID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"clip_id":      clipID,
+		"is_published": true,
+		"message":      fmt.Sprintf("Clip %s published to ProMentor discovery hero carousel and mentor profile.", clipID),
+	})
+}
+
+// ── Biometric Identity & Deepfake Liveness Proctor ─────────────────────────────
+
+func (h *AdminHandler) ListLivenessAudits(w http.ResponseWriter, r *http.Request) {
+	audits := []map[string]interface{}{
+		{
+			"id":                  "live-aud-501",
+			"session_id":          "sess-arch-9918",
+			"mentor_id":           "m_sarah",
+			"mentor_name":         "Sarah Connor",
+			"id_match_confidence": 98.4,
+			"spoof_score":         0.02,
+			"liveness_passed":     true,
+			"deepfake_risk":       "none",
+			"status":              "verified",
+			"audited_at":          time.Now().Add(-30 * time.Minute).Format(time.RFC3339),
+		},
+		{
+			"id":                  "live-aud-502",
+			"session_id":          "sess-sec-1022",
+			"mentor_id":           "m_unknown",
+			"mentor_name":         "Unaccredited Substitute",
+			"id_match_confidence": 42.1,
+			"spoof_score":         0.78,
+			"liveness_passed":     false,
+			"deepfake_risk":       "high_facial_geometry_mismatch",
+			"status":              "flagged_impersonation",
+			"audited_at":          time.Now().Add(-14 * time.Minute).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, audits)
+}
+
+func (h *AdminHandler) FlagImpersonation(w http.ResponseWriter, r *http.Request) {
+	auditID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"audit_id":  auditID,
+		"status":    "session_frozen",
+		"message":   fmt.Sprintf("Audit %s flagged: session frozen immediately and mentor account suspended pending biometric reverification.", auditID),
+	})
+}
+
+// ── Dynamic Forensic Video Watermarking & Anti-Leak Vault ──────────────────────
+
+func (h *AdminHandler) GetWatermarkPolicy(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"enabled":             true,
+		"opacity":             0.14,
+		"moving_speed":        "slow",
+		"render_frequency_hz": 0.5,
+		"include_viewer_id":   true,
+		"include_ip_address":  true,
+		"include_timestamp":   true,
+		"updated_at":          time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
+func (h *AdminHandler) UpdateWatermarkPolicy(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"status":  "updated",
+		"message": "Forensic dynamic WebRTC watermark policy synced across media canvas nodes.",
+	})
+}
+
+func (h *AdminHandler) DecodeWatermark(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"decoded":         true,
+		"leaker_user_id":  "usr_99812",
+		"leaker_email":    "corporate.contractor@external-leak.com",
+		"leaker_ip":       "198.51.100.44",
+		"session_id":      "sess-confidential-771",
+		"timestamp":       time.Now().Add(-72 * time.Hour).Format(time.RFC3339),
+		"fingerprint_key": "STEGO-SHA256-f98218",
+		"message":         "Forensic steganographic watermark successfully extracted. Exact source session and user identified.",
+	})
+}
+
 

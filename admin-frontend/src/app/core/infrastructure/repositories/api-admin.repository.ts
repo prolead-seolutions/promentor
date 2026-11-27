@@ -41,7 +41,17 @@ import {
   MentorRankingSimulationResult,
   PIISecurityAlert,
   BandwidthAttributionReport,
-  SFUMeshTopology
+  SFUMeshTopology,
+  SupervisorSessionAudit,
+  WhisperDispatchResult,
+  ShadowSessionResult,
+  EngagementVelocityReport,
+  EnterpriseSLAMetrics,
+  SLARefundClaimResult,
+  CuratedVideoClip,
+  BiometricLivenessAudit,
+  WatermarkPolicyConfig,
+  WatermarkDecodeResult
 } from '../../domain/models/admin.model';
 import { ApiClient } from '../api/api-client.service';
 
@@ -877,6 +887,95 @@ export class ApiAdminRepository extends AdminRepository {
 
   triggerSFUMeshFailover(degradedNode: string, targetNode: string): Observable<{ status: string; message: string }> {
     return this.api.post<any>('/admin/system/sfu-mesh-failover', { degraded_node: degradedNode, target_node: targetNode }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  shadowLiveRoom(roomId: string): Observable<ShadowSessionResult> {
+    return this.api.post<any>(`/admin/sessions-ops/rooms/${roomId}/shadow`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  whisperToMentor(roomId: string, channel: string, message: string): Observable<WhisperDispatchResult> {
+    return this.api.post<any>(`/admin/sessions-ops/rooms/${roomId}/whisper`, { channel, message }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSupervisorAudits(): Observable<SupervisorSessionAudit[]> {
+    return this.api.get<any>('/admin/sessions-ops/supervisor/audit').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  getEngagementVelocity(): Observable<EngagementVelocityReport> {
+    return this.api.get<any>('/admin/analytics/engagement-velocity').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getEnterpriseSLAMetrics(): Observable<EnterpriseSLAMetrics> {
+    return this.api.get<any>('/admin/enterprise/sla-metrics').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  claimEnterpriseSLARefund(breachId: string, orgId?: string): Observable<SLARefundClaimResult> {
+    return this.api.post<any>('/admin/enterprise/sla-claim', { breach_id: breachId, org_id: orgId }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getCuratedClips(): Observable<CuratedVideoClip[]> {
+    return this.api.get<any>('/admin/curriculum/clips').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  extractVideoClip(sessionId: string, startTime: string, endTime: string, title: string): Observable<CuratedVideoClip> {
+    return this.api.post<any>('/admin/curriculum/clips/extract', {
+      session_id: sessionId,
+      start_time: startTime,
+      end_time: endTime,
+      title
+    }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  publishCuratedClip(clipId: string): Observable<{ clip_id: string; is_published: boolean; message: string }> {
+    return this.api.post<any>(`/admin/curriculum/clips/${clipId}/publish`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getLivenessAudits(): Observable<BiometricLivenessAudit[]> {
+    return this.api.get<any>('/admin/moderation/liveness-audits').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  flagImpersonation(auditId: string): Observable<{ audit_id: string; status: string; message: string }> {
+    return this.api.post<any>(`/admin/moderation/liveness-audits/${auditId}/flag-impersonation`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getWatermarkPolicy(): Observable<WatermarkPolicyConfig> {
+    return this.api.get<any>('/admin/system/watermark-policy').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  updateWatermarkPolicy(policy: Partial<WatermarkPolicyConfig>): Observable<{ status: string; message: string }> {
+    return this.api.put<any>('/admin/system/watermark-policy', policy).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  decodeWatermark(payload?: any): Observable<WatermarkDecodeResult> {
+    return this.api.post<any>('/admin/system/watermark-decode', payload || {}).pipe(
       map(res => res?.data || res)
     );
   }

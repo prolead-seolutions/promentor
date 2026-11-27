@@ -52,7 +52,17 @@ import {
   MentorRankingSimulationResult,
   PIISecurityAlert,
   BandwidthAttributionReport,
-  SFUMeshTopology
+  SFUMeshTopology,
+  SupervisorSessionAudit,
+  WhisperDispatchResult,
+  ShadowSessionResult,
+  EngagementVelocityReport,
+  EnterpriseSLAMetrics,
+  SLARefundClaimResult,
+  CuratedVideoClip,
+  BiometricLivenessAudit,
+  WatermarkPolicyConfig,
+  WatermarkDecodeResult
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -149,6 +159,13 @@ export class AdminStore {
   readonly bandwidthAttribution = signal<BandwidthAttributionReport | null>(null);
   readonly piiAlerts = signal<PIISecurityAlert[]>([]);
   readonly sfuMeshTopology = signal<SFUMeshTopology | null>(null);
+  readonly supervisorAudits = signal<SupervisorSessionAudit[]>([]);
+  readonly engagementVelocity = signal<EngagementVelocityReport | null>(null);
+  readonly enterpriseSLAMetrics = signal<EnterpriseSLAMetrics | null>(null);
+  readonly curatedClips = signal<CuratedVideoClip[]>([]);
+  readonly livenessAudits = signal<BiometricLivenessAudit[]>([]);
+  readonly watermarkPolicy = signal<WatermarkPolicyConfig | null>(null);
+  readonly decodedWatermarkResult = signal<WatermarkDecodeResult | null>(null);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -964,6 +981,129 @@ export class AdminStore {
       next: () => {
         this.loadSFUMeshTopology();
         if (cb) cb();
+      }
+    });
+  }
+
+  loadSupervisorAudits(): void {
+    this.adminRepo.getSupervisorAudits().subscribe({
+      next: audits => this.supervisorAudits.set(audits),
+      error: () => this.supervisorAudits.set([])
+    });
+  }
+
+  shadowLiveRoom(roomId: string, cb?: (res: ShadowSessionResult) => void): void {
+    this.adminRepo.shadowLiveRoom(roomId).subscribe({
+      next: res => {
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  whisperToMentor(roomId: string, channel: string, message: string, cb?: (res: WhisperDispatchResult) => void): void {
+    this.adminRepo.whisperToMentor(roomId, channel, message).subscribe({
+      next: res => {
+        this.loadSupervisorAudits();
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadEngagementVelocity(): void {
+    this.adminRepo.getEngagementVelocity().subscribe({
+      next: data => this.engagementVelocity.set(data),
+      error: () => this.engagementVelocity.set(null)
+    });
+  }
+
+  loadEnterpriseSLAMetrics(): void {
+    this.adminRepo.getEnterpriseSLAMetrics().subscribe({
+      next: data => this.enterpriseSLAMetrics.set(data),
+      error: () => this.enterpriseSLAMetrics.set(null)
+    });
+  }
+
+  claimEnterpriseSLARefund(breachId: string, orgId?: string, cb?: (res: SLARefundClaimResult) => void): void {
+    this.adminRepo.claimEnterpriseSLARefund(breachId, orgId).subscribe({
+      next: res => {
+        this.enterpriseSLAMetrics.update(m => {
+          if (!m) return m;
+          return {
+            ...m,
+            breaches: m.breaches.map(b => b.id === breachId ? { ...b, auto_credited: true, status: 'settled', refund_credited_at: res.credited_at } : b)
+          };
+        });
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadCuratedClips(): void {
+    this.adminRepo.getCuratedClips().subscribe({
+      next: clips => this.curatedClips.set(clips),
+      error: () => this.curatedClips.set([])
+    });
+  }
+
+  extractVideoClip(sessionId: string, startTime: string, endTime: string, title: string, cb?: (clip: CuratedVideoClip) => void): void {
+    this.adminRepo.extractVideoClip(sessionId, startTime, endTime, title).subscribe({
+      next: clip => {
+        this.curatedClips.update(list => [clip, ...list]);
+        if (cb) cb(clip);
+      }
+    });
+  }
+
+  publishCuratedClip(clipId: string, cb?: () => void): void {
+    this.adminRepo.publishCuratedClip(clipId).subscribe({
+      next: () => {
+        this.curatedClips.update(list =>
+          list.map(c => c.id === clipId ? { ...c, is_published: true } : c)
+        );
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadLivenessAudits(): void {
+    this.adminRepo.getLivenessAudits().subscribe({
+      next: audits => this.livenessAudits.set(audits),
+      error: () => this.livenessAudits.set([])
+    });
+  }
+
+  flagImpersonation(auditId: string, cb?: () => void): void {
+    this.adminRepo.flagImpersonation(auditId).subscribe({
+      next: () => {
+        this.livenessAudits.update(list =>
+          list.map(a => a.id === auditId ? { ...a, status: 'flagged_impersonation', liveness_passed: false } : a)
+        );
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadWatermarkPolicy(): void {
+    this.adminRepo.getWatermarkPolicy().subscribe({
+      next: policy => this.watermarkPolicy.set(policy),
+      error: () => this.watermarkPolicy.set(null)
+    });
+  }
+
+  updateWatermarkPolicy(policy: Partial<WatermarkPolicyConfig>, cb?: () => void): void {
+    this.adminRepo.updateWatermarkPolicy(policy).subscribe({
+      next: () => {
+        this.loadWatermarkPolicy();
+        if (cb) cb();
+      }
+    });
+  }
+
+  decodeWatermark(payload?: any, cb?: (res: WatermarkDecodeResult) => void): void {
+    this.adminRepo.decodeWatermark(payload).subscribe({
+      next: res => {
+        this.decodedWatermarkResult.set(res);
+        if (cb) cb(res);
       }
     });
   }

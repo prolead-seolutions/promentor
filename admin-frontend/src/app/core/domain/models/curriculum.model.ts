@@ -52,3 +52,18 @@ export interface RoadmapSkillTree {
   nodes: SkillTreeNode[];
 }
 
+export interface CuratedVideoClip {
+  id: string;
+  title: string;
+  mentor_name: string;
+  duration_seconds: number;
+  insight_moment: string;
+  mentee_anonymized: boolean;
+  captions_generated: boolean;
+  is_published: boolean;
+  views_count: number;
+  video_url: string;
+  thumbnail_url: string;
+  created_at: string;
+}
+

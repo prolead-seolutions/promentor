@@ -178,3 +178,25 @@ export interface SFUMeshTopology {
   pipes: SFUMeshPipe[];
   mesh_state: string;
 }
+
+export interface WatermarkPolicyConfig {
+  enabled: boolean;
+  opacity: number;
+  moving_speed: 'slow' | 'medium' | 'fast' | string;
+  render_frequency_hz: number;
+  include_viewer_id: boolean;
+  include_ip_address: boolean;
+  include_timestamp: boolean;
+  updated_at?: string;
+}
+
+export interface WatermarkDecodeResult {
+  decoded: boolean;
+  leaker_user_id: string;
+  leaker_email: string;
+  leaker_ip: string;
+  session_id: string;
+  timestamp: string;
+  fingerprint_key: string;
+  message: string;
+}

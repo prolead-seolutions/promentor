@@ -68,6 +68,9 @@
         <button class="fchip" [class.active]="activeTab() === 'invoicing'" (click)="switchTab('invoicing')">
           Net-30 Invoices
         </button>
+        <button class="fchip" [class.active]="activeTab() === 'sla'" (click)="switchTab('sla')">
+          SLA Guarantees &amp; Refunds
+        </button>
       </div>
     </div>
 
@@ -421,6 +424,96 @@
             </tbody>
           </table>
         </div>
+      </div>
+    }
+
+    <!-- Tab 5: Enterprise SLA Breach & Automatic Credit Refund Engine -->
+    @if (activeTab() === 'sla') {
+      <div class="tab-content">
+        @if (slaMetrics(); as sla) {
+          <div class="dgrid" style="margin-bottom: 20px;">
+            <div class="stat">
+              <div class="sv" style="color:#10b981;">{{ sla.overall_sla_compliance_pct }}%</div>
+              <div class="sk">SLA UPTIME &amp; QUALITY</div>
+              <div class="st up">99.9% MOS &gt; 3.5 SLA contract guarantee</div>
+            </div>
+            <div class="stat">
+              <div class="sv" style="color:#f59e0b;">{{ sla.total_breaches_30d }}</div>
+              <div class="sk">BREACH EVENTS (30D)</div>
+              <div class="st">Latency / tardiness infractions</div>
+            </div>
+            <div class="stat">
+              <div class="sv" style="color:#ef4444;">${{ (sla.total_penalty_cents / 100) | number:'1.2-2' }}</div>
+              <div class="sk">COMPENSATORY CREDITS</div>
+              <div class="st up">Auto-disbursed into client wallets</div>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="corp-table">
+              <thead>
+                <tr>
+                  <th>BREACH ID</th>
+                  <th>ORGANIZATION</th>
+                  <th>SESSION REF</th>
+                  <th>BREACH CATEGORY</th>
+                  <th>INFRACTION SUMMARY</th>
+                  <th>COMPENSATORY PENALTY</th>
+                  <th>STATUS</th>
+                  <th style="text-align: right;">DISBURSEMENT</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (br of sla.breaches; track br.id) {
+                  <tr>
+                    <td><span class="mono-id" style="font-family:var(--font-mono); font-size:11px;">{{ br.id }}</span></td>
+                    <td><strong>{{ br.org_name }}</strong></td>
+                    <td><span style="font-family:var(--font-mono); font-size:11.5px;">{{ br.session_id }}</span></td>
+                    <td>
+                      <span class="badge" [class.badge-amber]="br.breach_type === 'mentor_tardiness'" [class.badge-rose]="br.breach_type === 'call_quality_degraded'">
+                        {{ br.breach_type | uppercase }}
+                      </span>
+                    </td>
+                    <td style="max-width:320px; font-size:12px; color:var(--text-secondary);">
+                      {{ br.description }}
+                    </td>
+                    <td>
+                      <strong style="color:#ef4444; font-size:13px;">
+                        ${{ (br.penalty_cents / 100) | number:'1.2-2' }}
+                      </strong>
+                    </td>
+                    <td>
+                      @if (br.auto_credited) {
+                        <span class="badge badge-emerald">SETTLED</span>
+                      } @else {
+                        <span class="badge badge-gold">PENDING APPROVAL</span>
+                      }
+                    </td>
+                    <td style="text-align: right;">
+                      @if (br.auto_credited) {
+                        <span style="font-size:11px; color:#10b981; font-weight:600;">Credited to Wallet</span>
+                      } @else {
+                        <button class="btn btn-burgundy btn-sm" (click)="claimSLARefund(br.id)">
+                          Disburse Refund
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                      Zero SLA breach events recorded. 100% contract compliance.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div style="text-align:center; padding:32px; color:var(--text-muted);">
+            Loading Enterprise SLA compliance ledger and penalty analytics...
+          </div>
+        }
       </div>
     }
   </div>

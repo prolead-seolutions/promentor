@@ -14,15 +14,24 @@ import { AdminMasterclass, RoadmapTemplate, MasterclassBreakoutSession } from '.
 export class AdminCurriculumComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly activeTab = signal<'masterclasses' | 'discussions' | 'roadmaps' | 'resources'>('masterclasses');
+  readonly activeTab = signal<'masterclasses' | 'discussions' | 'roadmaps' | 'resources' | 'clips'>('masterclasses');
   readonly toastMessage = signal<string | null>(null);
 
   readonly masterclasses = computed(() => this.store.masterclasses());
   readonly discussions = computed(() => this.store.discussions());
   readonly roadmaps = computed(() => this.store.roadmaps());
+  readonly curatedClips = computed(() => this.store.curatedClips());
 
   readonly selectedMasterclass = signal<AdminMasterclass | null>(null);
   readonly showMasterclassModal = signal<boolean>(false);
+  readonly showClipModal = signal<boolean>(false);
+
+  // Smart Clip Studio Form State
+  newClipSessionId = 'sess-arch-9918';
+  newClipStartTime = '00:15:30';
+  newClipEndTime = '00:16:45';
+  newClipTitle = 'Key Mental Models for High-Scale Go SFU Architecture';
+  readonly isExtracting = signal<boolean>(false);
 
   // Breakout Rooms Orchestration State
   readonly selectedBreakoutMC = signal<AdminMasterclass | null>(null);
@@ -41,6 +50,7 @@ export class AdminCurriculumComponent implements OnInit {
     this.store.loadMasterclasses();
     this.store.loadDiscussions();
     this.store.loadRoadmaps();
+    this.store.loadCuratedClips();
   }
 
   showToast(msg: string): void {
@@ -48,8 +58,27 @@ export class AdminCurriculumComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'masterclasses' | 'discussions' | 'roadmaps' | 'resources'): void {
+  switchTab(tab: 'masterclasses' | 'discussions' | 'roadmaps' | 'resources' | 'clips'): void {
     this.activeTab.set(tab);
+    if (tab === 'clips') {
+      this.store.loadCuratedClips();
+    }
+  }
+
+  extractClip(): void {
+    if (!this.newClipTitle.trim()) return;
+    this.isExtracting.set(true);
+    this.store.extractVideoClip(this.newClipSessionId, this.newClipStartTime, this.newClipEndTime, this.newClipTitle, (clip) => {
+      this.isExtracting.set(false);
+      this.showClipModal.set(false);
+      this.showToast(`Extracted viral clip "${clip.title}" with automatic mentee blurring.`);
+    });
+  }
+
+  publishClip(clipId: string): void {
+    this.store.publishCuratedClip(clipId, () => {
+      this.showToast('Clip published to discovery hero carousel and mentor profile!');
+    });
   }
 
   openBreakoutModal(mc: AdminMasterclass): void {
