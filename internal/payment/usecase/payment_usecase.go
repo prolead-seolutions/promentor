@@ -854,10 +854,10 @@ func (u *paymentUsecase) CreateConnectAccount(ctx context.Context, mentorID, ret
 
 	frontendURL := config.Get("FRONTEND_URL", "http://localhost:4200")
 	if returnURL == "" {
-		returnURL = frontendURL + "/member/billing?connect_success=true"
+		returnURL = frontendURL + "/mentor/earnings?connect_success=true"
 	}
 	if refreshURL == "" {
-		refreshURL = frontendURL + "/member/billing?connect_refresh=true"
+		refreshURL = frontendURL + "/mentor/earnings?connect_refresh=true"
 	}
 
 	linkURL, err := stripe.CreateAccountLink(ctx, accountID, refreshURL, returnURL)

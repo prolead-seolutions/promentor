@@ -540,7 +540,7 @@ func (u *sessionUsecase) GetCalendarICS(ctx context.Context, sessionID, requeste
 	}
 	meetingURL := s.MeetingLink
 	if meetingURL == "" {
-		meetingURL = fmt.Sprintf("https://promentor.io/member/session-room/%s", s.ID)
+		meetingURL = fmt.Sprintf("https://promentor.io/mentee/session-room/%s", s.ID)
 	}
 
 	var b strings.Builder
@@ -588,7 +588,7 @@ func (u *sessionUsecase) GetCalendarInviteLinks(ctx context.Context, sessionID, 
 	}
 	meetingURL := s.MeetingLink
 	if meetingURL == "" {
-		meetingURL = fmt.Sprintf("https://promentor.io/member/session-room/%s", s.ID)
+		meetingURL = fmt.Sprintf("https://promentor.io/mentee/session-room/%s", s.ID)
 	}
 	details := fmt.Sprintf("Mentorship session on ProMentor.\nJoin Room: %s", meetingURL)
 

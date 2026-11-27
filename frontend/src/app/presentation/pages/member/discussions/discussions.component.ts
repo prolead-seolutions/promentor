@@ -175,7 +175,7 @@ export class DiscussionsComponent implements OnInit {
         const mapped = (comments || []).map((c: ContentComment) => ({
           id: c.id,
           authorName: c.authorName || 'Contributor',
-          authorRole: 'Community Member',
+          authorRole: 'Community Mentee',
           authorAvatar: c.authorAvatar || '/images/avatars/default.svg',
           body: c.body,
           createdAt: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : 'Recently'
@@ -268,7 +268,7 @@ export class DiscussionsComponent implements OnInit {
       category: this.newPostCategory(),
       tags: tags.length ? tags : ['General'],
       authorId: currentUser?.id || 'me',
-      authorName: currentUser?.name || 'Community Member',
+      authorName: currentUser?.name || 'Community Mentee',
       authorAvatar: currentUser?.avatarUrl || '/images/avatars/default.svg',
       authorRole: currentUser?.role === 'mentor' ? 'Verified Mentor' : 'Mentee',
       likesCount: 1,

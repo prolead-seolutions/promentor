@@ -37,7 +37,7 @@ promentor/
 │   ├── middleware/      # RBAC permissions, auth, rate limiting & idempotency
 │   ├── stripe/          # Stripe billing SDK wrapper with circuit breaker
 │   └── telemetry/       # Metrics, OpenTelemetry & circuit breaker
-├── frontend/            # Main Member & Mentor Angular 22 Web Application
+├── frontend/            # Main Mentee & Mentor Angular 22 Web Application
 ├── admin-frontend/      # Platform Governance & Admin Angular 22 Web Application
 ├── db/                  # SQL migrations and seed data
 ├── Dockerfile           # Multi-stage Go production container

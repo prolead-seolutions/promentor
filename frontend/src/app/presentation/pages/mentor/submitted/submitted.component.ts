@@ -25,12 +25,12 @@ export class MentorSubmittedComponent implements OnInit {
 
   readonly userName = computed(() => {
     const name = this.store.currentUser().name;
-    return name && name !== 'Platform Member' ? name.split(' ')[0] : 'Mentor';
+    return name && name !== 'Platform Member' && name !== 'Platform Mentee' ? name.split(' ')[0] : 'Mentor';
   });
 
   readonly userEmail = computed(() => {
     const email = this.store.currentUser().email;
-    return email && email !== 'member@promentor.io' ? email : 'your registered email';
+    return email && email !== 'member@promentor.io' && email !== 'mentee@promentor.io' ? email : 'your registered email';
   });
 
   readonly appId = computed(() => {

@@ -473,7 +473,7 @@ export class CmsService {
             section_key: 'plans',
             title: 'Choose the format that matches your goals',
             subtitle: 'Flexible options designed for individual contributors, tech leads, and rising engineering leaders.',
-            kicker: 'MEMBERSHIP & SESSIONS',
+            kicker: 'MENTEE PLANS & SESSIONS',
             badge: 'Flexible',
             order_index: 2,
             is_active: true,
@@ -513,7 +513,7 @@ export class CmsService {
                 },
                 {
                   id: 'pro',
-                  name: 'Pro Accelerator Membership',
+                  name: 'Pro Accelerator Mentee Plan',
                   badge: 'MOST POPULAR',
                   badgeClass: 'pill-gold',
                   price: '$49',
@@ -606,7 +606,7 @@ export class CmsService {
             page_key: 'pricing',
             section_key: 'reimburse',
             title: 'Get your company to sponsor your growth.',
-            subtitle: 'Over 82% of ProMentor sessions and memberships are funded by corporate professional development stipends. Use our verified artifacts to secure approval from your manager.',
+            subtitle: 'Over 82% of ProMentor sessions and mentee plans are funded by corporate professional development stipends. Use our verified artifacts to secure approval from your manager.',
             kicker: 'EMPLOYER L&D REIMBURSEMENT',
             badge: 'Expensable',
             order_index: 6,
@@ -643,8 +643,8 @@ export class CmsService {
                   open: false
                 },
                 {
-                  q: 'Can I cancel or pause my Pro Accelerator Membership anytime?',
-                  a: 'Yes, absolutely. You can cancel or pause your membership with one click in your Account Billing portal at any time. You will retain all Pro privileges until the end of your current billing cycle.',
+                  q: 'Can I cancel or pause my Pro Accelerator Mentee Plan anytime?',
+                  a: 'Yes, absolutely. You can cancel or pause your plan with one click in your Account Billing portal at any time. You will retain all Pro privileges until the end of your current billing cycle.',
                   open: false
                 },
                 {

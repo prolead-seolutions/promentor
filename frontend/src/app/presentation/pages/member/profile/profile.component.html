@@ -10,7 +10,7 @@
     </div>
     <div class="hero-actions">
       <span class="pill pill-ok" style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3)">
-        <i></i>Verified Member
+        <i></i>Verified Mentee
       </span>
     </div>
   </div>
@@ -39,7 +39,7 @@
 
   <div class="prof-id">
     <h1 style="font-size:24px">{{ formName() || 'Your Profile' }}</h1>
-    <p style="color:var(--muted);font-size:13px">{{ formRole() || 'Member' }}{{ formCompany() ? ', ' + formCompany() : '' }}</p>
+    <p style="color:var(--muted);font-size:13px">{{ formRole() || 'Mentee' }}{{ formCompany() ? ', ' + formCompany() : '' }}</p>
     @if (avatarError()) {
       <p style="color:var(--bad);font-size:12px;margin-top:4px">{{ avatarError() }}</p>
     }
@@ -169,7 +169,7 @@
     <div class="mono-k" style="margin-bottom:8px">IDENTITY &amp; SAFETY VERIFICATION</div>
     <h3 style="font-size:18px;margin-bottom:6px">Government ID &amp; Credentials</h3>
     <p style="color:var(--muted);font-size:13px;margin-bottom:18px">
-      Submit your passport, national ID, or driver's license to receive the Verified Member &amp; Mentor badge.
+      Submit your passport, national ID, or driver's license to receive the Verified Mentee &amp; Mentor badge.
     </p>
 
     <!-- Current Status Badge -->

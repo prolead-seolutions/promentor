@@ -245,7 +245,7 @@ export class BillingComponent implements OnInit {
           `Date:           ${tx.date}`,
           `Status:         ${tx.statusLabel} (Escrow Protected)`,
           '--------------------------------------------------------',
-          `Bill To:        ${exp?.companyName || 'Individual Member'}`,
+          `Bill To:        ${exp?.companyName || 'Individual Mentee'}`,
           `Tax ID / VAT:   ${exp?.taxId || 'N/A'}`,
           `Billing Email:  ${exp?.billingEmail || 'Registered Account Email'}`,
           '--------------------------------------------------------',

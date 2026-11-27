@@ -59,13 +59,13 @@ export class MentorApplyComponent implements OnInit {
 
   ngOnInit(): void {
     const user = this.store.currentUser();
-    const logged = !!user.id && user.id.length > 0 && user.name !== 'Platform Member';
+    const logged = !!user.id && user.id.length > 0 && user.name !== 'Platform Member' && user.name !== 'Platform Mentee';
     this.isLoggedIn.set(logged);
 
     if (logged) {
       this.legalName = user.name || '';
       this.email = user.email || '';
-      this.role = user.title && user.title !== 'Engineering Member' ? user.title : '';
+      this.role = user.title && user.title !== 'Engineering Member' && user.title !== 'Engineering Mentee' ? user.title : '';
       this.company = user.company && user.company !== 'ProMentor' ? user.company : '';
     } else {
       this.role = '';

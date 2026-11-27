@@ -1562,7 +1562,7 @@ func (h *SessionHandler) GetCalendarFeed(w http.ResponseWriter, r *http.Request)
 
 		meetingURL := s.MeetingLink
 		if meetingURL == "" {
-			meetingURL = fmt.Sprintf("https://promentor.io/member/session-room/%s", s.ID)
+			meetingURL = fmt.Sprintf("https://promentor.io/mentee/session-room/%s", s.ID)
 		}
 		desc := fmt.Sprintf("Mentorship session on ProMentor.\\nMeeting Room: %s\\nStatus: %s", meetingURL, s.Status)
 		b.WriteString(fmt.Sprintf("DESCRIPTION:%s\r\n", desc))

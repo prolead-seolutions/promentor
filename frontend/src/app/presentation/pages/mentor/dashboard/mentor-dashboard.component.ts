@@ -39,7 +39,7 @@ export class MentorDashboardComponent implements OnInit {
 
   readonly mentorName = computed(() => {
     const name = this.store.currentUser().name;
-    return name && name !== 'Platform Member' ? name.split(' ')[0] : 'Mentor';
+    return name && name !== 'Platform Member' && name !== 'Platform Mentee' ? name.split(' ')[0] : 'Mentor';
   });
 
   readonly pendingRequests = computed(() => {

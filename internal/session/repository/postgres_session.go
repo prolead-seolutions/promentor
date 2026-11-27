@@ -323,7 +323,7 @@ func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID,
 		}
 		menteeCompany := menteeProf.Industry
 		if menteeCompany == "" {
-			menteeCompany = "Platform Member"
+			menteeCompany = "Platform Mentee"
 		}
 		topic := m.Topic
 		if topic == "" {
@@ -431,7 +431,7 @@ func (r *postgresSessionRepository) GetSessionByID(ctx context.Context, id strin
 
 	menteeCompany := menteeProf.Industry
 	if menteeCompany == "" {
-		menteeCompany = "Platform Member"
+		menteeCompany = "Platform Mentee"
 	}
 
 	topic := m.Topic

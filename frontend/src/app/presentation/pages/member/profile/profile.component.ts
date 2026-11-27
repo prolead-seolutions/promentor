@@ -396,8 +396,8 @@ export class ProfileComponent implements OnInit {
               rp: { name: 'ProMentor Platform', id: window.location.hostname },
               user: {
                 id: userIdBuf,
-                name: challengeResp.user.name || this.user()?.email || 'Member',
-                displayName: challengeResp.user.displayName || this.user()?.name || 'Member'
+                name: challengeResp.user.name || this.user()?.email || 'Mentee',
+                displayName: challengeResp.user.displayName || this.user()?.name || 'Mentee'
               },
               pubKeyCredParams: [
                 { alg: -7, type: 'public-key' },

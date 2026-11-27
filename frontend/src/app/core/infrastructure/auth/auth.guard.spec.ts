@@ -120,9 +120,9 @@ describe('Auth & Mentor Guards', () => {
       store.currentUser.set({
         id: 'mentor-1',
         email: 'new@mentor.io',
-        name: 'Platform Member',
+        name: 'Platform Mentee',
         role: 'mentor',
-        title: 'Engineering Member',
+        title: 'Engineering Mentee',
         avatarUrl: '',
         joinedAt: '2026-10-18',
         profileComplete: false,

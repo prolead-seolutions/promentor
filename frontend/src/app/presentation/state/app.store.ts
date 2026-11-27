@@ -7,14 +7,14 @@ import { AppNotification } from '../../core/domain/models/goal.model';
 import { SwitchRoleUseCase, GetCurrentUserUseCase } from '../../core/usecases/auth/auth.usecases';
 import { NotificationRepository } from '../../core/domain/repositories/notification.repository';
 
-export type AppDomain = 'public' | 'member' | 'mentor' | 'masterclasses';
+export type AppDomain = 'public' | 'mentee' | 'mentor' | 'masterclasses';
 
 const INITIAL_USER: User = {
   id: '',
-  name: 'Platform Member',
-  email: 'member@promentor.io',
+  name: 'Platform Mentee',
+  email: 'mentee@promentor.io',
   role: 'mentee',
-  title: 'Engineering Member',
+  title: 'Engineering Mentee',
   company: 'ProMentor',
   avatarUrl: '/images/avatars/default.svg',
   goals: [],

@@ -60,7 +60,7 @@ export class MentorRequestsComponent implements OnInit {
               id: s.id,
               name: s.menteeName || 'Mentee',
               role: s.menteeTitle || 'Platform Engineer',
-              company: s.menteeCompany || 'Platform Member',
+              company: s.menteeCompany || 'Platform Mentee',
               avatarClass: 'ph' + ((idx % 8) + 1),
               avatarUrl: s.menteeAvatar || '',
               topic: s.topic || 'Mentorship Strategy Session',

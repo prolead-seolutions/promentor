@@ -20,7 +20,7 @@ export class MentorRequestDetailComponent implements OnInit {
   requestId = '';
   menteeName = signal<string>('Mentee');
   menteeRole = signal<string>('Platform Engineer');
-  menteeCompany = signal<string>('Platform Member');
+  menteeCompany = signal<string>('Platform Mentee');
   menteeAvatar = signal<string>('');
   menteeBio = signal<string>('');
   menteeEmail = signal<string>('');
@@ -70,7 +70,7 @@ export class MentorRequestDetailComponent implements OnInit {
             if (sess) {
               this.menteeName.set(sess.menteeName || 'Mentee');
               this.menteeRole.set(sess.menteeTitle || 'Platform Engineer');
-              this.menteeCompany.set(sess.menteeCompany || 'Platform Member');
+              this.menteeCompany.set(sess.menteeCompany || 'Platform Mentee');
               this.menteeAvatar.set(sess.menteeAvatar || '');
               this.menteeBio.set(sess.menteeBio || '');
               this.menteeEmail.set(sess.menteeEmail || '');

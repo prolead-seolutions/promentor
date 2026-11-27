@@ -36,7 +36,7 @@ export class App {
       });
   }
 
-  readonly currentPortal = computed<'public' | 'member' | 'mentor'>(() => {
+  readonly currentPortal = computed<'public' | 'mentee' | 'mentor'>(() => {
     const url = this.currentUrl();
     const userRole = this.store.currentUser()?.role;
 
@@ -65,7 +65,7 @@ export class App {
       url === '/member' ||
       url.startsWith('/masterclasses/player')
     ) {
-      return 'member';
+      return 'mentee';
     }
     return 'public';
   });
