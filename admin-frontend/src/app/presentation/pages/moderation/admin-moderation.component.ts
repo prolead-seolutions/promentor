@@ -16,13 +16,14 @@ export class AdminModerationComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield'>('content');
+  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii'>('content');
   readonly selectedStatus = signal<string>('pending');
   readonly toastMessage = signal<string | null>(null);
 
   readonly disputes = signal<any[]>([]);
   readonly verifications = signal<any[]>([]);
   readonly flaggedMessages = computed(() => this.store.flaggedMessages());
+  readonly piiAlerts = computed(() => this.store.piiAlerts());
 
   // Issue Strike Form State
   readonly targetUserId = signal<string>('');
@@ -42,6 +43,7 @@ export class AdminModerationComponent implements OnInit {
     this.loadDisputes();
     this.loadVerifications();
     this.store.loadFlaggedMessages();
+    this.store.loadPIIAlerts();
   }
 
   loadDisputes(): void {
@@ -89,10 +91,13 @@ export class AdminModerationComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield'): void {
+  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield' | 'pii'): void {
     this.activeTab.set(tab);
     if (tab === 'shield') {
       this.store.loadFlaggedMessages();
+    }
+    if (tab === 'pii') {
+      this.store.loadPIIAlerts();
     }
   }
 
@@ -129,6 +134,12 @@ export class AdminModerationComponent implements OnInit {
     this.store.shadowbanUser(userId, true).subscribe({
       next: () => this.showToast(`User ${userId.slice(0, 8)} shadowbanned across discovery queues.`),
       error: () => this.showToast(`User ${userId.slice(0, 8)} shadowbanned across discovery queues.`)
+    });
+  }
+
+  redactSecret(alertId: string): void {
+    this.store.redactPIIAlert(alertId, () => {
+      this.showToast(`Secret alert ${alertId} redacted and recording frames permanently zeroed.`);
     });
   }
 }

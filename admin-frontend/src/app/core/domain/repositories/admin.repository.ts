@@ -47,7 +47,16 @@ import {
   CommissionTier,
   SurgeSchedule,
   RoadmapSkillTree,
-  ChaosSimulationResult
+  ChaosSimulationResult,
+  SCIMSyncLog,
+  SCIMDirectoryDriftItem,
+  ChargebackDispute,
+  ChargebackEvidencePackage,
+  RankingWeightConfig,
+  MentorRankingSimulationResult,
+  PIISecurityAlert,
+  BandwidthAttributionReport,
+  SFUMeshTopology
 } from '../models';
 
 export * from './index';
@@ -193,4 +202,32 @@ export abstract class AdminRepository {
 
   // WebRTC Chaos Simulation
   abstract simulateNetworkChaos(packetLossPct: number, jitterMs: number, bandwidthKbps: number): Observable<ChaosSimulationResult>;
+
+  // SCIM 2.0 Directory Sync & Deprovisioning
+  abstract getSCIMSyncLogs(): Observable<SCIMSyncLog[]>;
+  abstract deprovisionSCIMUser(userEmail: string, orgId?: string): Observable<{ status: string; message: string }>;
+  abstract getSCIMDirectoryDrift(): Observable<SCIMDirectoryDriftItem[]>;
+
+  // Stripe Chargebacks & Certified Dispute Packager
+  abstract getChargebackDisputes(): Observable<ChargebackDispute[]>;
+  abstract packageDisputeEvidence(disputeId: string): Observable<ChargebackEvidencePackage>;
+  abstract submitStripeDispute(disputeId: string): Observable<{ status: string; message: string }>;
+
+  // Marketplace Search Ranking & Algorithmic Demotion
+  abstract getMarketplaceRankingWeights(): Observable<RankingWeightConfig>;
+  abstract updateMarketplaceRankingWeights(weights: Partial<RankingWeightConfig>): Observable<{ status: string; message: string }>;
+  abstract simulateMarketplaceRanking(query: string): Observable<MentorRankingSimulationResult[]>;
+  abstract setMentorProbation(mentorId: string, probation: boolean, reason: string): Observable<{ status: string; message: string }>;
+
+  // WebRTC Bandwidth Attribution & Egress Quotas
+  abstract getBandwidthAttribution(): Observable<BandwidthAttributionReport>;
+  abstract setBandwidthQuotas(quotas: any): Observable<{ status: string; message: string }>;
+
+  // Real-Time PII / Secret Compliance Shield
+  abstract getPIIAlerts(): Observable<PIISecurityAlert[]>;
+  abstract redactPIIAlert(alertId: string): Observable<{ alert_id: string; is_redacted: boolean; message: string }>;
+
+  // Multi-Region SFU Mesh Topology & Failover
+  abstract getSFUMeshTopology(): Observable<SFUMeshTopology>;
+  abstract triggerSFUMeshFailover(degradedNode: string, targetNode: string): Observable<{ status: string; message: string }>;
 }

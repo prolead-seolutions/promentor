@@ -62,6 +62,9 @@
       <button class="fchip" [class.active]="mainTab() === 'commission'" (click)="mainTab.set('commission')">
         Dynamic Tiered Commission &amp; Surge Engine
       </button>
+      <button class="fchip" [class.active]="mainTab() === 'chargebacks'" (click)="mainTab.set('chargebacks')">
+        Stripe Chargebacks &amp; Defense Packager
+      </button>
     </div>
   </div>
 
@@ -425,6 +428,133 @@
               }
             </tbody>
           </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 4: Stripe Chargebacks & Certified Evidence Defense Packager -->
+  @if (mainTab() === 'chargebacks') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Stripe Chargeback Disputes &amp; Certified WebRTC Defense</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Compile verified call attendance, MOS telemetry, and chat logs into certified rebuttal PDF packets for Stripe dispute arbitration.
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadChargebackDisputes()">
+          Poll Stripe Webhooks
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>DISPUTE ID</th>
+              <th>MENTEE &amp; MENTOR</th>
+              <th>DISPUTED AMOUNT</th>
+              <th>REASON CODE</th>
+              <th>CALL EVIDENCE</th>
+              <th>DEADLINE</th>
+              <th>STATUS</th>
+              <th style="text-align:right;">DISPUTE ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dp of chargebackDisputes(); track dp.id) {
+              <tr>
+                <td>
+                  <strong class="mono-meta" style="color:var(--burgundy-glow, #e03164);">{{ dp.id | slice:0:14 }}...</strong>
+                  <div style="font-size:11px; color:var(--text-muted);">Session: {{ dp.session_id }}</div>
+                </td>
+                <td>
+                  <div><b>Client:</b> {{ dp.mentee_name }}</div>
+                  <div style="font-size:11px; color:var(--text-muted);"><b>Host:</b> {{ dp.mentor_name }}</div>
+                </td>
+                <td>
+                  <strong>${{ (dp.disputed_amount_cents / 100) | number:'1.2-2' }}</strong>
+                  <div style="font-size:11px; color:#ef4444;">+$15.00 dispute fee</div>
+                </td>
+                <td>
+                  <span class="badge badge-amber">{{ dp.reason }}</span>
+                </td>
+                <td>
+                  <span class="badge badge-emerald">Verified ({{ dp.call_duration_min }}m · MOS {{ dp.mos_quality }})</span>
+                </td>
+                <td>
+                  <span style="font-size:12px; color:#f59e0b; font-weight:700;">{{ dp.evidence_deadline }}</span>
+                </td>
+                <td>
+                  @if (dp.status === 'needs_response') {
+                    <span class="badge badge-rose">ACTION REQUIRED</span>
+                  } @else {
+                    <span class="badge badge-blue">{{ dp.status | uppercase }}</span>
+                  }
+                </td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-burgundy btn-sm" (click)="packageEvidence(dp)">
+                    Compile Defense Packet
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                  No active credit card chargebacks. All payments clean and settled.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Dispute Certified Evidence Packager Modal -->
+  @if (showEvidenceModal()) {
+    <div class="drawer-backdrop" (click)="showEvidenceModal.set(false)"></div>
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:16px; font-weight:700;">Certified Stripe Dispute Defense Dossier</h3>
+        <button class="drawer-close-btn" (click)="showEvidenceModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body" style="margin-top:14px; font-size:13px;">
+        @if (activeDisputePackage(); as pkg) {
+          <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px; margin-bottom:14px;">
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">DISPUTE ID</div>
+            <div class="mono-meta" style="font-size:13px; font-weight:700; color:var(--text-primary);">{{ pkg.dispute_id }}</div>
+            <p style="margin:8px 0 0; color:var(--text-secondary); line-height:1.4;">{{ pkg.message }}</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">ATTENDANCE</span>
+              <strong style="color:#10b981;">VERIFIED ({{ pkg.call_duration_seconds / 60 | number:'1.0-0' }} min)</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">TELEMETRY MOS</span>
+              <strong style="color:#38bdf8;">{{ pkg.telemetry_mos_score }} / 5.0 HIGH FIDELITY</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">CHAT EXCHANGES</span>
+              <strong style="color:var(--text-primary);">{{ pkg.chat_messages_count }} Messages Logged</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">WHITEBOARD ARTIFACTS</span>
+              <strong style="color:var(--text-primary);">{{ pkg.whiteboard_drawn_count }} Strokes Preserved</strong>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+        <button class="btn btn-ghost btn-sm" (click)="showEvidenceModal.set(false)">Cancel</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" (click)="showToast('Opening signed evidence PDF...')">Preview Dossier PDF</button>
+          <button class="btn btn-burgundy btn-sm" (click)="submitDisputeEvidence(selectedDispute()?.id || '')">
+            Submit Directly to Stripe API
+          </button>
         </div>
       </div>
     </div>

@@ -135,3 +135,46 @@ export interface ChaosSimulationResult {
   recovery_time_ms: number;
   message: string;
 }
+
+export interface BandwidthAttributionOrg {
+  org_name: string;
+  total_gb: number;
+  p2p_gb: number;
+  turn_relay_gb: number;
+  estimated_cost_usd: number;
+  quota_gb: number;
+  utilization_pct: number;
+}
+
+export interface BandwidthAttributionReport {
+  total_platform_egress_gb: number;
+  total_cost_usd: number;
+  p2p_direct_pct: number;
+  turn_relay_pct: number;
+  organizations: BandwidthAttributionOrg[];
+}
+
+export interface SFUMeshNode {
+  node_id: string;
+  region: string;
+  lat: number;
+  lng: number;
+  active_rooms: number;
+  active_tracks: number;
+  cpu_usage_pct: number;
+  status: 'healthy' | 'degraded' | string;
+}
+
+export interface SFUMeshPipe {
+  from: string;
+  to: string;
+  rtt_ms: number;
+  packet_loss_pct: number;
+  status: 'optimal' | 'warning' | 'critical' | string;
+}
+
+export interface SFUMeshTopology {
+  nodes: SFUMeshNode[];
+  pipes: SFUMeshPipe[];
+  mesh_state: string;
+}

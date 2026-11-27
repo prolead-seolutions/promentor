@@ -182,6 +182,116 @@
             </tbody>
           </table>
         </div>
+
+        <!-- SCIM Directory Drift & Orphaned Account Detection -->
+        <div style="margin-top:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <div>
+              <h4 style="margin:0; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">
+                SCIM 2.0 Directory Drift &amp; Orphaned Stipend Detector
+              </h4>
+              <p style="margin:2px 0 0; font-size:12px; color:var(--text-secondary);">
+                Detects discrepancies between corporate IdP directory state and ProMentor active allocations.
+              </p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadSCIMDirectoryDrift()">
+              Scan Drift
+            </button>
+          </div>
+
+          <div class="table-card">
+            <table class="corp-table">
+              <thead>
+                <tr>
+                  <th>EMPLOYEE</th>
+                  <th>ORGANIZATION</th>
+                  <th>CORPORATE IDP</th>
+                  <th>PROMENTOR STATE</th>
+                  <th>UNSPENT STIPEND</th>
+                  <th style="text-align:right;">ACTION</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of scimDrift(); track d.user_id) {
+                  <tr>
+                    <td>
+                      <strong>{{ d.name }}</strong>
+                      <div class="mono-meta" style="font-size:11px;">{{ d.email }}</div>
+                    </td>
+                    <td>{{ d.org_name }}</td>
+                    <td><span class="badge badge-amber">{{ d.idp_status }}</span></td>
+                    <td>
+                      <span class="badge badge-rose">{{ d.drift_type }}</span>
+                    </td>
+                    <td>
+                      <strong style="color:var(--burgundy-glow, #e03164);">${{ (d.unspent_cents / 100) | number:'1.2-2' }}</strong>
+                    </td>
+                    <td style="text-align:right;">
+                      <button type="button" class="btn btn-burgundy btn-sm" (click)="deprovisionUser(d.email)">
+                        Clawback &amp; Deprovision
+                      </button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                      No directory drift detected. All user accounts perfectly synchronized with corporate identity providers.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SCIM Synchronization Logs -->
+        <div style="margin-top:24px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h4 style="margin:0; font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted);">
+              Recent SCIM Provisioning Audit Logs
+            </h4>
+            <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadSCIMSyncLogs()">
+              Refresh Logs
+            </button>
+          </div>
+
+          <div class="table-card">
+            <table class="corp-table">
+              <thead>
+                <tr>
+                  <th>EVENT</th>
+                  <th>IDP PROVIDER</th>
+                  <th>TARGET USER</th>
+                  <th>ORGANIZATION</th>
+                  <th>STATUS</th>
+                  <th>TIMESTAMP</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (log of scimSyncLogs(); track log.id) {
+                  <tr>
+                    <td><strong>{{ log.event_type }}</strong></td>
+                    <td>{{ log.idp_provider }}</td>
+                    <td><span class="mono-meta">{{ log.target_email }}</span></td>
+                    <td>{{ log.org_name }}</td>
+                    <td>
+                      <span class="badge" [class.badge-emerald]="log.status === 'synced'" [class.badge-blue]="log.status === 'reclaimed'">
+                        {{ log.status | uppercase }}
+                      </span>
+                    </td>
+                    <td><span class="time-meta">{{ log.timestamp | date:'short' }}</span></td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                      No recent SCIM sync events.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
     }
 

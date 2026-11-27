@@ -45,3 +45,17 @@ export interface FlaggedDirectMessage {
   status: 'pending_review' | 'resolved';
 }
 
+export interface PIISecurityAlert {
+  id: string;
+  session_id: string;
+  mentor_name: string;
+  mentee_name: string;
+  secret_type: string;
+  masked_snippet: string;
+  severity: 'low' | 'medium' | 'high' | 'critical' | string;
+  detected_in: string;
+  is_redacted: boolean;
+  recording_purged: boolean;
+  detected_at: string;
+}
+

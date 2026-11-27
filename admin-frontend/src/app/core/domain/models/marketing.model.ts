@@ -49,3 +49,26 @@ export interface WaitlistDemandReport {
   unrecognized_credit_liability: number;
   surge_recommended: boolean;
 }
+
+export interface RankingWeightConfig {
+  vector_cosine_weight: number;
+  acceptance_rate_weight: number;
+  mos_quality_weight: number;
+  review_rating_weight: number;
+  cancellation_penalty: number;
+  probation_demote_penalty: number;
+  updated_at: string;
+}
+
+export interface MentorRankingSimulationResult {
+  rank: number;
+  mentor_id: string;
+  name: string;
+  role: string;
+  composite_score: number;
+  vector_cosine_score: number;
+  acceptance_rate: number;
+  mos_quality: number;
+  probation: boolean;
+  probation_reason?: string;
+}

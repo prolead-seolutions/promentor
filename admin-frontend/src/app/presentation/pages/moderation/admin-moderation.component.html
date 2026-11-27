@@ -64,6 +64,9 @@
       <button class="fchip" [class.on]="activeTab() === 'shield'" (click)="switchTab('shield')">
         Disintermediation Shield ({{ flaggedMessages().length }})
       </button>
+      <button class="fchip" [class.on]="activeTab() === 'pii'" (click)="switchTab('pii')">
+        Live Secret &amp; PII Shield ({{ piiAlerts().length }})
+      </button>
     </div>
   </div>
 
@@ -410,6 +413,88 @@
               <tr>
                 <td colspan="5" style="text-align:center; padding:32px 16px; color:var(--text-muted); font-size:13px;">
                   No off-platform fee circumvention attempts detected in direct messaging channels.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 7: Real-Time In-Call Live Secret & PII Shield -->
+  @if (activeTab() === 'pii') {
+    <div class="content-tab">
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:18px; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0 0 4px 0; font-size:15px; font-weight:700;">Zero-Knowledge In-Call Secret &amp; Credential Shield</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Real-time regex &amp; entropy pattern scanner intercepting AWS keys, API secrets, and PII across live whiteboard elements and shared buffers.
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadPIIAlerts()">
+          Refresh Stream
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="mod-table">
+          <thead>
+            <tr>
+              <th>ALERT &amp; SESSION</th>
+              <th>PARTICIPANTS</th>
+              <th>SECRET TYPE</th>
+              <th>MASKED PAYLOAD SNIPPET</th>
+              <th>DETECTION VECTOR</th>
+              <th>SEVERITY</th>
+              <th>STATUS</th>
+              <th style="text-align:right;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (alert of piiAlerts(); track alert.id) {
+              <tr>
+                <td>
+                  <strong class="mono-meta" style="color:var(--burgundy-glow, #e03164);">{{ alert.id }}</strong>
+                  <div style="font-size:11px; color:var(--text-muted);">{{ alert.session_id }}</div>
+                </td>
+                <td>
+                  <div><b>Host:</b> {{ alert.mentor_name }}</div>
+                  <div style="font-size:11px; color:var(--text-muted);"><b>Client:</b> {{ alert.mentee_name }}</div>
+                </td>
+                <td>
+                  <strong>{{ alert.secret_type }}</strong>
+                </td>
+                <td>
+                  <code style="background:rgba(0,0,0,0.3); padding:3px 6px; font-size:11px; color:#ef4444;">{{ alert.masked_snippet }}</code>
+                </td>
+                <td>
+                  <span class="badge badge-blue">{{ alert.detected_in }}</span>
+                </td>
+                <td>
+                  @if (alert.severity === 'critical') {
+                    <span class="badge badge-burgundy">CRITICAL</span>
+                  } @else {
+                    <span class="badge badge-gold">{{ alert.severity | uppercase }}</span>
+                  }
+                </td>
+                <td>
+                  @if (alert.is_redacted) {
+                    <span class="badge badge-emerald">ZEROED &amp; REDACTED</span>
+                  } @else {
+                    <span class="badge badge-rose">UNREDACTED</span>
+                  }
+                </td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-burgundy btn-sm" [disabled]="alert.is_redacted" (click)="redactSecret(alert.id)">
+                    {{ alert.is_redacted ? 'Secured' : 'Zero-Out & Redact' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                  No live secret or PII exposure alerts detected in ongoing sessions.
                 </td>
               </tr>
             }

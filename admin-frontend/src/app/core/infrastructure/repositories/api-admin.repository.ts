@@ -32,7 +32,16 @@ import {
   CommissionTier,
   SurgeSchedule,
   RoadmapSkillTree,
-  ChaosSimulationResult
+  ChaosSimulationResult,
+  SCIMSyncLog,
+  SCIMDirectoryDriftItem,
+  ChargebackDispute,
+  ChargebackEvidencePackage,
+  RankingWeightConfig,
+  MentorRankingSimulationResult,
+  PIISecurityAlert,
+  BandwidthAttributionReport,
+  SFUMeshTopology
 } from '../../domain/models/admin.model';
 import { ApiClient } from '../api/api-client.service';
 
@@ -772,6 +781,102 @@ export class ApiAdminRepository extends AdminRepository {
       jitter_ms: jitterMs,
       bandwidth_kbps: bandwidthKbps
     }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSCIMSyncLogs(): Observable<SCIMSyncLog[]> {
+    return this.api.get<any>('/admin/enterprise/scim/sync-logs').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  deprovisionSCIMUser(userEmail: string, orgId?: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>('/admin/enterprise/scim/deprovision', { user_email: userEmail, org_id: orgId }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSCIMDirectoryDrift(): Observable<SCIMDirectoryDriftItem[]> {
+    return this.api.get<any>('/admin/enterprise/scim/directory-drift').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  getChargebackDisputes(): Observable<ChargebackDispute[]> {
+    return this.api.get<any>('/admin/finance/chargebacks').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  packageDisputeEvidence(disputeId: string): Observable<ChargebackEvidencePackage> {
+    return this.api.post<any>(`/admin/finance/chargebacks/${disputeId}/package-evidence`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  submitStripeDispute(disputeId: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>(`/admin/finance/chargebacks/${disputeId}/submit-stripe`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getMarketplaceRankingWeights(): Observable<RankingWeightConfig> {
+    return this.api.get<any>('/admin/marketplace/ranking-weights').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  updateMarketplaceRankingWeights(weights: Partial<RankingWeightConfig>): Observable<{ status: string; message: string }> {
+    return this.api.put<any>('/admin/marketplace/ranking-weights', weights).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  simulateMarketplaceRanking(query: string): Observable<MentorRankingSimulationResult[]> {
+    return this.api.post<any>('/admin/marketplace/ranking-sandbox', { query }).pipe(
+      map(res => Array.isArray(res?.results) ? res.results : (Array.isArray(res?.data) ? res.data : []))
+    );
+  }
+
+  setMentorProbation(mentorId: string, probation: boolean, reason: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>(`/admin/marketplace/mentors/${mentorId}/probation`, { probation, reason }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getBandwidthAttribution(): Observable<BandwidthAttributionReport> {
+    return this.api.get<any>('/admin/system/bandwidth-attribution').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  setBandwidthQuotas(quotas: any): Observable<{ status: string; message: string }> {
+    return this.api.post<any>('/admin/system/bandwidth-quotas', quotas).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getPIIAlerts(): Observable<PIISecurityAlert[]> {
+    return this.api.get<any>('/admin/moderation/pii-alerts').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  redactPIIAlert(alertId: string): Observable<{ alert_id: string; is_redacted: boolean; message: string }> {
+    return this.api.post<any>(`/admin/moderation/pii-alerts/${alertId}/redact`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSFUMeshTopology(): Observable<SFUMeshTopology> {
+    return this.api.get<any>('/admin/system/sfu-mesh-topology').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  triggerSFUMeshFailover(degradedNode: string, targetNode: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>('/admin/system/sfu-mesh-failover', { degraded_node: degradedNode, target_node: targetNode }).pipe(
       map(res => res?.data || res)
     );
   }

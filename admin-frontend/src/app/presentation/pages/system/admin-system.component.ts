@@ -45,11 +45,17 @@ export class AdminSystemComponent implements OnInit {
   readonly chaosResult = computed(() => this.store.chaosSimulationResult());
   readonly isSimulatingChaos = computed(() => this.store.isSimulatingChaos());
 
+  // Bandwidth Attribution & SFU Mesh Topology State
+  readonly bandwidthAttribution = computed(() => this.store.bandwidthAttribution());
+  readonly sfuMeshTopology = computed(() => this.store.sfuMeshTopology());
+
   ngOnInit(): void {
     this.store.loadOutboxEvents();
     this.store.loadSystemBackups();
     this.store.loadWebhooks();
     this.store.loadSFUGatewayMetrics();
+    this.store.loadBandwidthAttribution();
+    this.store.loadSFUMeshTopology();
   }
 
   showToast(msg: string): void {
@@ -178,6 +184,12 @@ export class AdminSystemComponent implements OnInit {
   runChaosSimulation(): void {
     this.store.runChaosSimulation(this.chaosPacketLoss(), this.chaosJitter(), this.chaosBandwidth(), () => {
       this.showToast('WebRTC Chaos Injection completed: client entered graceful Audio-Priority fallback.');
+    });
+  }
+
+  triggerFailover(degraded: string, target: string): void {
+    this.store.triggerSFUMeshFailover(degraded, target, () => {
+      this.showToast(`Zero-downtime mesh failover executed: traffic from ${degraded} diverted to ${target}.`);
     });
   }
 }

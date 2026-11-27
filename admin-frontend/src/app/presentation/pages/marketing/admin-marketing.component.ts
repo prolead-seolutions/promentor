@@ -33,8 +33,14 @@ export class AdminMarketingComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'coupons' | 'campaigns' | 'pricing' | 'waitlist'>('coupons');
+  readonly activeTab = signal<'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'>('coupons');
   readonly toastMessage = signal<string | null>(null);
+
+  // Search Ranking Governor State
+  readonly rankingWeights = computed(() => this.store.rankingWeights());
+  readonly simulationResults = computed(() => this.store.rankingSimulationResults());
+  readonly isSimulating = computed(() => this.store.isSimulatingRanking());
+  readonly testQuery = signal<string>('Principal Distributed Systems Engineer in London');
 
   // New Coupon Form
   readonly newCode = signal<string>('');
@@ -59,6 +65,8 @@ export class AdminMarketingComponent implements OnInit {
     this.store.loadCampaigns();
     this.store.loadCoupons();
     this.store.loadWaitlistDemand();
+    this.store.loadRankingWeights();
+    this.runSimulation();
     this.adminRepo.getCoupons().subscribe({
       next: (list: any[]) => {
         this.coupons.set((list || []).map((c: any) => ({
@@ -80,8 +88,30 @@ export class AdminMarketingComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'coupons' | 'campaigns' | 'pricing' | 'waitlist'): void {
+  switchTab(tab: 'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'): void {
     this.activeTab.set(tab);
+    if (tab === 'ranking' && this.simulationResults().length === 0) {
+      this.runSimulation();
+    }
+  }
+
+  runSimulation(): void {
+    const q = this.testQuery().trim();
+    if (!q) return;
+    this.store.simulateRanking(q);
+  }
+
+  saveWeights(weights: any): void {
+    this.store.updateRankingWeights(weights, () => {
+      this.showToast('Search ranking coefficients updated across pgvector worker pool.');
+      this.runSimulation();
+    });
+  }
+
+  toggleProbation(mentorId: string, currentStatus: boolean): void {
+    this.store.setMentorProbation(mentorId, !currentStatus, 'High cancellation frequency detected by quality governor', () => {
+      this.showToast(`Mentor search probation ${!currentStatus ? 'activated' : 'lifted'}.`);
+    });
   }
 
   createCoupon(): void {

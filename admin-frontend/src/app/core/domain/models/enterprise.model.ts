@@ -33,3 +33,26 @@ export interface CorporateInvoice {
   due_date: string;
   invoice_pdf_url: string;
 }
+
+export interface SCIMSyncLog {
+  id: string;
+  idp_provider: string;
+  event_type: string;
+  target_email: string;
+  org_name: string;
+  status: 'synced' | 'reclaimed' | 'failed' | string;
+  attributes: Record<string, string>;
+  timestamp: string;
+}
+
+export interface SCIMDirectoryDriftItem {
+  user_id: string;
+  name: string;
+  email: string;
+  org_name: string;
+  idp_status: string;
+  promentor_status: string;
+  drift_type: string;
+  risk_level: 'low' | 'medium' | 'high' | string;
+  unspent_cents: number;
+}

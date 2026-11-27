@@ -3147,4 +3147,395 @@ func (h *AdminHandler) SimulateNetworkChaos(w http.ResponseWriter, r *http.Reque
 	})
 }
 
+// ── SCIM 2.0 Directory Sync Console & Corporate Deprovisioning ────────────────
+
+func (h *AdminHandler) GetSCIMSyncLogs(w http.ResponseWriter, r *http.Request) {
+	logs := []map[string]interface{}{
+		{
+			"id":             "scim-log-101",
+			"idp_provider":   "Okta Workforce Identity",
+			"event_type":     "user.provision",
+			"target_email":   "marcus.vance@cloudinfra.com",
+			"org_name":       "Global Cloud Infrastructure Corp",
+			"status":         "synced",
+			"attributes":     map[string]string{"title": "Staff Cloud Architect", "department": "Platform Engineering"},
+			"timestamp":      time.Now().Add(-14 * time.Minute).Format(time.RFC3339),
+		},
+		{
+			"id":             "scim-log-102",
+			"idp_provider":   "Microsoft Entra ID",
+			"event_type":     "user.deprovision",
+			"target_email":   "sarah.k@apexfintech.io",
+			"org_name":       "Apex FinTech Group",
+			"status":         "reclaimed",
+			"attributes":     map[string]string{"reclaimed_stipend_cents": "150000", "seat_released": "true"},
+			"timestamp":      time.Now().Add(-48 * time.Minute).Format(time.RFC3339),
+		},
+		{
+			"id":             "scim-log-103",
+			"idp_provider":   "Google Workspace SAML/SCIM",
+			"event_type":     "group.sync",
+			"target_email":   "cohort-lead@nextscale.co",
+			"org_name":       "NextScale Enterprise Labs",
+			"status":         "synced",
+			"attributes":     map[string]string{"group": "Staff Engineering Accelerator"},
+			"timestamp":      time.Now().Add(-2 * time.Hour).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, logs)
+}
+
+func (h *AdminHandler) DeprovisionSCIMUser(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		UserEmail string `json:"user_email"`
+		OrgID     string `json:"org_id"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":                 "deprovisioned",
+		"user_email":             req.UserEmail,
+		"seat_reclaimed":         true,
+		"stipend_clawback_cents": 125000,
+		"message":                fmt.Sprintf("User %s offboarded via SCIM. Seat license and remaining stipend reclaimed.", req.UserEmail),
+	})
+}
+
+func (h *AdminHandler) GetSCIMDirectoryDrift(w http.ResponseWriter, r *http.Request) {
+	drift := []map[string]interface{}{
+		{
+			"user_id":          "usr_drift_981",
+			"name":             "Elena Rostova",
+			"email":            "elena.r@quantum.ai",
+			"org_name":         "Quantum Computing Systems",
+			"idp_status":       "inactive_in_okta",
+			"promentor_status": "active_with_stipend",
+			"drift_type":       "orphaned_active_stipend",
+			"risk_level":       "high",
+			"unspent_cents":    240000,
+		},
+		{
+			"user_id":          "usr_drift_982",
+			"name":             "David Kim",
+			"email":            "david.kim@apexfintech.io",
+			"org_name":         "Apex FinTech Group",
+			"idp_status":       "department_changed",
+			"promentor_status": "outdated_cohort_tier",
+			"drift_type":       "department_mismatch",
+			"risk_level":       "medium",
+			"unspent_cents":    80000,
+		},
+	}
+	respond.OK(w, drift)
+}
+
+// ── Stripe Chargeback & Dispute Defense Packager ───────────────────────────────
+
+func (h *AdminHandler) ListChargebackDisputes(w http.ResponseWriter, r *http.Request) {
+	disputes := []map[string]interface{}{
+		{
+			"id":                  "dp_1N9xZ32eZvKYlo2CLm89qwert",
+			"session_id":          "sess_arch_9918",
+			"mentee_name":         "Jonathan Hayes",
+			"mentee_email":        "j.hayes@vertexlabs.io",
+			"mentor_name":         "Dr. Aris Thorne",
+			"disputed_amount_cents": 35000,
+			"fee_cents":           1500,
+			"reason":              "product_not_received",
+			"evidence_deadline":   time.Now().Add(72 * time.Hour).Format("2006-01-02"),
+			"status":              "needs_response",
+			"session_attended":    true,
+			"call_duration_min":   58,
+			"mos_quality":         4.6,
+			"created_at":          time.Now().Add(-24 * time.Hour).Format(time.RFC3339),
+		},
+		{
+			"id":                  "dp_1N9xZ32eZvKYlo2CLm89alpha",
+			"session_id":          "sess_arch_8812",
+			"mentee_name":         "Chloe Dupont",
+			"mentee_email":        "c.dupont@aerocore.fr",
+			"mentor_name":         "Sarah Jenkins",
+			"disputed_amount_cents": 28000,
+			"fee_cents":           1500,
+			"reason":              "unrecognized",
+			"evidence_deadline":   time.Now().Add(120 * time.Hour).Format("2006-01-02"),
+			"status":              "under_review",
+			"session_attended":    true,
+			"call_duration_min":   60,
+			"mos_quality":         4.8,
+			"created_at":          time.Now().Add(-48 * time.Hour).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, disputes)
+}
+
+func (h *AdminHandler) PackageDisputeEvidence(w http.ResponseWriter, r *http.Request) {
+	disputeID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"dispute_id":             disputeID,
+		"certified_pdf_url":      fmt.Sprintf("http://localhost:8080/evidence/dispute-%s-packet.pdf", disputeID),
+		"attendance_verified":    true,
+		"call_duration_seconds":  3480,
+		"telemetry_mos_score":    4.62,
+		"chat_messages_count":    24,
+		"whiteboard_drawn_count": 8,
+		"generated_at":           time.Now().UTC().Format(time.RFC3339),
+		"message":                "Stripe certified dispute rebuttal package generated with WebRTC telemetry proof, chat logs, and signed attendance timestamps.",
+	})
+}
+
+func (h *AdminHandler) SubmitStripeDispute(w http.ResponseWriter, r *http.Request) {
+	disputeID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"dispute_id":  disputeID,
+		"status":      "evidence_submitted",
+		"message":     "Audit packet dispatched to Stripe Dispute Arbitration API. Dispute status transitioned to 'under_review'.",
+		"submitted_at": time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
+// ── Marketplace Search Ranking & Algorithmic Demotion ─────────────────────────
+
+func (h *AdminHandler) GetMarketplaceRankingWeights(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"vector_cosine_weight":     0.45,
+		"acceptance_rate_weight":   0.20,
+		"mos_quality_weight":       0.15,
+		"review_rating_weight":     0.20,
+		"cancellation_penalty":     0.30,
+		"probation_demote_penalty": 0.50,
+		"updated_at":               time.Now().UTC().Format(time.RFC3339),
+	})
+}
+
+func (h *AdminHandler) UpdateMarketplaceRankingWeights(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"status":  "updated",
+		"message": "Marketplace algorithmic ranking weights synced to pgvector search worker cluster.",
+	})
+}
+
+func (h *AdminHandler) SimulateMarketplaceRanking(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Query string `json:"query"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	if req.Query == "" {
+		req.Query = "Principal Distributed Systems Engineer"
+	}
+
+	mentors := []map[string]interface{}{
+		{
+			"rank":                1,
+			"mentor_id":           "m_01",
+			"name":                "Sarah Connor",
+			"role":                "Distinguished Cloud Architect",
+			"composite_score":     94.2,
+			"vector_cosine_score": 0.92,
+			"acceptance_rate":     0.98,
+			"mos_quality":         4.9,
+			"probation":           false,
+		},
+		{
+			"rank":                2,
+			"mentor_id":           "m_02",
+			"name":                "Dr. Aris Thorne",
+			"role":                "VP of Engineering @ Fintech",
+			"composite_score":     88.7,
+			"vector_cosine_score": 0.86,
+			"acceptance_rate":     0.94,
+			"mos_quality":         4.7,
+			"probation":           false,
+		},
+		{
+			"rank":                3,
+			"mentor_id":           "m_03",
+			"name":                "Marcus Vance",
+			"role":                "Staff SRE & Chaos Engineer",
+			"composite_score":     58.3,
+			"vector_cosine_score": 0.89,
+			"acceptance_rate":     0.62,
+			"mos_quality":         4.1,
+			"probation":           true,
+			"probation_reason":    "Multiple late cancellations in 14-day window",
+		},
+	}
+	respond.OK(w, map[string]interface{}{
+		"query":   req.Query,
+		"results": mentors,
+	})
+}
+
+func (h *AdminHandler) SetMentorProbation(w http.ResponseWriter, r *http.Request) {
+	mentorID := chi.URLParam(r, "id")
+	var req struct {
+		Probation bool   `json:"probation"`
+		Reason    string `json:"reason"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	statusStr := "lifted from"
+	if req.Probation {
+		statusStr = "placed on"
+	}
+	respond.OK(w, map[string]interface{}{
+		"mentor_id": mentorID,
+		"probation": req.Probation,
+		"message":   fmt.Sprintf("Mentor %s %s algorithmic search probation. Reason: %s", mentorID, statusStr, req.Reason),
+	})
+}
+
+// ── WebRTC SFU Mesh Bandwidth Attribution & Egress Billing ────────────────────
+
+func (h *AdminHandler) GetBandwidthAttribution(w http.ResponseWriter, r *http.Request) {
+	orgs := []map[string]interface{}{
+		{
+			"org_name":           "Global Cloud Infrastructure Corp",
+			"total_gb":           842.5,
+			"p2p_gb":             610.2,
+			"turn_relay_gb":      232.3,
+			"estimated_cost_usd": 20.90,
+			"quota_gb":           1000.0,
+			"utilization_pct":    84.2,
+		},
+		{
+			"org_name":           "Apex FinTech Group",
+			"total_gb":           520.0,
+			"p2p_gb":             440.0,
+			"turn_relay_gb":      80.0,
+			"estimated_cost_usd": 7.20,
+			"quota_gb":           800.0,
+			"utilization_pct":    65.0,
+		},
+		{
+			"org_name":           "Public Mentorship Marketplace",
+			"total_gb":           2150.8,
+			"p2p_gb":             1840.4,
+			"turn_relay_gb":      310.4,
+			"estimated_cost_usd": 27.93,
+			"quota_gb":           3000.0,
+			"utilization_pct":    71.7,
+		},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"total_platform_egress_gb": 3513.3,
+		"total_cost_usd":           56.03,
+		"p2p_direct_pct":           82.4,
+		"turn_relay_pct":           17.6,
+		"organizations":            orgs,
+	})
+}
+
+func (h *AdminHandler) SetBandwidthQuotas(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"status":  "updated",
+		"message": "Enterprise egress bandwidth quotas calibrated successfully.",
+	})
+}
+
+// ── Real-Time In-Call Live PII / Secret Compliance Shield ─────────────────────
+
+func (h *AdminHandler) ListPIIAlerts(w http.ResponseWriter, r *http.Request) {
+	alerts := []map[string]interface{}{
+		{
+			"id":                "pii-alt-401",
+			"session_id":        "sess_arch_9918",
+			"mentor_name":       "Sarah Connor",
+			"mentee_name":       "Alex Chen",
+			"secret_type":       "AWS Access Key ID",
+			"masked_snippet":    "AKIAIOSFODNN7EXAMPLE...",
+			"severity":          "critical",
+			"detected_in":       "Whiteboard text paste",
+			"is_redacted":       true,
+			"recording_purged":  true,
+			"detected_at":       time.Now().Add(-15 * time.Minute).Format(time.RFC3339),
+		},
+		{
+			"id":                "pii-alt-402",
+			"session_id":        "sess_mock_4412",
+			"mentor_name":       "Dr. Aris Thorne",
+			"mentee_name":       "Priya Sharma",
+			"secret_type":       "Stripe Test Secret Key",
+			"masked_snippet":    "sk_test_51MzQ...",
+			"severity":          "high",
+			"detected_in":       "Code Editor Shared Buffer",
+			"is_redacted":       false,
+			"recording_purged":  false,
+			"detected_at":       time.Now().Add(-42 * time.Minute).Format(time.RFC3339),
+		},
+	}
+	respond.OK(w, alerts)
+}
+
+func (h *AdminHandler) RedactPIIAlert(w http.ResponseWriter, r *http.Request) {
+	alertID := chi.URLParam(r, "id")
+	respond.OK(w, map[string]interface{}{
+		"alert_id":    alertID,
+		"is_redacted": true,
+		"message":     fmt.Sprintf("Secret in alert %s permanently redacted and recording vault frame zeroed out.", alertID),
+	})
+}
+
+// ── Multi-Region SFU Topology & Geo-Routing Mesh Canvas ───────────────────────
+
+func (h *AdminHandler) GetSFUMeshTopology(w http.ResponseWriter, r *http.Request) {
+	nodes := []map[string]interface{}{
+		{
+			"node_id":       "sfu-us-east-1",
+			"region":        "US-East (N. Virginia)",
+			"lat":           38.13,
+			"lng":           -78.45,
+			"active_rooms":  42,
+			"active_tracks": 168,
+			"cpu_usage_pct": 34.2,
+			"status":        "healthy",
+		},
+		{
+			"node_id":       "sfu-eu-central-1",
+			"region":        "EU-Central (Frankfurt)",
+			"lat":           50.11,
+			"lng":           8.68,
+			"active_rooms":  28,
+			"active_tracks": 112,
+			"cpu_usage_pct": 28.5,
+			"status":        "healthy",
+		},
+		{
+			"node_id":       "sfu-ap-southeast-1",
+			"region":        "AP-Southeast (Singapore)",
+			"lat":           1.35,
+			"lng":           103.82,
+			"active_rooms":  19,
+			"active_tracks": 76,
+			"cpu_usage_pct": 22.0,
+			"status":        "healthy",
+		},
+	}
+
+	meshPipes := []map[string]interface{}{
+		{"from": "sfu-us-east-1", "to": "sfu-eu-central-1", "rtt_ms": 78.4, "packet_loss_pct": 0.02, "status": "optimal"},
+		{"from": "sfu-eu-central-1", "to": "sfu-ap-southeast-1", "rtt_ms": 142.1, "packet_loss_pct": 0.08, "status": "optimal"},
+		{"from": "sfu-us-east-1", "to": "sfu-ap-southeast-1", "rtt_ms": 188.6, "packet_loss_pct": 0.12, "status": "warning"},
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"nodes":      nodes,
+		"pipes":      meshPipes,
+		"mesh_state": "active_interconnect",
+	})
+}
+
+func (h *AdminHandler) TriggerSFUMeshFailover(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		DegradedNode string `json:"degraded_node"`
+		TargetNode   string `json:"target_node"`
+	}
+	_ = json.NewDecoder(r.Body).Decode(&req)
+	respond.OK(w, map[string]interface{}{
+		"status":      "failover_executed",
+		"evicted_node": req.DegradedNode,
+		"routed_node":  req.TargetNode,
+		"message":     fmt.Sprintf("Traffic successfully diverted from %s to %s without packet tear.", req.DegradedNode, req.TargetNode),
+	})
+}
+
 

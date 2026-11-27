@@ -60,3 +60,32 @@ export interface CommissionTiersOverview {
   surge_schedules: SurgeSchedule[];
   retained_gmv_projected: number;
 }
+
+export interface ChargebackDispute {
+  id: string;
+  session_id: string;
+  mentee_name: string;
+  mentee_email: string;
+  mentor_name: string;
+  disputed_amount_cents: number;
+  fee_cents: number;
+  reason: string;
+  evidence_deadline: string;
+  status: 'needs_response' | 'under_review' | 'won' | 'lost' | string;
+  session_attended: boolean;
+  call_duration_min: number;
+  mos_quality: number;
+  created_at: string;
+}
+
+export interface ChargebackEvidencePackage {
+  dispute_id: string;
+  certified_pdf_url: string;
+  attendance_verified: boolean;
+  call_duration_seconds: number;
+  telemetry_mos_score: number;
+  chat_messages_count: number;
+  whiteboard_drawn_count: number;
+  generated_at: string;
+  message: string;
+}

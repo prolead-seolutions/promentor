@@ -2,6 +2,7 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
+import { ChargebackDispute, ChargebackEvidencePackage } from '../../../core/domain/models/admin.model';
 
 interface HoldItem {
   id: string;
@@ -26,13 +27,20 @@ interface HoldItem {
 export class AdminFinanceComponent implements OnInit {
   readonly store = inject(AdminStore);
 
-  readonly mainTab = signal<'escrow' | 'tax' | 'commission'>('escrow');
+  readonly mainTab = signal<'escrow' | 'tax' | 'commission' | 'chargebacks'>('escrow');
   readonly selectedTaxYear = signal<number>(2026);
   readonly taxReport = computed(() => this.store.taxReport());
   readonly commissionTiersOverview = computed(() => this.store.commissionTiersOverview());
   readonly commissionTiers = computed(() => this.store.commissionTiersOverview()?.commission_tiers || []);
   readonly surgeSchedules = computed(() => this.store.commissionTiersOverview()?.surge_schedules || []);
   readonly retainedGmv = computed(() => this.store.commissionTiersOverview()?.retained_gmv_projected || 0);
+
+  // Chargebacks & Evidence Packager State
+  readonly chargebackDisputes = computed(() => this.store.chargebackDisputes());
+  readonly activeDisputePackage = computed(() => this.store.activeDisputePackage());
+  readonly isPackagingEvidence = computed(() => this.store.isPackagingEvidence());
+  readonly showEvidenceModal = signal<boolean>(false);
+  readonly selectedDispute = signal<ChargebackDispute | null>(null);
 
   readonly toastMessage = signal<string | null>(null);
   readonly showPayoutModal = signal<boolean>(false);
@@ -47,6 +55,7 @@ export class AdminFinanceComponent implements OnInit {
     this.store.loadDisputes();
     this.store.loadTaxReport(this.selectedTaxYear());
     this.store.loadCommissionTiers();
+    this.store.loadChargebackDisputes();
     if (this.holds().length === 0) {
       this.holds.set([
         {
@@ -175,5 +184,20 @@ export class AdminFinanceComponent implements OnInit {
       schedules[idx].is_active = !schedules[idx].is_active;
       this.showToast(`Surge schedule "${schedules[idx].name}" ${schedules[idx].is_active ? 'enabled' : 'paused'}.`);
     }
+  }
+
+  packageEvidence(dispute: ChargebackDispute): void {
+    this.selectedDispute.set(dispute);
+    this.store.packageDisputeEvidence(dispute.id, (pkg) => {
+      this.showEvidenceModal.set(true);
+      this.showToast('Certified WebRTC attendance and telemetry evidence compiled into rebuttal package.');
+    });
+  }
+
+  submitDisputeEvidence(disputeId: string): void {
+    this.store.submitStripeDispute(disputeId, (res) => {
+      this.showToast(res?.message || 'Evidence package submitted to Stripe arbitration.');
+      this.showEvidenceModal.set(false);
+    });
   }
 }

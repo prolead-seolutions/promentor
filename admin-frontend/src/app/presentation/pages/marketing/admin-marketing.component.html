@@ -64,6 +64,9 @@
         <button class="fchip" [class.active]="activeTab() === 'waitlist'" (click)="switchTab('waitlist')">
           Waitlist Demand &amp; Package Credits
         </button>
+        <button class="fchip" [class.active]="activeTab() === 'ranking'" (click)="switchTab('ranking')">
+          Search Ranking &amp; Demotion
+        </button>
       </div>
     </div>
 
@@ -327,6 +330,123 @@
           </table>
         </div>
       }
+    </div>
+  }
+
+  <!-- Tab 5: Search Ranking & Algorithmic Demotion Governor -->
+  @if (activeTab() === 'ranking') {
+    <div class="tab-content">
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:20px; margin-bottom:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3 style="margin:0 0 4px 0; font-size:16px; font-weight:700;">Algorithmic Search Ranking Coefficients</h3>
+            <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
+              Calibrate multi-objective marketplace sorting: balance pgvector cosine relevance with mentor reliability and cancellation friction.
+            </p>
+          </div>
+          @if (rankingWeights(); as rw) {
+            <button type="button" class="btn btn-burgundy btn-sm" (click)="saveWeights(rw)">
+              Deploy Weight Policy
+            </button>
+          }
+        </div>
+
+        @if (rankingWeights(); as rw) {
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:14px;">
+            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); padding:12px; border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+                <span style="color:var(--text-muted);">Vector Cosine (Relevance)</span>
+                <span style="color:var(--burgundy-glow, #e03164);">{{ (rw.vector_cosine_weight * 100) | number:'1.0-0' }}%</span>
+              </div>
+              <input type="range" min="0.1" max="1.0" step="0.05" [(ngModel)]="rw.vector_cosine_weight" style="width:100%;" />
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); padding:12px; border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+                <span style="color:var(--text-muted);">Acceptance Velocity</span>
+                <span style="color:#10b981;">{{ (rw.acceptance_rate_weight * 100) | number:'1.0-0' }}%</span>
+              </div>
+              <input type="range" min="0.05" max="0.5" step="0.05" [(ngModel)]="rw.acceptance_rate_weight" style="width:100%;" />
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); padding:12px; border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+                <span style="color:var(--text-muted);">WebRTC MOS Quality</span>
+                <span style="color:#38bdf8;">{{ (rw.mos_quality_weight * 100) | number:'1.0-0' }}%</span>
+              </div>
+              <input type="range" min="0.05" max="0.4" step="0.05" [(ngModel)]="rw.mos_quality_weight" style="width:100%;" />
+            </div>
+
+            <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); padding:12px; border-radius:4px;">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+                <span style="color:var(--text-muted);">Late Cancellation Penalty</span>
+                <span style="color:#ef4444;">-{{ (rw.cancellation_penalty * 100) | number:'1.0-0' }}%</span>
+              </div>
+              <input type="range" min="0.1" max="0.8" step="0.05" [(ngModel)]="rw.cancellation_penalty" style="width:100%;" />
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Simulation Query Bar -->
+      <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px 20px; margin-bottom:16px; display:flex; gap:10px; align-items:center;">
+        <input type="text" [ngModel]="testQuery()" (ngModelChange)="testQuery.set($event)" placeholder="Search query to simulate rank (e.g. Principal Distributed Systems Engineer)" style="flex:1; padding:8px 12px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;" />
+        <button type="button" class="btn btn-burgundy btn-sm" [disabled]="isSimulating()" (click)="runSimulation()">
+          {{ isSimulating() ? 'Evaluating...' : 'Simulate Query Rank' }}
+        </button>
+      </div>
+
+      <!-- Simulation Table -->
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>RANK</th>
+              <th>MENTOR</th>
+              <th>ROLE / SPECIALTY</th>
+              <th>COMPOSITE SCORE</th>
+              <th>VECTOR COSINE</th>
+              <th>ACCEPTANCE RATE</th>
+              <th>MOS QUALITY</th>
+              <th>STATUS</th>
+              <th style="text-align:right;">GOVERNANCE</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of simulationResults(); track m.mentor_id) {
+              <tr>
+                <td><strong style="color:var(--burgundy-glow, #e03164);">#{{ m.rank }}</strong></td>
+                <td><strong>{{ m.name }}</strong></td>
+                <td>{{ m.role }}</td>
+                <td>
+                  <strong style="font-size:14px;">{{ m.composite_score }} / 100</strong>
+                </td>
+                <td>{{ m.vector_cosine_score | number:'1.2-2' }}</td>
+                <td>{{ (m.acceptance_rate * 100) | number:'1.0-0' }}%</td>
+                <td><span style="color:#10b981;">{{ m.mos_quality }} / 5.0</span></td>
+                <td>
+                  @if (m.probation) {
+                    <span class="badge badge-rose">PROBATION (DEMOTED)</span>
+                  } @else {
+                    <span class="badge badge-emerald">OPTIMAL</span>
+                  }
+                </td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-outline btn-sm" (click)="toggleProbation(m.mentor_id, m.probation)">
+                    {{ m.probation ? 'Lift Demotion' : 'Demote (Probation)' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="9" style="text-align:center; padding:24px; color:var(--text-muted); font-size:13px;">
+                  No simulated mentors returned for this query.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     </div>
   }
   </div>

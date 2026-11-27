@@ -295,6 +295,154 @@
     }
   </div>
 
+  <!-- WebRTC SFU Mesh Bandwidth Attribution & Coturn Egress Billing -->
+  @if (bandwidthAttribution(); as bw) {
+    <div class="card card-pad" style="margin-bottom: 24px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="margin:0 0 4px 0; font-size:15px; font-weight:700;">WebRTC SFU Bandwidth Attribution &amp; Coturn Egress Ledger</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Cloud egress cost attribution across P2P WebRTC data channels vs. Coturn TURN relay instances.
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadBandwidthAttribution()">
+          Refresh Egress Telemetry
+        </button>
+      </div>
+
+      <div class="dgrid" style="margin-bottom:18px;">
+        <div class="stat">
+          <div class="sv">{{ bw.total_platform_egress_gb | number:'1.1-1' }} GB</div>
+          <div class="sk">TOTAL MEDIA EGRESS</div>
+          <div class="st up">Platform 30D streaming volume</div>
+        </div>
+        <div class="stat">
+          <div class="sv">${{ bw.total_cost_usd | number:'1.2-2' }}</div>
+          <div class="sk">CLOUD EGRESS COST</div>
+          <div class="st">Coturn &amp; AWS egress bill</div>
+        </div>
+        <div class="stat">
+          <div class="sv">{{ bw.p2p_direct_pct }}% / {{ bw.turn_relay_pct }}%</div>
+          <div class="sk">P2P VS TURN RATIO</div>
+          <div class="st up">High P2P efficiency</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>ENTERPRISE / TENANT</th>
+              <th>TOTAL STREAMED</th>
+              <th>P2P DIRECT</th>
+              <th>COTURN TURN RELAY</th>
+              <th>ESTIMATED COST</th>
+              <th>QUOTA UTILIZATION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (org of bw.organizations; track org.org_name) {
+              <tr>
+                <td><strong>{{ org.org_name }}</strong></td>
+                <td><strong>{{ org.total_gb | number:'1.1-1' }} GB</strong></td>
+                <td>{{ org.p2p_gb | number:'1.1-1' }} GB</td>
+                <td><span style="color:#f59e0b;">{{ org.turn_relay_gb | number:'1.1-1' }} GB</span></td>
+                <td><strong style="color:var(--burgundy-glow, #e03164);">${{ org.estimated_cost_usd | number:'1.2-2' }}</strong></td>
+                <td style="min-width:140px;">
+                  <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:3px;">
+                    <span>{{ org.utilization_pct }}%</span>
+                    <span style="color:var(--text-muted);">Limit: {{ org.quota_gb }} GB</span>
+                  </div>
+                  <div class="bar-shell" style="height:6px; background:rgba(255,255,255,0.08); width:100%;">
+                    <div class="bar-fill" [style.width.%]="org.utilization_pct" [style.background]="org.utilization_pct > 80 ? '#ef4444' : '#10b981'" style="height:100%;"></div>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Multi-Region SFU Topology & Geo-Routing Mesh Canvas -->
+  @if (sfuMeshTopology(); as topo) {
+    <div class="card card-pad" style="margin-bottom: 24px; border-left: 4px solid #38bdf8; background: rgba(56, 189, 248, 0.03);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#38bdf8;"></span>
+            <strong style="font-size:14px; text-transform:uppercase; letter-spacing:0.04em;">Multi-Region SFU Topology &amp; Geo-Routing Mesh Canvas</strong>
+          </div>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Real-time inter-region WebRTC relay mesh: {{ topo.nodes.length }} global SFU clusters · Dynamic failover state: {{ topo.mesh_state }}
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadSFUMeshTopology()">
+          Refresh Mesh
+        </button>
+      </div>
+
+      <!-- Node Cards -->
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:18px;">
+        @for (node of topo.nodes; track node.node_id) {
+          <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px; border-radius:4px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px;">
+              <div>
+                <strong style="font-size:13.5px; color:var(--text-primary);">{{ node.region }}</strong>
+                <div class="mono-meta" style="font-size:11px;">{{ node.node_id }}</div>
+              </div>
+              <span class="badge badge-emerald">{{ node.status | uppercase }}</span>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+              <div>Rooms: <b>{{ node.active_rooms }}</b></div>
+              <div>Tracks: <b>{{ node.active_tracks }}</b></div>
+              <div>CPU Load: <b>{{ node.cpu_usage_pct }}%</b></div>
+              <div>Geo: <b>{{ node.lat }}, {{ node.lng }}</b></div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Inter-Node Pipes & Failover Actions -->
+      <h4 style="font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 10px 0;">
+        Inter-Region Relay Pipes &amp; Failover Controls
+      </h4>
+      <div class="table-card">
+        <table class="ops-table">
+          <thead>
+            <tr>
+              <th>RELAY PIPE</th>
+              <th>ROUND-TRIP LATENCY (RTT)</th>
+              <th>PACKET LOSS</th>
+              <th>HEALTH STATE</th>
+              <th style="text-align:right;">SIMULATE FAILOVER</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (pipe of topo.pipes; track pipe.from + pipe.to) {
+              <tr>
+                <td><strong>{{ pipe.from }} &harr; {{ pipe.to }}</strong></td>
+                <td><strong style="color:#38bdf8;">{{ pipe.rtt_ms }} ms</strong></td>
+                <td>{{ pipe.packet_loss_pct }}%</td>
+                <td>
+                  <span class="badge" [class.badge-emerald]="pipe.status === 'optimal'" [class.badge-gold]="pipe.status === 'warning'">
+                    {{ pipe.status | uppercase }}
+                  </span>
+                </td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-outline btn-sm" (click)="triggerFailover(pipe.from, pipe.to)">
+                    Reroute Traffic
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
   <!-- Transactional Outbox Events Table -->
   <div class="data-section">
     <div class="section-top">

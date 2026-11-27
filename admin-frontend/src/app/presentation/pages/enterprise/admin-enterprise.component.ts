@@ -64,11 +64,15 @@ export class AdminEnterpriseComponent implements OnInit {
 
   readonly cohorts = computed(() => this.store.enterpriseCohorts());
   readonly corporateInvoices = computed(() => this.store.corporateInvoices());
+  readonly scimSyncLogs = computed(() => this.store.scimSyncLogs());
+  readonly scimDrift = computed(() => this.store.scimDirectoryDrift());
 
   ngOnInit(): void {
     this.store.loadEnterpriseOrgs();
     this.store.loadEnterpriseCohorts();
     this.store.loadCorporateInvoices();
+    this.store.loadSCIMSyncLogs();
+    this.store.loadSCIMDirectoryDrift();
   }
 
   showToast(msg: string): void {
@@ -135,6 +139,12 @@ export class AdminEnterpriseComponent implements OnInit {
       this.showCohortModal.set(false);
       this.newCohortName = '';
       this.newCohortSponsor = '';
+    });
+  }
+
+  deprovisionUser(email: string, orgId?: string): void {
+    this.store.deprovisionSCIMUser(email, orgId, (res) => {
+      this.showToast(res?.message || `User ${email} offboarded via SCIM.`);
     });
   }
 }

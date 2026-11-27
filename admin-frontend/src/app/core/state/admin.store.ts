@@ -43,7 +43,16 @@ import {
   CommissionTier,
   SurgeSchedule,
   RoadmapSkillTree,
-  ChaosSimulationResult
+  ChaosSimulationResult,
+  SCIMSyncLog,
+  SCIMDirectoryDriftItem,
+  ChargebackDispute,
+  ChargebackEvidencePackage,
+  RankingWeightConfig,
+  MentorRankingSimulationResult,
+  PIISecurityAlert,
+  BandwidthAttributionReport,
+  SFUMeshTopology
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -129,6 +138,17 @@ export class AdminStore {
   readonly selectedSkillTree = signal<RoadmapSkillTree | null>(null);
   readonly chaosSimulationResult = signal<ChaosSimulationResult | null>(null);
   readonly isSimulatingChaos = signal<boolean>(false);
+  readonly scimSyncLogs = signal<SCIMSyncLog[]>([]);
+  readonly scimDirectoryDrift = signal<SCIMDirectoryDriftItem[]>([]);
+  readonly chargebackDisputes = signal<ChargebackDispute[]>([]);
+  readonly activeDisputePackage = signal<ChargebackEvidencePackage | null>(null);
+  readonly isPackagingEvidence = signal<boolean>(false);
+  readonly rankingWeights = signal<RankingWeightConfig | null>(null);
+  readonly rankingSimulationResults = signal<MentorRankingSimulationResult[]>([]);
+  readonly isSimulatingRanking = signal<boolean>(false);
+  readonly bandwidthAttribution = signal<BandwidthAttributionReport | null>(null);
+  readonly piiAlerts = signal<PIISecurityAlert[]>([]);
+  readonly sfuMeshTopology = signal<SFUMeshTopology | null>(null);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -803,6 +823,148 @@ export class AdminStore {
         if (cb) cb();
       },
       error: () => this.isSimulatingChaos.set(false)
+    });
+  }
+
+  loadSCIMSyncLogs(): void {
+    this.adminRepo.getSCIMSyncLogs().subscribe({
+      next: logs => this.scimSyncLogs.set(logs),
+      error: () => this.scimSyncLogs.set([])
+    });
+  }
+
+  deprovisionSCIMUser(email: string, orgId?: string, cb?: (res: any) => void): void {
+    this.adminRepo.deprovisionSCIMUser(email, orgId).subscribe({
+      next: res => {
+        this.scimDirectoryDrift.update(list => list.filter(d => d.email !== email));
+        this.loadSCIMSyncLogs();
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadSCIMDirectoryDrift(): void {
+    this.adminRepo.getSCIMDirectoryDrift().subscribe({
+      next: drift => this.scimDirectoryDrift.set(drift),
+      error: () => this.scimDirectoryDrift.set([])
+    });
+  }
+
+  loadChargebackDisputes(): void {
+    this.adminRepo.getChargebackDisputes().subscribe({
+      next: list => this.chargebackDisputes.set(list),
+      error: () => this.chargebackDisputes.set([])
+    });
+  }
+
+  packageDisputeEvidence(id: string, cb?: (pkg: ChargebackEvidencePackage) => void): void {
+    this.isPackagingEvidence.set(true);
+    this.adminRepo.packageDisputeEvidence(id).subscribe({
+      next: pkg => {
+        this.activeDisputePackage.set(pkg);
+        this.isPackagingEvidence.set(false);
+        if (cb) cb(pkg);
+      },
+      error: () => this.isPackagingEvidence.set(false)
+    });
+  }
+
+  submitStripeDispute(id: string, cb?: (res: any) => void): void {
+    this.adminRepo.submitStripeDispute(id).subscribe({
+      next: res => {
+        this.chargebackDisputes.update(list =>
+          list.map(d => d.id === id ? { ...d, status: 'under_review' } : d)
+        );
+        if (cb) cb(res);
+      }
+    });
+  }
+
+  loadRankingWeights(): void {
+    this.adminRepo.getMarketplaceRankingWeights().subscribe({
+      next: weights => this.rankingWeights.set(weights),
+      error: () => this.rankingWeights.set(null)
+    });
+  }
+
+  updateRankingWeights(weights: Partial<RankingWeightConfig>, cb?: () => void): void {
+    this.adminRepo.updateMarketplaceRankingWeights(weights).subscribe({
+      next: () => {
+        this.loadRankingWeights();
+        if (cb) cb();
+      }
+    });
+  }
+
+  simulateRanking(query: string): void {
+    this.isSimulatingRanking.set(true);
+    this.adminRepo.simulateMarketplaceRanking(query).subscribe({
+      next: results => {
+        this.rankingSimulationResults.set(results);
+        this.isSimulatingRanking.set(false);
+      },
+      error: () => this.isSimulatingRanking.set(false)
+    });
+  }
+
+  setMentorProbation(mentorId: string, probation: boolean, reason: string, cb?: () => void): void {
+    this.adminRepo.setMentorProbation(mentorId, probation, reason).subscribe({
+      next: () => {
+        this.rankingSimulationResults.update(list =>
+          list.map(m => m.mentor_id === mentorId ? { ...m, probation, probation_reason: reason } : m)
+        );
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadBandwidthAttribution(): void {
+    this.adminRepo.getBandwidthAttribution().subscribe({
+      next: report => this.bandwidthAttribution.set(report),
+      error: () => this.bandwidthAttribution.set(null)
+    });
+  }
+
+  setBandwidthQuotas(quotas: any, cb?: () => void): void {
+    this.adminRepo.setBandwidthQuotas(quotas).subscribe({
+      next: () => {
+        this.loadBandwidthAttribution();
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadPIIAlerts(): void {
+    this.adminRepo.getPIIAlerts().subscribe({
+      next: alerts => this.piiAlerts.set(alerts),
+      error: () => this.piiAlerts.set([])
+    });
+  }
+
+  redactPIIAlert(id: string, cb?: () => void): void {
+    this.adminRepo.redactPIIAlert(id).subscribe({
+      next: () => {
+        this.piiAlerts.update(list =>
+          list.map(a => a.id === id ? { ...a, is_redacted: true, recording_purged: true } : a)
+        );
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadSFUMeshTopology(): void {
+    this.adminRepo.getSFUMeshTopology().subscribe({
+      next: topo => this.sfuMeshTopology.set(topo),
+      error: () => this.sfuMeshTopology.set(null)
+    });
+  }
+
+  triggerSFUMeshFailover(degraded: string, target: string, cb?: () => void): void {
+    this.adminRepo.triggerSFUMeshFailover(degraded, target).subscribe({
+      next: () => {
+        this.loadSFUMeshTopology();
+        if (cb) cb();
+      }
     });
   }
 }
