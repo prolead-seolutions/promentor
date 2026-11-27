@@ -2,6 +2,13 @@ import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContentRepository } from '@core/domain/repositories/content.repository';
+import { EmptyStateComponent } from '@presentation/components/empty-state/empty-state.component';
+import { catchError, of } from 'rxjs';
+
+export interface MasterclassResource {
+  name: string;
+  url: string;
+}
 
 export interface MasterclassLesson {
   id: string;
@@ -10,6 +17,7 @@ export interface MasterclassLesson {
   videoUrl?: string;
   summary?: string;
   resourcesCount: number;
+  resources?: MasterclassResource[];
   ready: boolean;
 }
 
@@ -34,6 +42,7 @@ export interface PublishedClassItem {
   completion: number;
   netEarnings: number;
   bgClass: string;
+  coverImageUrl?: string;
   modules?: MasterclassModule[];
 }
 
@@ -45,10 +54,9 @@ export interface DraftClassItem {
   level?: string;
   price?: number;
   lessonsCount: number;
+  coverImageUrl?: string;
   modules?: MasterclassModule[];
 }
-
-import { EmptyStateComponent } from '@presentation/components/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-mentor-masterclasses',
@@ -93,6 +101,7 @@ export class MentorMasterclassesComponent implements OnInit {
   editingCategory = signal<string>('');
   editingLevel = signal<string>('Intermediate');
   editingPrice = signal<number>(129);
+  editingCoverImageUrl = signal<string>('');
   sliderLearners = signal<number>(100);
   rightsConfirmed = signal<boolean>(false);
 
@@ -131,21 +140,36 @@ export class MentorMasterclassesComponent implements OnInit {
     this.loadSeriesFromBackend();
   }
 
+  private decodeHtmlEntities(str: string): string {
+    if (!str) return '';
+    return str
+      .replace(/&#34;/g, '"')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+  }
+
   loadSeriesFromBackend(): void {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.contentRepo.listSeries().subscribe({
+    // Try fetching mentor's own series first, fallback to all series
+    this.contentRepo.listMySeries().pipe(
+      catchError(() => this.contentRepo.listSeries())
+    ).subscribe({
       next: (seriesList) => {
         this.loading.set(false);
         const pubList: PublishedClassItem[] = [];
         const draftList: DraftClassItem[] = [];
 
-        (seriesList || []).forEach((s) => {
+        (seriesList || []).forEach((s, idx) => {
           let parsed: any = null;
           try {
-            if (s.description && s.description.startsWith('{')) {
-              parsed = JSON.parse(s.description);
+            const rawDesc = this.decodeHtmlEntities(s.description || '');
+            if (rawDesc && (rawDesc.startsWith('{') || rawDesc.includes('"modules"'))) {
+              parsed = JSON.parse(rawDesc);
             }
           } catch {
             parsed = null;
@@ -163,7 +187,8 @@ export class MentorMasterclassesComponent implements OnInit {
               transformation: parsed?.transformation || '',
               category: parsed?.category || '',
               level: parsed?.level || 'Intermediate',
-              price: parsed?.price || 0,
+              price: parsed?.price || 129,
+              coverImageUrl: parsed?.coverImageUrl || '',
               lessonsCount,
               modules
             });
@@ -172,15 +197,16 @@ export class MentorMasterclassesComponent implements OnInit {
               id: s.id,
               title: cleanTitle,
               transformation: parsed?.transformation || s.description || '',
-              category: parsed?.category || '',
+              category: parsed?.category || 'Engineering Architecture',
               level: parsed?.level || 'Intermediate',
               lessonsCount,
-              price: parsed?.price || 0,
-              publishedDate: s.itemsCount ? 'Active' : 'Recently',
+              price: parsed?.price || 129,
+              publishedDate: s.itemsCount ? 'Active' : 'Recently Published',
               enrolled: parsed?.enrolled || 0,
               completion: parsed?.completion || 0,
               netEarnings: parsed?.netEarnings || 0,
-              bgClass: 'ph8',
+              bgClass: `ph${(idx % 6) + 1}`,
+              coverImageUrl: parsed?.coverImageUrl || '',
               modules
             });
           }
@@ -205,9 +231,12 @@ export class MentorMasterclassesComponent implements OnInit {
       this.editingClassId.set(item.id || '');
       this.editingTitle.set(item.title);
       this.editingTransformation.set(item.transformation || '');
-      this.editingCategory.set(item.category || 'Leadership');
+      this.editingCategory.set(item.category || 'System Design');
       this.editingLevel.set(item.level || 'Intermediate');
       this.editingPrice.set(item.price || 129);
+      this.editingCoverImageUrl.set(item.coverImageUrl || '');
+      this.rightsConfirmed.set(true);
+
       if (item.modules && item.modules.length > 0) {
         this.modules.set(JSON.parse(JSON.stringify(item.modules)));
       } else {
@@ -220,6 +249,8 @@ export class MentorMasterclassesComponent implements OnInit {
       this.editingCategory.set('');
       this.editingLevel.set('Intermediate');
       this.editingPrice.set(129);
+      this.editingCoverImageUrl.set('');
+      this.rightsConfirmed.set(false);
       this.modules.set([]);
     }
 
@@ -237,7 +268,7 @@ export class MentorMasterclassesComponent implements OnInit {
     const nextIdx = this.modules().length + 1;
     const newMod: MasterclassModule = {
       id: 'mod-' + Date.now(),
-      title: `Module ${nextIdx}`,
+      title: `Module ${nextIdx}: Core Concepts`,
       description: '',
       expanded: true,
       lessons: []
@@ -272,6 +303,28 @@ export class MentorMasterclassesComponent implements OnInit {
     }
   }
 
+  moveModuleUp(idx: number): void {
+    if (idx <= 0) return;
+    this.modules.update(mods => {
+      const copy = [...mods];
+      const temp = copy[idx - 1];
+      copy[idx - 1] = copy[idx];
+      copy[idx] = temp;
+      return copy;
+    });
+  }
+
+  moveModuleDown(idx: number): void {
+    if (idx >= this.modules().length - 1) return;
+    this.modules.update(mods => {
+      const copy = [...mods];
+      const temp = copy[idx + 1];
+      copy[idx + 1] = copy[idx];
+      copy[idx] = temp;
+      return copy;
+    });
+  }
+
   toggleModuleExpand(moduleId: string): void {
     this.modules.update(mods =>
       mods.map(m => m.id === moduleId ? { ...m, expanded: !m.expanded } : m)
@@ -291,7 +344,7 @@ export class MentorMasterclassesComponent implements OnInit {
         durationMinutes: 15,
         videoUrl: '',
         summary: '',
-        resourcesCount: 0,
+        resourcesCount: 1,
         ready: false
       }
     });
@@ -359,6 +412,11 @@ export class MentorMasterclassesComponent implements OnInit {
 
   // --- SAVE DRAFT & PUBLISH ---
   saveDraft(): void {
+    if (!this.editingTitle().trim()) {
+      this.errorMessage.set('Please enter a class title before saving.');
+      return;
+    }
+
     this.savingDraft.set(true);
     this.errorMessage.set('');
 
@@ -367,31 +425,40 @@ export class MentorMasterclassesComponent implements OnInit {
       category: this.editingCategory(),
       level: this.editingLevel(),
       price: this.editingPrice(),
+      coverImageUrl: this.editingCoverImageUrl(),
       modules: this.modules()
     });
 
-    const draftItem: DraftClassItem = {
-      id: this.editingClassId() || '',
-      title: this.editingTitle(),
-      transformation: this.editingTransformation(),
-      category: this.editingCategory(),
-      level: this.editingLevel(),
-      price: this.editingPrice(),
-      lessonsCount: this.totalLessonsCount(),
-      modules: this.modules()
-    };
+    const titleWithDraft = `[Draft] ${this.editingTitle()}`;
+    const existingId = this.editingClassId();
 
-    this.contentRepo.createSeries({
-      title: `[Draft] ${this.editingTitle()}`,
-      description: payloadDescription
-    }).subscribe({
+    const saveObs = existingId
+      ? this.contentRepo.updateSeries(existingId, { title: titleWithDraft, description: payloadDescription })
+      : this.contentRepo.createSeries({ title: titleWithDraft, description: payloadDescription });
+
+    saveObs.subscribe({
       next: (res) => {
         this.savingDraft.set(false);
-        draftItem.id = res.id;
+        const resolvedId = res.id || existingId;
+        this.editingClassId.set(resolvedId);
+
+        const draftItem: DraftClassItem = {
+          id: resolvedId,
+          title: this.editingTitle(),
+          transformation: this.editingTransformation(),
+          category: this.editingCategory(),
+          level: this.editingLevel(),
+          price: this.editingPrice(),
+          coverImageUrl: this.editingCoverImageUrl(),
+          lessonsCount: this.totalLessonsCount(),
+          modules: this.modules()
+        };
+
         this.draftClasses.update(list => {
-          const filtered = list.filter(d => d.title !== this.editingTitle() && d.id !== draftItem.id);
+          const filtered = list.filter(d => d.id !== resolvedId && d.title !== this.editingTitle());
           return [draftItem, ...filtered];
         });
+
         this.statusMessage.set('Draft saved to database.');
         setTimeout(() => this.statusMessage.set(''), 4000);
       },
@@ -419,23 +486,31 @@ export class MentorMasterclassesComponent implements OnInit {
 
     const payloadDescription = JSON.stringify({
       transformation: this.editingTransformation(),
-      category: this.editingCategory(),
+      category: this.editingCategory() || 'System Design',
       level: this.editingLevel(),
       price: this.editingPrice(),
-      modules: this.modules()
+      coverImageUrl: this.editingCoverImageUrl(),
+      modules: this.modules(),
+      publishedAt: new Date().toISOString()
     });
 
-    this.contentRepo.createSeries({
-      title: this.editingTitle(),
-      description: payloadDescription
-    }).subscribe({
+    const cleanTitle = this.editingTitle().trim();
+    const existingId = this.editingClassId();
+
+    const publishObs = existingId
+      ? this.contentRepo.updateSeries(existingId, { title: cleanTitle, description: payloadDescription })
+      : this.contentRepo.createSeries({ title: cleanTitle, description: payloadDescription });
+
+    publishObs.subscribe({
       next: (res) => {
         this.publishing.set(false);
+        const resolvedId = res.id || existingId;
+
         const newClass: PublishedClassItem = {
-          id: res.id,
-          title: this.editingTitle(),
+          id: resolvedId,
+          title: cleanTitle,
           transformation: this.editingTransformation(),
-          category: this.editingCategory(),
+          category: this.editingCategory() || 'System Design',
           level: this.editingLevel(),
           lessonsCount: this.totalLessonsCount(),
           price: this.editingPrice(),
@@ -444,11 +519,18 @@ export class MentorMasterclassesComponent implements OnInit {
           completion: 0,
           netEarnings: 0,
           bgClass: 'ph8',
+          coverImageUrl: this.editingCoverImageUrl(),
           modules: this.modules()
         };
-        this.publishedClasses.update(list => [newClass, ...list]);
-        this.draftClasses.update(list => list.filter(d => d.title !== this.editingTitle()));
-        this.statusMessage.set('Masterclass published successfully!');
+
+        this.publishedClasses.update(list => {
+          const filtered = list.filter(c => c.id !== resolvedId);
+          return [newClass, ...filtered];
+        });
+
+        this.draftClasses.update(list => list.filter(d => d.id !== resolvedId && d.title !== cleanTitle));
+
+        this.statusMessage.set('Masterclass published successfully! It is now live on the public catalog.');
         this.closeEditor();
         setTimeout(() => this.statusMessage.set(''), 4000);
       },
@@ -458,5 +540,72 @@ export class MentorMasterclassesComponent implements OnInit {
         this.errorMessage.set(msg);
       }
     });
+  }
+
+  deleteClass(id: string, isDraft: boolean): void {
+    const label = isDraft ? 'draft' : 'published masterclass';
+    if (!confirm(`Are you sure you want to permanently delete this ${label}? This cannot be undone.`)) {
+      return;
+    }
+
+    this.contentRepo.deleteSeries(id).subscribe({
+      next: () => {
+        if (isDraft) {
+          this.draftClasses.update(list => list.filter(d => d.id !== id));
+        } else {
+          this.publishedClasses.update(list => list.filter(c => c.id !== id));
+        }
+        this.statusMessage.set(`Masterclass ${label} deleted successfully.`);
+        setTimeout(() => this.statusMessage.set(''), 4000);
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.error?.message || err?.message || 'Failed to delete masterclass.');
+      }
+    });
+  }
+
+  unpublishToDraft(cls: PublishedClassItem): void {
+    if (!confirm(`Revert "${cls.title}" to draft? It will be hidden from the public catalog until republished.`)) {
+      return;
+    }
+
+    const draftTitle = `[Draft] ${cls.title}`;
+    const payload = JSON.stringify({
+      transformation: cls.transformation,
+      category: cls.category,
+      level: cls.level,
+      price: cls.price,
+      coverImageUrl: cls.coverImageUrl,
+      modules: cls.modules
+    });
+
+    this.contentRepo.updateSeries(cls.id, { title: draftTitle, description: payload }).subscribe({
+      next: () => {
+        this.publishedClasses.update(list => list.filter(c => c.id !== cls.id));
+        this.draftClasses.update(list => [
+          {
+            id: cls.id,
+            title: cls.title,
+            transformation: cls.transformation,
+            category: cls.category,
+            level: cls.level,
+            price: cls.price,
+            coverImageUrl: cls.coverImageUrl,
+            lessonsCount: cls.lessonsCount,
+            modules: cls.modules
+          },
+          ...list
+        ]);
+        this.statusMessage.set('Masterclass reverted to draft.');
+        setTimeout(() => this.statusMessage.set(''), 4000);
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.error?.message || err?.message || 'Failed to revert masterclass to draft.');
+      }
+    });
+  }
+
+  previewClass(id: string): void {
+    window.open(`/masterclasses/player/${id}`, '_blank');
   }
 }

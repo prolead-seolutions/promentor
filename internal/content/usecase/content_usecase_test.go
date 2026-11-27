@@ -98,11 +98,20 @@ func (m *mockContentRepo) CreateSeries(ctx context.Context, s *domain.ContentSer
 func (m *mockContentRepo) GetSeriesByID(ctx context.Context, id string) (*domain.ContentSeries, error) {
 	return &domain.ContentSeries{ID: id, Title: "Go Series"}, nil
 }
+func (m *mockContentRepo) UpdateSeries(ctx context.Context, s *domain.ContentSeries) error {
+	return nil
+}
+func (m *mockContentRepo) DeleteSeries(ctx context.Context, id, authorID string) error {
+	return nil
+}
 func (m *mockContentRepo) AddSeriesItem(ctx context.Context, seriesID, contentID string, orderIndex int) error {
 	return nil
 }
 func (m *mockContentRepo) ListSeries(ctx context.Context) ([]domain.ContentSeries, error) {
 	return nil, nil
+}
+func (m *mockContentRepo) ListSeriesByAuthor(ctx context.Context, authorID string) ([]domain.ContentSeries, error) {
+	return []domain.ContentSeries{{ID: "series-1", AuthorID: authorID, Title: "Go Series"}}, nil
 }
 func (m *mockContentRepo) BookmarkContent(ctx context.Context, userID, contentID string) error {
 	return nil

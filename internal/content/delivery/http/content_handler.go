@@ -487,6 +487,95 @@ func (h *ContentHandler) ListSeries(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+// UpdateSeries godoc
+// @Summary      Update a learning series
+// @Description  Updates a series owned by the authenticated mentor
+// @Tags         content
+// @Accept       json
+// @Produce      json
+// @Param        id      path     string                     true "Series ID"
+// @Param        request body     domain.UpdateSeriesRequest true "Series payload"
+// @Success      200     {object} respond.StandardResponse{data=domain.ContentSeries}
+// @Failure      400     {object} respond.StandardResponse
+// @Failure      401     {object} respond.StandardResponse
+// @Router       /content/series/{id} [put]
+func (h *ContentHandler) UpdateSeries(w http.ResponseWriter, r *http.Request) {
+	authorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		respond.BadRequest(w, "series id is required")
+		return
+	}
+	var req domain.UpdateSeriesRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	s, err := h.CUsecase.UpdateSeries(r.Context(), id, authorID, role, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, s)
+}
+
+// DeleteSeries godoc
+// @Summary      Delete a learning series
+// @Description  Deletes a series owned by the authenticated mentor
+// @Tags         content
+// @Param        id  path     string true "Series ID"
+// @Success      200 {object} respond.StandardResponse
+// @Failure      400 {object} respond.StandardResponse
+// @Failure      401 {object} respond.StandardResponse
+// @Router       /content/series/{id} [delete]
+func (h *ContentHandler) DeleteSeries(w http.ResponseWriter, r *http.Request) {
+	authorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		respond.BadRequest(w, "series id is required")
+		return
+	}
+	if err := h.CUsecase.DeleteSeries(r.Context(), id, authorID, role); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]bool{"success": true})
+}
+
+// ListMySeries godoc
+// @Summary      List my learning series
+// @Description  Returns series authored by the current user
+// @Tags         content
+// @Produce      json
+// @Success      200 {object} respond.StandardResponse
+// @Failure      401 {object} respond.StandardResponse
+// @Router       /content/series/mine [get]
+func (h *ContentHandler) ListMySeries(w http.ResponseWriter, r *http.Request) {
+	authorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	series, err := h.CUsecase.ListMySeries(r.Context(), authorID)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"series": series,
+		"total":  len(series),
+	})
+}
+
 // AddSeriesItem godoc
 // @Summary      Add item to learning series
 // @Description  Adds an article or workshop item into a learning series

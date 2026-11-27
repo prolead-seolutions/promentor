@@ -24,6 +24,7 @@ export interface ContentSeries {
   id: string;
   title: string;
   description: string;
+  slug?: string;
   authorId: string;
   authorName: string;
   itemsCount: number;

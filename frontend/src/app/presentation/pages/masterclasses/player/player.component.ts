@@ -71,24 +71,91 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
           if (savedCompleted) this.completedIndices.set(JSON.parse(savedCompleted));
         } catch {}
 
-        this.contentRepo.getContentById(id).subscribe({
-          next: (item) => {
-            if (item) {
-              this.classTitle.set(item.title);
-              const dur = item.durationMinutes ? `${item.durationMinutes}:00` : '20:00';
-              const nameClean = item.title.replace(/[^a-zA-Z0-9]/g, '-');
-              this.lessons.set([
-                {
-                  num: 1,
-                  title: item.title,
-                  duration: dur,
-                  desc: item.summary || item.body || '',
-                  resources: [{ name: `${nameClean}-Blueprint.md`, url: '#' }]
+        this.contentRepo.getSeriesById(id).subscribe({
+          next: (series) => {
+            if (series) {
+              const cleanTitle = series.title.replace(/^\[Draft\]\s*/, '');
+              this.classTitle.set(cleanTitle);
+
+              let parsed: any = null;
+              try {
+                const raw = (series.description || '')
+                  .replace(/&#34;/g, '"')
+                  .replace(/&quot;/g, '"')
+                  .replace(/&#39;/g, "'")
+                  .replace(/&amp;/g, '&');
+                if (raw.startsWith('{') || raw.includes('"modules"')) {
+                  parsed = JSON.parse(raw);
                 }
-              ]);
+              } catch {}
+
+              const playerLessons: PlayerLesson[] = [];
+              const modules = parsed?.modules || [];
+              let lessonCounter = 1;
+
+              modules.forEach((m: any) => {
+                (m.lessons || []).forEach((l: any) => {
+                  playerLessons.push({
+                    num: lessonCounter++,
+                    title: `${m.title}: ${l.title}`,
+                    duration: l.durationMinutes ? `${l.durationMinutes}:00` : '15:00',
+                    desc: l.summary || m.description || parsed?.transformation || '',
+                    resources: [
+                      { name: `${l.title.replace(/[^a-zA-Z0-9]/g, '-')}-Blueprint.md`, url: l.videoUrl || '#' },
+                      { name: 'Architecture-Decision-Record.pdf', url: '#' }
+                    ]
+                  });
+                });
+              });
+
+              if (playerLessons.length > 0) {
+                this.lessons.set(playerLessons);
+                return;
+              }
             }
+
+            // Fallback to individual content item
+            this.contentRepo.getContentById(id).subscribe({
+              next: (item) => {
+                if (item) {
+                  this.classTitle.set(item.title);
+                  const dur = item.durationMinutes ? `${item.durationMinutes}:00` : '20:00';
+                  const nameClean = item.title.replace(/[^a-zA-Z0-9]/g, '-');
+                  this.lessons.set([
+                    {
+                      num: 1,
+                      title: item.title,
+                      duration: dur,
+                      desc: item.summary || item.body || '',
+                      resources: [{ name: `${nameClean}-Blueprint.md`, url: '#' }]
+                    }
+                  ]);
+                }
+              },
+              error: () => {}
+            });
           },
-          error: () => {}
+          error: () => {
+            this.contentRepo.getContentById(id).subscribe({
+              next: (item) => {
+                if (item) {
+                  this.classTitle.set(item.title);
+                  const dur = item.durationMinutes ? `${item.durationMinutes}:00` : '20:00';
+                  const nameClean = item.title.replace(/[^a-zA-Z0-9]/g, '-');
+                  this.lessons.set([
+                    {
+                      num: 1,
+                      title: item.title,
+                      duration: dur,
+                      desc: item.summary || item.body || '',
+                      resources: [{ name: `${nameClean}-Blueprint.md`, url: '#' }]
+                    }
+                  ]);
+                }
+              },
+              error: () => {}
+            });
+          }
         });
       }
     });

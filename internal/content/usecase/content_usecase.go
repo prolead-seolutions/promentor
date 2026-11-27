@@ -2,7 +2,11 @@ package usecase
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
+	"time"
 
 	"promentor/internal/content/domain"
 	"promentor/pkg/sanitize"
@@ -148,14 +152,36 @@ func (u *contentUsecase) FlagContent(ctx context.Context, id, reason string) err
 
 // Series
 func (u *contentUsecase) CreateSeries(ctx context.Context, authorID string, req *domain.CreateSeriesRequest) (*domain.ContentSeries, error) {
-	if req.Title == "" || req.Slug == "" {
-		return nil, errors.New("title and slug are required")
+	if strings.TrimSpace(req.Title) == "" {
+		return nil, errors.New("title is required")
 	}
+
+	slug := strings.TrimSpace(req.Slug)
+	if slug == "" {
+		base := strings.ToLower(strings.Map(func(r rune) rune {
+			if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') {
+				return r
+			}
+			return '-'
+		}, req.Title))
+		base = strings.Trim(base, "-")
+		if base == "" {
+			base = "series"
+		}
+		slug = fmt.Sprintf("%s-%d", base, time.Now().UnixNano()%1000000)
+	}
+
+	desc := req.Description
+	// If the description is valid JSON (e.g. masterclass metadata), preserve without HTML-escaping
+	if !json.Valid([]byte(desc)) {
+		desc = sanitize.PlainText(desc)
+	}
+
 	s := &domain.ContentSeries{
 		AuthorID:    authorID,
 		Title:       sanitize.PlainText(req.Title),
-		Description: sanitize.PlainText(req.Description),
-		Slug:        req.Slug,
+		Description: desc,
+		Slug:        slug,
 	}
 	if err := u.repo.CreateSeries(ctx, s); err != nil {
 		return nil, err
@@ -167,12 +193,59 @@ func (u *contentUsecase) GetSeries(ctx context.Context, id string) (*domain.Cont
 	return u.repo.GetSeriesByID(ctx, id)
 }
 
+func (u *contentUsecase) UpdateSeries(ctx context.Context, id, authorID, role string, req *domain.UpdateSeriesRequest) (*domain.ContentSeries, error) {
+	existing, err := u.repo.GetSeriesByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if role != "admin" && existing.AuthorID != authorID {
+		return nil, errors.New("forbidden: cannot edit series owned by another user")
+	}
+
+	if strings.TrimSpace(req.Title) != "" {
+		existing.Title = sanitize.PlainText(req.Title)
+	}
+	if strings.TrimSpace(req.Slug) != "" {
+		existing.Slug = strings.TrimSpace(req.Slug)
+	}
+	if req.Description != "" {
+		desc := req.Description
+		if !json.Valid([]byte(desc)) {
+			desc = sanitize.PlainText(desc)
+		}
+		existing.Description = desc
+	}
+
+	if err := u.repo.UpdateSeries(ctx, existing); err != nil {
+		return nil, err
+	}
+	return existing, nil
+}
+
+func (u *contentUsecase) DeleteSeries(ctx context.Context, id, authorID, role string) error {
+	existing, err := u.repo.GetSeriesByID(ctx, id)
+	if err != nil {
+		return err
+	}
+	targetAuthor := authorID
+	if role == "admin" {
+		targetAuthor = ""
+	} else if existing.AuthorID != authorID {
+		return errors.New("forbidden: cannot delete series owned by another user")
+	}
+	return u.repo.DeleteSeries(ctx, id, targetAuthor)
+}
+
 func (u *contentUsecase) AddSeriesItem(ctx context.Context, seriesID string, req *domain.AddSeriesItemRequest) error {
 	return u.repo.AddSeriesItem(ctx, seriesID, req.ContentID, req.OrderIndex)
 }
 
 func (u *contentUsecase) ListSeries(ctx context.Context) ([]domain.ContentSeries, error) {
 	return u.repo.ListSeries(ctx)
+}
+
+func (u *contentUsecase) ListMySeries(ctx context.Context, authorID string) ([]domain.ContentSeries, error) {
+	return u.repo.ListSeriesByAuthor(ctx, authorID)
 }
 
 // Bookmarks & Likes

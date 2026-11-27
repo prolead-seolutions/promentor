@@ -795,7 +795,10 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Post("/{id}/lessons/{lessonID}/complete", contentH.CompleteLesson)
 
 				// Series: mentor or admin only
+				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Get("/series/mine", contentH.ListMySeries)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Post("/series", contentH.CreateSeries)
+				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Put("/series/{id}", contentH.UpdateSeries)
+				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Delete("/series/{id}", contentH.DeleteSeries)
 				r.With(middleware.RequirePermission(middleware.Perm_Content_CreateSeries)).Post("/series/{id}/items", contentH.AddSeriesItem)
 
 				// Bookmarks & Likes: all authenticated roles

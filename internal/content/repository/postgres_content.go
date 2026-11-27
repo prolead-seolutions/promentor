@@ -262,9 +262,50 @@ func (r *postgresContentRepository) AddSeriesItem(ctx context.Context, seriesID,
 		FirstOrCreate(si).Error
 }
 
+func (r *postgresContentRepository) UpdateSeries(ctx context.Context, s *domain.ContentSeries) error {
+	return r.db.WithContext(ctx).
+		Model(&models.ContentSeries{}).
+		Where("id = ?", s.ID).
+		Updates(map[string]interface{}{
+			"title":       s.Title,
+			"description": s.Description,
+			"slug":        s.Slug,
+			"updated_at":  time.Now(),
+		}).Error
+}
+
+func (r *postgresContentRepository) DeleteSeries(ctx context.Context, id, authorID string) error {
+	query := r.db.WithContext(ctx).Where("id = ?", id)
+	if authorID != "" {
+		query = query.Where("author_id = ?", authorID)
+	}
+	_ = r.db.WithContext(ctx).Where("series_id = ?", id).Delete(&models.SeriesItem{}).Error
+	return query.Delete(&models.ContentSeries{}).Error
+}
+
 func (r *postgresContentRepository) ListSeries(ctx context.Context) ([]domain.ContentSeries, error) {
 	var rows []models.ContentSeries
 	if err := r.db.WithContext(ctx).Order("created_at DESC").Find(&rows).Error; err != nil {
+		return nil, err
+	}
+	res := make([]domain.ContentSeries, len(rows))
+	for i, m := range rows {
+		res[i] = domain.ContentSeries{
+			ID:          m.ID,
+			AuthorID:    m.AuthorID,
+			Title:       m.Title,
+			Description: m.Description,
+			Slug:        m.Slug,
+			CreatedAt:   m.CreatedAt,
+			UpdatedAt:   m.UpdatedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresContentRepository) ListSeriesByAuthor(ctx context.Context, authorID string) ([]domain.ContentSeries, error) {
+	var rows []models.ContentSeries
+	if err := r.db.WithContext(ctx).Where("author_id = ?", authorID).Order("created_at DESC").Find(&rows).Error; err != nil {
 		return nil, err
 	}
 	res := make([]domain.ContentSeries, len(rows))

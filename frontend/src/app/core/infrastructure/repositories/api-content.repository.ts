@@ -103,6 +103,16 @@ export class ApiContentRepository extends ContentRepository {
     );
   }
 
+  listMySeries(): Observable<ContentSeries[]> {
+    return this.api.get<any>('/content/series/mine').pipe(
+      map(res => {
+        const data = res?.data ?? res;
+        const list = Array.isArray(data) ? data : (data?.series || []);
+        return list;
+      })
+    );
+  }
+
   getSeriesById(id: string): Observable<ContentSeries | null> {
     return this.api.get<any>(`/content/series/${id}`).pipe(
       map(res => res?.data ?? res)
@@ -117,6 +127,22 @@ export class ApiContentRepository extends ContentRepository {
     };
     return this.api.post<any>('/content/series', payload).pipe(
       map(res => res?.data ?? res)
+    );
+  }
+
+  updateSeries(id: string, series: Partial<ContentSeries>): Observable<ContentSeries> {
+    const payload: any = {};
+    if (series.title !== undefined) payload.title = series.title;
+    if (series.description !== undefined) payload.description = series.description;
+    if (series.slug !== undefined) payload.slug = series.slug;
+    return this.api.put<any>(`/content/series/${id}`, payload).pipe(
+      map(res => res?.data ?? res)
+    );
+  }
+
+  deleteSeries(id: string): Observable<{ success: boolean }> {
+    return this.api.delete<any>(`/content/series/${id}`).pipe(
+      map(res => res?.data ?? { success: true })
     );
   }
 

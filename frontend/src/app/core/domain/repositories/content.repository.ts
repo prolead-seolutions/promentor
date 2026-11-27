@@ -20,8 +20,11 @@ export abstract class ContentRepository {
 
   // Series
   abstract listSeries(): Observable<ContentSeries[]>;
+  abstract listMySeries(): Observable<ContentSeries[]>;
   abstract getSeriesById(id: string): Observable<ContentSeries | null>;
   abstract createSeries(series: Partial<ContentSeries>): Observable<ContentSeries>;
+  abstract updateSeries(id: string, series: Partial<ContentSeries>): Observable<ContentSeries>;
+  abstract deleteSeries(id: string): Observable<{ success: boolean }>;
   abstract addSeriesItem(seriesId: string, contentId: string): Observable<ContentSeries>;
 
   // Bookmarks & Likes

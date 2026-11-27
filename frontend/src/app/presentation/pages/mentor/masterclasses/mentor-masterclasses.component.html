@@ -70,17 +70,32 @@
     <div class="card">
       @for (cls of publishedClasses(); track cls.id) {
         <div class="studio-row">
-          <div class="st-ph"><span class="ph-bg" [ngClass]="cls.bgClass"></span></div>
+          <div class="st-ph">
+            @if (cls.coverImageUrl) {
+              <img [src]="cls.coverImageUrl" [alt]="cls.title" class="cover-thumb-img" />
+            } @else {
+              <span class="ph-bg" [ngClass]="cls.bgClass"></span>
+            }
+          </div>
           <div class="si2">
             <b>{{ cls.title }}</b>
-            <span>{{ cls.lessonsCount }} lessons · ${{ cls.price }} · published {{ cls.publishedDate }}</span>
+            <span>{{ cls.lessonsCount }} lessons · ${{ cls.price }} · {{ cls.publishedDate }}</span>
           </div>
           <div class="st-nums">
             <div><b>{{ cls.enrolled }}</b><small>enrolled</small></div>
             <div><b>{{ cls.completion }}%</b><small>complete</small></div>
             <div><b>${{ cls.netEarnings }}</b><small>net</small></div>
           </div>
-          <button class="btn btn-ghost btn-sm" (click)="openEditor(cls)">Edit Class</button>
+          <div class="st-actions-group">
+            <button class="btn btn-ghost btn-sm" (click)="previewClass(cls.id)" title="Preview masterclass in student player">
+              Preview ↗
+            </button>
+            <button class="btn btn-ghost btn-sm" (click)="openEditor(cls)">Edit</button>
+            <button class="btn btn-quiet btn-sm" (click)="unpublishToDraft(cls)" title="Revert to draft">Unpublish</button>
+            <button class="btn btn-quiet btn-sm text-danger" (click)="deleteClass(cls.id, false)" title="Delete class">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -96,13 +111,24 @@
     <div class="card">
       @for (draft of draftClasses(); track draft.id) {
         <div class="studio-row draft">
-          <div class="st-ph"><span style="background:var(--line-2);position:absolute;inset:0"></span></div>
+          <div class="st-ph">
+            @if (draft.coverImageUrl) {
+              <img [src]="draft.coverImageUrl" [alt]="draft.title" class="cover-thumb-img" />
+            } @else {
+              <span style="background:var(--line-2);position:absolute;inset:0"></span>
+            }
+          </div>
           <div class="si2">
             <b>{{ draft.title }}</b>
             <span>{{ draft.lessonsCount }} lessons planned · ${{ draft.price || 129 }}</span>
           </div>
           <span class="pill pill-warn" style="margin-left:auto"><i></i>Draft</span>
-          <button class="btn btn-blue btn-sm" (click)="openEditor(draft)">Continue Editing</button>
+          <div class="st-actions-group">
+            <button class="btn btn-blue btn-sm" (click)="openEditor(draft)">Continue Editing</button>
+            <button class="btn btn-quiet btn-sm text-danger" (click)="deleteClass(draft.id, true)" title="Delete draft">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
         </div>
       }
     </div>
@@ -113,7 +139,7 @@
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px">
       <div style="display:flex;align-items:center;gap:12px">
         <button class="btn btn-quiet btn-sm" (click)="closeEditor()">← Exit to Overview</button>
-        <span style="font-weight:700;font-size:17px;color:var(--ink)">{{ editingTitle || 'Untitled Class' }}</span>
+        <span style="font-weight:700;font-size:17px;color:var(--ink)">{{ editingTitle() || 'Untitled Class' }}</span>
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-ghost btn-sm" [disabled]="savingDraft()" (click)="saveDraft()">
@@ -161,17 +187,17 @@
         <div class="card card-pad">
           <h2 style="font-size:20px;font-weight:700;margin-bottom:16px">Class Details</h2>
           <label class="field">
-            <span>Class Title</span>
+            <span>Class Title *</span>
             <input class="input" [ngModel]="editingTitle()" (ngModelChange)="editingTitle.set($event)" placeholder="e.g. Scaling High-Throughput Distributed Systems" id="edTitle">
           </label>
           <label class="field">
-            <span>The Core Transformation (What learners achieve)</span>
+            <span>The Core Transformation (What learners achieve) *</span>
             <input class="input" [ngModel]="editingTransformation()" (ngModelChange)="editingTransformation.set($event)" placeholder="e.g. Go from writing features to architecting mission-critical platforms">
           </label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
             <label class="field">
               <span>Category</span>
-              <input class="input" [ngModel]="editingCategory()" (ngModelChange)="editingCategory.set($event)" placeholder="e.g. System Design, Leadership">
+              <input class="input" [ngModel]="editingCategory()" (ngModelChange)="editingCategory.set($event)" placeholder="e.g. Distributed Systems, Leadership">
             </label>
             <label class="field">
               <span>Target Level</span>
@@ -182,8 +208,12 @@
               </select>
             </label>
           </div>
+          <label class="field">
+            <span>Cover Image / Thumbnail URL (Optional)</span>
+            <input class="input" [ngModel]="editingCoverImageUrl()" (ngModelChange)="editingCoverImageUrl.set($event)" placeholder="https://images.unsplash.com/... or https://cdn.example.com/banner.jpg">
+          </label>
           <label class="field" style="margin-bottom:0">
-            <span>Registration Price ($ USD)</span>
+            <span>Registration Price ($ USD) *</span>
             <input class="input" id="edPrice" [ngModel]="editingPrice()" (ngModelChange)="editingPrice.set($event); updateCalc()" type="number" min="10" max="2000">
           </label>
         </div>
@@ -273,6 +303,8 @@
 
               <div class="mod-actions">
                 <span class="mod-lesson-count">{{ mod.lessons.length }} lessons</span>
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="modIdx === 0" (click)="moveModuleUp(modIdx)" title="Move module up">↑</button>
+                <button type="button" class="btn btn-ghost btn-sm" [disabled]="modIdx === modules().length - 1" (click)="moveModuleDown(modIdx)" title="Move module down">↓</button>
                 <button type="button" class="btn btn-ghost btn-sm" (click)="openEditModuleModal(mod)">
                   Edit Module
                 </button>
@@ -384,8 +416,8 @@
             <div class="qc" [class.pass]="modules().length > 0" [class.warn]="modules().length === 0">
               <span></span>At least 1 structured module (Current: {{ modules().length }})
             </div>
-            <div class="qc" [class.pass]="totalLessonsCount() >= 2" [class.warn]="totalLessonsCount() < 2">
-              <span></span>Multiple sequential video lessons (Current: {{ totalLessonsCount() }})
+            <div class="qc" [class.pass]="totalLessonsCount() >= 1" [class.warn]="totalLessonsCount() === 0">
+              <span></span>Sequential video lessons (Current: {{ totalLessonsCount() }})
             </div>
             <div class="qc" [class.pass]="readyLessonsCount() > 0" [class.warn]="readyLessonsCount() === 0">
               <span></span>Content marked as ready (Current: {{ readyLessonsCount() }} of {{ totalLessonsCount() }})
@@ -411,7 +443,7 @@
             {{ editingTransformation() }}
           </p>
           <div class="ed-est-rows">
-            <div class="sum-r"><span>Category</span><b>{{ editingCategory() }}</b></div>
+            <div class="sum-r"><span>Category</span><b>{{ editingCategory() || 'Engineering Architecture' }}</b></div>
             <div class="sum-r"><span>Level</span><b>{{ editingLevel() }}</b></div>
             <div class="sum-r"><span>Curriculum</span><b>{{ modules().length }} modules · {{ totalLessonsCount() }} lessons</b></div>
             <div class="sum-r"><span>Estimated Duration</span><b>{{ totalDurationMinutes() }} minutes</b></div>

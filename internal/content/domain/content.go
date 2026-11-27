@@ -88,6 +88,12 @@ type CreateSeriesRequest struct {
 	Slug        string `json:"slug"`
 }
 
+type UpdateSeriesRequest struct {
+	Title       string `json:"title"`
+	Description string `json:"description"`
+	Slug        string `json:"slug"`
+}
+
 type AddSeriesItemRequest struct {
 	ContentID  string `json:"content_id"`
 	OrderIndex int    `json:"order_index"`
@@ -134,8 +140,11 @@ type ContentRepository interface {
 	// Series
 	CreateSeries(ctx context.Context, s *ContentSeries) error
 	GetSeriesByID(ctx context.Context, id string) (*ContentSeries, error)
+	UpdateSeries(ctx context.Context, s *ContentSeries) error
+	DeleteSeries(ctx context.Context, id, authorID string) error
 	AddSeriesItem(ctx context.Context, seriesID, contentID string, orderIndex int) error
 	ListSeries(ctx context.Context) ([]ContentSeries, error)
+	ListSeriesByAuthor(ctx context.Context, authorID string) ([]ContentSeries, error)
 
 	// Bookmarks & Likes
 	BookmarkContent(ctx context.Context, userID, contentID string) error
@@ -167,8 +176,11 @@ type ContentUsecase interface {
 	// Series
 	CreateSeries(ctx context.Context, authorID string, req *CreateSeriesRequest) (*ContentSeries, error)
 	GetSeries(ctx context.Context, id string) (*ContentSeries, error)
+	UpdateSeries(ctx context.Context, id, authorID, role string, req *UpdateSeriesRequest) (*ContentSeries, error)
+	DeleteSeries(ctx context.Context, id, authorID, role string) error
 	AddSeriesItem(ctx context.Context, seriesID string, req *AddSeriesItemRequest) error
 	ListSeries(ctx context.Context) ([]ContentSeries, error)
+	ListMySeries(ctx context.Context, authorID string) ([]ContentSeries, error)
 
 	// Bookmarks & Likes
 	BookmarkContent(ctx context.Context, userID, contentID string) error
