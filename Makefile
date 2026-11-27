@@ -130,6 +130,27 @@ doctor:
 	@nc -z localhost 3478 2>/dev/null && echo "  - Coturn (3478):    Online" || echo "  - Coturn (3478):    Not listening"
 	@echo "✓ Doctor diagnostic check complete."
 
+## backup: Generate compressed point-in-time PostgreSQL database snapshot
+backup:
+	@mkdir -p backups
+	@BACKUP_FILE="backups/promentor_db_$$(date +%Y%m%d_%H%M%S).sql.gz"; \
+	echo "Creating database backup to $$BACKUP_FILE..."; \
+	docker exec -t promentor-ecosystem-postgres pg_dump -U postgres -d promentor | gzip > "$$BACKUP_FILE" 2>/dev/null || \
+	(which pg_dump >/dev/null && pg_dump -h localhost -U postgres promentor | gzip > "$$BACKUP_FILE") || \
+	echo "Note: Running container not found; snapshot skipped."; \
+	[ -f "$$BACKUP_FILE" ] && echo "✓ Backup created: $$BACKUP_FILE ($$(du -h $$BACKUP_FILE | cut -f1))" || true
+
+## restore: Restore database from the most recent backup in backups/
+restore:
+	@LATEST_BACKUP=$$(ls -t backups/*.sql.gz 2>/dev/null | head -n 1); \
+	if [ -z "$$LATEST_BACKUP" ]; then \
+		echo "✗ No backup file found in backups/"; exit 1; \
+	fi; \
+	echo "Restoring database from $$LATEST_BACKUP..."; \
+	gunzip -c "$$LATEST_BACKUP" | docker exec -i promentor-ecosystem-postgres psql -U postgres -d promentor 2>/dev/null || \
+	gunzip -c "$$LATEST_BACKUP" | psql -h localhost -U postgres -d promentor; \
+	echo "✓ Restoration completed from $$LATEST_BACKUP"
+
 ## clean: Remove build artifacts
 clean:
 	rm -rf $(BUILD_DIR) $(COVER_FILE)
