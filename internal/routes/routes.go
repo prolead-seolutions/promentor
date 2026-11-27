@@ -1002,6 +1002,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.Post("/ai/similarity-test", adminH.RunSimilarityTest)
 				r.Get("/enterprise/organizations", adminH.ListEnterpriseOrganizations)
 				r.Get("/system/webhooks", adminH.ListSystemWebhooks)
+				r.Get("/webhooks/audit", adminH.GetWebhookAuditLogs)
 				r.Get("/analytics/call-quality", adminH.GetCallQualityMetrics)
 			})
 		})

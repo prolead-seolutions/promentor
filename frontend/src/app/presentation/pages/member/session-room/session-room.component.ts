@@ -7,7 +7,7 @@ import { AppStore } from '@presentation/state/app.store';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
-import { VideoRoomCredentials, VideoCallMetrics } from '@core/domain/models/communication.model';
+import { VideoRoomCredentials, VideoCallMetrics, CalendarInviteLinks } from '@core/domain/models/communication.model';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { environment } from '@env/environment';
 import { ProLeadMeetingComponent } from '@prolead/meet-angular';
@@ -50,6 +50,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   readonly rawProleadMeetUrl = signal<string>('');
   readonly videoLoading = signal<boolean>(true);
   readonly callMetrics = signal<VideoCallMetrics | null>(null);
+  readonly calendarInviteLinks = signal<CalendarInviteLinks | null>(null);
   private metricsPollTimer: any;
 
   loadedSession: MentorshipSession | null = null;
@@ -268,6 +269,14 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
           this.loadRecommendedAgenda();
         }
       });
+
+      // 5. Load Verified Backend Calendar Invite Links
+      if (this.sessionId && this.sessionId !== 'live-session') {
+        this.api.get<CalendarInviteLinks>(`/sessions/${this.sessionId}/calendar/invite`).subscribe({
+          next: (links) => this.calendarInviteLinks.set(links),
+          error: () => {}
+        });
+      }
     }
   }
 
@@ -398,6 +407,12 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   }
 
   addToGoogleCalendar(): void {
+    const backendLinks = this.calendarInviteLinks();
+    if (backendLinks?.google_calendar_url) {
+      window.open(backendLinks.google_calendar_url, '_blank');
+      this.calendarDropdownOpen = false;
+      return;
+    }
     const title = encodeURIComponent(`Mentorship Session with ${this.mentorName}`);
     const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/member/session-room/${this.sessionId}`);
     const location = encodeURIComponent(`${window.location.origin}/member/session-room/${this.sessionId}`);
@@ -410,6 +425,12 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   }
 
   addToOutlookCalendar(): void {
+    const backendLinks = this.calendarInviteLinks();
+    if (backendLinks?.outlook_web_url) {
+      window.open(backendLinks.outlook_web_url, '_blank');
+      this.calendarDropdownOpen = false;
+      return;
+    }
     const title = encodeURIComponent(`Mentorship Session with ${this.mentorName}`);
     const details = encodeURIComponent(`ProMentor 1-on-1 mentorship session.\nRoom: ${window.location.origin}/member/session-room/${this.sessionId}`);
     const location = encodeURIComponent(`${window.location.origin}/member/session-room/${this.sessionId}`);

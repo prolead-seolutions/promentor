@@ -11,6 +11,12 @@
           <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-1px"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           Call Time: {{ m.duration_formatted || m.durationFormatted || '0s' }}
         </span>
+        @if (m.mos_score || m.mosScore; as score) {
+          <span class="pill" [style.background]="(score >= 4.0 ? 'rgba(16,185,129,0.15)' : score >= 3.0 ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)')" [style.color]="(score >= 4.0 ? '#10b981' : score >= 3.0 ? '#f59e0b' : '#ef4444')" [style.border]="'1px solid ' + (score >= 4.0 ? 'rgba(16,185,129,0.35)' : score >= 3.0 ? 'rgba(245,158,11,0.35)' : 'rgba(239,68,68,0.35)')" style="margin-left:8px;font-size:11px;padding:3px 8px;display:inline-flex;align-items:center" [title]="'Estimated WebRTC MOS: ' + score + ' / 4.5 (' + (m.quality_rating || m.qualityRating || 'Good') + ')'">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px;vertical-align:-1px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+            MOS: {{ score.toFixed(1) }} ({{ m.quality_rating || m.qualityRating || 'Good' }})
+          </span>
+        }
       }
     </div>
     <div style="margin-left:auto;display:flex;align-items:center;gap:10px;position:relative">

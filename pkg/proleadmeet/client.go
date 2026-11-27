@@ -12,6 +12,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -57,7 +58,25 @@ type RoomMetricsResponse struct {
 	DurationFormatted      string              `json:"duration_formatted"`
 	ActiveParticipantCount int                 `json:"active_participant_count"`
 	TotalParticipantsSeen  int                 `json:"total_participants_seen"`
+	MOSScore               float64             `json:"mos_score,omitempty"`
+	QualityRating          string              `json:"quality_rating,omitempty"`
 	Participants           []ParticipantMetric `json:"participants"`
+}
+
+type TelemetryPayload struct {
+	PeerID        string  `json:"peer_id"`
+	RTTMs         float64 `json:"rtt_ms"`
+	JitterMs      float64 `json:"jitter_ms"`
+	PacketLossPct float64 `json:"packet_loss_pct"`
+	FPS           int     `json:"fps,omitempty"`
+	BitrateKbps   int     `json:"bitrate_kbps,omitempty"`
+}
+
+type TelemetryResponse struct {
+	Status        string  `json:"status"`
+	RoomCode      string  `json:"room_code"`
+	MOSScore      float64 `json:"mos_score"`
+	QualityRating string  `json:"quality_rating"`
 }
 
 type Client struct {
@@ -102,10 +121,17 @@ func DefaultClient() *Client {
 	return defaultClientInstance
 }
 
-// setAuthHeaders populates authentication headers on outgoing requests to ProLead Meet.
+// setAuthHeaders populates authentication headers and W3C distributed trace context on outgoing requests to ProLead Meet.
 func (c *Client) setAuthHeaders(req *http.Request) {
 	req.Header.Set(HeaderProLeadKey, c.apiKey)
 	req.Header.Set(HeaderAPIKey, c.apiKey)
+
+	if req.Header.Get("traceparent") == "" {
+		traceID := fmt.Sprintf("%016x%016x", time.Now().UnixNano(), os.Getpid())
+		spanID := fmt.Sprintf("%016x", time.Now().UnixNano()%1000000000)
+		req.Header.Set("traceparent", fmt.Sprintf("00-%s-%s-01", traceID, spanID))
+		req.Header.Set("X-Correlation-ID", traceID)
+	}
 }
 
 // CreateRoom calls POST /api/v1/rooms on ProLead Meet API.
@@ -435,6 +461,46 @@ func (c *Client) GetRoomMetrics(ctx context.Context, roomCode string) (*RoomMetr
 		return nil, err
 	}
 	return &metrics, nil
+}
+
+// SendTelemetry calls POST /api/v1/rooms/{code}/telemetry with client WebRTC performance metrics.
+func (c *Client) SendTelemetry(ctx context.Context, roomCode string, p *TelemetryPayload) (*TelemetryResponse, error) {
+	roomCode = strings.ToLower(strings.TrimSpace(roomCode))
+	if roomCode == "" {
+		return nil, errors.New("room_code is required")
+	}
+	if p == nil {
+		return nil, errors.New("telemetry payload is required")
+	}
+
+	bodyBytes, err := json.Marshal(p)
+	if err != nil {
+		return nil, err
+	}
+
+	reqURL := fmt.Sprintf("%s/rooms/%s/telemetry", c.apiURL, url.PathEscape(roomCode))
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, reqURL, bytes.NewReader(bodyBytes))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	c.setAuthHeaders(req)
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("telemetry request failed with status %d", resp.StatusCode)
+	}
+
+	var out TelemetryResponse
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // mintLocalToken creates a local HMAC-SHA256 plt_... token matching ProLead Meet's TokenUsecase.

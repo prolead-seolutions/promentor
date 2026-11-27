@@ -68,6 +68,8 @@ type VideoCallMetrics struct {
 	EndedAt                *time.Time                   `json:"ended_at,omitempty"`
 	ActiveParticipantCount int                          `json:"active_participant_count"`
 	TotalParticipantsSeen  int                          `json:"total_participants_seen"`
+	MOSScore               float64                      `json:"mos_score,omitempty"`
+	QualityRating          string                       `json:"quality_rating,omitempty"`
 	Participants           []VideoCallParticipantMetric `json:"participants"`
 }
 

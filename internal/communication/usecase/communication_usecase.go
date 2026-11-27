@@ -236,6 +236,8 @@ func (u *communicationUsecase) GetVideoCallMetrics(ctx context.Context, sessionI
 		EndedAt:                res.EndedAt,
 		ActiveParticipantCount: res.ActiveParticipantCount,
 		TotalParticipantsSeen:  res.TotalParticipantsSeen,
+		MOSScore:               res.MOSScore,
+		QualityRating:          res.QualityRating,
 		Participants:           participants,
 	}, nil
 }

@@ -68,5 +68,19 @@ export interface VideoCallMetrics {
   activeParticipantCount?: number;
   total_participants_seen?: number;
   totalParticipantsSeen?: number;
+  mos_score?: number;
+  mosScore?: number;
+  quality_rating?: string;
+  qualityRating?: string;
   participants?: VideoCallParticipantMetric[];
+}
+
+export interface CalendarInviteLinks {
+  session_id: string;
+  topic: string;
+  ics_url: string;
+  google_calendar_url: string;
+  outlook_web_url: string;
+  office365_url: string;
+  yahoo_calendar_url: string;
 }
