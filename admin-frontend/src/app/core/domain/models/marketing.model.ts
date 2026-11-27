@@ -72,3 +72,17 @@ export interface MentorRankingSimulationResult {
   probation: boolean;
   probation_reason?: string;
 }
+
+export interface PageSection {
+  id: string;
+  page_key: string;
+  section_key: string;
+  title: string;
+  subtitle: string;
+  kicker: string;
+  badge: string;
+  content_json: string;
+  order_index: number;
+  is_active: boolean;
+  updated_at?: string;
+}

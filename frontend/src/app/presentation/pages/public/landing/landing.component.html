@@ -1,558 +1,476 @@
 <div class="landing-page">
   <!-- 1. HERO SECTION -->
-  <section class="hero" [class.reveal]="revealed()">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow on-dark">— MENTORSHIP · MASTERCLASSES · REAL MOMENTUM</span>
-        <h1 aria-label="Your next move, mentored by someone who's made it.">
-          <span class="h1-line"><span>Your next</span></span>
-          <span class="h1-line"><span>move,</span></span>
-          <span class="h1-line"><span>mentored by</span></span>
-          <span class="h1-line"><span>someone</span></span>
-          <span class="h1-line"><span>who's <span class="h1-em">made it<span class="pd" aria-hidden="true"></span></span></span></span>
-        </h1>
-        <p class="hero-sub fade-up d2">
-          ProMentor matches you with vetted leaders for focused 1:1 sessions and on-demand masterclasses — so you learn exactly what you need, from people who've actually done it.
-          <b>No subscription. No charge until you confirm.</b>
+  @if (sections()['hero']?.is_active !== false) {
+    <section class="hero" [class.reveal]="revealed()">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow on-dark">— {{ sections()['hero']?.kicker || 'MENTORSHIP · MASTERCLASSES · REAL MOMENTUM' }}</span>
+          <h1 [attr.aria-label]="sections()['hero']?.title">
+            <span class="h1-line"><span>{{ sections()['hero']?.title || "Your next move, mentored by someone who's made it." }}</span></span>
+          </h1>
+          <p class="hero-sub fade-up d2">
+            {{ sections()['hero']?.subtitle || "ProMentor matches you with vetted leaders for focused 1:1 sessions and on-demand masterclasses — so you learn exactly what you need, from people who've actually done it." }}
+            <b>No subscription. No charge until you confirm.</b>
+          </p>
+          <div class="hero-ctas fade-up d3">
+            <a
+              [routerLink]="heroContent().primary_cta_link || '/member/discovery'"
+              class="btn btn-gold btn-lg"
+              data-magnet
+              (mousemove)="onMagnetMove($event)"
+              (mouseleave)="onMagnetLeave($event)"
+            >
+              {{ heroContent().primary_cta_text || 'Find my mentor' }}
+              <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
+                <path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </a>
+            <a [routerLink]="heroContent().secondary_cta_link || '/masterclasses'" class="btn btn-ghost-w btn-lg">
+              {{ heroContent().secondary_cta_text || 'Explore masterclasses' }}
+            </a>
+          </div>
+        </div>
+
+        <!-- Hero Mentor Mosaic -->
+        <div
+          class="mosaic"
+          id="mosaic"
+          aria-label="A community of verified mentors"
+          (mousemove)="onMosaicMove($event)"
+          (mouseleave)="onMosaicLeave()"
+        >
+          <div class="mgrid">
+            <div class="tile t-gold t-round-bl" data-depth=".7" data-float="a"><div class="tile-inner"></div></div>
+            <div class="tile t-photo t-circle" data-depth="1"><div class="tile-inner ph ph7" role="img" aria-label="Portrait of a mentor"></div></div>
+            <div class="tile t-blue" data-depth=".5" data-float="b"><div class="tile-inner"></div></div>
+            <div class="tile t-tint t-circle" data-depth=".9" data-float="a"><div class="tile-inner"></div></div>
+            <div class="tile t-photo big" data-depth=".35"><div class="tile-inner ph ph1" role="img" aria-label="Portrait of a mentor"></div></div>
+            <div class="tile t-soft t-round-tl" data-depth=".8" data-float="b"><div class="tile-inner"></div></div>
+            <div class="tile t-gold t-circle" data-depth="1.15" data-float="a"><div class="tile-inner"></div></div>
+            <div class="tile t-photo" data-depth=".6"><div class="tile-inner ph ph4" role="img" aria-label="Portrait of a mentor"></div></div>
+            <div class="tile t-ring" data-depth="1.05" data-float="b"><div class="tile-inner"></div></div>
+            <div class="tile t-blue t-round-br" data-depth=".75" data-float="a"><div class="tile-inner"></div></div>
+            <div class="tile t-gold t-round-tl" data-depth=".55" data-float="b"><div class="tile-inner"></div></div>
+            <div class="tile t-photo t-circle" data-depth=".95"><div class="tile-inner ph ph9" role="img" aria-label="Portrait of a mentor"></div></div>
+            <div class="tile t-soft t-circle" data-depth=".85" data-float="a"><div class="tile-inner"></div></div>
+          </div>
+          <div class="badge">
+            <span class="bq">{{ sections()['hero']?.badge ? '★' : '4.9' }}</span>
+            <span class="bt">{{ sections()['hero']?.badge || 'Average session rating' }}<small>across 4,200+ sessions this quarter</small></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. PROOF STRIP -->
+      @if (sections()['stats']?.is_active !== false) {
+        <div class="proof">
+          <div class="wrap proof-grid">
+            @for (st of statsList(); track st.label) {
+              <div class="proof-item">
+                <div class="proof-num">{{ st.number }}</div>
+                <div class="proof-lbl">{{ st.label }}</div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- 3. EXPERTISE MARQUEE -->
+  @if (sections()['marquee']?.is_active !== false) {
+    <section class="marq-sec" aria-label="Areas of mentor expertise">
+      <div class="marq-label">{{ sections()['marquee']?.title || "Experience built where you're trying to go" }}</div>
+      <div class="marquee" aria-hidden="true">
+        <div class="mq-set">
+          @for (item of marqueeItems(); track item) {
+            <span class="mq-item"><i class="sq"></i>{{ item }}</span>
+          }
+        </div>
+        <div class="mq-set">
+          @for (item of marqueeItems(); track item) {
+            <span class="mq-item"><i class="sq"></i>{{ item }}</span>
+          }
+        </div>
+      </div>
+      <p class="marq-note">
+        {{ sections()['marquee']?.subtitle || 'Every mentor is a real operator — identity-verified, reference-checked, and accepted at roughly a 1-in-4 rate.' }}
+      </p>
+    </section>
+  }
+
+  <!-- 4. HOW IT WORKS -->
+  @if (sections()['how']?.is_active !== false) {
+    <section class="sec sec-white" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-light">{{ sections()['how']?.kicker || 'How it works' }}</span>
+          <h2>{{ sections()['how']?.title || 'Matched in minutes. Moving by this week.' }}</h2>
+          @if (sections()['how']?.subtitle) {
+            <p>{{ sections()['how']?.subtitle }}</p>
+          }
+        </div>
+        <div class="how-grid">
+          <div class="how-line" aria-hidden="true"><i></i></div>
+          @for (step of howSteps(); track step.num) {
+            <div class="step">
+              <span class="step-num">{{ step.num }}</span>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.desc }}</p>
+            </div>
+          }
+        </div>
+        <div class="how-cta">
+          <a routerLink="/member/ai-match" class="btn btn-blue">
+            Get matched free
+            <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 5. TWO WAYS TO GROW (MASTERCLASSES) -->
+  @if (sections()['masterclasses']?.is_active !== false) {
+    <section class="sec sec-light" id="masterclasses">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-light">{{ sections()['masterclasses']?.kicker || 'Two ways to grow' }}</span>
+          <h2>{{ sections()['masterclasses']?.title || 'Two ways to grow. One place to do it.' }}</h2>
+          <p>{{ sections()['masterclasses']?.subtitle || 'Learn a skill on your own time, or go deep with a mentor one-to-one. Most members do both — and the two feed each other.' }}</p>
+        </div>
+        <div class="two-grid">
+          <!-- Way 1: 1:1 Mentorship -->
+          <article class="way way-dark">
+            <span class="eyebrow on-dark">Go deep — 1:1 mentorship</span>
+            <h3>Book the mentor who's already where you want to be.</h3>
+            <p>Private, focused sessions built around your goal. Come with a challenge, leave with a plan — and someone in your corner who's done it before.</p>
+            <ul>
+              <li>Matched to your goal, with the reasoning shown</li>
+              <li>45-minute sessions, agenda prepared in advance</li>
+              <li>Action commitments after every session</li>
+              <li>Pay per session — no subscription</li>
+            </ul>
+            <div class="way-cta">
+              <a routerLink="/member/discovery" class="btn btn-gold">Find my mentor</a>
+            </div>
+            <div class="wface">
+              <img src="/images/avatars/phM.jpg" alt="Maya Chen" />
+            </div>
+          </article>
+
+          <!-- Way 2: Masterclasses -->
+          <article class="way way-gold">
+            <span class="eyebrow">Go wide — masterclasses</span>
+            <h3>Master a skill in an evening — taught by the people who use it.</h3>
+            <p>On-demand classes from top mentors, with the exact playbooks, templates, and tools they use. Watch once, keep forever.</p>
+            <ul>
+              <li>Built by real operators, not lecturers</li>
+              <li>Downloadable tools you'll actually use</li>
+              <li>Lifetime access · 30-day money-back guarantee</li>
+              <li>Add a private 1:1 with your instructor anytime</li>
+            </ul>
+            <div class="way-cta">
+              <a routerLink="/masterclasses" class="btn btn-blue">Explore masterclasses</a>
+            </div>
+            <div class="wface">
+              <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" />
+            </div>
+          </article>
+        </div>
+
+        <div class="cross-nudge">
+          <span class="loopmark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <p><b>Loved a masterclass?</b> Book its creator for a 1:1. <b>Had a breakthrough session?</b> Take their class to go further. Every path moves you forward.</p>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 6. MEET YOUR MENTORS -->
+  @if (sections()['mentors']?.is_active !== false) {
+    <section class="sec sec-white" id="mentors">
+      <div class="wrap">
+        <div class="mentors-head">
+          <div class="sec-head" style="margin-bottom:0">
+            <span class="eyebrow on-light">{{ sections()['mentors']?.kicker || 'Meet your mentors' }}</span>
+            <h2>{{ sections()['mentors']?.title || "Mentors who've done it — and love helping others do it too." }}</h2>
+            <p>{{ sections()['mentors']?.subtitle || 'A few of the leaders you could be matched with this week.' }}</p>
+          </div>
+          <a routerLink="/member/discovery" class="btn btn-ghost-n">
+            See who matches you
+            <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
+          </a>
+        </div>
+
+        <div class="m-row">
+          <article class="m-card">
+            <div class="m-photo">
+              <img src="/images/avatars/phM.jpg" alt="Maya Chen" class="m-img" />
+              <span class="m-rate">From $180 / hr</span>
+            </div>
+            <div class="m-body">
+              <div class="m-name">Maya Chen</div>
+              <div class="m-role">VP Product, Northstar · Stripe alumni</div>
+              <div class="m-tags"><span class="m-tag">Product strategy</span><span class="m-tag">Leadership</span><span class="m-tag">Zero to one</span></div>
+              <p class="m-quote">"The goal isn't advice. It's your next decision, made with confidence."</p>
+              <div class="m-meta">
+                <span class="star-icon">&#9733;</span> 4.98 · 86 sessions
+              </div>
+              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+            </div>
+          </article>
+
+          <article class="m-card">
+            <div class="m-photo">
+              <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" class="m-img" />
+              <span class="m-rate">From $210 / hr</span>
+            </div>
+            <div class="m-body">
+              <div class="m-name">Marcus Vance</div>
+              <div class="m-role">VP Engineering, Datadog alumni</div>
+              <div class="m-tags"><span class="m-tag">Engineering leadership</span><span class="m-tag">Architecture</span><span class="m-tag">Scale</span></div>
+              <p class="m-quote">"Taste and judgment are skills. We'll train yours on real architectures, not theory."</p>
+              <div class="m-meta">
+                <span class="star-icon">&#9733;</span> 4.95 · 120+ sessions
+              </div>
+              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+            </div>
+          </article>
+
+          <article class="m-card">
+            <div class="m-photo">
+              <img src="/images/avatars/ph2.jpg" alt="Elena Rostova" class="m-img" />
+              <span class="m-rate">From $195 / hr</span>
+            </div>
+            <div class="m-body">
+              <div class="m-name">Elena Rostova</div>
+              <div class="m-role">VP Product Design, Figma community</div>
+              <div class="m-tags"><span class="m-tag">Design Systems</span><span class="m-tag">Design Exec</span><span class="m-tag">Craft</span></div>
+              <p class="m-quote">"Executive presence isn't how loud you talk. It's how clearly your work speaks."</p>
+              <div class="m-meta">
+                <span class="star-icon">&#9733;</span> 5.0 · 64 sessions
+              </div>
+              <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+            </div>
+          </article>
+        </div>
+        <p class="m-note">Every mentor is verified against our strict Tier-1 operational benchmarks.</p>
+      </div>
+    </section>
+  }
+
+  <!-- 7. THE GROWTH LOOP -->
+  @if (sections()['loop']?.is_active !== false) {
+    <section class="sec sec-dark loop-sec">
+      <div class="halo" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-dark">{{ sections()['loop']?.kicker || 'The growth loop' }}</span>
+          <h2>{{ sections()['loop']?.title || 'One session is good. A system is unstoppable.' }}</h2>
+          <p>{{ sections()['loop']?.subtitle || "ProMentor doesn't stop when the call ends. Every insight becomes an action on your roadmap — backed by an AI coach between sessions." }}</p>
+        </div>
+
+        <div class="loop-track">
+          <div class="lp"><b>Set a goal</b><span>Name what you want true in 90 days.</span></div>
+          <div class="lp"><b>Get mentor insight</b><span>45 focused minutes with someone who's done it.</span></div>
+          <div class="lp"><b>Take action</b><span>Leave every session with commitments.</span></div>
+          <div class="lp"><b>Hit a milestone</b><span>Progress lands on your roadmap.</span></div>
+          <div class="lp"><b>Coach between sessions</b><span>Private, roadmap-aware AI support anytime.</span></div>
+          <div class="lp"><b>Learn deeper</b><span>Playbooks and masterclasses tuned to you.</span></div>
+          <div class="lp"><b>Reflect</b><span>See what shifted, in your own words.</span></div>
+          <div class="lp"><b>Meet your next mentor</b><span>Ready when you're ready to level up.</span></div>
+        </div>
+
+        <div class="loop-stat">
+          <span class="big">{{ sections()['loop']?.badge || '+31%' }}</span>
+          <p>more clarity on their next move — reported by members who complete three sessions.</p>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 8. FOR MENTORS (BECOME) -->
+  @if (sections()['become']?.is_active !== false) {
+    <section class="sec sec-light" id="become">
+      <div class="wrap fm-grid">
+        <div class="fm-visual">
+          <div class="fv-gold"></div>
+          <img src="/images/avatars/phM.jpg" alt="Maya Chen mentoring" class="fv-photo" />
+          <div class="fv-blue"></div>
+          <div class="fv-earn">
+            <div class="k">You keep</div>
+            <div class="v"><em>85-90%</em> of earnings</div>
+          </div>
+        </div>
+
+        <div class="fm-copy">
+          <span class="eyebrow on-light">{{ sections()['become']?.kicker || 'Become a mentor' }}</span>
+          <h2>{{ sections()['become']?.title || 'Turn your experience into impact — and income.' }}</h2>
+          <p class="fm-sub">
+            {{ sections()['become']?.subtitle || 'Set your own rate. Own your schedule. We handle matching, scheduling, and payments — you just show up and share what you know.' }}
+          </p>
+          <ul class="fm-bullets">
+            <li>You set your rate and hours</li>
+            <li>Get matched only with mentees who fit your domain</li>
+            <li>Weekly payouts via Stripe Connect with zero admin</li>
+            <li>Join a genuinely curated community of proven operators</li>
+          </ul>
+          <div class="fm-cta-row">
+            <a routerLink="/mentor/welcome" class="btn btn-blue btn-lg">
+              Apply to mentor
+              <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
+            </a>
+            <p class="fm-trust">Free to apply · Most decisions within 2 business days</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 9. MEMBER STORIES (TESTIMONIALS) -->
+  @if (sections()['testimonials']?.is_active !== false) {
+    <section class="sec sec-white">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-light">{{ sections()['testimonials']?.kicker || 'Member stories' }}</span>
+          <h2>{{ sections()['testimonials']?.title || "Real momentum, in members' words." }}</h2>
+          @if (sections()['testimonials']?.subtitle) {
+            <p>{{ sections()['testimonials']?.subtitle }}</p>
+          }
+        </div>
+        <div class="t-grid">
+          @for (item of testimonials(); track item.author) {
+            <article class="t-card">
+              <div class="t-mark">“</div>
+              <blockquote>{{ item.quote }}</blockquote>
+              <div class="t-who">
+                @if (item.avatar) {
+                  <img [src]="item.avatar" [alt]="item.author" class="t-ava" />
+                }
+                <div><b>{{ item.author }}</b><span>{{ item.role }}</span></div>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 10. TRANSPARENT PRICING -->
+  @if (sections()['pricing']?.is_active !== false) {
+    <section class="sec sec-light" id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-light">{{ sections()['pricing']?.kicker || 'Pricing' }}</span>
+          <h2>{{ sections()['pricing']?.title || 'Simple, honest, and yours to control.' }}</h2>
+          <p>{{ sections()['pricing']?.subtitle || 'No subscription. No lock-in. Pay for a session when you book one, or buy a masterclass once and keep it for life.' }}</p>
+        </div>
+
+        <div class="p-grid">
+          <div class="p-card">
+            <div class="p-k">Get matched</div>
+            <div class="p-price">Free</div>
+            <div class="p-sub">No card required</div>
+            <p class="desc">See your best-fit mentors and the reasoning behind each match.</p>
+            <ul>
+              <li>Ranked matches, explained</li>
+              <li>Goal-based onboarding</li>
+              <li>Zero commitment</li>
+            </ul>
+            <a routerLink="/member/ai-match" class="btn btn-ghost-n btn-block">Get matched</a>
+          </div>
+
+          <div class="p-card hot">
+            <div class="p-tag">MOST POPULAR</div>
+            <div class="p-k">1:1 Session</div>
+            <div class="p-price">$95–180</div>
+            <div class="p-sub">Set by each mentor · 45 minutes</div>
+            <p class="desc">Book focused time with your matched mentor. Escrow released only after you confirm.</p>
+            <ul>
+              <li>Agenda prepared in advance</li>
+              <li>Action commitments captured</li>
+              <li>Free reschedule up to 24h before</li>
+              <li>Stripe Escrow protection</li>
+            </ul>
+            <a routerLink="/member/discovery" class="btn btn-gold btn-block">Find my mentor</a>
+          </div>
+
+          <div class="p-card">
+            <div class="p-k">Masterclass</div>
+            <div class="p-price">From $49</div>
+            <div class="p-sub">One-time purchase</div>
+            <p class="desc">Lifetime access, downloadable tools, 30-day money-back guarantee.</p>
+            <ul>
+              <li>Built by real operators</li>
+              <li>Templates you'll actually use</li>
+              <li>Add a 1:1 with the instructor</li>
+            </ul>
+            <a routerLink="/masterclasses" class="btn btn-ghost-n btn-block">Browse classes</a>
+          </div>
+        </div>
+
+        <p class="risk">
+          Free to get matched. Never charged until you confirm. Every masterclass backed by a 30-day guarantee. <em>The only risk is staying where you are.</em>
         </p>
-        <div class="hero-ctas fade-up d3">
+      </div>
+    </section>
+  }
+
+  <!-- 11. FAQ ACCORDION -->
+  @if (sections()['faq']?.is_active !== false) {
+    <section class="sec sec-white">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow on-light">{{ sections()['faq']?.kicker || 'Questions' }}</span>
+          <h2>{{ sections()['faq']?.title || "Everything else you're wondering." }}</h2>
+        </div>
+
+        <div class="faq-wrap">
+          @for (item of faqs(); track item.question; let i = $index) {
+            <div class="faq">
+              <button type="button" class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="item.open">
+                <span>{{ item.question }}</span>
+                <span class="fx" [class.open]="item.open"></span>
+              </button>
+              @if (item.open) {
+                <div class="faq-a">
+                  <p>{{ item.answer }}</p>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- 12. FINAL CTA BANNER -->
+  @if (sections()['final']?.is_active !== false) {
+    <section class="sec sec-dark final">
+      <div class="fshape fs1" aria-hidden="true"></div>
+      <div class="fshape fs2" aria-hidden="true"></div>
+      <div class="fshape fs3" aria-hidden="true"></div>
+      <div class="wrap final-in">
+        <h2>{{ sections()['final']?.title || 'Your next move is one conversation away.' }}</h2>
+        <p>{{ sections()['final']?.subtitle || "Get matched in minutes — free, with no card and no commitment. Meet someone who's been exactly where you're standing." }}</p>
+        <div class="hero-ctas">
           <a
-            routerLink="/member/discovery"
+            [routerLink]="finalContent().primary_cta_link || '/member/discovery'"
             class="btn btn-gold btn-lg"
             data-magnet
             (mousemove)="onMagnetMove($event)"
             (mouseleave)="onMagnetLeave($event)"
           >
-            Find my mentor
-            <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-              <path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8" />
-            </svg>
-          </a>
-          <a routerLink="/masterclasses" class="btn btn-ghost-w btn-lg">
-            Explore masterclasses
-          </a>
-        </div>
-      </div>
-
-      <!-- Hero Mentor Mosaic -->
-      <div
-        class="mosaic"
-        id="mosaic"
-        aria-label="A community of verified mentors"
-        (mousemove)="onMosaicMove($event)"
-        (mouseleave)="onMosaicLeave()"
-      >
-        <div class="mgrid">
-          <div class="tile t-gold t-round-bl" data-depth=".7" data-float="a"><div class="tile-inner"></div></div>
-          <div class="tile t-photo t-circle" data-depth="1"><div class="tile-inner ph ph7" role="img" aria-label="Portrait of a mentor"></div></div>
-          <div class="tile t-blue" data-depth=".5" data-float="b"><div class="tile-inner"></div></div>
-          <div class="tile t-tint t-circle" data-depth=".9" data-float="a"><div class="tile-inner"></div></div>
-          <div class="tile t-photo big" data-depth=".35"><div class="tile-inner ph ph1" role="img" aria-label="Portrait of a mentor"></div></div>
-          <div class="tile t-soft t-round-tl" data-depth=".8" data-float="b"><div class="tile-inner"></div></div>
-          <div class="tile t-gold t-circle" data-depth="1.15" data-float="a"><div class="tile-inner"></div></div>
-          <div class="tile t-photo" data-depth=".6"><div class="tile-inner ph ph4" role="img" aria-label="Portrait of a mentor"></div></div>
-          <div class="tile t-ring" data-depth="1.05" data-float="b"><div class="tile-inner"></div></div>
-          <div class="tile t-blue t-round-br" data-depth=".75" data-float="a"><div class="tile-inner"></div></div>
-          <div class="tile t-gold t-round-tl" data-depth=".55" data-float="b"><div class="tile-inner"></div></div>
-          <div class="tile t-photo t-circle" data-depth=".95"><div class="tile-inner ph ph9" role="img" aria-label="Portrait of a mentor"></div></div>
-          <div class="tile t-soft t-circle" data-depth=".85" data-float="a"><div class="tile-inner"></div></div>
-        </div>
-        <div class="badge">
-          <span class="bq">4.9</span>
-          <span class="bt">Average session rating<small>across 4,200+ sessions this quarter</small></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2. PROOF STRIP -->
-    <div class="proof">
-      <div class="wrap proof-grid">
-        <div class="proof-item">
-          <div class="proof-num">4.9<span class="accent">/5</span></div>
-          <div class="proof-lbl">Average session rating</div>
-        </div>
-        <div class="proof-item">
-          <div class="proof-num">12,000<span class="accent">+</span></div>
-          <div class="proof-lbl">Members growing</div>
-        </div>
-        <div class="proof-item">
-          <div class="proof-num">846</div>
-          <div class="proof-lbl">Verified mentors</div>
-        </div>
-        <div class="proof-item">
-          <div class="proof-num">94<span class="accent">%</span></div>
-          <div class="proof-lbl">Sessions rated worth it</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. EXPERTISE MARQUEE -->
-  <section class="marq-sec" aria-label="Areas of mentor expertise">
-    <div class="marq-label">Experience built where you're trying to go</div>
-    <div class="marquee" aria-hidden="true">
-      <div class="mq-set">
-        <span class="mq-item"><i class="sq"></i>Product leadership</span>
-        <span class="mq-item"><i class="sq"></i>Engineering management</span>
-        <span class="mq-item"><i class="sq"></i>Fundraising &amp; Pitch</span>
-        <span class="mq-item"><i class="sq"></i>Design direction</span>
-        <span class="mq-item"><i class="sq"></i>Go-to-market</span>
-        <span class="mq-item"><i class="sq"></i>Executive presence</span>
-        <span class="mq-item"><i class="sq"></i>Career transitions</span>
-        <span class="mq-item"><i class="sq"></i>Zero-to-one building</span>
-      </div>
-      <div class="mq-set">
-        <span class="mq-item"><i class="sq"></i>Product leadership</span>
-        <span class="mq-item"><i class="sq"></i>Engineering management</span>
-        <span class="mq-item"><i class="sq"></i>Fundraising &amp; Pitch</span>
-        <span class="mq-item"><i class="sq"></i>Design direction</span>
-        <span class="mq-item"><i class="sq"></i>Go-to-market</span>
-        <span class="mq-item"><i class="sq"></i>Executive presence</span>
-        <span class="mq-item"><i class="sq"></i>Career transitions</span>
-        <span class="mq-item"><i class="sq"></i>Zero-to-one building</span>
-      </div>
-    </div>
-    <p class="marq-note">
-      Every mentor is a real operator — <b>identity-verified, reference-checked</b>, and accepted at roughly a 1-in-4 rate. We turn away far more than we take.
-    </p>
-  </section>
-
-  <!-- 4. THE PROBLEM -->
-  <section class="sec sec-light">
-    <div class="wrap prob-grid">
-      <div class="prob-left">
-        <span class="eyebrow on-light">The problem</span>
-        <h2>Advice is everywhere. The <span class="serif-i">right</span> advice is rare.</h2>
-        <p>
-          You don't need another thread, another course you won't finish, or a "quick pick-your-brain" that goes nowhere. You need one person who's already solved the exact problem in front of you — and 45 focused minutes to figure out your move.
-        </p>
-        <span class="prob-bridge">That's exactly what we fixed</span>
-      </div>
-      <div class="prob-right">
-        <div class="pain">
-          <span class="pk"></span>
-          <div>
-            <h3>Generic guidance</h3>
-            <p>Blog posts and AI chat don't know your situation, your team, or your timeline.</p>
-          </div>
-        </div>
-        <div class="pain">
-          <span class="pk"></span>
-          <div>
-            <h3>No accountability</h3>
-            <p>Motivation fades by Monday. Nothing turns insight into action.</p>
-          </div>
-        </div>
-        <div class="pain">
-          <span class="pk"></span>
-          <div>
-            <h3>Wrong fit</h3>
-            <p>The loudest voice online is rarely the right mentor for you.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. HOW IT WORKS -->
-  <section class="sec sec-white" id="how">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">How it works</span>
-        <h2>Matched in minutes.<br>Moving by this week.</h2>
-      </div>
-      <div class="how-grid">
-        <div class="how-line" aria-hidden="true"><i></i></div>
-        <div class="step">
-          <span class="step-num">01</span>
-          <h3>Tell us where you're headed</h3>
-          <p>Share your goal, your role, and the real challenge you're facing right now. Takes two minutes.</p>
-        </div>
-        <div class="step">
-          <span class="step-num">02</span>
-          <h3>Get matched — and see why</h3>
-          <p>Our matching shows you the best-fit mentors and explains the reasoning — goal alignment, relevant experience, availability. No black box.</p>
-        </div>
-        <div class="step">
-          <span class="step-num">03</span>
-          <h3>Meet, and make your move</h3>
-          <p>Book a session, meet over video, and leave with a clear next step. No charge until you confirm.</p>
-        </div>
-      </div>
-      <div class="how-cta">
-        <a routerLink="/member/ai-match" class="btn btn-blue">
-          Get matched free
-          <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. TWO WAYS TO GROW -->
-  <section class="sec sec-light" id="masterclasses">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">Two ways to grow</span>
-        <h2>Two ways to grow.<br>One place to do it.</h2>
-        <p>Learn a skill on your own time, or go deep with a mentor one-to-one. Most members do both — and the two feed each other.</p>
-      </div>
-      <div class="two-grid">
-        <!-- Way 1: 1:1 Mentorship -->
-        <article class="way way-dark">
-          <span class="eyebrow on-dark">Go deep — 1:1 mentorship</span>
-          <h3>Book the mentor who's already where you want to be.</h3>
-          <p>Private, focused sessions built around your goal. Come with a challenge, leave with a plan — and someone in your corner who's done it before.</p>
-          <ul>
-            <li>Matched to your goal, with the reasoning shown</li>
-            <li>45-minute sessions, agenda prepared in advance</li>
-            <li>Action commitments after every session</li>
-            <li>Pay per session — no subscription</li>
-          </ul>
-          <div class="way-cta">
-            <a routerLink="/member/discovery" class="btn btn-gold">Find my mentor</a>
-          </div>
-          <div class="wface">
-            <img src="/images/avatars/phM.jpg" alt="Maya Chen" />
-          </div>
-        </article>
-
-        <!-- Way 2: Masterclasses -->
-        <article class="way way-gold">
-          <span class="eyebrow">Go wide — masterclasses</span>
-          <h3>Master a skill in an evening — taught by the people who use it.</h3>
-          <p>On-demand classes from top mentors, with the exact playbooks, templates, and tools they use. Watch once, keep forever.</p>
-          <ul>
-            <li>Built by real operators, not lecturers</li>
-            <li>Downloadable tools you'll actually use</li>
-            <li>Lifetime access · 30-day money-back guarantee</li>
-            <li>Add a private 1:1 with your instructor anytime</li>
-          </ul>
-          <div class="way-cta">
-            <a routerLink="/masterclasses" class="btn btn-blue">Explore masterclasses</a>
-          </div>
-          <div class="wface">
-            <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" />
-          </div>
-        </article>
-      </div>
-
-      <div class="cross-nudge">
-        <span class="loopmark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <p><b>Loved a masterclass?</b> Book its creator for a 1:1. <b>Had a breakthrough session?</b> Take their class to go further. Every path moves you forward.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. WHY PROMENTOR -->
-  <section class="sec sec-light" style="padding-top:0">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">Why ProMentor</span>
-        <h2>Built for people who are serious about their next chapter.</h2>
-      </div>
-      <div class="why-grid">
-        <div class="why-cell">
-          <div class="why-glyph g-squares"><i></i><i></i></div>
-          <h3>Curated, not crowded.</h3>
-          <p>We verify identity, experience, and references — and accept only about 1 in 4 applicants. You meet proven operators, not profiles.</p>
-        </div>
-        <div class="why-cell spot">
-          <div class="why-glyph g-eye"><i></i><i></i></div>
-          <h3>Matching you can actually trust.</h3>
-          <p>Every match shows why it's a fit — and deliberately excludes personal attributes that have nothing to do with your goals. Fair by design, transparent by default.</p>
-        </div>
-        <div class="why-cell">
-          <div class="why-glyph g-loop"><i></i><i></i><i></i></div>
-          <h3>A system, not a session.</h3>
-          <p>Your goals, roadmap, coaching, and learning connect into one growth loop — so momentum compounds instead of fading.</p>
-        </div>
-        <div class="why-cell">
-          <div class="why-glyph g-shield"><i></i><i></i></div>
-          <h3>Zero risk to start.</h3>
-          <p>Getting matched is free. You're never charged until you confirm a session. Masterclasses are covered by a 30-day guarantee.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. MEET YOUR MENTORS -->
-  <section class="sec sec-white" id="mentors">
-    <div class="wrap">
-      <div class="mentors-head">
-        <div class="sec-head" style="margin-bottom:0">
-          <span class="eyebrow on-light">Meet your mentors</span>
-          <h2>Mentors who've done it — and love helping others do it too.</h2>
-          <p>A few of the leaders you could be matched with this week.</p>
-        </div>
-        <a routerLink="/member/discovery" class="btn btn-ghost-n">
-          See who matches you
-          <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
-        </a>
-      </div>
-
-      <div class="m-row">
-        <!-- Mentor 1: Maya Chen -->
-        <article class="m-card">
-          <div class="m-photo">
-            <img src="/images/avatars/phM.jpg" alt="Maya Chen" class="m-img" />
-            <span class="m-rate">From $180 / hr</span>
-          </div>
-          <div class="m-body">
-            <div class="m-name">Maya Chen</div>
-            <div class="m-role">VP Product, Northstar · Stripe alumni</div>
-            <div class="m-tags"><span class="m-tag">Product strategy</span><span class="m-tag">Leadership</span><span class="m-tag">Zero to one</span></div>
-            <p class="m-quote">"The goal isn't advice. It's your next decision, made with confidence."</p>
-            <div class="m-meta">
-              <span class="star-icon">&#9733;</span> 4.98 · 86 sessions
-            </div>
-            <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-          </div>
-        </article>
-
-        <!-- Mentor 2: Marcus Vance -->
-        <article class="m-card">
-          <div class="m-photo">
-            <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" class="m-img" />
-            <span class="m-rate">From $210 / hr</span>
-          </div>
-          <div class="m-body">
-            <div class="m-name">Marcus Vance</div>
-            <div class="m-role">VP Engineering, Datadog alumni</div>
-            <div class="m-tags"><span class="m-tag">Engineering leadership</span><span class="m-tag">Architecture</span><span class="m-tag">Scale</span></div>
-            <p class="m-quote">"Taste and judgment are skills. We'll train yours on real architectures, not theory."</p>
-            <div class="m-meta">
-              <span class="star-icon">&#9733;</span> 4.95 · 120+ sessions
-            </div>
-            <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-          </div>
-        </article>
-
-        <!-- Mentor 3: Elena Rostova -->
-        <article class="m-card">
-          <div class="m-photo">
-            <img src="/images/avatars/ph2.jpg" alt="Elena Rostova" class="m-img" />
-            <span class="m-rate">From $195 / hr</span>
-          </div>
-          <div class="m-body">
-            <div class="m-name">Elena Rostova</div>
-            <div class="m-role">VP Product Design, Figma community</div>
-            <div class="m-tags"><span class="m-tag">Design Systems</span><span class="m-tag">Design Exec</span><span class="m-tag">Craft</span></div>
-            <p class="m-quote">"Executive presence isn't how loud you talk. It's how clearly your work speaks."</p>
-            <div class="m-meta">
-              <span class="star-icon">&#9733;</span> 5.0 · 64 sessions
-            </div>
-            <a routerLink="/member/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-          </div>
-        </article>
-      </div>
-      <p class="m-note">Every mentor is verified against our strict Tier-1 operational benchmarks.</p>
-    </div>
-  </section>
-
-  <!-- 9. THE GROWTH LOOP -->
-  <section class="sec sec-dark loop-sec">
-    <div class="halo" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-dark">The growth loop</span>
-        <h2>One session is good.<br>A <span class="serif-i text-gold">system</span> is unstoppable.</h2>
-        <p>ProMentor doesn't stop when the call ends. Every insight becomes an action, every action a milestone on your roadmap — backed by an AI coach between sessions and learning tuned to your goals.</p>
-      </div>
-
-      <div class="loop-track">
-        <div class="lp"><b>Set a goal</b><span>Name what you want true in 90 days.</span></div>
-        <div class="lp"><b>Get mentor insight</b><span>45 focused minutes with someone who's done it.</span></div>
-        <div class="lp"><b>Take action</b><span>Leave every session with commitments.</span></div>
-        <div class="lp"><b>Hit a milestone</b><span>Progress lands on your roadmap.</span></div>
-        <div class="lp"><b>Coach between sessions</b><span>Private, roadmap-aware AI support anytime.</span></div>
-        <div class="lp"><b>Learn deeper</b><span>Playbooks and masterclasses tuned to you.</span></div>
-        <div class="lp"><b>Reflect</b><span>See what shifted, in your own words.</span></div>
-        <div class="lp"><b>Meet your next mentor</b><span>Ready when you're ready to level up.</span></div>
-      </div>
-
-      <div class="loop-stat">
-        <span class="big">+31%</span>
-        <p>more clarity on their next move — reported by members who complete three sessions.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 10. FOR MENTORS -->
-  <section class="sec sec-light" id="become">
-    <div class="wrap fm-grid">
-      <div class="fm-visual">
-        <div class="fv-gold"></div>
-        <img src="/images/avatars/phM.jpg" alt="Maya Chen mentoring" class="fv-photo" />
-        <div class="fv-blue"></div>
-        <div class="fv-earn">
-          <div class="k">You keep</div>
-          <div class="v"><em>70%</em> of every class</div>
-        </div>
-      </div>
-
-      <div class="fm-copy">
-        <span class="eyebrow on-light">Become a mentor</span>
-        <h2>Turn your experience into impact — <span class="serif-i text-blue">and income.</span></h2>
-        <p class="fm-sub">
-          Set your own rate. Own your schedule. We handle matching, scheduling, and payments — you just show up and share what you know. Package your expertise into a masterclass and earn while you sleep.
-        </p>
-        <ul class="fm-bullets">
-          <li>You set your rate and hours</li>
-          <li>Get matched only with mentees who fit your domain</li>
-          <li>Weekly payouts via Stripe Connect with zero admin</li>
-          <li>Join a genuinely curated community of proven operators</li>
-        </ul>
-        <div class="fm-cta-row">
-          <a routerLink="/mentor/welcome" class="btn btn-blue btn-lg">
-            Apply to mentor
+            {{ finalContent().primary_cta_text || 'Find my mentor' }}
             <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
           </a>
-          <p class="fm-trust">Free to apply · Most decisions within 2 business days</p>
+          <a [routerLink]="finalContent().secondary_cta_link || '/masterclasses'" class="btn btn-ghost-w btn-lg">
+            {{ finalContent().secondary_cta_text || 'Explore masterclasses' }}
+          </a>
         </div>
+        <span class="hero-trust"><b>Free to start</b> · Verified mentors · No charge until you confirm</span>
       </div>
-    </div>
-  </section>
-
-  <!-- 11. MEMBER STORIES -->
-  <section class="sec sec-white">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">Member stories</span>
-        <h2>Real momentum, in members' words.</h2>
-      </div>
-      <div class="t-grid">
-        <article class="t-card">
-          <div class="t-mark">“</div>
-          <blockquote>I booked one session with Maya to prep for a promotion conversation. I walked in with <em>a plan instead of nerves</em> — and was approved for Director within 30 days.</blockquote>
-          <div class="t-who">
-            <img src="/images/avatars/phA.jpg" alt="Jordan M." class="t-ava" />
-            <div><b>Jordan M.</b><span>Product Lead, Linear Labs</span></div>
-          </div>
-        </article>
-        <article class="t-card">
-          <div class="t-mark">“</div>
-          <blockquote>The match explanation sold me. I could see <em>exactly why this mentor fit</em>, so I actually trusted the first session.</blockquote>
-          <div class="t-who">
-            <img src="/images/avatars/ph4.jpg" alt="Priya R." class="t-ava" />
-            <div><b>Priya R.</b><span>Engineering Manager, Vercel alumni</span></div>
-          </div>
-        </article>
-        <article class="t-card">
-          <div class="t-mark">“</div>
-          <blockquote>I took a masterclass on a Tuesday night and used the template in a client pitch on Thursday. <em>Then I booked the instructor for a 1:1.</em></blockquote>
-          <div class="t-who">
-            <img src="/images/avatars/ph5.jpg" alt="Diego L." class="t-ava" />
-            <div><b>Diego L.</b><span>Consultant &amp; Startup Founder</span></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 12. TRANSPARENT PRICING -->
-  <section class="sec sec-light" id="pricing">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">Pricing</span>
-        <h2>Simple, honest, and yours to control.</h2>
-        <p>No subscription. No lock-in. Pay for a session when you book one, or buy a masterclass once and keep it for life.</p>
-      </div>
-
-      <div class="p-grid">
-        <div class="p-card">
-          <div class="p-k">Get matched</div>
-          <div class="p-price">Free</div>
-          <div class="p-sub">No card required</div>
-          <p class="desc">See your best-fit mentors and the reasoning behind each match.</p>
-          <ul>
-            <li>Ranked matches, explained</li>
-            <li>Goal-based onboarding</li>
-            <li>Zero commitment</li>
-          </ul>
-          <a routerLink="/member/ai-match" class="btn btn-ghost-n btn-block">Get matched</a>
-        </div>
-
-        <div class="p-card hot">
-          <div class="p-tag">MOST POPULAR</div>
-          <div class="p-k">1:1 Session</div>
-          <div class="p-price">$95–180</div>
-          <div class="p-sub">Set by each mentor · 45 minutes</div>
-          <p class="desc">Book focused time with your matched mentor. Escrow released only after you confirm.</p>
-          <ul>
-            <li>Agenda prepared in advance</li>
-            <li>Action commitments captured</li>
-            <li>Free reschedule up to 24h before</li>
-            <li>Stripe Escrow protection</li>
-          </ul>
-          <a routerLink="/member/discovery" class="btn btn-gold btn-block">Find my mentor</a>
-        </div>
-
-        <div class="p-card">
-          <div class="p-k">Masterclass</div>
-          <div class="p-price">From $49</div>
-          <div class="p-sub">One-time purchase</div>
-          <p class="desc">Lifetime access, downloadable tools, 30-day money-back guarantee.</p>
-          <ul>
-            <li>Built by real operators</li>
-            <li>Templates you'll actually use</li>
-            <li>Add a 1:1 with the instructor</li>
-          </ul>
-          <a routerLink="/masterclasses" class="btn btn-ghost-n btn-block">Browse classes</a>
-        </div>
-      </div>
-
-      <p class="risk">
-        Free to get matched. Never charged until you confirm. Every masterclass backed by a 30-day guarantee. <em>The only risk is staying where you are.</em>
-      </p>
-    </div>
-  </section>
-
-  <!-- 13. FAQ ACCORDION -->
-  <section class="sec sec-white">
-    <div class="wrap">
-      <div class="sec-head">
-        <span class="eyebrow on-light">Questions</span>
-        <h2>Everything else you're wondering.</h2>
-      </div>
-
-      <div class="faq-wrap">
-        <div class="faq" *ngFor="let item of faqs; let i = index">
-          <button type="button" class="faq-q" (click)="toggleFaq(i)" [attr.aria-expanded]="item.open">
-            <span>{{ item.question }}</span>
-            <span class="fx" [class.open]="item.open"></span>
-          </button>
-          <div class="faq-a" *ngIf="item.open">
-            <p>{{ item.answer }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 14. FINAL CTA BANNER -->
-  <section class="sec sec-dark final">
-    <div class="fshape fs1" aria-hidden="true"></div>
-    <div class="fshape fs2" aria-hidden="true"></div>
-    <div class="fshape fs3" aria-hidden="true"></div>
-    <div class="wrap final-in">
-      <h2>Your next move is <span class="serif-i text-gold">one conversation</span> away.</h2>
-      <p>Get matched in minutes — free, with no card and no commitment. Meet someone who's been exactly where you're standing.</p>
-      <div class="hero-ctas">
-        <a
-          routerLink="/member/discovery"
-          class="btn btn-gold btn-lg"
-          data-magnet
-          (mousemove)="onMagnetMove($event)"
-          (mouseleave)="onMagnetLeave($event)"
-        >
-          Find my mentor
-          <svg class="arr" width="16" height="12" viewBox="0 0 16 12" fill="none"><path d="M10 1l5 5-5 5M15 6H1" stroke="currentColor" stroke-width="1.8"/></svg>
-        </a>
-        <a routerLink="/masterclasses" class="btn btn-ghost-w btn-lg">
-          Explore masterclasses
-        </a>
-      </div>
-      <span class="hero-trust"><b>Free to start</b> · Verified mentors · No charge until you confirm</span>
-    </div>
-  </section>
+    </section>
+  }
 </div>

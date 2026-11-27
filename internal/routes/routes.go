@@ -259,6 +259,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 
 		// ── Public Platform Config & Feature Flags ───────────────────────────
 		r.With(middleware.CacheControl(30)).Get("/config/flags", adminH.GetPublicFeatureFlags)
+		r.With(middleware.CacheControl(30)).Get("/public/pages/{pageKey}/sections", adminH.ListPublicPageSections)
 
 		// ── SCIM 2.0 Enterprise Directory Sync ───────────────────────────────
 		r.Route("/scim/v2", func(r chi.Router) {
@@ -899,6 +900,11 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.Get("/users/{id}/strikes", adminH.ListUserStrikes)
 			r.Get("/mentors/{id}/quality-metrics", adminH.GetMentorQualityMetrics)
 			r.Get("/system/health", adminH.GetSystemHealth)
+
+			// CMS & Dynamic Page Sections
+			r.Get("/pages/{pageKey}/sections", adminH.ListAdminPageSections)
+			r.Put("/pages/{pageKey}/sections/{sectionKey}", adminH.UpdatePageSection)
+			r.Post("/pages/{pageKey}/reset", adminH.ResetPageSections)
 
 			// Content Moderation, Curriculum & Trust Reports
 			r.Group(func(r chi.Router) {

@@ -297,4 +297,9 @@ export abstract class AdminRepository {
   // Enterprise White-Label Branding & Room Canvas Studio
   abstract getEnterpriseBranding(): Observable<EnterpriseWhiteLabelBranding[]>;
   abstract updateEnterpriseBranding(branding: Partial<EnterpriseWhiteLabelBranding>): Observable<{ status: string; message: string }>;
+
+  // CMS & Dynamic Page Content
+  abstract getPageSections(pageKey: string): Observable<import('../models/marketing.model').PageSection[]>;
+  abstract updatePageSection(pageKey: string, sectionKey: string, payload: Partial<import('../models/marketing.model').PageSection>): Observable<import('../models/marketing.model').PageSection>;
+  abstract resetPageSections(pageKey: string): Observable<{ message: string }>;
 }

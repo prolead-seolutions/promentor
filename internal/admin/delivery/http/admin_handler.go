@@ -4237,5 +4237,71 @@ func (h *AdminHandler) UpdateEnterpriseBranding(w http.ResponseWriter, r *http.R
 	})
 }
 
+// ── CMS & Dynamic Page Sections ──────────────────────────────────────────────
+
+func (h *AdminHandler) ListPublicPageSections(w http.ResponseWriter, r *http.Request) {
+	pageKey := chi.URLParam(r, "pageKey")
+	if pageKey == "" {
+		pageKey = "landing"
+	}
+	sections, err := h.AUsecase.ListPublicPageSections(r.Context(), pageKey)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, sections)
+}
+
+func (h *AdminHandler) ListAdminPageSections(w http.ResponseWriter, r *http.Request) {
+	pageKey := chi.URLParam(r, "pageKey")
+	if pageKey == "" {
+		pageKey = r.URL.Query().Get("page")
+	}
+	sections, err := h.AUsecase.ListAdminPageSections(r.Context(), pageKey)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, sections)
+}
+
+func (h *AdminHandler) UpdatePageSection(w http.ResponseWriter, r *http.Request) {
+	pageKey := chi.URLParam(r, "pageKey")
+	sectionKey := chi.URLParam(r, "sectionKey")
+	if pageKey == "" || sectionKey == "" {
+		respond.BadRequest(w, "pageKey and sectionKey are required")
+		return
+	}
+
+	var req domain.UpdatePageSectionRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+	sec, err := h.AUsecase.UpdatePageSection(r.Context(), adminID, pageKey, sectionKey, &req, ip)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, sec)
+}
+
+func (h *AdminHandler) ResetPageSections(w http.ResponseWriter, r *http.Request) {
+	pageKey := chi.URLParam(r, "pageKey")
+	adminID, _ := middleware.UserIDFromCtx(r)
+	ip := r.RemoteAddr
+
+	err := h.AUsecase.ResetPageSections(r.Context(), adminID, pageKey, ip)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]string{
+		"message": fmt.Sprintf("CMS sections for page '%s' reset to system defaults", pageKey),
+	})
+}
+
 
 

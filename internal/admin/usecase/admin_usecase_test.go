@@ -286,6 +286,26 @@ func (m *mockAdminRepo) DismissFraudAlert(ctx context.Context, alertID string) e
 	return nil
 }
 
+func (m *mockAdminRepo) ListPublicPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	return []domain.PageSection{{PageKey: pageKey, SectionKey: "hero", Title: "Test Title"}}, nil
+}
+
+func (m *mockAdminRepo) ListAdminPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	return []domain.PageSection{{PageKey: pageKey, SectionKey: "hero", Title: "Test Title"}}, nil
+}
+
+func (m *mockAdminRepo) UpdatePageSection(ctx context.Context, pageKey, sectionKey string, req *domain.UpdatePageSectionRequest) (*domain.PageSection, error) {
+	title := "Updated"
+	if req.Title != nil {
+		title = *req.Title
+	}
+	return &domain.PageSection{PageKey: pageKey, SectionKey: sectionKey, Title: title}, nil
+}
+
+func (m *mockAdminRepo) ResetPageSections(ctx context.Context, pageKey string) error {
+	return nil
+}
+
 func (m *mockAdminRepo) ScheduleSpotlightMentor(ctx context.Context, spot *domain.ScheduledSpotlightItem) error {
 	m.spotlights = append(m.spotlights, *spot)
 	return nil

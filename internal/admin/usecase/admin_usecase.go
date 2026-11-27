@@ -1031,3 +1031,49 @@ func (u *adminUsecase) GenerateTaxReport(ctx context.Context, adminID string, ye
 
 	return report, nil
 }
+
+// ── CMS & Dynamic Page Sections ──────────────────────────────────────────────
+
+func (u *adminUsecase) ListPublicPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	return u.repo.ListPublicPageSections(ctx, pageKey)
+}
+
+func (u *adminUsecase) ListAdminPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	return u.repo.ListAdminPageSections(ctx, pageKey)
+}
+
+func (u *adminUsecase) UpdatePageSection(ctx context.Context, adminID, pageKey, sectionKey string, req *domain.UpdatePageSectionRequest, ip string) (*domain.PageSection, error) {
+	section, err := u.repo.UpdatePageSection(ctx, pageKey, sectionKey, req)
+	if err != nil {
+		return nil, err
+	}
+
+	_ = u.repo.LogAction(ctx, &domain.AuditLogItem{
+		ActorID:    adminID,
+		Action:     "page_section_updated",
+		TargetType: "page_section",
+		TargetID:   fmt.Sprintf("%s:%s", pageKey, sectionKey),
+		Details:    fmt.Sprintf("Updated CMS section '%s' on page '%s'", sectionKey, pageKey),
+		IPAddress:  ip,
+	})
+
+	return section, nil
+}
+
+func (u *adminUsecase) ResetPageSections(ctx context.Context, adminID, pageKey string, ip string) error {
+	err := u.repo.ResetPageSections(ctx, pageKey)
+	if err != nil {
+		return err
+	}
+
+	_ = u.repo.LogAction(ctx, &domain.AuditLogItem{
+		ActorID:    adminID,
+		Action:     "page_sections_reset",
+		TargetType: "page_section",
+		TargetID:   pageKey,
+		Details:    fmt.Sprintf("Reset CMS sections for page '%s' to defaults", pageKey),
+		IPAddress:  ip,
+	})
+
+	return nil
+}

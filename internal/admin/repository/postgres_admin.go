@@ -1701,3 +1701,441 @@ func (r *postgresAdminRepository) GenerateTaxReport(ctx context.Context, year in
 		GeneratedAt:       time.Now().UTC(),
 	}, nil
 }
+
+// ── CMS & Dynamic Page Sections ──────────────────────────────────────────────
+
+func (r *postgresAdminRepository) ListPublicPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	_ = r.ensureDefaultPageSections(ctx, pageKey)
+	var records []models.PageSection
+	err := r.db.WithContext(ctx).
+		Where("page_key = ? AND is_active = true", pageKey).
+		Order("order_index ASC").
+		Find(&records).Error
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.PageSection, len(records))
+	for i, m := range records {
+		res[i] = domain.PageSection{
+			ID:          m.ID,
+			PageKey:     m.PageKey,
+			SectionKey:  m.SectionKey,
+			Title:       m.Title,
+			Subtitle:    m.Subtitle,
+			Kicker:      m.Kicker,
+			Badge:       m.Badge,
+			ContentJSON: m.ContentJSON,
+			OrderIndex:  m.OrderIndex,
+			IsActive:    m.IsActive,
+			UpdatedAt:   m.UpdatedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresAdminRepository) ListAdminPageSections(ctx context.Context, pageKey string) ([]domain.PageSection, error) {
+	_ = r.ensureDefaultPageSections(ctx, pageKey)
+	var records []models.PageSection
+	query := r.db.WithContext(ctx)
+	if pageKey != "" && pageKey != "all" {
+		query = query.Where("page_key = ?", pageKey)
+	}
+	err := query.Order("page_key ASC, order_index ASC").Find(&records).Error
+	if err != nil {
+		return nil, err
+	}
+	res := make([]domain.PageSection, len(records))
+	for i, m := range records {
+		res[i] = domain.PageSection{
+			ID:          m.ID,
+			PageKey:     m.PageKey,
+			SectionKey:  m.SectionKey,
+			Title:       m.Title,
+			Subtitle:    m.Subtitle,
+			Kicker:      m.Kicker,
+			Badge:       m.Badge,
+			ContentJSON: m.ContentJSON,
+			OrderIndex:  m.OrderIndex,
+			IsActive:    m.IsActive,
+			UpdatedAt:   m.UpdatedAt,
+		}
+	}
+	return res, nil
+}
+
+func (r *postgresAdminRepository) UpdatePageSection(ctx context.Context, pageKey, sectionKey string, req *domain.UpdatePageSectionRequest) (*domain.PageSection, error) {
+	_ = r.ensureDefaultPageSections(ctx, pageKey)
+	var m models.PageSection
+	err := r.db.WithContext(ctx).Where("page_key = ? AND section_key = ?", pageKey, sectionKey).First(&m).Error
+	if err != nil {
+		// Create if it doesn't exist
+		m = models.PageSection{
+			PageKey:    pageKey,
+			SectionKey: sectionKey,
+			IsActive:   true,
+		}
+	}
+
+	if req.Title != nil {
+		m.Title = *req.Title
+	}
+	if req.Subtitle != nil {
+		m.Subtitle = *req.Subtitle
+	}
+	if req.Kicker != nil {
+		m.Kicker = *req.Kicker
+	}
+	if req.Badge != nil {
+		m.Badge = *req.Badge
+	}
+	if req.ContentJSON != nil {
+		m.ContentJSON = *req.ContentJSON
+	}
+	if req.OrderIndex != nil {
+		m.OrderIndex = *req.OrderIndex
+	}
+	if req.IsActive != nil {
+		m.IsActive = *req.IsActive
+	}
+	m.UpdatedAt = time.Now().UTC()
+
+	if m.ID == "" {
+		if err := r.db.WithContext(ctx).Create(&m).Error; err != nil {
+			return nil, err
+		}
+	} else {
+		if err := r.db.WithContext(ctx).Save(&m).Error; err != nil {
+			return nil, err
+		}
+	}
+
+	return &domain.PageSection{
+		ID:          m.ID,
+		PageKey:     m.PageKey,
+		SectionKey:  m.SectionKey,
+		Title:       m.Title,
+		Subtitle:    m.Subtitle,
+		Kicker:      m.Kicker,
+		Badge:       m.Badge,
+		ContentJSON: m.ContentJSON,
+		OrderIndex:  m.OrderIndex,
+		IsActive:    m.IsActive,
+		UpdatedAt:   m.UpdatedAt,
+	}, nil
+}
+
+func (r *postgresAdminRepository) ResetPageSections(ctx context.Context, pageKey string) error {
+	if pageKey != "" && pageKey != "all" {
+		_ = r.db.WithContext(ctx).Where("page_key = ?", pageKey).Delete(&models.PageSection{}).Error
+		return r.seedDefaultSections(ctx, pageKey)
+	}
+	_ = r.db.WithContext(ctx).Exec("DELETE FROM page_sections").Error
+	_ = r.seedDefaultSections(ctx, "landing")
+	_ = r.seedDefaultSections(ctx, "how-it-works")
+	_ = r.seedDefaultSections(ctx, "pricing")
+	return nil
+}
+
+func (r *postgresAdminRepository) ensureDefaultPageSections(ctx context.Context, pageKey string) error {
+	var count int64
+	if pageKey != "" && pageKey != "all" {
+		r.db.WithContext(ctx).Model(&models.PageSection{}).Where("page_key = ?", pageKey).Count(&count)
+		if count == 0 {
+			return r.seedDefaultSections(ctx, pageKey)
+		}
+		return nil
+	}
+	r.db.WithContext(ctx).Model(&models.PageSection{}).Count(&count)
+	if count == 0 {
+		_ = r.seedDefaultSections(ctx, "landing")
+		_ = r.seedDefaultSections(ctx, "how-it-works")
+		_ = r.seedDefaultSections(ctx, "pricing")
+	}
+	return nil
+}
+
+func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageKey string) error {
+	var defaults []models.PageSection
+
+	switch pageKey {
+	case "landing":
+		defaults = []models.PageSection{
+			{
+				PageKey:     "landing",
+				SectionKey:  "hero",
+				Title:       "Scale from senior to Staff+ with world-class mentors.",
+				Subtitle:    "Work directly with engineering directors, principal architects, and tech executives who have solved your problems at scale.",
+				Kicker:      "1:1 ENGINEERING MENTORSHIP & EXECUTIVE COACHING",
+				Badge:       "Staff+ Leadership",
+				OrderIndex:  1,
+				IsActive:    true,
+				ContentJSON: `{"highlight":"Staff+","primary_cta_text":"Find your mentor","primary_cta_link":"/mentors","secondary_cta_text":"How it works","secondary_cta_link":"/how-it-works","badges":["4.9/5 Average Rating","100% Verified Staff+ Mentors","45-min Structured Sessions"]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "marquee",
+				Title:       "Areas of Mentor Expertise",
+				Subtitle:    "Proven leadership across every critical tier of modern tech stack",
+				OrderIndex:  2,
+				IsActive:    true,
+				ContentJSON: `{"items":["System Design","Distributed Systems","Staff+ Engineering","Engineering Management","Cloud Architecture","Career Strategy","Go / Microservices","Technical Strategy","High-Scale Infrastructure","Executive Leadership"]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "stats",
+				Title:       "Proven outcomes for engineering leaders",
+				Kicker:      "MEASURABLE IMPACT",
+				Subtitle:    "Our mentees build scalable systems, lead organizations, and earn promotion to Staff, Principal, and VP.",
+				OrderIndex:  3,
+				IsActive:    true,
+				ContentJSON: `{"stats":[{"number":"98.4%","label":"Promotion or Level-Up","subtext":"Within 6 months of coaching"},{"number":"14,000+","label":"Completed Sessions","subtext":"Across 42 tech hubs globally"},{"number":"45 min","label":"Focused Executive Format","subtext":"Designed for busy engineering leaders"},{"number":"$180","label":"Transparent Starting Rate","subtext":"Direct hourly billing, no hidden fees"}]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "how",
+				Title:       "How it works: from matching to mastery",
+				Kicker:      "THE PROMENTOR PLAYBOOK",
+				Subtitle:    "A battle-tested 3-stage process built for technical depth and senior velocity.",
+				OrderIndex:  4,
+				IsActive:    true,
+				ContentJSON: `{"steps":[{"num":"01","title":"AI & Domain Match","desc":"Describe your current technical bottleneck, career inflection point, or target role. We match you with vetted leaders."},{"num":"02","title":"Book & Prepare","desc":"Pick a slot that fits your schedule. Share your code, system design diagrams, or career roadmap in advance."},{"num":"03","title":"Execute & Grow","desc":"Meet 1:1 in our high-fidelity executive video room with shared code editor and structured takeaways."}]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "masterclasses",
+				Title:       "Executive Masterclasses & Breakouts",
+				Kicker:      "CURATED TECHNICAL INTENSIVES",
+				Subtitle:    "Deep-dive workshops led by industry authorities on high-stakes systems and organization design.",
+				OrderIndex:  5,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Explore Masterclasses","cta_link":"/masterclasses","badge":"Interactive Live Cohorts"}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "mentors",
+				Title:       "Learn from Staff+ leaders who built the systems you use",
+				Kicker:      "VETTED INDUSTRY LEADERS",
+				Subtitle:    "Every mentor undergoes rigorous background vetting and peer accreditation.",
+				OrderIndex:  6,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Browse All Mentors","cta_link":"/mentors","filter_tags":["Staff Engineer","VP of Engineering","Principal Architect","AI Tech Lead"]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "loop",
+				Title:       "The Executive Mentorship Loop",
+				Kicker:      "CONTINUOUS VELOCITY",
+				Subtitle:    "A continuous cycle of diagnostic review, tactical execution, and strategic alignment.",
+				OrderIndex:  7,
+				IsActive:    true,
+				ContentJSON: `{"phases":[{"title":"Diagnostic Alignment","desc":"Identify architectural bottlenecks and career obstacles with precision."},{"title":"Execution Sprint","desc":"Deliver high-impact pull requests, RFCs, and team leadership strategies."},{"title":"Feedback Synthesis","desc":"Continuous calibrate based on real-world engineering outcomes."}]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "become",
+				Title:       "Become a ProMentor Fellow",
+				Kicker:      "SHARE YOUR KNOWLEDGE",
+				Subtitle:    "Join an elite collective of technical leaders giving back and monetizing their hard-won wisdom.",
+				OrderIndex:  8,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Apply as Mentor","cta_link":"/mentor/welcome","rate_info":"Set your own hourly consulting rate · Keep 85-90% of earnings"}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "testimonials",
+				Title:       "What engineering leaders say",
+				Kicker:      "VERIFIED REVIEWS",
+				Subtitle:    "Real feedback from software engineers, tech leads, and engineering directors.",
+				OrderIndex:  9,
+				IsActive:    true,
+				ContentJSON: `{"items":[{"quote":"Working with my mentor at ProMentor was the single catalyst that got my Staff promotion unblocked at Datadog.","author":"Michael Chen","role":"Staff Engineer, Datadog"},{"quote":"The architectural teardowns saved our startup from rewriting our core event-streaming ingestion pipeline.","author":"Elena Rostova","role":"VP of Engineering, FlowMetrics"}]}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "pricing",
+				Title:       "Executive coaching that pays for itself",
+				Kicker:      "TRANSPARENT VALUE",
+				Subtitle:    "No locking contracts or mandatory subscriptions. Pay per session or subscribe for ongoing guidance.",
+				OrderIndex:  10,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"View Full Pricing & Plans","cta_link":"/pricing","highlight":"Expensable via Corporate L&D Stipends"}`,
+			},
+			{
+				PageKey:     "landing",
+				SectionKey:  "final",
+				Title:       "Ready to accelerate your technical career?",
+				Kicker:      "GET STARTED TODAY",
+				Subtitle:    "Join thousands of engineers who reached Staff+, built high-scale systems, and accelerated their trajectory.",
+				OrderIndex:  11,
+				IsActive:    true,
+				ContentJSON: `{"primary_cta_text":"Find your mentor now","primary_cta_link":"/mentors","secondary_cta_text":"View pricing","secondary_cta_link":"/pricing"}`,
+			},
+		}
+
+	case "how-it-works":
+		defaults = []models.PageSection{
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "hero",
+				Title:       "Engineered for senior velocity and measurable growth.",
+				Subtitle:    "Whether you're breaking into Staff+, transitioning to management, or architecting distributed systems at scale.",
+				Kicker:      "A TRANSPARENT, HIGH-TOUCH PROCESS",
+				Badge:       "Proven Methodology",
+				OrderIndex:  1,
+				IsActive:    true,
+				ContentJSON: `{"badges":["Vetted Mentors","Direct Calendar Access","Collaborative Workspaces","100% Satisfaction Guarantee"],"cta_text":"Find your mentor","cta_link":"/mentors"}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "tabs",
+				Title:       "Mentee & Mentor Paths",
+				Kicker:      "TWO PERSPECTIVES",
+				Subtitle:    "Explore how ProMentor works whether you are receiving guidance or sharing expertise.",
+				OrderIndex:  2,
+				IsActive:    true,
+				ContentJSON: `{"mentee_label":"For Mentees & Engineers","mentor_label":"For Prospective Mentors"}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "steps",
+				Title:       "From matching to promotion",
+				Kicker:      "THE 4-STEP MENTEE JOURNEY",
+				Subtitle:    "Structured, high-impact cadence designed for working senior engineers.",
+				OrderIndex:  3,
+				IsActive:    true,
+				ContentJSON: `{"steps":[{"num":"01","title":"Search & AI Match","desc":"Filter mentors by company, technical stack, or leadership role."},{"num":"02","title":"Book & Submit Agenda","desc":"Pick a time slot and outline your goals or share an RFC diagram."},{"num":"03","title":"Collaborative Video Room","desc":"Interactive sessions with live code editor and WebRTC audio/video."},{"num":"04","title":"Actionable Takeaways","desc":"Structured summary, milestone tasks, and ongoing async support."}]}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "compare",
+				Title:       "Why 1:1 executive coaching outperforms courses",
+				Kicker:      "THE PROMENTOR ADVANTAGE",
+				Subtitle:    "Courses teach theory. Mentors debug your exact career and architectural challenges.",
+				OrderIndex:  4,
+				IsActive:    true,
+				ContentJSON: `{"comparisons":[{"feature":"Personalization","courses":"Generic video lectures","promentor":"Tailored 1:1 strategy for your specific codebase & organization"},{"feature":"Senior Depth","courses":"Basic introductory examples","promentor":"Principal & Staff+ architectural real-world teardowns"},{"feature":"Accountability","courses":"Low completion rates (< 15%)","promentor":"Structured milestone tracking & continuous feedback"},{"feature":"Career Impact","courses":"Passive certificate badge","promentor":"Direct promotion, staff level-up & measurable compensation lift"}]}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "mentor_steps",
+				Title:       "How mentoring on ProMentor works",
+				Kicker:      "FOR INDUSTRY LEADERS",
+				Subtitle:    "Empower the next generation of engineers while earning executive consulting rates.",
+				OrderIndex:  5,
+				IsActive:    true,
+				ContentJSON: `{"steps":[{"num":"01","title":"Apply & Vetting","desc":"Submit your LinkedIn and verify identity & Staff+ credentials."},{"num":"02","title":"Set Your Availability","desc":"Open hours that suit your schedule with flexible notice periods."},{"num":"03","title":"Accept Inquiries","desc":"Filter requests based on domain match and mentee goals."},{"num":"04","title":"Get Paid Directly","desc":"Weekly automated stripe payouts with escrow guarantees."}]}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "faq",
+				Title:       "Everything you need to know",
+				Kicker:      "FREQUENTLY ASKED QUESTIONS",
+				Subtitle:    "Answers to common questions about matching, session formats, and outcomes.",
+				OrderIndex:  6,
+				IsActive:    true,
+				ContentJSON: `{"faqs":[{"q":"How long is a typical mentorship session?","a":"Sessions are standard 45 minutes of focused strategy, code review, or career architecture."},{"q":"Can I expense ProMentor through my employer?","a":"Yes! Over 80% of our mentees successfully use their company's annual Learning & Development (L&D) budget."},{"q":"What happens if a session doesn't meet expectations?","a":"We offer a 100% money-back satisfaction guarantee or a complimentary re-match session."}]}`,
+			},
+			{
+				PageKey:     "how-it-works",
+				SectionKey:  "cta",
+				Title:       "Start working with a mentor today",
+				Kicker:      "ACCELERATE YOUR GROWTH",
+				Subtitle:    "Search hundreds of verified engineering leaders ready to help you solve your biggest challenges.",
+				OrderIndex:  7,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Explore Mentors","cta_link":"/mentors","secondary_text":"View Pricing","secondary_link":"/pricing"}`,
+			},
+		}
+
+	case "pricing":
+		defaults = []models.PageSection{
+			{
+				PageKey:     "pricing",
+				SectionKey:  "hero",
+				Title:       "Invest in your career with total transparency.",
+				Subtitle:    "Pay per session or choose a monthly retainer. Every session backed by our 100% money-back guarantee.",
+				Kicker:      "SIMPLE, TRANSPARENT PRICING",
+				Badge:       "100% Satisfaction Guarantee",
+				OrderIndex:  1,
+				IsActive:    true,
+				ContentJSON: `{"trust_points":["No lock-in contracts","Expensable via corporate L&D stipends","100% Satisfaction Guaranteed"]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "plans",
+				Title:       "Choose the format that matches your goals",
+				Kicker:      "MEMBERSHIP & SESSIONS",
+				Subtitle:    "Flexible options designed for individual contributors, tech leads, and rising engineering leaders.",
+				OrderIndex:  2,
+				IsActive:    true,
+				ContentJSON: `{"plans":[{"name":"Pay-As-You-Go","price":"From $140","interval":"per session","popular":false,"features":["Single 45-min executive strategy session","Collaborative scratchpad & WebRTC recording","Actionable takeaways & session agenda","Full refund guarantee if unsatisfied"]},{"name":"Monthly Accelerated","price":"$480","interval":"per month","popular":true,"badge":"Most Popular","features":["3 dedicated 1:1 sessions each month","Async code reviews & RFC architecture feedback","Direct messaging with your mentor","Priority booking & calendar reservations"]},{"name":"Staff+ Executive Retainer","price":"$890","interval":"per month","popular":false,"features":["4 executive 1:1 sessions per month","Unlimited async design & code reviews","Career roadmap & promo packet review","Direct private Slack / Discord channel access"]}]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "teams",
+				Title:       "ProMentor for Engineering Teams",
+				Kicker:      "FOR ENGINEERING TEAMS",
+				Subtitle:    "Empower your engineering organization with external Staff+ mentorship, centralized billing, and manager dashboards.",
+				OrderIndex:  3,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Explore Enterprise Hub","cta_link":"/member/enterprise","features":["Consolidated monthly invoicing","Manager visibility & anonymized growth metrics","Custom skill tracks & tailored mentor pools","Dedicated corporate account manager"]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "roi",
+				Title:       "Calculate the financial return of reaching Staff+",
+				Kicker:      "CAREER ROI CALCULATOR",
+				Subtitle:    "Staff engineer compensations consistently outpace senior roles by $60k-$120k/year.",
+				OrderIndex:  4,
+				IsActive:    true,
+				ContentJSON: `{"metrics":[{"title":"Average Senior TC","value":"$185,000"},{"title":"Average Staff+ TC","value":"$295,000"},{"title":"Annual Comp Lift","value":"+$110,000"},{"title":"Estimated ROI","value":"45x"}]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "matrix",
+				Title:       "Compare all plan capabilities",
+				Kicker:      "FEATURE COMPARISON",
+				Subtitle:    "Full visibility into session limits, async reviews, tools, and support levels.",
+				OrderIndex:  5,
+				IsActive:    true,
+				ContentJSON: `{"rows":[{"name":"1:1 Video Strategy Sessions","p1":"1 per purchase","p2":"3 per month","p3":"4 per month"},{"name":"Shared Code & Diagram Workspace","p1":"Included","p2":"Included","p3":"Included"},{"name":"Async Code & RFC Teardowns","p1":"—","p2":"2 per month","p3":"Unlimited"},{"name":"Private Direct Messaging","p1":"Post-session notes","p2":"Standard Chat","p3":"Priority Slack/Chat"}]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "reimburse",
+				Title:       "Get ProMentor reimbursed by your employer",
+				Kicker:      "USE YOUR L&D BUDGET",
+				Subtitle:    "Most tech employers offer $1,500 – $5,000/year in annual education and professional development stipends.",
+				OrderIndex:  6,
+				IsActive:    true,
+				ContentJSON: `{"template_subject":"Request for Professional Development & Mentorship Budget","template_body":"Hi Manager,\n\nI would like to request approval to use our annual professional development stipend for 1:1 technical mentorship on ProMentor. I will be working with a verified Staff+ leader to accelerate my technical leadership and system architecture skills.\n\nTotal Cost: $480/month (or single sessions from $140)\n\nThank you!"}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "faq",
+				Title:       "Pricing & Billing FAQs",
+				Kicker:      "QUESTIONS & ANSWERS",
+				Subtitle:    "Everything you need to know about invoices, corporate expensing, and guarantees.",
+				OrderIndex:  7,
+				IsActive:    true,
+				ContentJSON: `{"faqs":[{"q":"Can I change or cancel my monthly plan?","a":"Yes, you can pause or cancel at any time with one click from your billing settings."},{"q":"Do unused sessions roll over?","a":"Yes, unused sessions roll over for up to 90 days as active credits on your account."},{"q":"Do you generate official tax and VAT invoices?","a":"Yes, all transactions generate itemized PDF invoices suitable for employer reimbursement and tax filing."}]}`,
+			},
+			{
+				PageKey:     "pricing",
+				SectionKey:  "cta",
+				Title:       "Ready to level up your engineering career?",
+				Kicker:      "GET STARTED TODAY",
+				Subtitle:    "Book your first session today and experience the impact of world-class mentorship.",
+				OrderIndex:  8,
+				IsActive:    true,
+				ContentJSON: `{"cta_text":"Find your mentor now","cta_link":"/mentors","secondary_text":"How it works","secondary_link":"/how-it-works"}`,
+			},
+		}
+	}
+
+	for _, sec := range defaults {
+		_ = r.db.WithContext(ctx).Create(&sec).Error
+	}
+	return nil
+}
+

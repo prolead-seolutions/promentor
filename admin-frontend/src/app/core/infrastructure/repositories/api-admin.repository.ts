@@ -1071,5 +1071,23 @@ export class ApiAdminRepository extends AdminRepository {
       map(res => res?.data || res)
     );
   }
+
+  getPageSections(pageKey: string): Observable<import('../../domain/models/marketing.model').PageSection[]> {
+    return this.api.get<any>(`/admin/pages/${pageKey}/sections`).pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  updatePageSection(pageKey: string, sectionKey: string, payload: Partial<import('../../domain/models/marketing.model').PageSection>): Observable<import('../../domain/models/marketing.model').PageSection> {
+    return this.api.put<any>(`/admin/pages/${pageKey}/sections/${sectionKey}`, payload).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  resetPageSections(pageKey: string): Observable<{ message: string }> {
+    return this.api.post<any>(`/admin/pages/${pageKey}/reset`, {}).pipe(
+      map(res => res?.data || res)
+    );
+  }
 }
 

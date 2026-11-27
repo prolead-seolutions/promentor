@@ -1679,9 +1679,27 @@ type EcosystemConnector struct {
 
 func (EcosystemConnector) TableName() string { return "ecosystem_connectors" }
 
+// PageSection stores dynamic content, copy, CTAs, and layout configuration for public pages.
+type PageSection struct {
+	ID          string    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
+	PageKey     string    `gorm:"size:64;not null;index:idx_page_section" json:"page_key"`
+	SectionKey  string    `gorm:"size:64;not null;index:idx_page_section" json:"section_key"`
+	Title       string    `gorm:"size:255" json:"title"`
+	Subtitle    string    `gorm:"type:text" json:"subtitle"`
+	Kicker      string    `gorm:"size:128" json:"kicker"`
+	Badge       string    `gorm:"size:128" json:"badge"`
+	ContentJSON string    `gorm:"type:text" json:"content_json"`
+	OrderIndex  int       `gorm:"default:0" json:"order_index"`
+	IsActive    bool      `gorm:"default:true" json:"is_active"`
+	UpdatedAt   time.Time `gorm:"default:CURRENT_TIMESTAMP" json:"updated_at"`
+}
+
+func (PageSection) TableName() string { return "page_sections" }
+
 // AutoMigrate migrates all models to the database schema.
 func AutoMigrate(db *gorm.DB) error {
 	err := db.AutoMigrate(
+		&PageSection{},
 		&SkillAssessment{},
 		&AssessmentQuestion{},
 		&UserAssessmentAttempt{},

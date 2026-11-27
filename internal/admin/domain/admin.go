@@ -522,6 +522,12 @@ type AdminRepository interface {
 
 	// Tax Report Generation
 	GenerateTaxReport(ctx context.Context, year int) (*TaxReportSummary, error)
+
+	// CMS & Dynamic Page Sections
+	ListPublicPageSections(ctx context.Context, pageKey string) ([]PageSection, error)
+	ListAdminPageSections(ctx context.Context, pageKey string) ([]PageSection, error)
+	UpdatePageSection(ctx context.Context, pageKey, sectionKey string, req *UpdatePageSectionRequest) (*PageSection, error)
+	ResetPageSections(ctx context.Context, pageKey string) error
 }
 
 type AdminUsecase interface {
@@ -627,4 +633,34 @@ type AdminUsecase interface {
 
 	// Tax Report Generation
 	GenerateTaxReport(ctx context.Context, adminID string, year int, ip string) (*TaxReportSummary, error)
+
+	// CMS & Dynamic Page Sections
+	ListPublicPageSections(ctx context.Context, pageKey string) ([]PageSection, error)
+	ListAdminPageSections(ctx context.Context, pageKey string) ([]PageSection, error)
+	UpdatePageSection(ctx context.Context, adminID, pageKey, sectionKey string, req *UpdatePageSectionRequest, ip string) (*PageSection, error)
+	ResetPageSections(ctx context.Context, adminID, pageKey string, ip string) error
+}
+
+type PageSection struct {
+	ID          string    `json:"id"`
+	PageKey     string    `json:"page_key"`
+	SectionKey  string    `json:"section_key"`
+	Title       string    `json:"title"`
+	Subtitle    string    `json:"subtitle"`
+	Kicker      string    `json:"kicker"`
+	Badge       string    `json:"badge"`
+	ContentJSON string    `json:"content_json"`
+	OrderIndex  int       `json:"order_index"`
+	IsActive    bool      `json:"is_active"`
+	UpdatedAt   time.Time `json:"updated_at"`
+}
+
+type UpdatePageSectionRequest struct {
+	Title       *string `json:"title,omitempty"`
+	Subtitle    *string `json:"subtitle,omitempty"`
+	Kicker      *string `json:"kicker,omitempty"`
+	Badge       *string `json:"badge,omitempty"`
+	ContentJSON *string `json:"content_json,omitempty"`
+	OrderIndex  *int    `json:"order_index,omitempty"`
+	IsActive    *bool   `json:"is_active,omitempty"`
 }

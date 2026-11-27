@@ -1,7 +1,9 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { CmsService } from '../../../../core/infrastructure/services/cms.service';
+import { PageSection } from '../../../../core/domain/models/cms.model';
 
 export interface PricingTier {
   id: string;
@@ -42,7 +44,11 @@ export type RoleTransition = 'staff' | 'principal' | 'director';
   templateUrl: './pricing.component.html',
   styleUrl: './pricing.component.scss'
 })
-export class PricingComponent {
+export class PricingComponent implements OnInit {
+  private readonly cms = inject(CmsService);
+
+  readonly sections = signal<Record<string, PageSection>>(this.cms.getDefaultSections('pricing'));
+
   // 1. Billing Frequency Toggle
   readonly billingPeriod = signal<'monthly' | 'annual'>('annual');
 
@@ -93,6 +99,24 @@ export class PricingComponent {
   // Dynamic Tiers
   readonly tiers = computed<PricingTier[]>(() => {
     const isAnnual = this.billingPeriod() === 'annual';
+
+    const parsedPlans = this.cms.parseJson<{ plans?: any[] }>(this.sections()['plans']?.content_json, { plans: [] });
+    if (parsedPlans?.plans && parsedPlans.plans.length > 0) {
+      return parsedPlans.plans.map((p, idx) => ({
+        id: p.id || `plan-${idx}`,
+        name: p.name || 'Plan',
+        badge: p.badge || (p.popular ? 'POPULAR' : undefined),
+        badgeClass: p.badgeClass || (p.popular ? 'pill-gold' : 'pill-navy'),
+        price: p.price || '$140',
+        period: p.period || p.interval || 'per session',
+        tagline: p.tagline || (p.features && p.features[0]) || 'Accelerate your career',
+        features: Array.isArray(p.features) ? p.features : [],
+        ctaText: p.ctaText || (p.popular ? 'Start Free Trial' : 'Get Started'),
+        ctaLink: p.ctaLink || '/mentors',
+        popular: !!p.popular
+      }));
+    }
+
     return [
       {
         id: 'live',
@@ -261,6 +285,49 @@ export class PricingComponent {
     }
   ]);
 
+  readonly reimburseTemplate = computed(() => {
+    return this.cms.parseJson<{
+      template_subject?: string;
+      template_body?: string;
+    }>(this.sections()['reimburse']?.content_json, {
+      template_subject: 'L&D Budget Pre-Approval: Technical Architecture Mentorship via ProMentor',
+      template_body: `Hi [Manager Name],
+
+I would like to use a portion of my annual professional development / L&D budget ($300–$500) to work with a vetted Staff/Director-level mentor on ProMentor (promentor.com).
+
+My specific goal is to accelerate our team deliverables and develop my Staff-level competencies in:
+- System Architecture & distributed RFC reviews (e.g. cache invalidation, latency benchmarks)
+- Executive communication and alignment on technical risk
+- Preparing high-leverage architectural deliverables for our upcoming quarter
+
+Each session includes a targeted agenda, private recording, and concrete action deliverables. Itemized business receipts with our company name and tax ID are provided for immediate expense submission.
+
+Please let me know if this sounds good to proceed with expensing through our education benefit.
+
+Best regards,
+[Your Name]`
+    });
+  });
+
+  ngOnInit(): void {
+    this.loadCms();
+  }
+
+  loadCms(): void {
+    this.cms.getSections('pricing').subscribe({
+      next: (data) => {
+        if (data && Object.keys(data).length > 0) {
+          this.sections.set(data);
+          const parsedFaq = this.cms.parseJson<{ faqs?: FaqItem[] }>(data['faq']?.content_json, null as any);
+          if (parsedFaq && parsedFaq.faqs && parsedFaq.faqs.length > 0) {
+            this.faqs.set(parsedFaq.faqs.map((f, i) => ({ ...f, open: i === 0 })));
+          }
+        }
+      },
+      error: (err) => console.warn('Could not load pricing CMS sections:', err)
+    });
+  }
+
   setRole(role: RoleTransition): void {
     this.selectedRole.set(role);
     this.salaryBump.set(this.roleConfigs[role].defaultBump);
@@ -280,23 +347,8 @@ export class PricingComponent {
     if (type === 'policy') return;
     let text = '';
     if (type === 'preapproval') {
-      text = `Subject: L&D Budget Pre-Approval: Technical Architecture Mentorship via ProMentor
-
-Hi [Manager Name],
-
-I would like to use a portion of my annual professional development / L&D budget ($300–$500) to work with a vetted Staff/Director-level mentor on ProMentor (promentor.com).
-
-My specific goal is to accelerate our team deliverables and develop my Staff-level competencies in:
-- System Architecture & distributed RFC reviews (e.g. cache invalidation, latency benchmarks)
-- Executive communication and alignment on technical risk
-- Preparing high-leverage architectural deliverables for our upcoming quarter
-
-Each session includes a targeted agenda, private recording, and concrete action deliverables. Itemized business receipts with our company name and tax ID are provided for immediate expense submission.
-
-Please let me know if this sounds good to proceed with expensing through our education benefit.
-
-Best regards,
-[Your Name]`;
+      const template = this.reimburseTemplate();
+      text = `Subject: ${template.template_subject || 'L&D Budget Pre-Approval: Technical Architecture Mentorship via ProMentor'}\n\n${template.template_body || ''}`;
     } else {
       text = `Expense Justification Note: ProMentor Executive Technical Coaching
 

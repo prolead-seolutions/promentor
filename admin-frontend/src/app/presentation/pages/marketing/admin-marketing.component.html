@@ -52,6 +52,9 @@
     <!-- Tabs Navigation using fchip -->
     <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="activeTab() === 'cms'" (click)="switchTab('cms')" style="font-weight:700">
+          Page CMS &amp; Dynamic Sections
+        </button>
         <button class="fchip" [class.active]="activeTab() === 'coupons'" (click)="switchTab('coupons')">
           Promotional Codes ({{ coupons().length }})
         </button>
@@ -69,6 +72,186 @@
         </button>
       </div>
     </div>
+
+  <!-- Tab 0: Public Pages CMS & Dynamic Content -->
+  @if (activeTab() === 'cms') {
+    <div class="tab-content cms-view">
+      <!-- Page Selector Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px; background:var(--bg-2, #F8F9FB); border:1px solid var(--line); border-radius:4px;">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted); margin-right:4px;">Target Public Page:</span>
+          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'landing'" [class.btn-ghost]="selectedPage() !== 'landing'" (click)="loadPageSections('landing')">
+            Landing (/)
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'how-it-works'" [class.btn-ghost]="selectedPage() !== 'how-it-works'" (click)="loadPageSections('how-it-works')">
+            How It Works (/how-it-works)
+          </button>
+          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'pricing'" [class.btn-ghost]="selectedPage() !== 'pricing'" (click)="loadPageSections('pricing')">
+            Pricing (/pricing)
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px;">
+          <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost btn-sm" title="Open live public page in new tab">
+            Open Live Page ↗
+          </a>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="loadPageSections(selectedPage())" title="Reload from database">
+            Refresh ⟳
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--bad, #E53E3E); border-color:rgba(229,62,62,0.3);" (click)="resetCurrentPage()" title="Reset page sections to official defaults">
+            Reset to Defaults
+          </button>
+        </div>
+      </div>
+
+      @if (loadingSections()) {
+        <div style="text-align:center; padding:40px; color:var(--muted);">
+          <span>Loading dynamic page sections…</span>
+        </div>
+      } @else {
+        <!-- Main CMS Workspace: Left section list, Right section editor -->
+        <div style="display:grid; grid-template-columns: 280px 1fr; gap:20px; align-items:start;">
+          
+          <!-- Sections List Sidebar -->
+          <div class="cms-sidebar" style="background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden;">
+            <div style="padding:10px 14px; background:var(--bg-2); border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--ink-2); display:flex; justify-content:space-between; align-items:center;">
+              <span>SECTIONS ({{ pageSections().length }})</span>
+              <span style="font-size:11px; color:var(--muted)">Click to edit</span>
+            </div>
+
+            <div style="max-height:600px; overflow-y:auto;">
+              @for (sec of pageSections(); track sec.section_key) {
+                <div 
+                  (click)="startEditing(sec)" 
+                  style="padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; transition:background 0.15s ease;"
+                  [style.background]="editingSectionKey() === sec.section_key ? 'rgba(56,96,168,0.08)' : 'transparent'"
+                  [style.border-left]="editingSectionKey() === sec.section_key ? '3px solid var(--navy, #16224A)' : '3px solid transparent'"
+                >
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span style="font-size:11px; font-family:var(--font-mono); font-weight:700; color:var(--blue, #3860A8); background:rgba(56,96,168,0.1); padding:2px 6px; border-radius:2px;">
+                      #{{ sec.order_index }} · {{ sec.section_key }}
+                    </span>
+                    @if (sec.is_active) {
+                      <span style="font-size:10px; font-weight:700; color:var(--ok, #2E7D32); background:var(--ok-tint, rgba(46,125,50,0.1)); padding:2px 6px; border-radius:2px;">Live</span>
+                    } @else {
+                      <span style="font-size:10px; font-weight:700; color:var(--muted); background:var(--bg-2); padding:2px 6px; border-radius:2px;">Hidden</span>
+                    }
+                  </div>
+                  <div style="font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    {{ sec.title || '(No Title)' }}
+                  </div>
+                  @if (sec.kicker) {
+                    <div style="font-size:11px; color:var(--muted); margin-top:2px; text-transform:uppercase; letter-spacing:0.5px;">
+                      {{ sec.kicker }}
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Section Detail Editor Panel -->
+          <div class="cms-editor" style="background:#fff; border:1px solid var(--line); border-radius:4px; padding:20px;">
+            @if (editingSectionKey()) {
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--line);">
+                <div>
+                  <span style="font-size:11px; font-family:var(--font-mono); text-transform:uppercase; color:var(--gold, #C8A258); font-weight:700; letter-spacing:1px;">
+                    EDITING SECTION
+                  </span>
+                  <h3 style="margin:4px 0 0; font-size:20px; color:var(--ink);">
+                    {{ selectedPage() }} / <span style="color:var(--navy, #16224A)">{{ editingSectionKey() }}</span>
+                  </h3>
+                </div>
+                <div style="display:flex; gap:10px;">
+                  <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()">
+                    {{ savingSection() ? 'Saving…' : 'Save Section Changes' }}
+                  </button>
+                  <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center;">
+                    View Live Page ↗
+                  </a>
+                </div>
+              </div>
+
+              <!-- Form Fields -->
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Section Headline / Title</label>
+                  <input type="text" class="input" [ngModel]="editForm().title" (ngModelChange)="updateFormField('title', $event)" placeholder="Section Title" style="width:100%;" />
+                </div>
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Kicker / Category Label</label>
+                  <input type="text" class="input" [ngModel]="editForm().kicker" (ngModelChange)="updateFormField('kicker', $event)" placeholder="e.g. 1:1 ENGINEERING MENTORSHIP" style="width:100%;" />
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
+                <div>
+                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Pill Badge / Tag</label>
+                  <input type="text" class="input" [ngModel]="editForm().badge" (ngModelChange)="updateFormField('badge', $event)" placeholder="e.g. Staff+ Leadership" style="width:100%;" />
+                </div>
+                <div style="display:flex; gap:16px; align-items:center; padding-top:24px;">
+                  <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink);">
+                    <input type="checkbox" [checked]="editForm().is_active" (change)="updateFormField('is_active', $any($event.target).checked)" />
+                    Section Active (Visible on public site)
+                  </label>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <label style="font-size:12px; font-weight:700; color:var(--muted);">Order:</label>
+                    <input type="number" class="input" [ngModel]="editForm().order_index" (ngModelChange)="updateFormField('order_index', +$event)" style="width:65px; padding:4px 8px;" />
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:16px;">
+                <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Subtitle / Descriptive Prose</label>
+                <textarea class="input" rows="3" [ngModel]="editForm().subtitle" (ngModelChange)="updateFormField('subtitle', $event)" placeholder="Descriptive text displayed beneath headline..." style="width:100%; font-family:inherit;"></textarea>
+              </div>
+
+              <!-- JSON Payload Editor for Structured Elements -->
+              <div style="margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                  <label style="font-size:12px; font-weight:700; color:var(--ink);">
+                    Structured Elements &amp; CTAs (JSON Payload)
+                  </label>
+                  <span style="font-size:11px; color:var(--muted); font-family:var(--font-mono);">
+                    Buttons, Cards, Steps, Comparison Rows, FAQs, Pricing Tiers
+                  </span>
+                </div>
+
+                @if (jsonError()) {
+                  <div style="margin-bottom:8px; padding:8px 12px; background:var(--bad-tint, rgba(229,62,62,0.1)); color:var(--bad, #E53E3E); font-size:12px; font-weight:600; border:1px solid var(--bad);">
+                    {{ jsonError() }}
+                  </div>
+                }
+
+                <textarea 
+                  class="input" 
+                  rows="10" 
+                  [ngModel]="editForm().content_json" 
+                  (ngModelChange)="updateFormField('content_json', $event)" 
+                  placeholder="{ ... }"
+                  style="width:100%; font-family:var(--font-mono, monospace); font-size:12.5px; line-height:1.45; background:#1E293B; color:#F8FAFC; padding:12px;"
+                ></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--line); padding-top:14px;">
+                <button type="button" class="btn btn-ghost" (click)="loadPageSections(selectedPage())">
+                  Cancel
+                </button>
+                <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()">
+                  {{ savingSection() ? 'Saving…' : 'Save Section Changes' }}
+                </button>
+              </div>
+            } @else {
+              <div style="text-align:center; padding:60px 20px; color:var(--muted);">
+                Select a section from the left column to begin customizing copy, cards, and CTAs.
+              </div>
+            }
+          </div>
+
+        </div>
+      }
+    </div>
+  }
 
   <!-- Tab 1: Coupons -->
   @if (activeTab() === 'coupons') {

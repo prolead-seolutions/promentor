@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
-import { MarketingCampaign } from '../../../core/domain/models/admin.model';
+import { MarketingCampaign, PageSection } from '../../../core/domain/models/marketing.model';
 import { AdminRepository } from '../../../core/domain/repositories/admin.repository';
 
 export interface CouponItem {
@@ -33,8 +33,17 @@ export class AdminMarketingComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'>('coupons');
+  readonly activeTab = signal<'cms' | 'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'>('cms');
   readonly toastMessage = signal<string | null>(null);
+
+  // Dynamic Page Sections & CMS State
+  readonly selectedPage = signal<'landing' | 'how-it-works' | 'pricing'>('landing');
+  readonly pageSections = signal<PageSection[]>([]);
+  readonly loadingSections = signal<boolean>(false);
+  readonly editingSectionKey = signal<string | null>(null);
+  readonly jsonError = signal<string | null>(null);
+  readonly editForm = signal<Partial<PageSection>>({});
+  readonly savingSection = signal<boolean>(false);
 
   // Search Ranking Governor State
   readonly rankingWeights = computed(() => this.store.rankingWeights());
@@ -62,6 +71,7 @@ export class AdminMarketingComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
+    this.loadPageSections('landing');
     this.store.loadCampaigns();
     this.store.loadCoupons();
     this.store.loadWaitlistDemand();
@@ -88,11 +98,125 @@ export class AdminMarketingComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'): void {
+  switchTab(tab: 'cms' | 'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'): void {
     this.activeTab.set(tab);
     if (tab === 'ranking' && this.simulationResults().length === 0) {
       this.runSimulation();
     }
+  }
+
+  // ── CMS Management Methods ────────────────────────────────────────────────
+
+  loadPageSections(pageKey: 'landing' | 'how-it-works' | 'pricing'): void {
+    this.selectedPage.set(pageKey);
+    this.loadingSections.set(true);
+    this.jsonError.set(null);
+    this.adminRepo.getPageSections(pageKey).subscribe({
+      next: (sections) => {
+        this.loadingSections.set(false);
+        this.pageSections.set(sections || []);
+        if (sections && sections.length > 0) {
+          const first = sections[0];
+          this.startEditing(first);
+        } else {
+          this.editingSectionKey.set(null);
+          this.editForm.set({});
+        }
+      },
+      error: () => {
+        this.loadingSections.set(false);
+        this.showToast('Failed to load page sections from server.');
+      }
+    });
+  }
+
+  startEditing(sec: PageSection): void {
+    this.editingSectionKey.set(sec.section_key);
+    this.jsonError.set(null);
+    let formattedJson = sec.content_json;
+    try {
+      if (formattedJson) {
+        formattedJson = JSON.stringify(JSON.parse(formattedJson), null, 2);
+      }
+    } catch {}
+    this.editForm.set({
+      id: sec.id,
+      page_key: sec.page_key,
+      section_key: sec.section_key,
+      title: sec.title || '',
+      subtitle: sec.subtitle || '',
+      kicker: sec.kicker || '',
+      badge: sec.badge || '',
+      content_json: formattedJson,
+      order_index: sec.order_index ?? 0,
+      is_active: sec.is_active ?? true
+    });
+  }
+
+  updateFormField(field: keyof PageSection, value: any): void {
+    this.editForm.update(f => ({ ...f, [field]: value }));
+  }
+
+  saveCurrentSection(): void {
+    const page = this.selectedPage();
+    const secKey = this.editingSectionKey();
+    if (!secKey) return;
+
+    const form = this.editForm();
+    if (form.content_json) {
+      try {
+        JSON.parse(form.content_json);
+        this.jsonError.set(null);
+      } catch (err: any) {
+        this.jsonError.set('JSON Syntax Error: ' + err.message);
+        return;
+      }
+    }
+
+    this.savingSection.set(true);
+    this.adminRepo.updatePageSection(page, secKey, form).subscribe({
+      next: (updated) => {
+        this.savingSection.set(false);
+        this.showToast(`Section '${secKey}' on '${page}' successfully updated!`);
+        this.pageSections.update(list => list.map(s => s.section_key === secKey ? { ...s, ...updated } : s));
+      },
+      error: () => {
+        this.savingSection.set(false);
+        this.showToast('Failed to save section changes. Please try again.');
+      }
+    });
+  }
+
+  resetCurrentPage(): void {
+    const page = this.selectedPage();
+    if (!confirm(`Are you sure you want to reset all dynamic sections for '${page}' back to system defaults?`)) {
+      return;
+    }
+    this.loadingSections.set(true);
+    this.adminRepo.resetPageSections(page).subscribe({
+      next: () => {
+        this.showToast(`Page '${page}' has been reset to official system defaults.`);
+        this.loadPageSections(page);
+      },
+      error: () => {
+        this.loadingSections.set(false);
+        this.showToast('Failed to reset page. Please check connection.');
+      }
+    });
+  }
+
+  getPublicPageUrl(): string {
+    const page = this.selectedPage();
+    let port = '4200';
+    if (typeof window !== 'undefined' && window.location.port) {
+      if (window.location.port === '4201') port = '4200';
+      else if (window.location.port === '44697') port = '4700';
+    }
+    const origin = typeof window !== 'undefined'
+      ? `${window.location.protocol}//${window.location.hostname}:${port}`
+      : 'http://localhost:4200';
+    if (page === 'landing') return origin + '/';
+    return `${origin}/${page}`;
   }
 
   runSimulation(): void {
