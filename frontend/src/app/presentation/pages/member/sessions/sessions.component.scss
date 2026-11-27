@@ -793,7 +793,7 @@
     .timing-details {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 10px;
       font-size: 13px;
     }
 
@@ -801,11 +801,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      min-height: 24px;
 
       .t-lbl {
         color: #94a3b8;
         font-weight: 500;
+        white-space: nowrap;
       }
 
       .t-val {
@@ -818,16 +820,17 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.06em;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 20px;
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16) !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+      color: #38bdf8 !important;
+      white-space: nowrap;
     }
 
     .telemetry-row {
-      margin-top: 6px;
-      padding-top: 6px;
+      margin-top: 8px;
+      padding-top: 10px;
       border-top: 1px dashed rgba(255, 255, 255, 0.1);
     }
 
@@ -837,11 +840,12 @@
       gap: 6px;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 20px;
-      background: rgba(16, 185, 129, 0.15);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #34d399;
+      background: rgba(16, 185, 129, 0.16) !important;
+      border: 1px solid rgba(16, 185, 129, 0.35) !important;
+      color: #34d399 !important;
+      white-space: nowrap;
 
       .pulse-dot {
         width: 6px;
@@ -856,11 +860,15 @@
   /* Memo & Objectives Card */
   .memo-card {
     margin-top: 14px;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px;
+    padding: 18px;
 
     .memo-text {
       font-size: 13.5px;
       line-height: 1.6;
-      color: #cbd5e1;
+      color: #cbd5e1 !important;
       margin: 0;
     }
   }
@@ -1193,7 +1201,9 @@
     }
 
     .memo-card {
-      .memo-text { color: #334155; }
+      background: #f8fafc !important;
+      border: 1px solid #e2e8f0 !important;
+      .memo-text { color: #334155 !important; }
     }
 
     .room-card {

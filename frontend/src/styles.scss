@@ -134,84 +134,154 @@ textarea.input{resize:vertical;min-height:96px}
 .toast .tq{width:8px;height:8px;background:var(--gold);flex:none}
 
 /* ==========================================================================
-   MODAL SYSTEM - Executive Dark Glass Design
+   MODAL SYSTEM - Unified Executive Glass Design (Dark & Light)
    ========================================================================== */
-.modal-veil {
+.modal-veil,
+.modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(7, 12, 24, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  z-index: 1050;
-  display: none;
+  background: rgba(7, 12, 24, 0.82) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  z-index: 1050 !important;
+  display: flex !important;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  opacity: 0;
-  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: modalVeilFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 
-  &.open,
-  &.show {
-    display: flex;
-    opacity: 1;
+  /* If element is not displayed by *ngIf or [hidden] */
+  &[hidden] {
+    display: none !important;
   }
 }
 
-.modal {
-  background: linear-gradient(180deg, #131d33 0%, #0e1628 100%);
-  color: #f1f5f9;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  box-shadow: 0 32px 80px -15px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.06);
+@keyframes modalVeilFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalWindowPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Unified Modal Windows: .modal, .modal-card, .modal-box */
+.modal,
+.modal-card,
+.modal-box,
+div.modal.card,
+div.modal-card.card {
+  background: linear-gradient(180deg, #131d33 0%, #0e1628 100%) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 32px 80px -15px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
   max-width: 540px;
   width: 100%;
-  padding: 28px 30px;
-  transform: translateY(16px) scale(0.98);
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
+  padding: 28px 30px !important;
+  animation: modalWindowPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   max-height: 88vh;
   overflow-y: auto;
+  box-sizing: border-box;
+  position: relative;
+
+  &.modal-lg,
+  &.modal-session-detail,
+  &.modal-prep {
+    max-width: 680px;
+  }
+
+  &.modal-sm {
+    max-width: 440px;
+  }
 
   /* Typography inside modal */
-  h2, h3, h4 {
+  h1, h2, h3, h4,
+  .modal-title,
+  .session-detail-title,
+  .prep-title-heading {
     color: #ffffff !important;
-    font-weight: 800;
+    font-weight: 800 !important;
     letter-spacing: -0.02em;
     margin: 0 0 8px 0;
   }
 
-  p {
-    color: #cbd5e1;
+  p, .modal-subtitle, .prep-modal-sub, .cancel-msg, .reschedule-subtext {
+    color: #cbd5e1 !important;
     line-height: 1.55;
     font-size: 13.5px;
   }
 
-  .mono-k {
+  .mono-k,
+  .modal-kicker,
+  .prep-kicker {
     color: #f59e0b !important;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    font-size: 11px;
-    text-transform: uppercase;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    font-size: 11px !important;
+    text-transform: uppercase !important;
   }
 
   .mk {
     color: #38bdf8 !important;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.12em !important;
+    text-transform: uppercase !important;
   }
 
   .msub {
-    font-size: 13.5px;
-    color: #94a3b8;
-    line-height: 1.5;
+    font-size: 13.5px !important;
+    color: #94a3b8 !important;
+    line-height: 1.5 !important;
   }
 
-  .mbody {
+  .mbody,
+  .modal-body {
     margin: 18px 0 24px;
     font-size: 14px;
-    color: #cbd5e1;
+    color: #cbd5e1 !important;
     line-height: 1.6;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+
+  .modal-head,
+  .modal-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    margin-bottom: 20px;
+    padding-bottom: 14px !important;
+    padding-top: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: transparent !important;
+  }
+
+  .modal-foot,
+  .modal-footer {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 24px;
+    padding-top: 18px !important;
+    padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: transparent !important;
   }
 
   .mrow {
@@ -223,73 +293,95 @@ textarea.input{resize:vertical;min-height:96px}
   }
 
   /* Reset cards nested inside dark modal so they are never stark white */
-  .card, .modal-section {
+  .card,
+  .modal-section,
+  .memo-card,
+  .mentor-card,
+  .mentee-card,
+  .timing-card,
+  .room-card,
+  .prep-item,
+  .summary-card {
     background: rgba(255, 255, 255, 0.04) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     color: #f1f5f9 !important;
-    border-radius: 12px;
+    border-radius: 12px !important;
 
-    b, strong {
-      color: #ffffff;
+    b, strong, .mentor-name, .mentee-name, .t-val {
+      color: #ffffff !important;
+    }
+
+    .t-lbl, .mentor-title, .mentee-title {
+      color: #94a3b8 !important;
     }
   }
 
   /* Secondary / ghost buttons inside modal */
-  .btn-ghost {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    color: #f1f5f9;
+  .btn-ghost,
+  .btn-subtle,
+  .btn-footer-ghost,
+  .btn-footer-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #f1f5f9 !important;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.28);
-      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12) !important;
+      border-color: rgba(255, 255, 255, 0.28) !important;
+      color: #ffffff !important;
     }
   }
 
-  .btn-bad, .btn-danger {
-    background: rgba(244, 63, 94, 0.14);
-    border: 1px solid rgba(244, 63, 94, 0.35);
-    color: #fb7185;
+  .btn-bad,
+  .btn-danger,
+  .btn-footer-danger {
+    background: rgba(244, 63, 94, 0.14) !important;
+    border: 1px solid rgba(244, 63, 94, 0.35) !important;
+    color: #fb7185 !important;
 
     &:hover {
-      background: #e11d48;
-      border-color: #e11d48;
-      color: #ffffff;
+      background: #e11d48 !important;
+      border-color: #e11d48 !important;
+      color: #ffffff !important;
     }
   }
 
   /* Close X button inside modal */
-  .close-x {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 8px;
-    color: #94a3b8;
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0;
-    transition: all 0.18s ease;
+  .close-x,
+  .modal-close,
+  .close-btn,
+  .modal-close-btn,
+  .prep-close-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 8px !important;
+    color: #94a3b8 !important;
+    width: 32px !important;
+    height: 32px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    transition: all 0.18s ease !important;
     flex-shrink: 0;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.14);
-      color: #ffffff;
-      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14) !important;
+      color: #ffffff !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
     }
   }
 
   /* Form inputs & fields inside modal */
-  .field {
+  .field,
+  .form-group {
     display: block;
     margin-bottom: 14px;
 
     label, .fl, span {
-      color: #94a3b8;
+      color: #94a3b8 !important;
       font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -299,18 +391,28 @@ textarea.input{resize:vertical;min-height:96px}
     }
   }
 
-  .input, input[type="text"], input[type="date"], input[type="time"], input[type="email"], input[type="password"], textarea, select {
+  .input,
+  .modal-inp,
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  textarea,
+  select {
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     color: #ffffff !important;
     border-radius: 8px !important;
-    padding: 10px 14px;
+    padding: 10px 14px !important;
     font-size: 13.5px;
     width: 100%;
     box-sizing: border-box;
+    color-scheme: dark;
 
     &::placeholder {
-      color: #64748b;
+      color: #64748b !important;
     }
 
     &:focus {
@@ -321,13 +423,15 @@ textarea.input{resize:vertical;min-height:96px}
     }
 
     option {
-      background: #0f172a;
-      color: #ffffff;
+      background: #0f172a !important;
+      color: #ffffff !important;
     }
   }
 
   /* Pills & badges inside modal */
-  .pill {
+  .pill,
+  .status-pill,
+  .telemetry-pill {
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
     color: #cbd5e1;
@@ -336,7 +440,9 @@ textarea.input{resize:vertical;min-height:96px}
     padding: 3px 8px;
     border-radius: 6px;
 
-    &.pill-blue {
+    &.pill-blue,
+    &.status-pill,
+    &.status-pill-active {
       background: rgba(56, 189, 248, 0.15) !important;
       border-color: rgba(56, 189, 248, 0.3) !important;
       color: #38bdf8 !important;
@@ -348,42 +454,12 @@ textarea.input{resize:vertical;min-height:96px}
       color: #fbbf24 !important;
     }
 
-    &.pill-ok {
+    &.pill-ok,
+    &.telemetry-pill {
       background: rgba(16, 185, 129, 0.15) !important;
       border-color: rgba(16, 185, 129, 0.3) !important;
       color: #34d399 !important;
     }
-  }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 20px;
-    padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .modal-foot {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 24px;
-    padding-top: 18px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .msuccess {
-    display: none;
-    text-align: center;
-    padding: 14px 0 6px;
-  }
-
-  &.done {
-    .mform { display: none; }
-    .msuccess { display: block; }
   }
 
   /* Modal Head Action Group (Theme toggle & close) */
@@ -419,7 +495,7 @@ textarea.input{resize:vertical;min-height:96px}
   }
 
   /* ========================================================================
-     MODAL LIGHT MODE (.modal.theme-light, [data-theme="light"] .modal)
+     MODAL LIGHT MODE (.theme-light, .modal-light)
      ======================================================================== */
   &.theme-light,
   &.modal-light {
@@ -428,15 +504,20 @@ textarea.input{resize:vertical;min-height:96px}
     border: 1px solid #e2e8f0 !important;
     box-shadow: 0 30px 80px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
 
-    h2, h3, h4 {
+    h1, h2, h3, h4,
+    .modal-title,
+    .session-detail-title,
+    .prep-title-heading {
       color: #0f172a !important;
     }
 
-    p {
+    p, .modal-subtitle, .prep-modal-sub, .cancel-msg, .reschedule-subtext {
       color: #475569 !important;
     }
 
-    .mono-k {
+    .mono-k,
+    .modal-kicker,
+    .prep-kicker {
       color: #b45309 !important;
     }
 
@@ -448,21 +529,37 @@ textarea.input{resize:vertical;min-height:96px}
       color: #64748b !important;
     }
 
-    .mbody {
+    .mbody,
+    .modal-body {
       color: #334155 !important;
     }
 
-    .card, .modal-section {
+    .card,
+    .modal-section,
+    .memo-card,
+    .mentor-card,
+    .mentee-card,
+    .timing-card,
+    .room-card,
+    .prep-item,
+    .summary-card {
       background: #f8fafc !important;
       border: 1px solid #e2e8f0 !important;
       color: #0f172a !important;
 
-      b, strong {
+      b, strong, .mentor-name, .mentee-name, .t-val {
         color: #0f172a !important;
+      }
+
+      .t-lbl, .mentor-title, .mentee-title {
+        color: #64748b !important;
       }
     }
 
-    .btn-ghost {
+    .btn-ghost,
+    .btn-subtle,
+    .btn-footer-ghost,
+    .btn-footer-secondary {
       background: #f8fafc !important;
       border: 1px solid #cbd5e1 !important;
       color: #334155 !important;
@@ -474,7 +571,9 @@ textarea.input{resize:vertical;min-height:96px}
       }
     }
 
-    .btn-bad, .btn-danger {
+    .btn-bad,
+    .btn-danger,
+    .btn-footer-danger {
       background: #ffe4e6 !important;
       border: 1px solid #fecdd3 !important;
       color: #e11d48 !important;
@@ -486,7 +585,11 @@ textarea.input{resize:vertical;min-height:96px}
       }
     }
 
-    .close-x {
+    .close-x,
+    .modal-close,
+    .close-btn,
+    .modal-close-btn,
+    .prep-close-btn {
       background: #f1f5f9 !important;
       border: 1px solid #cbd5e1 !important;
       color: #64748b !important;
@@ -510,16 +613,27 @@ textarea.input{resize:vertical;min-height:96px}
       }
     }
 
-    .field {
+    .field,
+    .form-group {
       label, .fl, span {
         color: #475569 !important;
       }
     }
 
-    .input, input[type="text"], input[type="date"], input[type="time"], input[type="email"], input[type="password"], textarea, select {
+    .input,
+    .modal-inp,
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    textarea,
+    select {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       color: #0f172a !important;
+      color-scheme: light;
 
       &::placeholder {
         color: #94a3b8 !important;
@@ -538,12 +652,16 @@ textarea.input{resize:vertical;min-height:96px}
       }
     }
 
-    .pill {
+    .pill,
+    .status-pill,
+    .telemetry-pill {
       background: #f1f5f9 !important;
       border: 1px solid #e2e8f0 !important;
       color: #334155 !important;
 
-      &.pill-blue {
+      &.pill-blue,
+      &.status-pill,
+      &.status-pill-active {
         background: #e0f2fe !important;
         border-color: #bae6fd !important;
         color: #0369a1 !important;
@@ -555,14 +673,18 @@ textarea.input{resize:vertical;min-height:96px}
         color: #b45309 !important;
       }
 
-      &.pill-ok {
+      &.pill-ok,
+      &.telemetry-pill {
         background: #dcfce7 !important;
         border-color: #bbf7d0 !important;
         color: #15803d !important;
       }
     }
 
-    .modal-head, .modal-foot {
+    .modal-head,
+    .modal-header,
+    .modal-foot,
+    .modal-footer {
       border-color: #e2e8f0 !important;
     }
   }
@@ -570,65 +692,71 @@ textarea.input{resize:vertical;min-height:96px}
 
 /* Light mode for [data-theme="light"] */
 [data-theme="light"] {
-  .modal-veil {
+  .modal-veil,
+  .modal-backdrop {
     background: rgba(15, 23, 42, 0.48) !important;
   }
 
-  .modal {
+  .modal,
+  .modal-card,
+  .modal-box,
+  div.modal.card,
+  div.modal-card.card {
     background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
     color: #0f172a !important;
     border: 1px solid #e2e8f0 !important;
     box-shadow: 0 30px 80px -15px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
 
-    h2, h3, h4 { color: #0f172a !important; }
-    p { color: #475569 !important; }
-    .mono-k { color: #b45309 !important; }
+    h1, h2, h3, h4,
+    .modal-title,
+    .session-detail-title,
+    .prep-title-heading { color: #0f172a !important; }
+    p, .modal-subtitle, .prep-modal-sub, .cancel-msg, .reschedule-subtext { color: #475569 !important; }
+    .mono-k, .modal-kicker, .prep-kicker { color: #b45309 !important; }
     .mk { color: #0284c7 !important; }
     .msub { color: #64748b !important; }
-    .mbody { color: #334155 !important; }
+    .mbody, .modal-body { color: #334155 !important; }
 
-    .card, .modal-section {
+    .card, .modal-section, .memo-card, .mentor-card, .mentee-card, .timing-card, .room-card, .prep-item, .summary-card {
       background: #f8fafc !important;
       border: 1px solid #e2e8f0 !important;
       color: #0f172a !important;
-      b, strong { color: #0f172a !important; }
+      b, strong, .mentor-name, .mentee-name, .t-val { color: #0f172a !important; }
+      .t-lbl, .mentor-title, .mentee-title { color: #64748b !important; }
     }
 
-    .btn-ghost {
+    .btn-ghost, .btn-subtle, .btn-footer-ghost, .btn-footer-secondary {
       background: #f8fafc !important;
       border: 1px solid #cbd5e1 !important;
       color: #334155 !important;
       &:hover { background: #f1f5f9 !important; border-color: #94a3b8 !important; color: #0f172a !important; }
     }
 
-    .btn-bad, .btn-danger {
+    .btn-bad, .btn-danger, .btn-footer-danger {
       background: #ffe4e6 !important;
       border: 1px solid #fecdd3 !important;
       color: #e11d48 !important;
       &:hover { background: #fecdd3 !important; border-color: #f43f5e !important; color: #be123c !important; }
     }
 
-    .close-x, .btn-theme-toggle {
+    .close-x, .modal-close, .close-btn, .modal-close-btn, .prep-close-btn, .btn-theme-toggle {
       background: #f1f5f9 !important;
       border: 1px solid #cbd5e1 !important;
       color: #64748b !important;
       &:hover { background: #e2e8f0 !important; color: #0f172a !important; border-color: #94a3b8 !important; }
     }
 
-    .input, input, select, textarea {
+    .input, .modal-inp, input, select, textarea {
       background: #ffffff !important;
       border: 1px solid #cbd5e1 !important;
       color: #0f172a !important;
+      color-scheme: light;
       &:focus { border-color: #3b82f6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important; }
+      option { background: #ffffff !important; color: #0f172a !important; }
     }
 
-    .modal-head, .modal-foot { border-color: #e2e8f0 !important; }
+    .modal-head, .modal-header, .modal-foot, .modal-footer { border-color: #e2e8f0 !important; }
   }
-}
-
-.modal-veil.show .modal,
-.modal-veil.open .modal {
-  transform: translateY(0) scale(1);
 }
 
 /* ============ AUTH LAYOUT (S02/S03/S04) ============ */
