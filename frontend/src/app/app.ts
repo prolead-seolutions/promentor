@@ -36,9 +36,14 @@ export class App {
       });
   }
 
-  readonly currentPortal = computed<'public' | 'mentee' | 'mentor'>(() => {
+  readonly currentPortal = computed<'public' | 'mentee' | 'mentor' | 'session-room'>(() => {
     const url = this.currentUrl();
     const userRole = this.store.currentUser()?.role;
+
+    // Full-screen dedicated immersive layout for live session room
+    if (url.includes('/session-room')) {
+      return 'session-room';
+    }
 
     // Mentor portal routes
     if (
@@ -50,10 +55,9 @@ export class App {
       return 'mentor';
     }
 
-    // Preserve Mentor Studio when mentor visits messages or session-room
+    // Preserve Mentor Studio when mentor visits messages
     if (userRole === 'mentor' && (
-      url.startsWith('/mentee/messages') || url.startsWith('/member/messages') ||
-      url.startsWith('/mentee/session-room') || url.startsWith('/member/session-room')
+      url.startsWith('/mentee/messages') || url.startsWith('/member/messages')
     )) {
       return 'mentor';
     }

@@ -14,6 +14,11 @@
     }
   </div>
 
+  <!-- Dedicated Immersive Live Video Session Room -->
+  <div *ngSwitchCase="'session-room'" class="session-room-layout">
+    <router-outlet></router-outlet>
+  </div>
+
   <!-- Mentee Authenticated Portal with Persistent Sidebar & Topbar -->
   <div *ngSwitchCase="'mentee'" class="portal-wrapper portal-mentee portal-member">
     <app-member-shell>

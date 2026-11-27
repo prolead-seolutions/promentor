@@ -119,6 +119,34 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   @ViewChild('proleadMeetingComp') proleadMeetingComponent?: ProLeadMeetingComponent;
 
+  readonly useProleadMeet = signal<boolean>(false);
+  readonly sidePanelOpen = signal<boolean>(true);
+  readonly layoutMode = signal<'spotlight' | 'grid'>('spotlight');
+
+  get completedAgendaCount(): number {
+    return this.agendaItems.filter(i => i.completed).length;
+  }
+
+  toggleSidePanel(): void {
+    this.sidePanelOpen.update(v => !v);
+  }
+
+  toggleLayoutMode(): void {
+    this.layoutMode.update(m => m === 'spotlight' ? 'grid' : 'spotlight');
+  }
+
+  toggleProleadMeet(): void {
+    this.useProleadMeet.update(v => !v);
+  }
+
+  copyNotes(): void {
+    if (navigator?.clipboard && this.notes) {
+      navigator.clipboard.writeText(this.notes);
+      this.notesSavedNotice = true;
+      setTimeout(() => this.notesSavedNotice = false, 2000);
+    }
+  }
+
   timerSeconds = 45 * 60;
   timerDisplay = '45:00';
   private timerInterval: any;
