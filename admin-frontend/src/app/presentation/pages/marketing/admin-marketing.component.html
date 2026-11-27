@@ -24,127 +24,164 @@
   </div>
 
   <!-- KPI Cards (.dgrid format) -->
-  <div class="dgrid" style="margin-bottom: 24px;">
-    <div class="stat">
-      <div class="sv">{{ coupons().length }}</div>
-      <div class="sk">ACTIVE PROMO VOUCHERS</div>
-      <div class="st up">Auto-deducted at Stripe checkout</div>
-    </div>
-    <div class="stat">
-      <div class="sv">{{ store.marketingCampaigns().length }}</div>
-      <div class="sk">GROWTH CAMPAIGNS</div>
-      <div class="st up">Referral &amp; onboarding drip</div>
-    </div>
-    <div class="stat">
-      <div class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</div>
-      <div class="sk">PLATFORM GMV (30D)</div>
-      <div class="st up">Platform volume</div>
-    </div>
-    <div class="stat">
-      <div class="sv">{{ totalCouponRedemptions() | number }}</div>
-      <div class="sk">COUPON REDEMPTIONS</div>
-      <div class="st">Vouchers claimed</div>
-    </div>
-  </div>
-
-  <!-- Main Content Card -->
-  <div class="card card-pad">
-    <!-- Tabs Navigation using fchip -->
-    <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button class="fchip" [class.active]="activeTab() === 'cms'" (click)="switchTab('cms')" style="font-weight:700">
-          Site Info &amp; Page CMS
-        </button>
-        <button class="fchip" [class.active]="activeTab() === 'coupons'" (click)="switchTab('coupons')">
-          Promotional Codes ({{ coupons().length }})
-        </button>
-        <button class="fchip" [class.active]="activeTab() === 'campaigns'" (click)="switchTab('campaigns')">
-          Growth Campaigns ({{ store.marketingCampaigns().length }})
-        </button>
-        <button class="fchip" [class.active]="activeTab() === 'pricing'" (click)="switchTab('pricing')">
-          Category Pricing Floors
-        </button>
-        <button class="fchip" [class.active]="activeTab() === 'waitlist'" (click)="switchTab('waitlist')">
-          Waitlist Demand &amp; Package Credits
-        </button>
-        <button class="fchip" [class.active]="activeTab() === 'ranking'" (click)="switchTab('ranking')">
-          Search Ranking &amp; Demotion
-        </button>
+  @if (isCmsRoute() || activeTab() === 'cms') {
+    <div class="dgrid" style="margin-bottom: 24px;">
+      <div class="stat">
+        <div class="sv">4</div>
+        <div class="sk">MANAGED PUBLIC PAGES</div>
+        <div class="st up">Global Brand, Landing, How-It-Works, Pricing</div>
+      </div>
+      <div class="stat">
+        <div class="sv">{{ pageSections().length }}</div>
+        <div class="sk">SECTIONS ON {{ selectedPage() | uppercase }}</div>
+        <div class="st up">Database-driven dynamic blocks</div>
+      </div>
+      <div class="stat">
+        <div class="sv" style="color:var(--ok, #2E7D32)">{{ activeSectionsCount() }} / {{ pageSections().length }}</div>
+        <div class="sk">LIVE PUBLISHED SECTIONS</div>
+        <div class="st up">Visible to platform visitors</div>
+      </div>
+      <div class="stat">
+        <div class="sv" style="color:var(--blue, #3860A8)">INSTANT</div>
+        <div class="sk">CACHE DISTRIBUTION</div>
+        <div class="st up">Postgres live sync with 0 downtime</div>
       </div>
     </div>
+  } @else {
+    <div class="dgrid" style="margin-bottom: 24px;">
+      <div class="stat">
+        <div class="sv">{{ coupons().length }}</div>
+        <div class="sk">ACTIVE PROMO VOUCHERS</div>
+        <div class="st up">Auto-deducted at Stripe checkout</div>
+      </div>
+      <div class="stat">
+        <div class="sv">{{ store.marketingCampaigns().length }}</div>
+        <div class="sk">GROWTH CAMPAIGNS</div>
+        <div class="st up">Referral &amp; onboarding drip</div>
+      </div>
+      <div class="stat">
+        <div class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</div>
+        <div class="sk">PLATFORM GMV (30D)</div>
+        <div class="st up">Platform volume</div>
+      </div>
+      <div class="stat">
+        <div class="sv">{{ totalCouponRedemptions() | number }}</div>
+        <div class="sk">COUPON REDEMPTIONS</div>
+        <div class="st">Vouchers claimed</div>
+      </div>
+    </div>
+  }
+
+  <!-- Main Content Card -->
+  <div class="card card-pad" style="border-radius:10px;">
+    <!-- If on standard Marketing route, show marketing tools tab bar -->
+    @if (!isCmsRoute()) {
+      <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="fchip" [class.active]="activeTab() === 'cms'" (click)="switchTab('cms')" style="font-weight:700">
+            Site Info &amp; Page CMS
+          </button>
+          <button class="fchip" [class.active]="activeTab() === 'coupons'" (click)="switchTab('coupons')">
+            Promotional Codes ({{ coupons().length }})
+          </button>
+          <button class="fchip" [class.active]="activeTab() === 'campaigns'" (click)="switchTab('campaigns')">
+            Growth Campaigns ({{ store.marketingCampaigns().length }})
+          </button>
+          <button class="fchip" [class.active]="activeTab() === 'pricing'" (click)="switchTab('pricing')">
+            Category Pricing Floors
+          </button>
+          <button class="fchip" [class.active]="activeTab() === 'waitlist'" (click)="switchTab('waitlist')">
+            Waitlist Demand &amp; Package Credits
+          </button>
+          <button class="fchip" [class.active]="activeTab() === 'ranking'" (click)="switchTab('ranking')">
+            Search Ranking &amp; Demotion
+          </button>
+        </div>
+      </div>
+    }
 
   <!-- Tab 0: Public Pages CMS & Dynamic Content -->
   @if (activeTab() === 'cms') {
     <div class="tab-content cms-view">
-      <!-- Page Selector Bar -->
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px; background:var(--bg-2, #F8F9FB); border:1px solid var(--line); border-radius:4px;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted); margin-right:4px;">Target Public Page:</span>
-          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'site-info'" [class.btn-ghost]="selectedPage() !== 'site-info'" (click)="loadPageSections('site-info')">
-            Global Site Info &amp; Brand
+      <!-- High-End Segmented Pages Navigator & Action Bar -->
+      <div class="cms-pages-nav" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid var(--line);">
+        <div class="segmented-control">
+          <button type="button" class="seg-btn" [class.active]="selectedPage() === 'site-info'" (click)="loadPageSections('site-info')">
+            <span class="seg-icon">🌐</span>
+            <span>Global Brand &amp; Site Info</span>
           </button>
-          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'landing'" [class.btn-ghost]="selectedPage() !== 'landing'" (click)="loadPageSections('landing')">
-            Landing (/)
+          <button type="button" class="seg-btn" [class.active]="selectedPage() === 'landing'" (click)="loadPageSections('landing')">
+            <span class="seg-icon">🏠</span>
+            <span>Landing Page (/)</span>
           </button>
-          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'how-it-works'" [class.btn-ghost]="selectedPage() !== 'how-it-works'" (click)="loadPageSections('how-it-works')">
-            How It Works (/how-it-works)
+          <button type="button" class="seg-btn" [class.active]="selectedPage() === 'how-it-works'" (click)="loadPageSections('how-it-works')">
+            <span class="seg-icon">⚡</span>
+            <span>How It Works (/how-it-works)</span>
           </button>
-          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'pricing'" [class.btn-ghost]="selectedPage() !== 'pricing'" (click)="loadPageSections('pricing')">
-            Pricing (/pricing)
+          <button type="button" class="seg-btn" [class.active]="selectedPage() === 'pricing'" (click)="loadPageSections('pricing')">
+            <span class="seg-icon">💳</span>
+            <span>Pricing (/pricing)</span>
           </button>
         </div>
 
         <div style="display:flex; align-items:center; gap:10px;">
-          <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost btn-sm" title="Open live public page in new tab">
-            Open Live Page ↗
+          <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost btn-sm" title="Open live public page in new tab" style="font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+            <span>Preview Live Site</span>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
           </a>
-          <button type="button" class="btn btn-ghost btn-sm" (click)="loadPageSections(selectedPage())" title="Reload from database">
-            Refresh ⟳
+          <button type="button" class="btn btn-ghost btn-sm" (click)="loadPageSections(selectedPage())" title="Reload from database" style="font-weight:600;">
+            Sync ⟳
           </button>
-          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--bad, #E53E3E); border-color:rgba(229,62,62,0.3);" (click)="resetCurrentPage()" title="Reset page sections to official defaults">
+          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--bad, #E53E3E); border-color:rgba(229,62,62,0.3); font-weight:600;" (click)="resetCurrentPage()" title="Reset page sections to official defaults">
             Reset to Defaults
           </button>
         </div>
       </div>
 
       @if (loadingSections()) {
-        <div style="text-align:center; padding:40px; color:var(--muted);">
-          <span>Loading dynamic page sections…</span>
+        <div style="text-align:center; padding:60px; color:var(--muted);">
+          <div style="font-size:32px; margin-bottom:12px;">🔄</div>
+          <span style="font-weight:600; font-size:14px;">Synchronizing {{ getSelectedPageLabel() }} sections from database…</span>
         </div>
       } @else {
         <!-- Main CMS Workspace: Left section list, Right section editor -->
-        <div style="display:grid; grid-template-columns: 280px 1fr; gap:20px; align-items:start;">
+        <div style="display:grid; grid-template-columns: 310px 1fr; gap:22px; align-items:start;">
           
           <!-- Sections List Sidebar -->
-          <div class="cms-sidebar" style="background:#fff; border:1px solid var(--line); border-radius:4px; overflow:hidden;">
-            <div style="padding:10px 14px; background:var(--bg-2); border-bottom:1px solid var(--line); font-size:12px; font-weight:700; color:var(--ink-2); display:flex; justify-content:space-between; align-items:center;">
-              <span>SECTIONS ({{ pageSections().length }})</span>
-              <span style="font-size:11px; color:var(--muted)">Click to edit</span>
+          <div class="cms-sidebar" style="background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+            <div style="padding:14px 16px; background:var(--bg-2, #F8F9FB); border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <div style="font-size:12px; font-weight:800; letter-spacing:0.5px; text-transform:uppercase; color:var(--ink);">SECTIONS ({{ pageSections().length }})</div>
+                <div style="font-size:11px; color:var(--muted); margin-top:1px;">Click section to edit</div>
+              </div>
+              <span style="font-size:11px; font-family:var(--font-mono); font-weight:700; background:rgba(56,96,168,0.1); color:var(--blue); padding:2px 8px; border-radius:12px;">
+                {{ activeSectionsCount() }} live
+              </span>
             </div>
 
-            <div style="max-height:600px; overflow-y:auto;">
+            <div class="cms-sec-list" style="max-height:640px; overflow-y:auto; padding:8px;">
               @for (sec of pageSections(); track sec.section_key) {
                 <div 
                   (click)="startEditing(sec)" 
-                  style="padding:12px 14px; border-bottom:1px solid var(--line); cursor:pointer; transition:background 0.15s ease;"
-                  [style.background]="editingSectionKey() === sec.section_key ? 'rgba(56,96,168,0.08)' : 'transparent'"
-                  [style.border-left]="editingSectionKey() === sec.section_key ? '3px solid var(--navy, #16224A)' : '3px solid transparent'"
+                  class="cms-sec-item"
+                  [class.active]="editingSectionKey() === sec.section_key"
                 >
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <span style="font-size:11px; font-family:var(--font-mono); font-weight:700; color:var(--blue, #3860A8); background:rgba(56,96,168,0.1); padding:2px 6px; border-radius:2px;">
-                      #{{ sec.order_index }} · {{ sec.section_key }}
-                    </span>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                      <span class="sec-item-icon">{{ getSectionIcon(sec.section_key) }}</span>
+                      <span class="sec-item-badge">#{{ sec.order_index }} · {{ sec.section_key }}</span>
+                    </div>
                     @if (sec.is_active) {
-                      <span style="font-size:10px; font-weight:700; color:var(--ok, #2E7D32); background:var(--ok-tint, rgba(46,125,50,0.1)); padding:2px 6px; border-radius:2px;">Live</span>
+                      <span class="status-pill status-live">● Live</span>
                     } @else {
-                      <span style="font-size:10px; font-weight:700; color:var(--muted); background:var(--bg-2); padding:2px 6px; border-radius:2px;">Hidden</span>
+                      <span class="status-pill status-hidden">○ Hidden</span>
                     }
                   </div>
-                  <div style="font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                  <div class="sec-item-title">
                     {{ sec.title || '(No Title)' }}
                   </div>
                   @if (sec.kicker) {
-                    <div style="font-size:11px; color:var(--muted); margin-top:2px; text-transform:uppercase; letter-spacing:0.5px;">
+                    <div class="sec-item-kicker">
                       {{ sec.kicker }}
                     </div>
                   }
@@ -154,99 +191,296 @@
           </div>
 
           <!-- Section Detail Editor Panel -->
-          <div class="cms-editor" style="background:#fff; border:1px solid var(--line); border-radius:4px; padding:20px;">
+          <div class="cms-editor card card-pad" style="border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,0.04); margin-bottom:0;">
             @if (editingSectionKey()) {
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; padding-bottom:14px; border-bottom:1px solid var(--line);">
+              <!-- Editor Header -->
+              <div class="cms-editor-header" style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:22px; padding-bottom:16px; border-bottom:1px solid var(--line);">
                 <div>
-                  <span style="font-size:11px; font-family:var(--font-mono); text-transform:uppercase; color:var(--gold, #C8A258); font-weight:700; letter-spacing:1px;">
-                    EDITING SECTION
-                  </span>
-                  <h3 style="margin:4px 0 0; font-size:20px; color:var(--ink);">
-                    {{ selectedPage() }} / <span style="color:var(--navy, #16224A)">{{ editingSectionKey() }}</span>
-                  </h3>
+                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+                    <span style="font-size:11px; font-family:var(--font-mono); text-transform:uppercase; color:var(--gold-deep, #C8A258); font-weight:800; letter-spacing:1px; background:rgba(248,192,64,0.12); padding:2px 8px; border-radius:4px;">
+                      SECTION CONFIGURATION
+                    </span>
+                    <span style="font-size:12px; color:var(--muted); font-family:var(--font-mono);">
+                      {{ selectedPage() }} / <b>{{ editingSectionKey() }}</b>
+                    </span>
+                  </div>
+                  <h2 style="margin:4px 0 0; font-size:20px; font-weight:800; color:var(--ink);">
+                    {{ editForm().title || editingSectionKey() }}
+                  </h2>
                 </div>
                 <div style="display:flex; gap:10px;">
-                  <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()">
-                    {{ savingSection() ? 'Saving…' : 'Save Section Changes' }}
+                  <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()" style="display:inline-flex; align-items:center; gap:8px; padding:9px 18px; font-weight:700; border-radius:6px;">
+                    @if (savingSection()) {
+                      <span>Saving…</span>
+                    } @else {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                      <span>Save Changes</span>
+                    }
                   </button>
-                  <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost btn-sm" style="display:inline-flex; align-items:center;">
-                    View Live Page ↗
+                  <a [href]="getPublicPageUrl()" target="_blank" class="btn btn-ghost" style="display:inline-flex; align-items:center; gap:6px; border-radius:6px; font-weight:600;">
+                    <span>Preview</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
                   </a>
                 </div>
               </div>
 
-              <!-- Form Fields -->
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
-                <div>
-                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Section Headline / Title</label>
-                  <input type="text" class="input" [ngModel]="editForm().title" (ngModelChange)="updateFormField('title', $event)" placeholder="Section Title" style="width:100%;" />
+              <!-- General Meta Inputs -->
+              <div class="cms-field-group" style="margin-bottom:18px; background:var(--bg-2, #F8F9FB); padding:16px; border-radius:8px; border:1px solid var(--line);">
+                <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:12px;">
+                  1. HEADLINE &amp; VISIBILITY
                 </div>
-                <div>
-                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Kicker / Category Label</label>
-                  <input type="text" class="input" [ngModel]="editForm().kicker" (ngModelChange)="updateFormField('kicker', $event)" placeholder="e.g. 1:1 ENGINEERING MENTORSHIP" style="width:100%;" />
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;">
+                  <div>
+                    <label class="cms-label">Section Headline / Title</label>
+                    <input type="text" class="input cms-input" [ngModel]="editForm().title" (ngModelChange)="updateFormField('title', $event)" placeholder="e.g. Scale from senior to Staff+ with world-class mentors" />
+                  </div>
+                  <div>
+                    <label class="cms-label">Kicker / Category Label</label>
+                    <input type="text" class="input cms-input" [ngModel]="editForm().kicker" (ngModelChange)="updateFormField('kicker', $event)" placeholder="e.g. 1:1 ENGINEERING MENTORSHIP" />
+                  </div>
                 </div>
-              </div>
 
-              <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px;">
-                <div>
-                  <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Pill Badge / Tag</label>
-                  <input type="text" class="input" [ngModel]="editForm().badge" (ngModelChange)="updateFormField('badge', $event)" placeholder="e.g. Staff+ Leadership" style="width:100%;" />
-                </div>
-                <div style="display:flex; gap:16px; align-items:center; padding-top:24px;">
-                  <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:13px; font-weight:600; color:var(--ink);">
-                    <input type="checkbox" [checked]="editForm().is_active" (change)="updateFormField('is_active', $any($event.target).checked)" />
-                    Section Active (Visible on public site)
-                  </label>
-                  <div style="display:flex; align-items:center; gap:6px;">
-                    <label style="font-size:12px; font-weight:700; color:var(--muted);">Order:</label>
-                    <input type="number" class="input" [ngModel]="editForm().order_index" (ngModelChange)="updateFormField('order_index', +$event)" style="width:65px; padding:4px 8px;" />
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; align-items:flex-end;">
+                  <div>
+                    <label class="cms-label">Pill Badge / Tag</label>
+                    <input type="text" class="input cms-input" [ngModel]="editForm().badge" (ngModelChange)="updateFormField('badge', $event)" placeholder="e.g. Staff+ Leadership" />
+                  </div>
+                  <div>
+                    <label class="cms-label">Display Order Index</label>
+                    <input type="number" class="input cms-input" [ngModel]="editForm().order_index" (ngModelChange)="updateFormField('order_index', +$event)" style="max-width:120px;" />
+                  </div>
+                  <div style="padding-bottom:6px;">
+                    <label class="cms-toggle-switch">
+                      <input type="checkbox" [checked]="editForm().is_active" (change)="updateFormField('is_active', $any($event.target).checked)" />
+                      <span class="toggle-slider"></span>
+                      <span class="toggle-text">
+                        <b>{{ editForm().is_active ? 'Live on Site' : 'Hidden / Draft' }}</b>
+                      </span>
+                    </label>
                   </div>
                 </div>
               </div>
 
-              <div style="margin-bottom:16px;">
-                <label style="display:block; font-size:12px; font-weight:700; margin-bottom:6px; color:var(--ink);">Subtitle / Descriptive Prose</label>
-                <textarea class="input" rows="3" [ngModel]="editForm().subtitle" (ngModelChange)="updateFormField('subtitle', $event)" placeholder="Descriptive text displayed beneath headline..." style="width:100%; font-family:inherit;"></textarea>
+              <!-- Descriptive Subtitle -->
+              <div class="cms-field-group" style="margin-bottom:18px; background:var(--bg-2, #F8F9FB); padding:16px; border-radius:8px; border:1px solid var(--line);">
+                <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted); margin-bottom:10px;">
+                  2. DESCRIPTIVE PROSE &amp; SUBTITLE
+                </div>
+                <textarea class="input cms-textarea" rows="3" [ngModel]="editForm().subtitle" (ngModelChange)="updateFormField('subtitle', $event)" placeholder="Comprehensive descriptive text displayed beneath the headline..."></textarea>
               </div>
 
-              <!-- JSON Payload Editor for Structured Elements -->
-              <div style="margin-bottom:20px;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                  <label style="font-size:12px; font-weight:700; color:var(--ink);">
-                    Structured Elements &amp; CTAs (JSON Payload)
-                  </label>
-                  <span style="font-size:11px; color:var(--muted); font-family:var(--font-mono);">
-                    Buttons, Cards, Steps, Comparison Rows, FAQs, Pricing Tiers
-                  </span>
+              <!-- Content Payload: Visual vs Raw JSON -->
+              <div class="cms-field-group" style="margin-bottom:22px; background:#fff; padding:18px; border-radius:8px; border:1px solid var(--line);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+                  <div>
+                    <div style="font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; color:var(--muted);">
+                      3. STRUCTURED ELEMENTS &amp; CTAs
+                    </div>
+                    <div style="font-size:13px; font-weight:700; color:var(--ink); margin-top:2px;">
+                      Buttons, links, contact details &amp; card components
+                    </div>
+                  </div>
+
+                  <!-- Mode Switcher -->
+                  <div class="mode-switcher">
+                    <button type="button" class="mode-btn" [class.active]="jsonEditorMode() === 'visual'" (click)="jsonEditorMode.set('visual')">
+                      <span>🎨 Visual Form</span>
+                    </button>
+                    <button type="button" class="mode-btn" [class.active]="jsonEditorMode() === 'json'" (click)="jsonEditorMode.set('json')">
+                      <span>💻 Raw JSON</span>
+                    </button>
+                  </div>
                 </div>
 
-                @if (jsonError()) {
-                  <div style="margin-bottom:8px; padding:8px 12px; background:var(--bad-tint, rgba(229,62,62,0.1)); color:var(--bad, #E53E3E); font-size:12px; font-weight:600; border:1px solid var(--bad);">
-                    {{ jsonError() }}
+                <!-- Visual Form Mode -->
+                @if (jsonEditorMode() === 'visual') {
+                  <div class="visual-form-panel">
+                    
+                    <!-- Site Info / Brand Form -->
+                    @if (selectedPage() === 'site-info' && editingSectionKey() === 'brand') {
+                      <div class="visual-grid">
+                        <div class="field-item">
+                          <label class="cms-label">Platform Name</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().platform_name" (ngModelChange)="updateJsonField('platform_name', $event)" placeholder="ProMentor" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">Support Email</label>
+                          <input type="email" class="input cms-input" [ngModel]="getParsedJson().support_email" (ngModelChange)="updateJsonField('support_email', $event)" placeholder="support@promentor.io" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">Contact Phone</label>
+                          <input type="tel" class="input cms-input" [ngModel]="getParsedJson().contact_phone" (ngModelChange)="updateJsonField('contact_phone', $event)" placeholder="+1 (555) 019-2834" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">Tagline</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().tagline" (ngModelChange)="updateJsonField('tagline', $event)" placeholder="High-Velocity Engineering Mentorship" />
+                        </div>
+                        <div class="field-item" style="grid-column: 1 / -1;">
+                          <label class="cms-label">Copyright Notice</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().copyright" (ngModelChange)="updateJsonField('copyright', $event)" placeholder="© 2026 ProMentor Inc. All rights reserved." />
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Site Info / Social Links Form -->
+                    @else if (selectedPage() === 'site-info' && editingSectionKey() === 'social') {
+                      <div class="visual-grid">
+                        <div class="field-item">
+                          <label class="cms-label">Twitter / X Profile URL</label>
+                          <input type="url" class="input cms-input" [ngModel]="getParsedJson().twitter" (ngModelChange)="updateJsonField('twitter', $event)" placeholder="https://twitter.com/promentor" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">GitHub Organization URL</label>
+                          <input type="url" class="input cms-input" [ngModel]="getParsedJson().github" (ngModelChange)="updateJsonField('github', $event)" placeholder="https://github.com/promentor" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">LinkedIn Company URL</label>
+                          <input type="url" class="input cms-input" [ngModel]="getParsedJson().linkedin" (ngModelChange)="updateJsonField('linkedin', $event)" placeholder="https://linkedin.com/company/promentor" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">Discord Community URL</label>
+                          <input type="url" class="input cms-input" [ngModel]="getParsedJson().discord" (ngModelChange)="updateJsonField('discord', $event)" placeholder="https://discord.gg/promentor" />
+                        </div>
+                      </div>
+                    }
+
+                    <!-- Site Info / Top Announcement Banner Form -->
+                    @else if (selectedPage() === 'site-info' && editingSectionKey() === 'announcement') {
+                      <div class="visual-grid">
+                        <div class="field-item" style="grid-column: 1 / -1;">
+                          <label class="cms-toggle-switch" style="margin-bottom:12px;">
+                            <input type="checkbox" [checked]="getParsedJson().is_enabled" (change)="updateJsonField('is_enabled', $any($event.target).checked)" />
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text"><b>Show Top Announcement Ribbon</b> on Public Pages</span>
+                          </label>
+                        </div>
+                        <div class="field-item" style="grid-column: 1 / -1;">
+                          <label class="cms-label">Notification Banner Text</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().banner_text" (ngModelChange)="updateJsonField('banner_text', $event)" placeholder="Now Live: Next-Gen AI Mock Interviewer" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">Target Link URL</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().banner_link" (ngModelChange)="updateJsonField('banner_link', $event)" placeholder="/mentee/coach" />
+                        </div>
+                        <div class="field-item">
+                          <label class="cms-label">CTA Button Label</label>
+                          <input type="text" class="input cms-input" [ngModel]="getParsedJson().cta_text" (ngModelChange)="updateJsonField('cta_text', $event)" placeholder="Try AI Coach" />
+                        </div>
+                      </div>
+                    }
+
+                    <!-- General CTA / Hero Section Visual Form -->
+                    @else if (getParsedJson().primary_cta_text !== undefined || getParsedJson().cta_text !== undefined) {
+                      <div class="visual-grid">
+                        @if (getParsedJson().highlight !== undefined) {
+                          <div class="field-item" style="grid-column: 1 / -1;">
+                            <label class="cms-label">Headline Highlighted Word / Accent</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().highlight" (ngModelChange)="updateJsonField('highlight', $event)" placeholder="Staff+" />
+                          </div>
+                        }
+                        @if (getParsedJson().primary_cta_text !== undefined) {
+                          <div class="field-item">
+                            <label class="cms-label">Primary Button Text</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().primary_cta_text" (ngModelChange)="updateJsonField('primary_cta_text', $event)" placeholder="Find your mentor" />
+                          </div>
+                          <div class="field-item">
+                            <label class="cms-label">Primary Button Destination Link</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().primary_cta_link" (ngModelChange)="updateJsonField('primary_cta_link', $event)" placeholder="/mentors" />
+                          </div>
+                        }
+                        @if (getParsedJson().secondary_cta_text !== undefined) {
+                          <div class="field-item">
+                            <label class="cms-label">Secondary Button Text</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().secondary_cta_text" (ngModelChange)="updateJsonField('secondary_cta_text', $event)" placeholder="How it works" />
+                          </div>
+                          <div class="field-item">
+                            <label class="cms-label">Secondary Button Destination Link</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().secondary_cta_link" (ngModelChange)="updateJsonField('secondary_cta_link', $event)" placeholder="/how-it-works" />
+                          </div>
+                        }
+                        @if (getParsedJson().cta_text !== undefined && getParsedJson().primary_cta_text === undefined) {
+                          <div class="field-item">
+                            <label class="cms-label">Action Button Text</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().cta_text" (ngModelChange)="updateJsonField('cta_text', $event)" placeholder="Explore Masterclasses" />
+                          </div>
+                          <div class="field-item">
+                            <label class="cms-label">Destination Link</label>
+                            <input type="text" class="input cms-input" [ngModel]="getParsedJson().cta_link" (ngModelChange)="updateJsonField('cta_link', $event)" placeholder="/masterclasses" />
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- Fallback Visual Card for other structured items -->
+                    @else {
+                      <div style="background:var(--bg-2, #F8F9FB); padding:20px; border-radius:8px; text-align:center;">
+                        <p style="margin:0 0 12px; font-size:13px; color:var(--muted);">
+                          This section contains structured lists ({{ getSectionIcon(editingSectionKey()!) }} arrays, cards, or steps).
+                        </p>
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="jsonEditorMode.set('json')" style="font-weight:700;">
+                          Switch to Raw JSON Editor to Customize Elements →
+                        </button>
+                      </div>
+                    }
                   </div>
                 }
 
-                <textarea 
-                  class="input" 
-                  rows="10" 
-                  [ngModel]="editForm().content_json" 
-                  (ngModelChange)="updateFormField('content_json', $event)" 
-                  placeholder="{ ... }"
-                  style="width:100%; font-family:var(--font-mono, monospace); font-size:12.5px; line-height:1.45; background:#1E293B; color:#F8FAFC; padding:12px;"
-                ></textarea>
+                <!-- Raw JSON Mode -->
+                @if (jsonEditorMode() === 'json') {
+                  <div class="raw-json-panel">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                      <span style="font-size:11px; font-family:var(--font-mono); color:var(--muted);">
+                        Valid JSON format required (UTF-8)
+                      </span>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="formatJson()" style="font-size:11px; padding:3px 10px; border-radius:4px;">
+                        🪄 Beautify / Format JSON
+                      </button>
+                    </div>
+
+                    @if (jsonError()) {
+                      <div style="margin-bottom:10px; padding:10px 14px; background:var(--bad-tint, rgba(229,62,62,0.1)); color:var(--bad, #E53E3E); font-size:12px; font-weight:700; border:1px solid var(--bad); border-radius:6px; display:flex; align-items:center; gap:8px;">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <span>{{ jsonError() }}</span>
+                      </div>
+                    }
+
+                    <textarea 
+                      class="input cms-code-editor" 
+                      rows="12" 
+                      [ngModel]="editForm().content_json" 
+                      (ngModelChange)="updateFormField('content_json', $event)" 
+                      placeholder="{ ... }"
+                    ></textarea>
+                  </div>
+                }
               </div>
 
-              <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--line); padding-top:14px;">
-                <button type="button" class="btn btn-ghost" (click)="loadPageSections(selectedPage())">
-                  Cancel
-                </button>
-                <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()">
-                  {{ savingSection() ? 'Saving…' : 'Save Section Changes' }}
-                </button>
+              <!-- Bottom Sticky Action Bar -->
+              <div class="cms-editor-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--line); padding-top:16px;">
+                <div style="font-size:12px; color:var(--muted);">
+                  Status: <b>{{ editForm().is_active ? 'Live on public web' : 'Draft / Unpublished' }}</b> · Order #{{ editForm().order_index }}
+                </div>
+                <div style="display:flex; gap:12px;">
+                  <button type="button" class="btn btn-ghost" (click)="loadPageSections(selectedPage())" style="border-radius:6px; font-weight:600;">
+                    Discard / Revert
+                  </button>
+                  <button type="button" class="btn btn-navy" [disabled]="savingSection()" (click)="saveCurrentSection()" style="display:inline-flex; align-items:center; gap:8px; padding:10px 22px; font-weight:700; border-radius:6px;">
+                    @if (savingSection()) {
+                      <span>Saving…</span>
+                    } @else {
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                      <span>Save Section Changes</span>
+                    }
+                  </button>
+                </div>
               </div>
             } @else {
-              <div style="text-align:center; padding:60px 20px; color:var(--muted);">
-                Select a section from the left column to begin customizing copy, cards, and CTAs.
+              <div style="text-align:center; padding:80px 20px; color:var(--muted);">
+                <div style="font-size:36px; margin-bottom:12px;">📄</div>
+                <h3 style="margin:0 0 8px; font-size:18px; color:var(--ink);">No section selected</h3>
+                <p style="margin:0; font-size:13px; color:var(--muted);">
+                  Select a section from the left navigation to customize headlines, descriptions, and action buttons.
+                </p>
               </div>
             }
           </div>

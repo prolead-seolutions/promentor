@@ -23,6 +23,28 @@ export interface CategoryPricingRule {
   platformTakeRatePercent: number;
 }
 
+export interface ParsedCmsPayload {
+  platform_name?: string;
+  support_email?: string;
+  contact_phone?: string;
+  tagline?: string;
+  copyright?: string;
+  twitter?: string;
+  github?: string;
+  linkedin?: string;
+  discord?: string;
+  is_enabled?: boolean;
+  banner_text?: string;
+  banner_link?: string;
+  cta_text?: string;
+  cta_link?: string;
+  primary_cta_text?: string;
+  primary_cta_link?: string;
+  secondary_cta_text?: string;
+  secondary_cta_link?: string;
+  highlight?: string;
+}
+
 @Component({
   selector: 'app-admin-marketing',
   standalone: true,
@@ -47,6 +69,15 @@ export class AdminMarketingComponent implements OnInit {
   readonly jsonError = signal<string | null>(null);
   readonly editForm = signal<Partial<PageSection>>({});
   readonly savingSection = signal<boolean>(false);
+  readonly jsonEditorMode = signal<'visual' | 'json'>('visual');
+
+  readonly isCmsRoute = computed(() => {
+    return this.router.url.includes('/cms') || this.router.url.includes('/site-info');
+  });
+
+  readonly activeSectionsCount = computed(() => {
+    return this.pageSections().filter(s => s.is_active).length;
+  });
 
   // Search Ranking Governor State
   readonly rankingWeights = computed(() => this.store.rankingWeights());
@@ -230,6 +261,66 @@ export class AdminMarketingComponent implements OnInit {
       : 'http://localhost:4200';
     if (page === 'landing' || page === 'site-info') return origin + '/';
     return `${origin}/${page}`;
+  }
+
+  getSelectedPageLabel(): string {
+    switch (this.selectedPage()) {
+      case 'site-info': return 'Global Brand & Site Info';
+      case 'landing': return 'Landing Page (/)';
+      case 'how-it-works': return 'How It Works (/how-it-works)';
+      case 'pricing': return 'Pricing (/pricing)';
+      default: return this.selectedPage();
+    }
+  }
+
+  getSectionIcon(secKey: string): string {
+    const k = (secKey || '').toLowerCase();
+    if (k.includes('brand') || k.includes('info')) return '🏢';
+    if (k.includes('social')) return '🌐';
+    if (k.includes('banner') || k.includes('announcement')) return '📢';
+    if (k.includes('hero')) return '🚀';
+    if (k.includes('stat') || k.includes('marquee') || k.includes('roi')) return '📊';
+    if (k.includes('step') || k.includes('how') || k.includes('tab')) return '🪜';
+    if (k.includes('faq')) return '❓';
+    if (k.includes('plan') || k.includes('price') || k.includes('matrix') || k.includes('reimburse')) return '💳';
+    if (k.includes('mentor') || k.includes('review') || k.includes('compare') || k.includes('team')) return '👥';
+    if (k.includes('cta')) return '⚡';
+    return '📄';
+  }
+
+  getParsedJson(): ParsedCmsPayload {
+    try {
+      const raw = this.editForm().content_json;
+      if (!raw) return {};
+      return JSON.parse(raw);
+    } catch {
+      return {};
+    }
+  }
+
+  updateJsonField(key: string, value: any): void {
+    let current: Record<string, any> = {};
+    try {
+      current = JSON.parse(this.editForm().content_json || '{}');
+    } catch {
+      current = {};
+    }
+    current[key] = value;
+    const formatted = JSON.stringify(current, null, 2);
+    this.updateFormField('content_json', formatted);
+  }
+
+  formatJson(): void {
+    try {
+      const raw = this.editForm().content_json;
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      this.updateFormField('content_json', JSON.stringify(parsed, null, 2));
+      this.jsonError.set(null);
+      this.showToast('JSON formatted cleanly.');
+    } catch (err: any) {
+      this.jsonError.set('Invalid JSON: ' + err.message);
+    }
   }
 
   runSimulation(): void {
