@@ -83,12 +83,12 @@ export class AdminMarketingComponent implements OnInit {
   readonly rankingWeights = computed(() => this.store.rankingWeights());
   readonly simulationResults = computed(() => this.store.rankingSimulationResults());
   readonly isSimulating = computed(() => this.store.isSimulatingRanking());
-  readonly testQuery = signal<string>('Principal Distributed Systems Engineer in London');
+  readonly testQuery = signal<string>('');
 
   // New Coupon Form
   readonly newCode = signal<string>('');
-  readonly newDiscount = signal<number>(20);
-  readonly newMaxUses = signal<number>(50);
+  readonly newDiscount = signal<number>(0);
+  readonly newMaxUses = signal<number>(0);
 
   readonly coupons = signal<CouponItem[]>([]);
   readonly waitlistDemand = computed(() => this.store.waitlistDemand());
@@ -96,13 +96,7 @@ export class AdminMarketingComponent implements OnInit {
     return this.coupons().reduce((sum, c) => sum + (c.usedCount || 0), 0);
   });
 
-  readonly pricingRules = signal<CategoryPricingRule[]>([
-    { category: 'Executive Leadership & C-Suite', minSessionFloorCents: 15000, recommendedRateCents: 25000, platformTakeRatePercent: 12 },
-    { category: 'AI & Machine Learning Engineering', minSessionFloorCents: 12000, recommendedRateCents: 20000, platformTakeRatePercent: 12 },
-    { category: 'Product Strategy & Scale-ups', minSessionFloorCents: 9000, recommendedRateCents: 16000, platformTakeRatePercent: 15 },
-    { category: 'FinTech & Cryptographic Architecture', minSessionFloorCents: 14000, recommendedRateCents: 22000, platformTakeRatePercent: 12 },
-    { category: 'Venture Capital & Fundraising', minSessionFloorCents: 18000, recommendedRateCents: 30000, platformTakeRatePercent: 10 }
-  ]);
+  readonly pricingRules = signal<CategoryPricingRule[]>([]);
 
   ngOnInit(): void {
     const qTab = this.route.snapshot.queryParamMap.get('tab');
@@ -273,19 +267,19 @@ export class AdminMarketingComponent implements OnInit {
     }
   }
 
-  getSectionIcon(secKey: string): string {
+  getSectionIconType(secKey: string): string {
     const k = (secKey || '').toLowerCase();
-    if (k.includes('brand') || k.includes('info')) return '🏢';
-    if (k.includes('social')) return '🌐';
-    if (k.includes('banner') || k.includes('announcement')) return '📢';
-    if (k.includes('hero')) return '🚀';
-    if (k.includes('stat') || k.includes('marquee') || k.includes('roi')) return '📊';
-    if (k.includes('step') || k.includes('how') || k.includes('tab')) return '🪜';
-    if (k.includes('faq')) return '❓';
-    if (k.includes('plan') || k.includes('price') || k.includes('matrix') || k.includes('reimburse')) return '💳';
-    if (k.includes('mentor') || k.includes('review') || k.includes('compare') || k.includes('team')) return '👥';
-    if (k.includes('cta')) return '⚡';
-    return '📄';
+    if (k.includes('brand') || k.includes('info')) return 'brand';
+    if (k.includes('social')) return 'social';
+    if (k.includes('banner') || k.includes('announcement')) return 'announcement';
+    if (k.includes('hero')) return 'hero';
+    if (k.includes('stat') || k.includes('marquee') || k.includes('roi')) return 'stats';
+    if (k.includes('step') || k.includes('how') || k.includes('tab')) return 'steps';
+    if (k.includes('faq')) return 'faq';
+    if (k.includes('plan') || k.includes('price') || k.includes('matrix') || k.includes('reimburse')) return 'plans';
+    if (k.includes('mentor') || k.includes('review') || k.includes('compare') || k.includes('team')) return 'mentors';
+    if (k.includes('cta')) return 'cta';
+    return 'default';
   }
 
   getParsedJson(): ParsedCmsPayload {

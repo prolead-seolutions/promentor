@@ -2143,7 +2143,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Core branding, support contact details, and organization legal info.",
 				OrderIndex:  1,
 				IsActive:    true,
-				ContentJSON: `{"platform_name":"ProMentor","tagline":"High-Velocity Engineering Mentorship & Executive Coaching","support_email":"support@promentor.io","contact_phone":"+1 (555) 019-2834","copyright":"© 2026 ProMentor Inc. All rights reserved."}`,
+				ContentJSON: `{"platform_name":"ProMentor","tagline":"","support_email":"","contact_phone":"","copyright":"© 2026 ProMentor. All rights reserved."}`,
 			},
 			{
 				PageKey:     "site-info",
@@ -2153,7 +2153,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Public community channels and social media profiles displayed in footer.",
 				OrderIndex:  2,
 				IsActive:    true,
-				ContentJSON: `{"twitter":"https://twitter.com/promentor","github":"https://github.com/promentor","linkedin":"https://linkedin.com/company/promentor","discord":"https://discord.gg/promentor"}`,
+				ContentJSON: `{"twitter":"","github":"","linkedin":"","discord":""}`,
 			},
 			{
 				PageKey:     "site-info",
@@ -2162,8 +2162,8 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Kicker:      "TOP ALERT BANNER",
 				Subtitle:    "Configurable notification ribbon displayed across public website headers.",
 				OrderIndex:  3,
-				IsActive:    true,
-				ContentJSON: `{"is_enabled":true,"banner_text":"Now Live: Next-Gen AI Mock Interviewer & 1:1 Executive Strategy Sessions.","banner_link":"/mentee/coach","cta_text":"Try AI Coach"}`,
+				IsActive:    false,
+				ContentJSON: `{"is_enabled":false,"banner_text":"","banner_link":"","cta_text":""}`,
 			},
 		}
 	}
