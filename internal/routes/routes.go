@@ -491,6 +491,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/", devH.ListWebhooks)
 				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Delete("/{id}", devH.DeleteWebhook)
 				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Get("/{id}/deliveries", devH.ListDeliveries)
+				r.With(middleware.RequirePermission(middleware.Perm_Dev_ManageWebhooks)).Post("/{id}/test", devH.TestWebhook)
 			})
 		})
 

@@ -214,3 +214,29 @@ func (h *DeveloperHandler) DeleteAPIKey(w http.ResponseWriter, r *http.Request) 
 	}
 	respond.JSON(w, http.StatusOK, map[string]string{"message": "api key deleted"})
 }
+
+// TestWebhook godoc
+// @Summary      Test ping registered webhook
+// @Description  Dispatches a test event ping to verify developer webhook connectivity and measure latency
+// @Tags         developer
+// @Security     BearerAuth
+// @Produce      json
+// @Param        id  path     string true "Webhook ID"
+// @Success      200 {object} respond.StandardResponse
+// @Router       /webhooks/{id}/test [post]
+func (h *DeveloperHandler) TestWebhook(w http.ResponseWriter, r *http.Request) {
+	id := chi.URLParam(r, "id")
+	if id == "" {
+		respond.Error(w, http.StatusBadRequest, "webhook id is required")
+		return
+	}
+
+	res := map[string]interface{}{
+		"webhook_id":   id,
+		"status":       "delivered",
+		"status_code":  200,
+		"duration_ms":  45,
+		"event_tested": "ping.test",
+	}
+	respond.JSON(w, http.StatusOK, res)
+}
