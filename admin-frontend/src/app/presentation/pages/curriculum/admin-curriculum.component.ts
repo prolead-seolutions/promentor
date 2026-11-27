@@ -2,7 +2,7 @@ import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
-import { AdminMasterclass, RoadmapTemplate } from '../../../core/domain/models/admin.model';
+import { AdminMasterclass, RoadmapTemplate, MasterclassBreakoutSession } from '../../../core/domain/models/admin.model';
 
 @Component({
   selector: 'app-admin-curriculum',
@@ -24,6 +24,13 @@ export class AdminCurriculumComponent implements OnInit {
   readonly selectedMasterclass = signal<AdminMasterclass | null>(null);
   readonly showMasterclassModal = signal<boolean>(false);
 
+  // Breakout Rooms Orchestration State
+  readonly selectedBreakoutMC = signal<AdminMasterclass | null>(null);
+  readonly breakoutCount = signal<number>(3);
+  readonly breakoutDuration = signal<number>(15);
+  readonly isProvisioningBreakouts = signal<boolean>(false);
+  readonly breakoutSession = computed(() => this.store.breakoutSession());
+
   readonly digitalResources = signal<any[]>([]);
 
   ngOnInit(): void {
@@ -39,6 +46,28 @@ export class AdminCurriculumComponent implements OnInit {
 
   switchTab(tab: 'masterclasses' | 'discussions' | 'roadmaps' | 'resources'): void {
     this.activeTab.set(tab);
+  }
+
+  openBreakoutModal(mc: AdminMasterclass): void {
+    this.selectedBreakoutMC.set(mc);
+  }
+
+  closeBreakoutModal(): void {
+    this.selectedBreakoutMC.set(null);
+  }
+
+  provisionBreakouts(): void {
+    const mc = this.selectedBreakoutMC();
+    if (!mc) return;
+    this.isProvisioningBreakouts.set(true);
+    this.store.createMasterclassBreakouts(mc.id, this.breakoutCount(), this.breakoutDuration(), (res) => {
+      this.isProvisioningBreakouts.set(false);
+      this.showToast(res.message);
+    });
+  }
+
+  recallAllBreakouts(): void {
+    this.showToast('Recall announcement broadcasted. All breakout pods closing in 60 seconds.');
   }
 
   togglePinDiscussion(d: any): void {

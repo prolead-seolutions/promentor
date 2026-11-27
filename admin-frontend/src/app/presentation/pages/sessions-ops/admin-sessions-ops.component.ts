@@ -37,6 +37,8 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly selectedTelemetryRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedIntelligenceRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedRecordingForPlayback = signal<SessionRecordingItem | null>(null);
+  readonly selectedWhiteboardRoom = signal<LiveSessionRoom | null>(null);
+  readonly sessionWhiteboard = computed(() => this.store.sessionWhiteboard());
 
   readonly standbyMentors = computed(() => {
     return this.store.users()
@@ -93,6 +95,15 @@ export class AdminSessionsOpsComponent implements OnInit {
 
   closeRecordingPlayback(): void {
     this.selectedRecordingForPlayback.set(null);
+  }
+
+  openWhiteboardVault(room: LiveSessionRoom): void {
+    this.selectedWhiteboardRoom.set(room);
+    this.store.loadSessionWhiteboard(room.id);
+  }
+
+  closeWhiteboardVault(): void {
+    this.selectedWhiteboardRoom.set(null);
   }
 
   copyRecordingUrl(url: string): void {

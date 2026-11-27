@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AdminStore } from '../../../core/state/admin.store';
@@ -10,11 +10,16 @@ import { AdminStore } from '../../../core/state/admin.store';
   templateUrl: './admin-dashboard.component.html',
   styleUrl: './admin-dashboard.component.scss'
 })
-export class AdminDashboardComponent {
+export class AdminDashboardComponent implements OnInit {
   readonly store = inject(AdminStore);
   readonly showPayoutModal = signal<boolean>(false);
   readonly isProcessingPayout = signal<boolean>(false);
   readonly payoutSuccess = signal<string | null>(null);
+  readonly funnelReport = computed(() => this.store.conversionFunnel());
+
+  ngOnInit(): void {
+    this.store.loadConversionFunnel();
+  }
 
   openPayoutDialog(): void {
     this.showPayoutModal.set(true);

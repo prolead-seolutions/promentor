@@ -31,3 +31,21 @@ export interface CouponItem {
   expiresAt: string;
   isActive: boolean;
 }
+
+export interface WaitlistCategoryDemand {
+  category: string;
+  waiting_mentees_count: number;
+  active_mentors: number;
+  unmet_demand_ratio: number;
+  avg_wait_days: number;
+  estimated_lost_gmv: number;
+  surge_priority: 'normal' | 'elevated' | 'critical';
+}
+
+export interface WaitlistDemandReport {
+  categories: WaitlistCategoryDemand[];
+  total_waiting_mentees: number;
+  prepaid_package_credits: number;
+  unrecognized_credit_liability: number;
+  surge_recommended: boolean;
+}

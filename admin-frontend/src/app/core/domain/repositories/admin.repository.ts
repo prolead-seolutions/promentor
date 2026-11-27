@@ -32,7 +32,13 @@ import {
   SessionTelemetryDetails,
   SessionRecordingItem,
   MeetingIntelligence,
-  MentorReliabilityScorecard
+  MentorReliabilityScorecard,
+  ConversionFunnelReport,
+  MasterclassBreakoutSession,
+  SessionWhiteboardArtifacts,
+  FlaggedDirectMessage,
+  WaitlistDemandReport,
+  SFUGatewayMetrics
 } from '../models';
 
 export * from './index';
@@ -147,4 +153,13 @@ export abstract class AdminRepository {
   abstract getMeetingIntelligence(sessionId: string): Observable<MeetingIntelligence>;
   abstract getMentorReliability(): Observable<MentorReliabilityScorecard[]>;
   abstract replayDeadLetterWebhook(eventId: string, targetUrl: string): Observable<{ status: string; message: string }>;
+
+  // Advanced Operations: Funnel, Breakouts, Whiteboard, DM Shield, Waitlist Demand & SFU Gateway
+  abstract getConversionFunnel(): Observable<ConversionFunnelReport>;
+  abstract createMasterclassBreakouts(masterclassId: string, count: number, durationMinutes: number): Observable<MasterclassBreakoutSession>;
+  abstract getSessionWhiteboardArtifacts(sessionId: string): Observable<SessionWhiteboardArtifacts>;
+  abstract getFlaggedDirectMessages(): Observable<FlaggedDirectMessage[]>;
+  abstract resolveFlaggedDirectMessage(id: string, action: string): Observable<{ status: string; message: string }>;
+  abstract getMarketplaceWaitlistDemand(): Observable<WaitlistDemandReport>;
+  abstract getSFUGatewayMetrics(): Observable<SFUGatewayMetrics>;
 }

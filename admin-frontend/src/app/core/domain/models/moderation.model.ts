@@ -30,3 +30,18 @@ export interface ContentModerationItem {
   createdAt?: string;
 }
 
+export interface FlaggedDirectMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_email: string;
+  recipient_id: string;
+  recipient_email: string;
+  risk_category: string;
+  severity: 'low' | 'medium' | 'high';
+  original_text: string;
+  masked_text: string;
+  detected_at: string;
+  status: 'pending_review' | 'resolved';
+}
+

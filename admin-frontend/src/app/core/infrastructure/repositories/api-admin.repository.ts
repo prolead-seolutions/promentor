@@ -17,7 +17,13 @@ import {
   SessionTelemetryDetails,
   SessionRecordingItem,
   MeetingIntelligence,
-  MentorReliabilityScorecard
+  MentorReliabilityScorecard,
+  ConversionFunnelReport,
+  MasterclassBreakoutSession,
+  SessionWhiteboardArtifacts,
+  FlaggedDirectMessage,
+  WaitlistDemandReport,
+  SFUGatewayMetrics
 } from '../../domain/models/admin.model';
 import { ApiClient } from '../api/api-client.service';
 
@@ -655,6 +661,46 @@ export class ApiAdminRepository extends AdminRepository {
 
   replayDeadLetterWebhook(eventId: string, targetUrl: string): Observable<{ status: string; message: string }> {
     return this.api.post<{ status: string; message: string }>('/admin/system/webhooks/replay', { event_id: eventId, target_url: targetUrl });
+  }
+
+  getConversionFunnel(): Observable<ConversionFunnelReport> {
+    return this.api.get<any>('/admin/analytics/funnel').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  createMasterclassBreakouts(masterclassId: string, count: number, durationMinutes: number): Observable<MasterclassBreakoutSession> {
+    return this.api.post<any>(`/admin/curriculum/masterclasses/${masterclassId}/breakouts`, { count, duration_minutes: durationMinutes }).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSessionWhiteboardArtifacts(sessionId: string): Observable<SessionWhiteboardArtifacts> {
+    return this.api.get<any>(`/admin/sessions-ops/rooms/${sessionId}/whiteboard`).pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getFlaggedDirectMessages(): Observable<FlaggedDirectMessage[]> {
+    return this.api.get<any>('/admin/moderation/direct-messages').pipe(
+      map(res => Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []))
+    );
+  }
+
+  resolveFlaggedDirectMessage(id: string, action: string): Observable<{ status: string; message: string }> {
+    return this.api.post<any>(`/admin/moderation/direct-messages/${id}/action`, { action });
+  }
+
+  getMarketplaceWaitlistDemand(): Observable<WaitlistDemandReport> {
+    return this.api.get<any>('/admin/marketplace/waitlists').pipe(
+      map(res => res?.data || res)
+    );
+  }
+
+  getSFUGatewayMetrics(): Observable<SFUGatewayMetrics> {
+    return this.api.get<any>('/admin/system/sfu-gateway').pipe(
+      map(res => res?.data || res)
+    );
   }
 }
 

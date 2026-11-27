@@ -80,3 +80,45 @@ export interface WebhookSubscription {
   lastDeliveryAt: string;
   successRatePercent: number;
 }
+
+export interface SFUNodeHealth {
+  region: string;
+  status: 'healthy' | 'degraded';
+  latency_ms: number;
+  active_rooms: number;
+  cpu_usage_pct: number;
+}
+
+export interface SFUGatewayMetrics {
+  p2p_direct_pct: number;
+  turn_relay_pct: number;
+  active_sfu_tracks: number;
+  ice_negotiation_ms: number;
+  global_nodes: SFUNodeHealth[];
+  last_updated: string;
+}
+
+export interface FunnelStage {
+  stage: string;
+  count: number;
+  conversion_rate: number;
+  dropoff_rate: number;
+}
+
+export interface CohortRetention {
+  cohort: string;
+  initial_mentees: number;
+  week_1: number;
+  week_2: number;
+  week_4: number;
+  week_8: number;
+  week_12: number;
+}
+
+export interface ConversionFunnelReport {
+  stages: FunnelStage[];
+  cohort_retention: CohortRetention[];
+  overall_conversion_pct: number;
+  avg_time_to_book_hours: number;
+  highest_friction_stage: string;
+}

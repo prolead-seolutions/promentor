@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
 import { AdminRepository } from '../../../core/domain/repositories/admin.repository';
-import { ContentModerationItem, FraudAlert } from '../../../core/domain/models/admin.model';
+import { ContentModerationItem, FraudAlert, FlaggedDirectMessage } from '../../../core/domain/models/admin.model';
 
 @Component({
   selector: 'app-admin-moderation',
@@ -16,12 +16,13 @@ export class AdminModerationComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications'>('content');
+  readonly activeTab = signal<'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield'>('content');
   readonly selectedStatus = signal<string>('pending');
   readonly toastMessage = signal<string | null>(null);
 
   readonly disputes = signal<any[]>([]);
   readonly verifications = signal<any[]>([]);
+  readonly flaggedMessages = computed(() => this.store.flaggedMessages());
 
   // Issue Strike Form State
   readonly targetUserId = signal<string>('');
@@ -40,6 +41,7 @@ export class AdminModerationComponent implements OnInit {
     this.store.loadFraudAlerts();
     this.loadDisputes();
     this.loadVerifications();
+    this.store.loadFlaggedMessages();
   }
 
   loadDisputes(): void {
@@ -53,6 +55,12 @@ export class AdminModerationComponent implements OnInit {
     this.adminRepo.getIdentityVerifications().subscribe({
       next: list => this.verifications.set(list),
       error: () => this.verifications.set([])
+    });
+  }
+
+  resolveDirectMessage(msg: FlaggedDirectMessage, action: string): void {
+    this.store.resolveFlaggedMessage(msg.id, action, () => {
+      this.showToast(`Message flag resolved with action: ${action.toUpperCase()}`);
     });
   }
 
@@ -81,8 +89,11 @@ export class AdminModerationComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications'): void {
+  switchTab(tab: 'content' | 'fraud' | 'strikes' | 'disputes' | 'verifications' | 'shield'): void {
     this.activeTab.set(tab);
+    if (tab === 'shield') {
+      this.store.loadFlaggedMessages();
+    }
   }
 
   filterStatus(status: string): void {

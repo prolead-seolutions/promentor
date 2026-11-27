@@ -28,7 +28,13 @@ import {
   SessionTelemetryDetails,
   SessionRecordingItem,
   MeetingIntelligence,
-  MentorReliabilityScorecard
+  MentorReliabilityScorecard,
+  ConversionFunnelReport,
+  MasterclassBreakoutSession,
+  SessionWhiteboardArtifacts,
+  FlaggedDirectMessage,
+  WaitlistDemandReport,
+  SFUGatewayMetrics
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -99,6 +105,12 @@ export class AdminStore {
   readonly meetingIntelligence = signal<MeetingIntelligence | null>(null);
   readonly mentorReliability = signal<MentorReliabilityScorecard[]>([]);
   readonly availablePermissions = signal<string[]>([]);
+  readonly conversionFunnel = signal<ConversionFunnelReport | null>(null);
+  readonly sessionWhiteboard = signal<SessionWhiteboardArtifacts | null>(null);
+  readonly flaggedMessages = signal<FlaggedDirectMessage[]>([]);
+  readonly waitlistDemand = signal<WaitlistDemandReport | null>(null);
+  readonly sfuGatewayMetrics = signal<SFUGatewayMetrics | null>(null);
+  readonly breakoutSession = signal<MasterclassBreakoutSession | null>(null);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -623,6 +635,60 @@ export class AdminStore {
       },
       error: err => {
         if (cb) cb({ status: 'error', message: err?.message || 'Replay failed' });
+      }
+    });
+  }
+
+  loadConversionFunnel(): void {
+    this.adminRepo.getConversionFunnel().subscribe({
+      next: report => this.conversionFunnel.set(report),
+      error: () => this.conversionFunnel.set(null)
+    });
+  }
+
+  loadSessionWhiteboard(sessionId: string): void {
+    this.sessionWhiteboard.set(null);
+    this.adminRepo.getSessionWhiteboardArtifacts(sessionId).subscribe({
+      next: artifacts => this.sessionWhiteboard.set(artifacts),
+      error: () => this.sessionWhiteboard.set(null)
+    });
+  }
+
+  loadFlaggedMessages(): void {
+    this.adminRepo.getFlaggedDirectMessages().subscribe({
+      next: list => this.flaggedMessages.set(list),
+      error: () => this.flaggedMessages.set([])
+    });
+  }
+
+  resolveFlaggedMessage(id: string, action: string, cb?: () => void): void {
+    this.adminRepo.resolveFlaggedDirectMessage(id, action).subscribe({
+      next: () => {
+        this.flaggedMessages.update(list => list.filter(m => m.id !== id));
+        if (cb) cb();
+      }
+    });
+  }
+
+  loadWaitlistDemand(): void {
+    this.adminRepo.getMarketplaceWaitlistDemand().subscribe({
+      next: report => this.waitlistDemand.set(report),
+      error: () => this.waitlistDemand.set(null)
+    });
+  }
+
+  loadSFUGatewayMetrics(): void {
+    this.adminRepo.getSFUGatewayMetrics().subscribe({
+      next: metrics => this.sfuGatewayMetrics.set(metrics),
+      error: () => this.sfuGatewayMetrics.set(null)
+    });
+  }
+
+  createMasterclassBreakouts(mcId: string, count: number, duration: number, cb?: (res: MasterclassBreakoutSession) => void): void {
+    this.adminRepo.createMasterclassBreakouts(mcId, count, duration).subscribe({
+      next: session => {
+        this.breakoutSession.set(session);
+        if (cb) cb(session);
       }
     });
   }

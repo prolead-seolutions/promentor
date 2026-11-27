@@ -36,11 +36,13 @@ export class AdminSystemComponent implements OnInit {
 
   // Webhooks
   readonly webhooks = computed(() => this.store.webhooks());
+  readonly sfuMetrics = computed(() => this.store.sfuGatewayMetrics());
 
   ngOnInit(): void {
     this.store.loadOutboxEvents();
     this.store.loadSystemBackups();
     this.store.loadWebhooks();
+    this.store.loadSFUGatewayMetrics();
   }
 
   showToast(msg: string): void {

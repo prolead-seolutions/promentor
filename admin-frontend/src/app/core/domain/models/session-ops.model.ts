@@ -99,3 +99,34 @@ export interface MeetingIntelligence {
   compliance_flags: ComplianceFlag[];
   generated_at: string;
 }
+
+export interface WhiteboardElement {
+  total_elements: number;
+  strokes_count: number;
+  shapes_count: number;
+  has_diagram: boolean;
+  last_edited_by: string;
+  preview_svg_path: string;
+  exported_png_url?: string;
+}
+
+export interface InCallPollOption {
+  label: string;
+  votes: number;
+  percentage: number;
+}
+
+export interface InCallPoll {
+  id: string;
+  question: string;
+  total_votes: number;
+  is_closed: boolean;
+  options: InCallPollOption[];
+}
+
+export interface SessionWhiteboardArtifacts {
+  session_id: string;
+  room_code: string;
+  whiteboard: WhiteboardElement;
+  polls: InCallPoll[];
+}

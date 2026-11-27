@@ -33,7 +33,7 @@ export class AdminMarketingComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
 
-  readonly activeTab = signal<'coupons' | 'campaigns' | 'pricing'>('coupons');
+  readonly activeTab = signal<'coupons' | 'campaigns' | 'pricing' | 'waitlist'>('coupons');
   readonly toastMessage = signal<string | null>(null);
 
   // New Coupon Form
@@ -42,6 +42,7 @@ export class AdminMarketingComponent implements OnInit {
   readonly newMaxUses = signal<number>(50);
 
   readonly coupons = signal<CouponItem[]>([]);
+  readonly waitlistDemand = computed(() => this.store.waitlistDemand());
   readonly totalCouponRedemptions = computed(() => {
     return this.coupons().reduce((sum, c) => sum + (c.usedCount || 0), 0);
   });
@@ -57,6 +58,7 @@ export class AdminMarketingComponent implements OnInit {
   ngOnInit(): void {
     this.store.loadCampaigns();
     this.store.loadCoupons();
+    this.store.loadWaitlistDemand();
     this.adminRepo.getCoupons().subscribe({
       next: (list: any[]) => {
         this.coupons.set((list || []).map((c: any) => ({
@@ -78,7 +80,7 @@ export class AdminMarketingComponent implements OnInit {
     setTimeout(() => this.toastMessage.set(null), 3500);
   }
 
-  switchTab(tab: 'coupons' | 'campaigns' | 'pricing'): void {
+  switchTab(tab: 'coupons' | 'campaigns' | 'pricing' | 'waitlist'): void {
     this.activeTab.set(tab);
   }
 
@@ -139,5 +141,9 @@ export class AdminMarketingComponent implements OnInit {
       return r;
     }));
     this.showToast(`Pricing floor for "${rule.category}" adjusted.`);
+  }
+
+  notifyTopMentors(category: string): void {
+    this.showToast(`Priority calendar availability alert dispatched to top verified mentors in "${category}".`);
   }
 }

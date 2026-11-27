@@ -109,9 +109,14 @@
                     </span>
                   </td>
                   <td style="text-align: right;">
-                    <button class="btn btn-ghost btn-sm" (click)="reviewMasterclass(mc)">
-                      Review
-                    </button>
+                    <div style="display:flex; justify-content:flex-end; gap:6px;">
+                      <button class="btn btn-outline btn-sm" (click)="openBreakoutModal(mc)" title="Orchestrate ProLead breakout discussion rooms">
+                        Breakout Pods
+                      </button>
+                      <button class="btn btn-ghost btn-sm" (click)="reviewMasterclass(mc)">
+                        Review
+                      </button>
+                    </div>
                   </td>
                 </tr>
               } @empty {
@@ -320,6 +325,74 @@
           </button>
           <button class="btn btn-burgundy btn-sm" (click)="selectedMasterclass() && approveMasterclass(selectedMasterclass()!)">
             Approve &amp; Schedule
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Masterclass Breakout Pods Orchestrator Modal -->
+  @if (selectedBreakoutMC(); as bmc) {
+    <div style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="closeBreakoutModal()">
+      <div (click)="$event.stopPropagation()" style="max-width:620px; width:100%; background:var(--bg-card); border:1px solid var(--border-subtle); padding:24px; border-radius:8px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div>
+            <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              Masterclass Breakout Pods Orchestration
+            </h3>
+            <p style="margin:4px 0 0 0; font-size:12px; color:var(--text-muted);">
+              {{ bmc.title }} · Host: {{ bmc.mentorName }}
+            </p>
+          </div>
+          <button (click)="closeBreakoutModal()" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Pod Count</label>
+            <select [ngModel]="breakoutCount()" (ngModelChange)="breakoutCount.set(+$event)" style="width:100%; padding:9px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;">
+              <option [value]="2">2 Breakout Pods</option>
+              <option [value]="3">3 Breakout Pods</option>
+              <option [value]="4">4 Breakout Pods</option>
+              <option [value]="5">5 Breakout Pods</option>
+              <option [value]="8">8 Breakout Pods</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Pod Duration</label>
+            <select [ngModel]="breakoutDuration()" (ngModelChange)="breakoutDuration.set(+$event)" style="width:100%; padding:9px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;">
+              <option [value]="10">10 Minutes Exercise</option>
+              <option [value]="15">15 Minutes Exercise</option>
+              <option [value]="20">20 Minutes Exercise</option>
+              <option [value]="30">30 Minutes Extended</option>
+            </select>
+          </div>
+        </div>
+
+        @if (breakoutSession(); as bs) {
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); border:1px solid var(--border-subtle); padding:14px; border-radius:6px; margin-bottom:18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:13px; color:var(--text-primary);">Provisioned SFU Breakout Rooms</strong>
+              <button class="btn btn-outline btn-sm text-crimson" (click)="recallAllBreakouts()">
+                Broadcast Recall to Main Stage
+              </button>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:8px;">
+              @for (pod of bs.pods; track pod.pod_index) {
+                <div style="background:rgba(255,255,255,0.04); border:1px solid var(--border-subtle); padding:8px 10px; border-radius:4px;">
+                  <strong style="font-size:12px; display:block; color:var(--text-primary);">{{ pod.pod_name }}</strong>
+                  <span style="font-size:10.5px; color:var(--text-muted); font-family:var(--font-mono);">{{ pod.room_code }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closeBreakoutModal()">Close</button>
+          <button type="button" class="btn btn-burgundy btn-sm" [disabled]="isProvisioningBreakouts()" (click)="provisionBreakouts()">
+            {{ isProvisioningBreakouts() ? 'Provisioning...' : 'Provision Breakout Rooms' }}
           </button>
         </div>
       </div>

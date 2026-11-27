@@ -21,3 +21,20 @@ export interface RoadmapTemplate {
   status: 'published' | 'draft';
 }
 
+export interface BreakoutPod {
+  pod_index: number;
+  pod_name: string;
+  room_code: string;
+  target_attendees: number;
+  status: string;
+}
+
+export interface MasterclassBreakoutSession {
+  masterclass_id: string;
+  breakout_count: number;
+  duration_minutes: number;
+  pods: BreakoutPod[];
+  created_at: string;
+  message: string;
+}
+

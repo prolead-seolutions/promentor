@@ -61,6 +61,9 @@
         <button class="fchip" [class.active]="activeTab() === 'pricing'" (click)="switchTab('pricing')">
           Category Pricing Floors
         </button>
+        <button class="fchip" [class.active]="activeTab() === 'waitlist'" (click)="switchTab('waitlist')">
+          Waitlist Demand &amp; Package Credits
+        </button>
       </div>
     </div>
 
@@ -254,6 +257,76 @@
           </tbody>
         </table>
       </div>
+    </div>
+  }
+
+  <!-- Tab 4: Waitlist Liquidity & Prepaid Package Credit Ledger -->
+  @if (activeTab() === 'waitlist') {
+    <div class="tab-content">
+      @if (waitlistDemand(); as wd) {
+        <!-- Prepaid Liability Ledger Banner -->
+        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; margin-bottom:20px;">
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); border:1px solid var(--border-subtle); padding:14px; border-radius:6px; text-align:center;">
+            <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700; display:block;">WAITING MENTEES QUEUED</span>
+            <div style="font-size:24px; font-weight:800; color:var(--text-primary); margin:4px 0;">{{ wd.total_waiting_mentees }}</div>
+            <span class="badge badge-gold">High Unmet Demand</span>
+          </div>
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); border:1px solid var(--border-subtle); padding:14px; border-radius:6px; text-align:center;">
+            <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700; display:block;">PREPAID PACKAGE CREDITS</span>
+            <div style="font-size:24px; font-weight:800; color:var(--text-primary); margin:4px 0;">{{ wd.prepaid_package_credits }} credits</div>
+            <span class="badge badge-blue">Ready to Schedule</span>
+          </div>
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); border:1px solid var(--border-subtle); padding:14px; border-radius:6px; text-align:center;">
+            <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700; display:block;">UNRECOGNIZED LIABILITY</span>
+            <div style="font-size:24px; font-weight:800; color:#10b981; margin:4px 0;">${{ wd.unrecognized_credit_liability | number:'1.2-2' }}</div>
+            <span style="font-size:11px; color:var(--text-muted);">Balance Sheet Held in Escrow</span>
+          </div>
+        </div>
+
+        <!-- Category Waitlists Table -->
+        <div class="table-card">
+          <table class="curric-table">
+            <thead>
+              <tr>
+                <th>EXPERTISE CATEGORY</th>
+                <th>WAITING MENTEES</th>
+                <th>ACTIVE MENTORS</th>
+                <th>UNMET DEMAND RATIO</th>
+                <th>AVG WAIT DAYS</th>
+                <th>ESTIMATED LOST GMV</th>
+                <th>SURGE STATUS</th>
+                <th style="text-align: right;">DISPATCH</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cat of wd.categories; track cat.category) {
+                <tr>
+                  <td><strong>{{ cat.category }}</strong></td>
+                  <td>{{ cat.waiting_mentees_count }} mentees</td>
+                  <td>{{ cat.active_mentors }} mentors</td>
+                  <td>
+                    <strong [style.color]="cat.unmet_demand_ratio >= 5 ? '#ef4444' : '#f59e0b'">
+                      {{ cat.unmet_demand_ratio | number:'1.1-1' }}x
+                    </strong>
+                  </td>
+                  <td>{{ cat.avg_wait_days }} days</td>
+                  <td><span class="price-val">${{ cat.estimated_lost_gmv | number }}</span></td>
+                  <td>
+                    <span class="badge" [class.badge-burgundy]="cat.surge_priority === 'critical'" [class.badge-gold]="cat.surge_priority === 'elevated'" [class.badge-blue]="cat.surge_priority === 'normal'">
+                      {{ cat.surge_priority | uppercase }}
+                    </span>
+                  </td>
+                  <td style="text-align: right;">
+                    <button class="btn btn-burgundy btn-sm" (click)="notifyTopMentors(cat.category)">
+                      Alert Mentors
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
     </div>
   }
   </div>
