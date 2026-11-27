@@ -1,6 +1,7 @@
 import { Component, inject, signal, OnInit, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AdminStore } from '../../../core/state/admin.store';
 import { MarketingCampaign, PageSection } from '../../../core/domain/models/marketing.model';
 import { AdminRepository } from '../../../core/domain/repositories/admin.repository';
@@ -32,12 +33,14 @@ export interface CategoryPricingRule {
 export class AdminMarketingComponent implements OnInit {
   readonly store = inject(AdminStore);
   private readonly adminRepo = inject(AdminRepository);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   readonly activeTab = signal<'cms' | 'coupons' | 'campaigns' | 'pricing' | 'waitlist' | 'ranking'>('cms');
   readonly toastMessage = signal<string | null>(null);
 
   // Dynamic Page Sections & CMS State
-  readonly selectedPage = signal<'landing' | 'how-it-works' | 'pricing'>('landing');
+  readonly selectedPage = signal<'landing' | 'how-it-works' | 'pricing' | 'site-info'>('landing');
   readonly pageSections = signal<PageSection[]>([]);
   readonly loadingSections = signal<boolean>(false);
   readonly editingSectionKey = signal<string | null>(null);
@@ -71,7 +74,17 @@ export class AdminMarketingComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
-    this.loadPageSections('landing');
+    const qTab = this.route.snapshot.queryParamMap.get('tab');
+    if (qTab && ['cms', 'coupons', 'campaigns', 'pricing', 'waitlist', 'ranking'].includes(qTab)) {
+      this.activeTab.set(qTab as any);
+    }
+    const qPage = this.route.snapshot.queryParamMap.get('page');
+    const isSiteInfo = this.router.url.includes('/site-info') || qPage === 'site-info';
+    const initialPage: 'landing' | 'how-it-works' | 'pricing' | 'site-info' = isSiteInfo
+      ? 'site-info'
+      : ((qPage && ['landing', 'how-it-works', 'pricing', 'site-info'].includes(qPage)) ? qPage as any : 'landing');
+
+    this.loadPageSections(initialPage);
     this.store.loadCampaigns();
     this.store.loadCoupons();
     this.store.loadWaitlistDemand();
@@ -107,7 +120,7 @@ export class AdminMarketingComponent implements OnInit {
 
   // ── CMS Management Methods ────────────────────────────────────────────────
 
-  loadPageSections(pageKey: 'landing' | 'how-it-works' | 'pricing'): void {
+  loadPageSections(pageKey: 'landing' | 'how-it-works' | 'pricing' | 'site-info'): void {
     this.selectedPage.set(pageKey);
     this.loadingSections.set(true);
     this.jsonError.set(null);
@@ -215,7 +228,7 @@ export class AdminMarketingComponent implements OnInit {
     const origin = typeof window !== 'undefined'
       ? `${window.location.protocol}//${window.location.hostname}:${port}`
       : 'http://localhost:4200';
-    if (page === 'landing') return origin + '/';
+    if (page === 'landing' || page === 'site-info') return origin + '/';
     return `${origin}/${page}`;
   }
 

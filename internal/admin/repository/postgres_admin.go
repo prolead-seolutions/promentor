@@ -1833,6 +1833,7 @@ func (r *postgresAdminRepository) ResetPageSections(ctx context.Context, pageKey
 	_ = r.seedDefaultSections(ctx, "landing")
 	_ = r.seedDefaultSections(ctx, "how-it-works")
 	_ = r.seedDefaultSections(ctx, "pricing")
+	_ = r.seedDefaultSections(ctx, "site-info")
 	return nil
 }
 
@@ -1850,6 +1851,7 @@ func (r *postgresAdminRepository) ensureDefaultPageSections(ctx context.Context,
 		_ = r.seedDefaultSections(ctx, "landing")
 		_ = r.seedDefaultSections(ctx, "how-it-works")
 		_ = r.seedDefaultSections(ctx, "pricing")
+		_ = r.seedDefaultSections(ctx, "site-info")
 	}
 	return nil
 }
@@ -2129,6 +2131,39 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				OrderIndex:  8,
 				IsActive:    true,
 				ContentJSON: `{"cta_text":"Find your mentor now","cta_link":"/mentors","secondary_text":"How it works","secondary_link":"/how-it-works"}`,
+			},
+		}
+	case "site-info":
+		defaults = []models.PageSection{
+			{
+				PageKey:     "site-info",
+				SectionKey:  "brand",
+				Title:       "ProMentor Platform Identity & Contact",
+				Kicker:      "GLOBAL SITE INFO",
+				Subtitle:    "Core branding, support contact details, and organization legal info.",
+				OrderIndex:  1,
+				IsActive:    true,
+				ContentJSON: `{"platform_name":"ProMentor","tagline":"High-Velocity Engineering Mentorship & Executive Coaching","support_email":"support@promentor.io","contact_phone":"+1 (555) 019-2834","copyright":"© 2026 ProMentor Inc. All rights reserved."}`,
+			},
+			{
+				PageKey:     "site-info",
+				SectionKey:  "social",
+				Title:       "Social Media & Community Links",
+				Kicker:      "GLOBAL SOCIAL CHANNELS",
+				Subtitle:    "Public community channels and social media profiles displayed in footer.",
+				OrderIndex:  2,
+				IsActive:    true,
+				ContentJSON: `{"twitter":"https://twitter.com/promentor","github":"https://github.com/promentor","linkedin":"https://linkedin.com/company/promentor","discord":"https://discord.gg/promentor"}`,
+			},
+			{
+				PageKey:     "site-info",
+				SectionKey:  "announcement",
+				Title:       "Global Platform Announcement Banner",
+				Kicker:      "TOP ALERT BANNER",
+				Subtitle:    "Configurable notification ribbon displayed across public website headers.",
+				OrderIndex:  3,
+				IsActive:    true,
+				ContentJSON: `{"is_enabled":true,"banner_text":"Now Live: Next-Gen AI Mock Interviewer & 1:1 Executive Strategy Sessions.","banner_link":"/mentee/coach","cta_text":"Try AI Coach"}`,
 			},
 		}
 	}

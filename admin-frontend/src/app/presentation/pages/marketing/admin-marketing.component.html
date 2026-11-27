@@ -12,8 +12,8 @@
   <!-- View Header (Prototype Greet) -->
   <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end;">
     <div>
-      <h1>Marketing &amp; Promotions</h1>
-      <p>Discount coupons, targeted mentor acquisition campaigns, and algorithmic category session pricing floors.</p>
+      <h1>{{ activeTab() === 'cms' ? 'Site Info &amp; Page CMS' : 'Marketing &amp; Promotions' }}</h1>
+      <p>{{ activeTab() === 'cms' ? 'Edit dynamic landing pages, how it works, pricing sections, and global site info.' : 'Discount coupons, targeted mentor acquisition campaigns, and algorithmic category session pricing floors.' }}</p>
     </div>
     <div>
       <button class="btn btn-ghost btn-sm" (click)="store.refreshAll()">
@@ -53,7 +53,7 @@
     <div class="mod-bar" style="margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--line);">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="fchip" [class.active]="activeTab() === 'cms'" (click)="switchTab('cms')" style="font-weight:700">
-          Page CMS &amp; Dynamic Sections
+          Site Info &amp; Page CMS
         </button>
         <button class="fchip" [class.active]="activeTab() === 'coupons'" (click)="switchTab('coupons')">
           Promotional Codes ({{ coupons().length }})
@@ -80,6 +80,9 @@
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px; background:var(--bg-2, #F8F9FB); border:1px solid var(--line); border-radius:4px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--muted); margin-right:4px;">Target Public Page:</span>
+          <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'site-info'" [class.btn-ghost]="selectedPage() !== 'site-info'" (click)="loadPageSections('site-info')">
+            Global Site Info &amp; Brand
+          </button>
           <button type="button" class="btn btn-sm" [class.btn-navy]="selectedPage() === 'landing'" [class.btn-ghost]="selectedPage() !== 'landing'" (click)="loadPageSections('landing')">
             Landing (/)
           </button>

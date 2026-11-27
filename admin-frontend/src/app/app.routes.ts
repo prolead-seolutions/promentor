@@ -54,6 +54,14 @@ export const routes: Routes = [
         loadComponent: () => import('./presentation/pages/marketing/admin-marketing.component').then(m => m.AdminMarketingComponent)
       },
       {
+        path: 'cms',
+        loadComponent: () => import('./presentation/pages/marketing/admin-marketing.component').then(m => m.AdminMarketingComponent)
+      },
+      {
+        path: 'site-info',
+        loadComponent: () => import('./presentation/pages/marketing/admin-marketing.component').then(m => m.AdminMarketingComponent)
+      },
+      {
         path: 'flags',
         loadComponent: () => import('./presentation/pages/flags/admin-flags.component').then(m => m.AdminFlagsComponent)
       },
