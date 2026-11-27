@@ -90,6 +90,10 @@ func Default() *Client {
 		if service == "" {
 			service = "promentor"
 		}
+		apiKey := os.Getenv("PROLEAD_LOGGER_API_KEY")
+		if apiKey == "" {
+			apiKey = "pl_live_50f1b95e52d7ce62d06a17c61be46fd1"
+		}
 		env := os.Getenv("APP_ENV")
 		if env == "" {
 			env = "development"
@@ -97,6 +101,7 @@ func Default() *Client {
 
 		defaultClient = NewClient(Config{
 			ServerURL:     serverURL,
+			APIKey:        apiKey,
 			Service:       service,
 			Environment:   env,
 			BatchSize:     25,

@@ -7,5 +7,9 @@ export const environment = {
   apiUrl: 'http://localhost:8080/api/v1',
   wsUrl: `${wsProtocol}//${wsHost}/api/v1`,
   proleadMeetUrl: 'http://localhost:45731',
-  proleadMeetApiUrl: 'http://localhost:8085/api/v1'
+  proleadMeetApiUrl: 'http://localhost:8085/api/v1',
+  proleadFileUrl: 'http://localhost:8088',
+  proleadFileApiKey: 'gostore-master-secret-key',
+  proleadLoggerUrl: 'http://localhost:8090',
+  proleadLoggerApiKey: 'pl_live_50f1b95e52d7ce62d06a17c61be46fd1'
 };

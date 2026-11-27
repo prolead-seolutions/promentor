@@ -14,6 +14,7 @@ import (
 
 	"promentor/pkg/config"
 	"promentor/pkg/logger"
+	"promentor/pkg/proleadfile"
 
 	"go.uber.org/zap"
 )
@@ -46,10 +47,15 @@ func Default() BlobStorage {
 		return defaultStorage
 	}
 
-	provider := strings.ToLower(config.Get("STORAGE_PROVIDER", "local"))
+	provider := strings.ToLower(config.Get("STORAGE_PROVIDER", "prolead"))
 	uploadDir := config.Get("UPLOAD_DIR", "./uploads")
 
 	switch provider {
+	case "prolead", "prolead-file", "prolead_file", "gostore":
+		localFallback := NewLocalStorage(uploadDir, "/uploads")
+		defaultStorage = NewProleadFileStorage(proleadfile.Default(), localFallback)
+		logger.Log.Info("Prolead File BlobStorage initialized (https://github.com/Neighbor-Services/prolead-file-source)")
+		return defaultStorage
 	case "s3":
 		bucket := config.Get("S3_BUCKET", "")
 		endpoint := config.Get("S3_ENDPOINT", "")
@@ -65,6 +71,58 @@ func Default() BlobStorage {
 		defaultStorage = NewLocalStorage(uploadDir, "/uploads")
 		return defaultStorage
 	}
+}
+
+// ── Prolead File Storage Implementation ───────────────────────────────────────
+
+type proleadStorage struct {
+	client   *proleadfile.Client
+	fallback BlobStorage
+}
+
+// NewProleadFileStorage initializes a Prolead File CAS object storage engine with local fallback
+func NewProleadFileStorage(client *proleadfile.Client, fallback BlobStorage) BlobStorage {
+	if client == nil {
+		client = proleadfile.Default()
+	}
+	return &proleadStorage{
+		client:   client,
+		fallback: fallback,
+	}
+}
+
+func (p *proleadStorage) Save(ctx context.Context, filename string, r io.Reader, contentType string) (string, error) {
+	cleanName := filepath.Base(filename)
+	objectPath := fmt.Sprintf("uploads/%s", cleanName)
+
+	res, err := p.client.UploadFile(ctx, "", objectPath, r, contentType)
+	if err != nil {
+		logger.Log.Warn("Prolead File Storage upload failed, utilizing fallback", zap.Error(err), zap.String("file", cleanName))
+		if p.fallback != nil {
+			return p.fallback.Save(ctx, filename, r, contentType)
+		}
+		return "", err
+	}
+	return res.DownloadURL, nil
+}
+
+func (p *proleadStorage) GetURL(ctx context.Context, filename string) string {
+	if strings.HasPrefix(filename, "http://") || strings.HasPrefix(filename, "https://") {
+		return filename
+	}
+	if p.fallback != nil {
+		return p.fallback.GetURL(ctx, filename)
+	}
+	return filename
+}
+
+func (p *proleadStorage) Delete(ctx context.Context, filename string) error {
+	cleanName := filepath.Base(filename)
+	_ = p.client.DeleteFile(ctx, "", fmt.Sprintf("uploads/%s", cleanName))
+	if p.fallback != nil {
+		_ = p.fallback.Delete(ctx, filename)
+	}
+	return nil
 }
 
 // SetDefault overrides the process-wide storage engine (useful for testing).
