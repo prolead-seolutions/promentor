@@ -43,6 +43,7 @@ import (
 	_ "promentor/docs"
 	"promentor/pkg/cache"
 	"promentor/pkg/config"
+	"promentor/pkg/proleadlogger"
 	"promentor/pkg/metrics"
 	"promentor/pkg/middleware"
 	"promentor/pkg/telemetry"
@@ -85,6 +86,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 	r.Use(chiMiddleware.Logger)
 	r.Use(chiMiddleware.Recoverer)
 	r.Use(telemetry.OtelMiddleware("promentor"))
+	r.Use(proleadlogger.Middleware("promentor"))
 
 	// Global Rate Limiting: 100 requests / minute per IP
 	r.Use(httprate.LimitByIP(100, 1*time.Minute))
