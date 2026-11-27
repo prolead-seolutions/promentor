@@ -6,5 +6,6 @@ export const environment = {
   production: true,
   apiUrl: '/api/v1',
   wsUrl: `${wsProtocol}//${wsHost}/api/v1`,
-  proleadMeetUrl: typeof window !== 'undefined' ? `${window.location.protocol}//meet.${window.location.host}` : 'https://meet.promentor.internal'
+  proleadMeetUrl: typeof window !== 'undefined' ? `${window.location.protocol}//meet.${window.location.host}` : 'https://meet.promentor.internal',
+  proleadMeetApiUrl: typeof window !== 'undefined' ? `${window.location.protocol}//meet-api.${window.location.host}/api/v1` : 'https://meet-api.promentor.internal/api/v1'
 };

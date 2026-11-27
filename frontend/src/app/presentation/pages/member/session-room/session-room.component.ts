@@ -112,6 +112,10 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   aiGoalsConvertedMessage = '';
   liveCaptions: { speaker: string; text: string; time: string }[] = [];
   readonly networkQuality = signal<ProLeadQualityEvent | null>(null);
+  readonly networkDegradedWarning = signal<boolean>(false);
+  readonly audioPriorityMode = signal<boolean>(false);
+  pdfDownloading = false;
+  private lastTelemetrySentTime = 0;
 
   @ViewChild('proleadMeetingComp') proleadMeetingComponent?: ProLeadMeetingComponent;
 
@@ -716,6 +720,80 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   onProleadQuality(event: ProLeadQualityEvent): void {
     this.networkQuality.set(event);
+
+    // Prompt user if network degraded (latency > 300ms or packet loss > 6%) unless audio priority is already active
+    if ((event.rtt > 300 || event.packetLoss > 6) && !this.audioPriorityMode()) {
+      this.networkDegradedWarning.set(true);
+    } else if (event.rtt <= 150 && event.packetLoss <= 2) {
+      this.networkDegradedWarning.set(false);
+    }
+
+    // Stream telemetry to ProLead Meet engine throttled to at most once per 4s
+    const now = Date.now();
+    if (now - this.lastTelemetrySentTime >= 4000) {
+      this.lastTelemetrySentTime = now;
+      const creds = this.videoRoomCreds();
+      const roomCode = creds?.roomCode || creds?.room_code || creds?.roomName || `pm-${this.sessionId}`;
+      const meetApi = (environment as any).proleadMeetApiUrl || 'http://localhost:8085/api/v1';
+      const payload = {
+        peer_id: this.store.currentUser()?.id || 'promentor-client',
+        rtt_ms: event.rtt,
+        jitter_ms: 12.0,
+        packet_loss_pct: event.packetLoss,
+        bitrate_kbps: Math.round(event.bitrate || 0)
+      };
+      this.api.post(`${meetApi}/rooms/${roomCode}/telemetry`, payload).subscribe({
+        next: () => {},
+        error: () => {}
+      });
+    }
+  }
+
+  enableAudioPriorityMode(): void {
+    this.audioPriorityMode.set(true);
+    this.networkDegradedWarning.set(false);
+    if (this.camOn) {
+      this.toggleCam();
+    }
+    if (this.proleadMeetingComponent) {
+      this.proleadMeetingComponent.sendDataMessage('audio-priority', { enabled: true });
+    }
+  }
+
+  disableAudioPriorityMode(): void {
+    this.audioPriorityMode.set(false);
+    if (!this.camOn) {
+      this.toggleCam();
+    }
+    if (this.proleadMeetingComponent) {
+      this.proleadMeetingComponent.sendDataMessage('audio-priority', { enabled: false });
+    }
+  }
+
+  dismissNetworkWarning(): void {
+    this.networkDegradedWarning.set(false);
+  }
+
+  downloadSummaryPDF(): void {
+    if (this.pdfDownloading) return;
+    this.pdfDownloading = true;
+    this.api.get<Blob>(`/sessions/${this.sessionId}/summary.pdf`, { responseType: 'blob' as any }).subscribe({
+      next: (blob: any) => {
+        this.pdfDownloading = false;
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `promentor-session-${this.sessionId}-summary.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (err) => {
+        this.pdfDownloading = false;
+        console.error('Failed to download session summary PDF:', err);
+      }
+    });
   }
 
   reconnectMeeting(): void {

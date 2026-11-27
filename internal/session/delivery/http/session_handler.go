@@ -13,6 +13,7 @@ import (
 	"promentor/pkg/db"
 	"promentor/pkg/middleware"
 	"promentor/pkg/models"
+	"promentor/pkg/pdf"
 	"promentor/pkg/proleadmeet"
 	"promentor/pkg/respond"
 	"promentor/pkg/sandbox"
@@ -841,6 +842,96 @@ func (h *SessionHandler) SearchSessionNotes(w http.ResponseWriter, r *http.Reque
 		"session_id": sessionID,
 		"results":    results,
 	})
+}
+
+// GetSessionSummaryPDF godoc
+// @Summary      Download session summary PDF
+// @Description  Generates and streams a branded PDF session summary and action items report
+// @Tags         sessions
+// @Security     BearerAuth
+// @Produce      application/pdf
+// @Param        id  path      string  true  "Session ID"
+// @Success      200 {file}    binary
+// @Failure      401 {object}  map[string]string
+// @Failure      403 {object}  map[string]string
+// @Failure      404 {object}  map[string]string
+// @Router       /sessions/{id}/summary.pdf [get]
+func (h *SessionHandler) GetSessionSummaryPDF(w http.ResponseWriter, r *http.Request) {
+	sessionID := chi.URLParam(r, "id")
+	if sessionID == "" {
+		respond.BadRequest(w, "session ID is required")
+		return
+	}
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
+
+	sess, err := h.SUsecase.GetSessionByID(r.Context(), sessionID, userID, role)
+	if err != nil {
+		if errors.Is(err, domain.ErrSessionForbidden) {
+			respond.Forbidden(w, "access denied to session")
+			return
+		}
+		respond.NotFound(w, "session not found")
+		return
+	}
+
+	var combinedNotes strings.Builder
+	if sess.Notes != "" {
+		combinedNotes.WriteString(sess.Notes)
+	}
+	if notes, err := h.SUsecase.GetNotes(r.Context(), sessionID, userID); err == nil && len(notes) > 0 {
+		for _, n := range notes {
+			if combinedNotes.Len() > 0 {
+				combinedNotes.WriteString("\n")
+			}
+			combinedNotes.WriteString(n.Content)
+		}
+	}
+
+	moments, _ := h.SUsecase.GetSessionKeyMoments(r.Context(), sessionID, userID)
+
+	var actionItems []string
+	if goals, err := h.SUsecase.GetGoals(r.Context(), sessionID, userID); err == nil && len(goals) > 0 {
+		for _, g := range goals {
+			if strings.TrimSpace(g.GoalText) != "" {
+				actionItems = append(actionItems, g.GoalText)
+			}
+		}
+	}
+
+	duration := "60 mins"
+	if sess.StartTime != "" && sess.EndTime != "" {
+		duration = fmt.Sprintf("%s - %s", sess.StartTime, sess.EndTime)
+	}
+
+	pdfData := &pdf.SessionSummaryReportData{
+		SessionID:         sess.ID,
+		Topic:             sess.Topic,
+		SessionDate:       sess.SessionDate,
+		DurationFormatted: duration,
+		MentorName:        sess.MentorName,
+		MenteeName:        sess.MenteeName,
+		Notes:             combinedNotes.String(),
+		KeyMoments:        moments,
+		ActionItems:       actionItems,
+		GeneratedAt:       time.Now().UTC(),
+	}
+
+	pdfBytes, err := pdf.GenerateSessionSummaryPDF(pdfData)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/pdf")
+	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="promentor-session-%s-summary.pdf"`, sessionID))
+	w.Header().Set("Content-Length", strconv.Itoa(len(pdfBytes)))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(pdfBytes)
 }
 
 // SetCancellationPolicy godoc

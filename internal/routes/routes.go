@@ -547,6 +547,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/notes/search", sessionH.SearchSessionNotes)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/key-moments", sessionH.GetSessionKeyMoments)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/moments", sessionH.GetSessionKeyMoments)
+			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/{id}/summary.pdf", sessionH.GetSessionSummaryPDF)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/{id}/ai-summary", sessionH.GenerateAISummary)
 			r.With(middleware.RequirePermission(middleware.Perm_Sessions_ManageOwn)).Post("/{id}/ai-summary/convert-goals", sessionH.ConvertAISummaryToGoals)
 
