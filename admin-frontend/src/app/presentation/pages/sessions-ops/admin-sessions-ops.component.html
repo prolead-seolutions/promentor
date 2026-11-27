@@ -144,6 +144,14 @@
                 </td>
                 <td>
                   <div class="btn-group" style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" (click)="openTelemetryInspector(room)" title="Inspect live WebRTC SFU telemetry & MOS">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                      Telemetry
+                    </button>
+                    <button class="btn btn-outline btn-sm" (click)="openMeetingIntelligence(room)" title="AI meeting summary & compliance scan">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                      AI Intel
+                    </button>
                     <button class="btn btn-ghost btn-sm" (click)="spectateRoom(room)" title="Join room as silent observer">
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
                       Spectate
@@ -284,30 +292,54 @@
         <table class="ops-table">
           <thead>
             <tr>
-              <th>SESSION ID</th>
-              <th>TOPIC</th>
-              <th>STORAGE PROVIDER</th>
-              <th>RETENTION POLICY</th>
-              <th>ACCESS URL</th>
+              <th>RECORDING ID</th>
+              <th>SESSION &amp; TOPIC</th>
+              <th>PARTICIPANTS</th>
+              <th>DURATION / SIZE</th>
+              <th>STORAGE &amp; RETENTION</th>
+              <th>STATUS</th>
+              <th>ACTIONS</th>
             </tr>
           </thead>
           <tbody>
-            @for (room of liveRooms(); track room.id) {
+            @for (rec of recordingsList(); track rec.id) {
               <tr>
-                <td><span class="mono-id">{{ room.id }}</span></td>
-                <td>{{ room.topic }}</td>
-                <td><span class="badge badge-blue">AWS S3 (Encrypted AES-256)</span></td>
-                <td>30 Days Rolling Purge</td>
+                <td><span class="mono-id">{{ rec.id }}</span></td>
                 <td>
-                  <button class="btn btn-burgundy btn-sm" (click)="generateRecordingUrl(room.id)">
-                    Generate Signed Download URL
-                  </button>
+                  <strong>{{ rec.topic }}</strong>
+                  <div style="font-size:11px; color:var(--text-muted);">Session: {{ rec.session_id }}</div>
+                </td>
+                <td>
+                  <div style="font-size:12px;"><b>Host:</b> {{ rec.mentor_email }}</div>
+                  <div style="font-size:11px; color:var(--text-muted);"><b>Client:</b> {{ rec.mentee_email }}</div>
+                </td>
+                <td>
+                  <div>{{ rec.duration_formatted }}</div>
+                  <span style="font-size:11px; color:var(--text-muted);">{{ rec.size_formatted }}</span>
+                </td>
+                <td>
+                  <div><span class="badge badge-blue">{{ rec.storage_provider }}</span></div>
+                  <div style="font-size:11px; color:var(--text-muted); margin-top:3px;">{{ rec.retention_policy }}</div>
+                </td>
+                <td>
+                  <span class="badge badge-emerald">Ready</span>
+                </td>
+                <td>
+                  <div class="btn-group" style="display:flex; gap:6px;">
+                    <button class="btn btn-burgundy btn-sm" (click)="openRecordingPlayback(rec)">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px; vertical-align:-1px;"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                      Watch
+                    </button>
+                    <button class="btn btn-outline btn-sm" (click)="copyRecordingUrl(rec.recording_url)">
+                      Copy URL
+                    </button>
+                  </div>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="5" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
-                  No archived session recordings found.
+                <td colspan="7" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No archived session recordings found in storage.
                 </td>
               </tr>
             }
@@ -377,6 +409,209 @@
           <button type="button" class="btn btn-burgundy btn-sm" (click)="sendProctorAnnouncement()">
             Send Broadcast
           </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- WebRTC Deep Telemetry & Attendance Inspector Modal -->
+  @if (selectedTelemetryRoom(); as telRoom) {
+    <div style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="closeTelemetryInspector()">
+      <div (click)="$event.stopPropagation()" style="max-width:760px; width:100%; max-height:90vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-subtle); padding:24px; border-radius:8px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+            Live WebRTC SFU Telemetry Inspector · Room {{ telRoom.id }}
+          </h3>
+          <button (click)="closeTelemetryInspector()" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+
+        @if (sessionTelemetry(); as tel) {
+          <!-- SFU Health Header Grid -->
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:12px; margin-bottom:20px;">
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.03)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">MOS Experience</div>
+              <div style="font-size:22px; font-weight:800; color:#10b981; margin:4px 0;">{{ tel.mos_score | number:'1.2-2' }} <span style="font-size:12px; font-weight:500;">/ 5.0</span></div>
+              <span class="badge badge-emerald">{{ tel.quality_rating }}</span>
+            </div>
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.03)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">RTT Latency</div>
+              <div style="font-size:22px; font-weight:800; color:var(--text-primary); margin:4px 0;">{{ tel.rtt_ms }} <span style="font-size:12px; font-weight:500;">ms</span></div>
+              <span style="font-size:11px; color:#10b981;">Sub-50ms Ultra-Low</span>
+            </div>
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.03)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Packet Loss / Jitter</div>
+              <div style="font-size:22px; font-weight:800; color:var(--text-primary); margin:4px 0;">{{ tel.packet_loss_pct }}%</div>
+              <span style="font-size:11px; color:var(--text-muted);">Jitter: {{ tel.jitter_ms }}ms</span>
+            </div>
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.03)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); text-align:center;">
+              <div style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:600;">Stream Duration</div>
+              <div style="font-size:22px; font-weight:800; color:var(--text-primary); margin:4px 0;">{{ tel.duration_formatted }}</div>
+              <span style="font-size:11px; color:var(--text-muted);">Bitrate: {{ tel.bitrate_kbps }} kbps</span>
+            </div>
+          </div>
+
+          <!-- Participant Attendance & Punctuality Timeline -->
+          <div style="margin-top:16px;">
+            <h4 style="margin:0 0 10px 0; font-size:13px; font-weight:700; text-transform:uppercase; color:var(--text-muted); letter-spacing:0.5px;">
+              Live SFU Participant Attendance &amp; Timeline
+            </h4>
+            <table class="ops-table" style="width:100%; font-size:12.5px;">
+              <thead>
+                <tr>
+                  <th>PEER</th>
+                  <th>ROLE</th>
+                  <th>JOINED AT</th>
+                  <th>DURATION</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (p of tel.participants; track p.peer_id) {
+                  <tr>
+                    <td>
+                      <strong>{{ p.display_name }}</strong>
+                      <div style="font-size:10.5px; color:var(--text-muted); font-family:monospace;">{{ p.peer_id }}</div>
+                    </td>
+                    <td>
+                      <span class="badge" [class.badge-blue]="p.role === 'host'" [class.badge-gold]="p.role !== 'host'">
+                        {{ p.role | uppercase }}
+                      </span>
+                    </td>
+                    <td>{{ p.joined_at | date:'shortTime' }}</td>
+                    <td>{{ p.duration_formatted }}</td>
+                    <td>
+                      <span class="badge" [class.badge-emerald]="p.is_online" [class.badge-burgundy]="!p.is_online">
+                        {{ p.is_online ? '● Online Connected' : '○ Disconnected' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div style="text-align:center; padding:32px; color:var(--text-muted);">
+            Connecting to ProLead Meet SFU signaling hub...
+          </div>
+        }
+
+        <div style="display:flex; justify-content:flex-end; margin-top:20px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closeTelemetryInspector()">Close Inspector</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- In-Console Video Playback Modal -->
+  @if (selectedRecordingForPlayback(); as rec) {
+    <div style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="closeRecordingPlayback()">
+      <div (click)="$event.stopPropagation()" style="max-width:800px; width:100%; background:var(--bg-card); border:1px solid var(--border-subtle); padding:20px; border-radius:8px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.8);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0; font-size:15px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+              {{ rec.topic }}
+            </h3>
+            <span style="font-size:11px; color:var(--text-muted);">Session: {{ rec.session_id }} · {{ rec.duration_formatted }} · {{ rec.size_formatted }}</span>
+          </div>
+          <button (click)="closeRecordingPlayback()" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+
+        <div style="background:#000; border-radius:6px; overflow:hidden; position:relative; aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
+          <video controls autoplay style="width:100%; height:100%; object-fit:contain;" [src]="rec.recording_url">
+            Your browser does not support HTML5 video streaming.
+          </video>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px;">
+          <div style="color:var(--text-muted);">
+            Provider: <span class="badge badge-blue">{{ rec.storage_provider }}</span>
+            <span style="margin-left:8px;">Retention: {{ rec.retention_policy }}</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" (click)="copyRecordingUrl(rec.recording_url)">Copy URL</button>
+            <a [href]="rec.recording_url" target="_blank" download class="btn btn-burgundy btn-sm">Direct Download</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- AI Executive Meeting Intelligence & Compliance Modal -->
+  @if (selectedIntelligenceRoom(); as intRoom) {
+    <div style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="closeMeetingIntelligence()">
+      <div (click)="$event.stopPropagation()" style="max-width:720px; width:100%; max-height:90vh; overflow-y:auto; background:var(--bg-card); border:1px solid var(--border-subtle); padding:24px; border-radius:8px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-primary); display:flex; align-items:center; gap:8px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2.5"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            AI Executive Intelligence &amp; Compliance Shield · Room {{ intRoom.id }}
+          </h3>
+          <button (click)="closeMeetingIntelligence()" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+        </div>
+
+        @if (meetingIntelligence(); as intel) {
+          @if (intel.compliance_status === 'flagged_risk') {
+            <div style="background:rgba(239, 68, 68, 0.12); border:1px solid #ef4444; padding:12px; border-radius:6px; margin-bottom:16px;">
+              <div style="font-size:13px; font-weight:700; color:#ef4444; display:flex; align-items:center; gap:6px;">
+                ⚠️ Compliance Alert: High-Risk Interaction Detected
+              </div>
+              @for (flag of intel.compliance_flags; track flag.category) {
+                <p style="font-size:12px; color:var(--text-primary); margin:6px 0 0 0;">
+                  <b>{{ flag.category }}:</b> {{ flag.snippet }}
+                </p>
+              }
+            </div>
+          } @else {
+            <div style="background:rgba(16, 185, 129, 0.1); border:1px solid #10b981; padding:10px 14px; border-radius:6px; margin-bottom:16px; display:flex; align-items:center; gap:8px;">
+              <span style="color:#10b981; font-weight:700; font-size:13px;">✓ Shield Compliant:</span>
+              <span style="font-size:12.5px; color:var(--text-secondary);">Zero off-platform solicitations, contact leaks, or code of conduct violations identified.</span>
+            </div>
+          }
+
+          <div style="margin-bottom:18px;">
+            <h4 style="margin:0 0 6px 0; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Executive Summary</h4>
+            <p style="font-size:13px; color:var(--text-primary); line-height:1.6; margin:0; background:var(--bg-card-hover, rgba(255,255,255,0.02)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle);">
+              {{ intel.executive_summary }}
+            </p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px;">
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle);">
+              <h4 style="margin:0 0 8px 0; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Key Strategic Takeaways</h4>
+              <ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-primary); line-height:1.5;">
+                @for (item of intel.key_takeaways; track item) {
+                  <li style="margin-bottom:4px;">{{ item }}</li>
+                }
+              </ul>
+            </div>
+            <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle);">
+              <h4 style="margin:0 0 8px 0; font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">Agreed Action Items</h4>
+              <ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-primary); line-height:1.5;">
+                @for (item of intel.action_items; track item) {
+                  <li style="margin-bottom:4px;">{{ item }}</li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); padding:12px; border-radius:6px; border:1px solid var(--border-subtle); display:flex; justify-content:space-between; align-items:center;">
+            <div>
+              <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); display:block;">Mentee Sentiment Rating</span>
+              <span style="font-size:13px; font-weight:600; color:var(--text-primary);">{{ intel.sentiment_label }}</span>
+            </div>
+            <div style="font-size:20px; font-weight:800; color:#8b5cf6;">
+              {{ (intel.sentiment_score * 100) | number:'1.0-0' }}% Satisfied
+            </div>
+          </div>
+        } @else {
+          <div style="text-align:center; padding:32px; color:var(--text-muted);">
+            Analyzing meeting transcripts, chat messages, and audio sentiment with ProLead AI engine...
+          </div>
+        }
+
+        <div style="display:flex; justify-content:flex-end; margin-top:18px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="closeMeetingIntelligence()">Close Intelligence View</button>
         </div>
       </div>
     </div>

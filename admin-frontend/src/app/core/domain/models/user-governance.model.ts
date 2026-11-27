@@ -50,3 +50,17 @@ export interface AdminRole {
   description: string;
   permissions: string[];
 }
+
+export interface MentorReliabilityScorecard {
+  mentor_id: string;
+  mentor_name: string;
+  mentor_email: string;
+  industry: string;
+  punctuality_percent: number;
+  avg_delay_minutes: number;
+  completion_rate: number;
+  no_show_count: number;
+  reliability_grade: string;
+  total_sessions_hosted: number;
+  standby_rescue_optin: boolean;
+}

@@ -24,7 +24,11 @@ import {
   EnterpriseOrg,
   AdminMasterclass,
   RoadmapTemplate,
-  WebhookSubscription
+  WebhookSubscription,
+  SessionTelemetryDetails,
+  SessionRecordingItem,
+  MeetingIntelligence,
+  MentorReliabilityScorecard
 } from '../domain/models/admin.model';
 
 @Injectable({ providedIn: 'root' })
@@ -90,6 +94,11 @@ export class AdminStore {
   readonly mentorQualityMetrics = signal<import('../domain/models').MentorQualityMetrics | null>(null);
   readonly ragDocuments = signal<import('../domain/models').RAGDocument[]>([]);
   readonly taxReport = signal<import('../domain/models').TaxReportSummary | null>(null);
+  readonly sessionTelemetry = signal<SessionTelemetryDetails | null>(null);
+  readonly sessionRecordings = signal<SessionRecordingItem[]>([]);
+  readonly meetingIntelligence = signal<MeetingIntelligence | null>(null);
+  readonly mentorReliability = signal<MentorReliabilityScorecard[]>([]);
+  readonly availablePermissions = signal<string[]>([]);
   readonly loading = signal(false);
 
   readonly pendingApplicationsCount = computed(() => {
@@ -548,6 +557,74 @@ export class AdminStore {
 
   assignUserRole(userId: string, role: string): Observable<{ success: boolean }> {
     return this.adminRepo.assignUserRole(userId, role);
+  }
+
+  loadSessionTelemetry(sessionId: string): void {
+    this.sessionTelemetry.set(null);
+    this.adminRepo.getSessionTelemetry(sessionId).subscribe({
+      next: data => this.sessionTelemetry.set(data),
+      error: () => this.sessionTelemetry.set(null)
+    });
+  }
+
+  loadSessionRecordings(): void {
+    this.adminRepo.getSessionRecordings().subscribe({
+      next: list => this.sessionRecordings.set(list),
+      error: () => this.sessionRecordings.set([])
+    });
+  }
+
+  loadMeetingIntelligence(sessionId: string): void {
+    this.meetingIntelligence.set(null);
+    this.adminRepo.getMeetingIntelligence(sessionId).subscribe({
+      next: data => this.meetingIntelligence.set(data),
+      error: () => this.meetingIntelligence.set(null)
+    });
+  }
+
+  loadMentorReliability(): void {
+    this.adminRepo.getMentorReliability().subscribe({
+      next: list => this.mentorReliability.set(list),
+      error: () => this.mentorReliability.set([])
+    });
+  }
+
+  loadRolesAndPermissions(): void {
+    this.adminRepo.listRoles().subscribe({
+      next: roles => this.adminRoles.set(roles)
+    });
+    this.adminRepo.listPermissions().subscribe({
+      next: perms => this.availablePermissions.set(perms)
+    });
+  }
+
+  createAdminRole(role: Partial<AdminRole>, cb?: () => void): void {
+    this.adminRepo.createRole(role).subscribe({
+      next: newRole => {
+        this.adminRoles.update(list => [...list, newRole]);
+        if (cb) cb();
+      }
+    });
+  }
+
+  deleteAdminRole(roleId: string, cb?: () => void): void {
+    this.adminRepo.deleteRole(roleId).subscribe({
+      next: () => {
+        this.adminRoles.update(list => list.filter(r => r.id !== roleId));
+        if (cb) cb();
+      }
+    });
+  }
+
+  replayDeadLetterWebhook(eventId: string, targetUrl: string, cb?: (res: any) => void): void {
+    this.adminRepo.replayDeadLetterWebhook(eventId, targetUrl).subscribe({
+      next: res => {
+        if (cb) cb(res);
+      },
+      error: err => {
+        if (cb) cb({ status: 'error', message: err?.message || 'Replay failed' });
+      }
+    });
   }
 }
 

@@ -97,6 +97,13 @@ export class AdminSystemComponent implements OnInit {
     this.showToast(`Outbox event ${event.id.slice(0, 8)} queued for immediate dispatch.`);
   }
 
+  replayDeadLetterWebhook(event: OutboxEvent): void {
+    this.store.replayDeadLetterWebhook(event.id, 'http://localhost:8085/api/v1/webhooks/dlq/replay', (res) => {
+      this.showToast(res?.message || `Dead-letter event ${event.id.slice(0, 8)} replayed.`);
+      this.store.loadOutboxEvents();
+    });
+  }
+
   purgeDLQ(): void {
     this.store.purgeDLQ();
     this.showToast('Dead letter queue pruned.');

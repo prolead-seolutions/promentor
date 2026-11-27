@@ -2,7 +2,13 @@ import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
-import { LiveSessionRoom, SupplyDemandImbalance } from '../../../core/domain/models/admin.model';
+import {
+  LiveSessionRoom,
+  SupplyDemandImbalance,
+  SessionRecordingItem,
+  SessionTelemetryDetails,
+  MeetingIntelligence
+} from '../../../core/domain/models/admin.model';
 
 @Component({
   selector: 'app-admin-sessions-ops',
@@ -20,10 +26,17 @@ export class AdminSessionsOpsComponent implements OnInit {
   readonly liveRooms = computed(() => this.store.liveRooms());
   readonly liquidityMetrics = computed(() => this.store.liquidityMetrics());
   readonly callQuality = computed(() => this.store.callQuality());
+  readonly recordingsList = computed(() => this.store.sessionRecordings());
+  readonly sessionTelemetry = computed(() => this.store.sessionTelemetry());
+  readonly meetingIntelligence = computed(() => this.store.meetingIntelligence());
 
   readonly selectedRescueRoom = signal<LiveSessionRoom | null>(null);
   readonly selectedStandbyMentorId = signal<string>('');
   readonly isRescuing = signal<boolean>(false);
+
+  readonly selectedTelemetryRoom = signal<LiveSessionRoom | null>(null);
+  readonly selectedIntelligenceRoom = signal<LiveSessionRoom | null>(null);
+  readonly selectedRecordingForPlayback = signal<SessionRecordingItem | null>(null);
 
   readonly standbyMentors = computed(() => {
     return this.store.users()
@@ -41,6 +54,7 @@ export class AdminSessionsOpsComponent implements OnInit {
     this.store.loadLiveRooms();
     this.store.loadLiquidityMetrics();
     this.store.loadCallQuality();
+    this.store.loadSessionRecordings();
   }
 
   showToast(msg: string): void {
@@ -50,6 +64,40 @@ export class AdminSessionsOpsComponent implements OnInit {
 
   switchTab(tab: 'live' | 'liquidity' | 'recordings' | 'instant'): void {
     this.activeTab.set(tab);
+    if (tab === 'recordings') {
+      this.store.loadSessionRecordings();
+    }
+  }
+
+  openTelemetryInspector(room: LiveSessionRoom): void {
+    this.selectedTelemetryRoom.set(room);
+    this.store.loadSessionTelemetry(room.id);
+  }
+
+  closeTelemetryInspector(): void {
+    this.selectedTelemetryRoom.set(null);
+  }
+
+  openMeetingIntelligence(room: LiveSessionRoom): void {
+    this.selectedIntelligenceRoom.set(room);
+    this.store.loadMeetingIntelligence(room.id);
+  }
+
+  closeMeetingIntelligence(): void {
+    this.selectedIntelligenceRoom.set(null);
+  }
+
+  openRecordingPlayback(rec: SessionRecordingItem): void {
+    this.selectedRecordingForPlayback.set(rec);
+  }
+
+  closeRecordingPlayback(): void {
+    this.selectedRecordingForPlayback.set(null);
+  }
+
+  copyRecordingUrl(url: string): void {
+    navigator.clipboard?.writeText(url);
+    this.showToast('Recording URL copied to clipboard.');
   }
 
   spectateRoom(room: LiveSessionRoom): void {

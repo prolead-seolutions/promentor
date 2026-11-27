@@ -35,3 +35,67 @@ export interface SupplyDemandImbalance {
   ratio: number;
   status: 'healthy' | 'underserved' | 'critical';
 }
+
+export interface SessionParticipantMetric {
+  peer_id: string;
+  display_name: string;
+  role: string;
+  joined_at: string;
+  left_at?: string;
+  duration_seconds: number;
+  duration_formatted: string;
+  is_online: boolean;
+}
+
+export interface SessionTelemetryDetails {
+  session_id: string;
+  room_code: string;
+  status: string;
+  topic: string;
+  mos_score: number;
+  quality_rating: string;
+  duration_seconds: number;
+  duration_formatted: string;
+  packet_loss_pct: number;
+  rtt_ms: number;
+  jitter_ms: number;
+  bitrate_kbps: number;
+  participants: SessionParticipantMetric[];
+}
+
+export interface SessionRecordingItem {
+  id: string;
+  session_id: string;
+  topic: string;
+  mentor_email: string;
+  mentee_email: string;
+  recording_url: string;
+  storage_provider: string;
+  size_formatted: string;
+  duration_formatted: string;
+  retention_policy: string;
+  status: 'ready' | 'processing' | 'archived';
+  created_at: string;
+}
+
+export interface ComplianceFlag {
+  category: string;
+  severity: 'low' | 'medium' | 'high';
+  snippet: string;
+  detected_at: string;
+}
+
+export interface MeetingIntelligence {
+  session_id: string;
+  topic: string;
+  mentor_email: string;
+  mentee_email: string;
+  executive_summary: string;
+  key_takeaways: string[];
+  action_items: string[];
+  sentiment_score: number;
+  sentiment_label: string;
+  compliance_status: 'compliant' | 'flagged_risk';
+  compliance_flags: ComplianceFlag[];
+  generated_at: string;
+}

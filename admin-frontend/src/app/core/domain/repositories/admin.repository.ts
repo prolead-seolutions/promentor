@@ -28,7 +28,11 @@ import {
   EnterpriseOrg,
   AdminMasterclass,
   RoadmapTemplate,
-  WebhookSubscription
+  WebhookSubscription,
+  SessionTelemetryDetails,
+  SessionRecordingItem,
+  MeetingIntelligence,
+  MentorReliabilityScorecard
 } from '../models';
 
 export * from './index';
@@ -136,4 +140,11 @@ export abstract class AdminRepository {
 
   // Data Export
   abstract exportDataset(dataset: string, format?: string): Observable<Blob>;
+
+  // WebRTC Telemetry, Recordings, AI Meeting Intelligence & Mentor Reliability
+  abstract getSessionTelemetry(sessionId: string): Observable<SessionTelemetryDetails>;
+  abstract getSessionRecordings(): Observable<SessionRecordingItem[]>;
+  abstract getMeetingIntelligence(sessionId: string): Observable<MeetingIntelligence>;
+  abstract getMentorReliability(): Observable<MentorReliabilityScorecard[]>;
+  abstract replayDeadLetterWebhook(eventId: string, targetUrl: string): Observable<{ status: string; message: string }>;
 }

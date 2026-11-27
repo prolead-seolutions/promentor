@@ -1,8 +1,8 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
-import { AdminUserSummary, MentorApplication } from '../../../core/domain/models/admin.model';
+import { AdminUserSummary, MentorApplication, AdminRole, MentorReliabilityScorecard } from '../../../core/domain/models/admin.model';
 
 @Component({
   selector: 'app-admin-users',
@@ -13,6 +13,8 @@ import { AdminUserSummary, MentorApplication } from '../../../core/domain/models
 })
 export class AdminUsersComponent implements OnInit {
   readonly store = inject(AdminStore);
+
+  readonly activeMainTab = signal<'members' | 'reliability' | 'rbac'>('members');
   readonly selectedRole = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly selectedUser = signal<AdminUserSummary | null>(null);
@@ -21,8 +23,68 @@ export class AdminUsersComponent implements OnInit {
   readonly commissionOverride = signal<number>(15);
   readonly isProcessing = signal<boolean>(false);
 
+  // RBAC Form State
+  readonly adminRoles = computed(() => this.store.adminRoles());
+  readonly availablePermissions = computed(() => this.store.availablePermissions());
+  readonly mentorReliabilityList = computed(() => this.store.mentorReliability());
+
+  readonly showCreateRoleModal = signal<boolean>(false);
+  readonly newRoleName = signal<string>('');
+  readonly newRoleDescription = signal<string>('');
+  readonly selectedPermissions = signal<string[]>([]);
+
   ngOnInit(): void {
     this.store.loadMentorApplications();
+    this.store.loadRolesAndPermissions();
+    this.store.loadMentorReliability();
+  }
+
+  switchMainTab(tab: 'members' | 'reliability' | 'rbac'): void {
+    this.activeMainTab.set(tab);
+    if (tab === 'reliability') {
+      this.store.loadMentorReliability();
+    } else if (tab === 'rbac') {
+      this.store.loadRolesAndPermissions();
+    }
+  }
+
+  togglePermissionSelection(perm: string): void {
+    const current = this.selectedPermissions();
+    if (current.includes(perm)) {
+      this.selectedPermissions.set(current.filter(p => p !== perm));
+    } else {
+      this.selectedPermissions.set([...current, perm]);
+    }
+  }
+
+  openCreateRoleModal(): void {
+    this.newRoleName.set('');
+    this.newRoleDescription.set('');
+    this.selectedPermissions.set(['users:read', 'sessions:read']);
+    this.showCreateRoleModal.set(true);
+  }
+
+  closeCreateRoleModal(): void {
+    this.showCreateRoleModal.set(false);
+  }
+
+  saveNewRole(): void {
+    const name = this.newRoleName().trim();
+    if (!name) return;
+    this.store.createAdminRole({
+      name,
+      description: this.newRoleDescription().trim() || 'Custom administrative privilege profile',
+      permissions: this.selectedPermissions()
+    }, () => {
+      this.closeCreateRoleModal();
+      this.actionToast.set(`Role "${name}" successfully registered.`);
+    });
+  }
+
+  deleteRole(role: AdminRole): void {
+    this.store.deleteAdminRole(role.id, () => {
+      this.actionToast.set(`Role "${role.name}" deleted.`);
+    });
   }
 
   getUserApplication(userId: string): MentorApplication | undefined {

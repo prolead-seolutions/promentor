@@ -208,13 +208,18 @@
               </td>
               <td><span class="time-meta">{{ event.createdAt | date:'short' }}</span></td>
               <td>
-                @if (event.status === 'failed' || event.status === 'pending') {
-                  <button class="btn-action" (click)="retryOutbox(event)">
-                    Retry Now
-                  </button>
-                } @else {
-                  <span class="mono-meta">Dispatched</span>
-                }
+                <div style="display:flex; gap:6px;">
+                  @if (event.status === 'failed' || event.status === 'pending' || event.status === 'dead_letter') {
+                    <button class="btn-action" (click)="retryOutbox(event)">
+                      Retry
+                    </button>
+                    <button class="btn-action" style="background:rgba(239, 68, 68, 0.15); color:#ef4444;" (click)="replayDeadLetterWebhook(event)">
+                      Replay DLQ
+                    </button>
+                  } @else {
+                    <span class="mono-meta">Dispatched</span>
+                  }
+                </div>
               </td>
             </tr>
           } @empty {

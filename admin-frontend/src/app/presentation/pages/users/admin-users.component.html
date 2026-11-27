@@ -25,63 +25,242 @@
     </div>
   </div>
 
-  <!-- Prototype Main Module Card -->
-  <div class="card card-pad">
-    <div class="mod-bar">
-      <div class="disc-search">
-        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
-          <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/>
-          <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/>
-        </svg>
-        <input
-          class="disc-inp"
-          placeholder="Search records…"
-          [value]="searchQuery()"
-          (input)="searchQuery.set($any($event.target).value)"
-        />
+  <!-- Sub-Navigation Navigation Switcher -->
+  <div style="display:flex; gap:8px; margin-bottom:16px;">
+    <button class="fchip" [class.on]="activeMainTab() === 'members'" (click)="switchMainTab('members')">
+      Members Directory
+    </button>
+    <button class="fchip" [class.on]="activeMainTab() === 'reliability'" (click)="switchMainTab('reliability')">
+      Mentor Punctuality &amp; Reliability SLA
+    </button>
+    <button class="fchip" [class.on]="activeMainTab() === 'rbac'" (click)="switchMainTab('rbac')">
+      Role-Based Access Control (RBAC)
+    </button>
+  </div>
+
+  <!-- Tab 1: Prototype Main Module Card (Members Directory) -->
+  @if (activeMainTab() === 'members') {
+    <div class="card card-pad">
+      <div class="mod-bar">
+        <div class="disc-search">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5"/>
+            <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5"/>
+          </svg>
+          <input
+            class="disc-inp"
+            placeholder="Search records…"
+            [value]="searchQuery()"
+            (input)="searchQuery.set($any($event.target).value)"
+          />
+        </div>
+
+        <div style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+          <button class="fchip" [class.on]="selectedRole() === 'all'" (click)="onFilterRole('all')">All</button>
+          <button class="fchip" [class.on]="selectedRole() === 'mentor'" (click)="onFilterRole('mentor')">Mentors</button>
+          <button class="fchip" [class.on]="selectedRole() === 'mentee'" (click)="onFilterRole('mentee')">Mentees</button>
+          <button class="fchip" [class.on]="selectedRole() === 'admin'" (click)="onFilterRole('admin')">Admins</button>
+          <button class="btn btn-ghost btn-sm" (click)="onFilterRole('all')">Filter</button>
+          <button class="btn btn-ghost btn-sm">Export</button>
+        </div>
       </div>
 
-      <div style="margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-        <button class="fchip" [class.on]="selectedRole() === 'all'" (click)="onFilterRole('all')">All</button>
-        <button class="fchip" [class.on]="selectedRole() === 'mentor'" (click)="onFilterRole('mentor')">Mentors</button>
-        <button class="fchip" [class.on]="selectedRole() === 'mentee'" (click)="onFilterRole('mentee')">Mentees</button>
-        <button class="fchip" [class.on]="selectedRole() === 'admin'" (click)="onFilterRole('admin')">Admins</button>
-        <button class="btn btn-ghost btn-sm" (click)="onFilterRole('all')">Filter</button>
-        <button class="btn btn-ghost btn-sm">Export</button>
+      <!-- Prototype Rows List -->
+      <div class="mod-table">
+        @for (u of filteredUsers(); track u.id) {
+          <div class="mrow">
+            <div class="mmain">
+              <div class="user-avatar-circle" [class.avatar-mentor]="u.role === 'mentor'" [class.avatar-admin]="u.role === 'admin'">
+                {{ (u.name ? u.name[0] : (u.firstName ? u.firstName[0] : u.email[0])) | uppercase }}
+              </div>
+              <div>
+                <b>{{ u.name || (u.firstName ? (u.firstName + ' ' + (u.lastName || '')) : u.email.split('@')[0]) }}</b>
+                <span>{{ u.industry || (u.role === 'mentor' ? 'Domain Expert' : (u.role === 'admin' ? 'Super Admin' : (u.role === 'mentee' ? 'Mentee' : (u.role | titlecase)))) }}@if (u.role === 'mentor') { · <span [style.color]="u.isMentorApproved ? 'var(--ok)' : 'var(--warn)'" [style.fontWeight]="600">{{ u.isMentorApproved ? '✓ Verified' : '⏳ Pending Accreditation' }}</span>}@if (u.sessionsCount) { · {{ u.sessionsCount }} {{ u.sessionsCount === 1 ? 'session' : 'sessions' }}}</span>
+              </div>
+            </div>
+
+            <span class="pill mcell" [class.pill-ok]="u.isActive" [class.pill-warn]="!u.isActive">
+              <i></i>
+              {{ u.isActive ? 'ACTIVE' : 'AT RISK' }}
+            </span>
+
+            <button type="button" class="btn btn-ghost btn-sm mact" (click)="openUserDrawer(u)">
+              Open
+            </button>
+          </div>
+        } @empty {
+          <div class="empty-state">
+            No records found matching query.
+          </div>
+        }
       </div>
     </div>
+  }
 
-    <!-- Prototype Rows List -->
-    <div class="mod-table">
-      @for (u of filteredUsers(); track u.id) {
-        <div class="mrow">
-          <div class="mmain">
-            <div class="user-avatar-circle" [class.avatar-mentor]="u.role === 'mentor'" [class.avatar-admin]="u.role === 'admin'">
-              {{ (u.name ? u.name[0] : (u.firstName ? u.firstName[0] : u.email[0])) | uppercase }}
+  <!-- Tab 2: Mentor Punctuality & Reliability SLA Scorecards -->
+  @if (activeMainTab() === 'reliability') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; font-size:15px; font-weight:700; color:var(--text-primary);">
+            Mentor Punctuality &amp; Ghosting Risk SLA Scorecards
+          </h3>
+          <p style="margin:2px 0 0 0; font-size:12.5px; color:var(--text-muted);">
+            Real-time tracking powered by ProLead Meet WebRTC attendance timestamps.
+          </p>
+        </div>
+        <button class="btn btn-outline btn-sm" (click)="store.loadMentorReliability()">
+          Refresh SLA Metrics
+        </button>
+      </div>
+
+      <div class="mod-table">
+        <table class="ops-table" style="width:100%;">
+          <thead>
+            <tr>
+              <th>MENTOR</th>
+              <th>INDUSTRY &amp; DOMAIN</th>
+              <th>PUNCTUALITY SLA</th>
+              <th>AVG ARRIVAL DELAY</th>
+              <th>COMPLETION RATE</th>
+              <th>NO-SHOWS</th>
+              <th>RELIABILITY GRADE</th>
+              <th>STANDBY RESCUE</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of mentorReliabilityList(); track m.mentor_id) {
+              <tr>
+                <td>
+                  <strong>{{ m.mentor_name }}</strong>
+                  <div style="font-size:11px; color:var(--text-muted);">{{ m.mentor_email }}</div>
+                </td>
+                <td>{{ m.industry }}</td>
+                <td>
+                  <strong [style.color]="m.punctuality_percent >= 96 ? '#10b981' : (m.punctuality_percent >= 92 ? '#f59e0b' : '#ef4444')">
+                    {{ m.punctuality_percent | number:'1.1-1' }}%
+                  </strong>
+                </td>
+                <td>{{ m.avg_delay_minutes | number:'1.1-1' }} mins</td>
+                <td>{{ m.completion_rate | number:'1.1-1' }}%</td>
+                <td>
+                  @if (m.no_show_count === 0) {
+                    <span class="badge badge-emerald">0 Zero Strikes</span>
+                  } @else {
+                    <span class="badge badge-burgundy">{{ m.no_show_count }} Ghosting Strikes</span>
+                  }
+                </td>
+                <td>
+                  <span class="badge" [class.badge-blue]="m.reliability_grade.includes('Elite')" [class.badge-gold]="!m.reliability_grade.includes('Elite')">
+                    {{ m.reliability_grade }}
+                  </span>
+                </td>
+                <td>
+                  <span class="badge badge-emerald">Ready for Standby</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 32px 16px; color: var(--text-muted); font-size: 13px;">
+                  No mentor reliability records found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 3: Role-Based Access Control (RBAC) & Permission Matrix -->
+  @if (activeMainTab() === 'rbac') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <div>
+          <h3 style="margin:0; font-size:15px; font-weight:700; color:var(--text-primary);">
+            Role-Based Access Control (RBAC) &amp; Permission Matrix
+          </h3>
+          <p style="margin:2px 0 0 0; font-size:12.5px; color:var(--text-muted);">
+            Define granular administrative permission profiles and manage assignment scope.
+          </p>
+        </div>
+        <button class="btn btn-burgundy btn-sm" (click)="openCreateRoleModal()">
+          + Create Custom Role
+        </button>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+        @for (role of adminRoles(); track role.id) {
+          <div style="background:var(--bg-card-hover, rgba(255,255,255,0.02)); border:1px solid var(--border-subtle); border-radius:6px; padding:16px;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+              <div>
+                <h4 style="margin:0; font-size:14px; font-weight:700; color:var(--text-primary); text-transform:uppercase;">
+                  {{ role.name }}
+                </h4>
+                <p style="margin:4px 0 0 0; font-size:12px; color:var(--text-muted);">{{ role.description }}</p>
+              </div>
+              @if (role.name !== 'super_admin' && role.name !== 'admin') {
+                <button type="button" class="btn btn-ghost btn-sm text-crimson" (click)="deleteRole(role)" title="Delete Role">✕</button>
+              }
             </div>
-            <div>
-              <b>{{ u.name || (u.firstName ? (u.firstName + ' ' + (u.lastName || '')) : u.email.split('@')[0]) }}</b>
-              <span>{{ u.industry || (u.role === 'mentor' ? 'Domain Expert' : (u.role === 'admin' ? 'Super Admin' : (u.role === 'mentee' ? 'Mentee' : (u.role | titlecase)))) }}@if (u.role === 'mentor') { · <span [style.color]="u.isMentorApproved ? 'var(--ok)' : 'var(--warn)'" [style.fontWeight]="600">{{ u.isMentorApproved ? '✓ Verified' : '⏳ Pending Accreditation' }}</span>}@if (u.sessionsCount) { · {{ u.sessionsCount }} {{ u.sessionsCount === 1 ? 'session' : 'sessions' }}}</span>
+
+            <div style="margin-top:12px;">
+              <span style="font-size:11px; text-transform:uppercase; color:var(--text-muted); font-weight:700; display:block; margin-bottom:6px;">
+                Granted Permissions ({{ role.permissions?.length || 0 }})
+              </span>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">
+                @for (p of role.permissions; track p) {
+                  <span class="badge badge-blue" style="font-size:10.5px; font-family:var(--font-mono);">{{ p }}</span>
+                }
+              </div>
             </div>
           </div>
+        }
+      </div>
+    </div>
+  }
+</div>
 
-          <span class="pill mcell" [class.pill-ok]="u.isActive" [class.pill-warn]="!u.isActive">
-            <i></i>
-            {{ u.isActive ? 'ACTIVE' : 'AT RISK' }}
-          </span>
+<!-- Create Custom Role Modal -->
+@if (showCreateRoleModal()) {
+  <div style="position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:999; display:flex; align-items:center; justify-content:center; padding:16px;" (click)="closeCreateRoleModal()">
+    <div (click)="$event.stopPropagation()" style="max-width:560px; width:100%; background:var(--bg-card); border:1px solid var(--border-subtle); padding:24px; border-radius:8px; box-shadow:0 25px 50px -12px rgba(0,0,0,0.6);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; font-size:16px; font-weight:700; color:var(--text-primary);">Create Custom Admin Role</h3>
+        <button (click)="closeCreateRoleModal()" style="background:transparent; border:none; font-size:18px; color:var(--text-muted); cursor:pointer;">✕</button>
+      </div>
 
-          <button type="button" class="btn btn-ghost btn-sm mact" (click)="openUserDrawer(u)">
-            Open
-          </button>
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Role Name</label>
+        <input [ngModel]="newRoleName()" (ngModelChange)="newRoleName.set($event)" placeholder="e.g. trust_safety_officer" style="width:100%; padding:9px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;" />
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Description</label>
+        <input [ngModel]="newRoleDescription()" (ngModelChange)="newRoleDescription.set($event)" placeholder="Role responsibility scope..." style="width:100%; padding:9px; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;" />
+      </div>
+
+      <div style="margin-bottom:18px;">
+        <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;">Assign Permissions</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:180px; overflow-y:auto; border:1px solid var(--border-subtle); padding:10px; border-radius:4px;">
+          @for (perm of availablePermissions(); track perm) {
+            <label style="font-size:12px; color:var(--text-primary); display:flex; align-items:center; gap:6px; cursor:pointer;">
+              <input type="checkbox" [checked]="selectedPermissions().includes(perm)" (change)="togglePermissionSelection(perm)" />
+              <span style="font-family:monospace;">{{ perm }}</span>
+            </label>
+          }
         </div>
-      } @empty {
-        <div class="empty-state">
-          No records found matching query.
-        </div>
-      }
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeCreateRoleModal()">Cancel</button>
+        <button type="button" class="btn btn-burgundy btn-sm" [disabled]="!newRoleName().trim()" (click)="saveNewRole()">
+          Create Role
+        </button>
+      </div>
     </div>
   </div>
-</div>
+}
 
 <!-- Operational Member Drawer -->
 @if (selectedUser(); as user) {
