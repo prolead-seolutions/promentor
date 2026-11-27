@@ -1,9 +1,25 @@
-<div class="greet">
-  <div>
-    <h1>Find your career mentor.</h1>
-    <p>Ranked by alignment to your technical roadmap &amp; goals — with transparent match reasoning.</p>
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker">
+        <span class="hero-kicker-dot"></span>
+        EXECUTIVE DISCOVERY &amp; MATCHING
+      </div>
+      <h1>Find your <span class="hero-highlight">career mentor.</span></h1>
+      <p>Ranked by alignment to your technical roadmap &amp; career ambitions — with transparent neural match reasoning.</p>
+    </div>
+    <div class="hero-actions">
+      <a routerLink="/member/ai-match" class="btn btn-gold btn-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        AI Match Reasoning
+      </a>
+      <span class="pill pill-blue" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3)">
+        <i></i>{{ filteredMentors().length }} verified mentors
+      </span>
+    </div>
   </div>
-  <span class="pill pill-blue"><i></i>{{ filteredMentors().length }} verified mentors</span>
 </div>
 
 <div class="disc-bar card">

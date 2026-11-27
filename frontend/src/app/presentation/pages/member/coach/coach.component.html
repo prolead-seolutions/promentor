@@ -1,16 +1,24 @@
 <div class="coach-page">
-  <!-- Greet Header -->
-  <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
-    <div>
-      <h1>Your coach, between sessions.</h1>
-      <p>Private and roadmap-aware. <b>{{ mentorName() ? mentorName() + ' only sees what you choose to share.' : 'Mentors only see what you choose to share.' }}</b></p>
+  <!-- Executive Coach Hero -->
+  <div class="member-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker">
+          <span class="hero-kicker-dot"></span>
+          AI CAREER COPILOT · 24/7 PRIVATE ADVISORY
+        </div>
+        <h1>Your coach, <span class="hero-highlight">between sessions.</span></h1>
+        <p>Roadmap-aware &amp; confidential. <b>{{ mentorName() ? mentorName() + ' only sees what you choose to share.' : 'Mentors only see what you choose to share.' }}</b></p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="resetConversation()" title="Clear and regenerate coaching context" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+          </svg>
+          Reset Session
+        </button>
+      </div>
     </div>
-    <button type="button" class="btn btn-ghost btn-sm" (click)="resetConversation()" title="Clear and regenerate coaching context">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
-        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
-      </svg>
-      Reset Session
-    </button>
   </div>
 
   <!-- Context Strip -->

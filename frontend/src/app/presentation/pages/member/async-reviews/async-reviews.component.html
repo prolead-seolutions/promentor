@@ -1,17 +1,25 @@
 <div class="reviews-page">
-  <!-- ProMentor Page Greet Header -->
-  <div class="greet" style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap">
-    <div>
-      <h1>Async Teardowns.</h1>
-      <p>Submit GitHub PRs, system designs, or architecture docs. Receive detailed Loom walkthroughs and annotated feedback within 48 hours.</p>
+  <!-- ProMentor Page Greet Hero -->
+  <div class="member-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker gold">
+          <span class="hero-kicker-dot"></span>
+          ASYNC CODE &amp; ARCHITECTURE TEARDOWNS · 48H SLA
+        </div>
+        <h1>Async <span class="hero-highlight-gold">Teardowns.</span></h1>
+        <p>Submit GitHub PRs, system designs, or architecture docs. Receive detailed Loom walkthroughs and annotated feedback within 48 hours.</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="btn btn-blue btn-sm" (click)="openNewRequestModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Request Teardown
+        </button>
+      </div>
     </div>
-    <button type="button" class="btn btn-blue" (click)="openNewRequestModal()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-      Request Teardown
-    </button>
   </div>
 
   <!-- How It Works Value Strip -->

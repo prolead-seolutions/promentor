@@ -1,6 +1,32 @@
-<div class="greet">
-  <h1>Your roadmap to <span class="serif-i" style="color:var(--blue)">{{ targetRole() }}.</span></h1>
-  <p>Where you’ve been, where you are, and what’s next.</p>
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        STRATEGIC CAREER ROADMAP &amp; PROMOTION CRITERIA
+      </div>
+      <h1>Your roadmap to <span class="hero-highlight-gold">{{ targetRole() }}.</span></h1>
+      <p>Where you’ve been, where you are, and high-leverage deliverables to reach Staff+.</p>
+    </div>
+    <div class="hero-actions">
+      <a routerLink="/member/tasks" class="btn btn-blue btn-sm">Growth Goals Board</a>
+      <a routerLink="/member/coach" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Consult AI Coach</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat-item">
+      <span class="hero-stat-val">{{ foundationMilestones().length }}</span>
+      <span class="hero-stat-lbl">Foundation Completed</span>
+    </div>
+    <div class="hero-stat-item">
+      <span class="hero-stat-val">{{ activeMilestones().length }}</span>
+      <span class="hero-stat-lbl">Active Deliverables</span>
+    </div>
+    <div class="hero-stat-item">
+      <span class="hero-stat-val">{{ milestoneProgress() }}<em>%</em></span>
+      <span class="hero-stat-lbl">Phase 2 Velocity</span>
+    </div>
+  </div>
 </div>
 
 <div class="road-wrap">

@@ -1,17 +1,23 @@
-<div class="greet">
-  <div class="greet-text">
-    <h1>Billing & Expensing</h1>
-    <p>Manage payment methods, invoices for employer reimbursement, and session credits.</p>
-  </div>
-  <div class="greet-actions">
-    <button type="button" class="btn btn-ghost btn-sm export-btn" (click)="exportTransactionsCsv()">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-        <polyline points="7 10 12 15 17 10"></polyline>
-        <line x1="12" y1="15" x2="12" y2="3"></line>
-      </svg>
-      <span>Export all (.csv)</span>
-    </button>
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        FINANCIAL LEDGER &amp; EMPLOYER REIMBURSEMENT
+      </div>
+      <h1>Billing &amp; <span class="hero-highlight-gold">Expensing.</span></h1>
+      <p>Manage payment methods, invoices for employer L&amp;D reimbursement, and automated session credits.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost btn-sm export-btn" (click)="exportTransactionsCsv()" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Export all (.csv)</span>
+      </button>
+    </div>
   </div>
 </div>
 

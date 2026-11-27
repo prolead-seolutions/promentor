@@ -4,9 +4,21 @@
     <p style="margin-top:14px;color:var(--muted);font-size:14px">Computing AI match reasoning against your career goals...</p>
   </div>
 } @else if (mentor(); as m) {
-  <div class="greet">
-    <h1>Why {{ m.name }} is your <span class="serif-i" style="color:var(--blue)">{{ overallScore() }}%.</span></h1>
-    <p>Every match shows its reasoning — no black box. Recomputed whenever your goals change.</p>
+  <div class="member-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker">
+          <span class="hero-kicker-dot"></span>
+          NEURAL MATCHING ENGINE
+        </div>
+        <h1>Why {{ m.name }} is your <span class="hero-highlight">{{ overallScore() }}%.</span></h1>
+        <p>Every match shows its reasoning — transparent neural alignment computed against your technical roadmap &amp; career ambitions.</p>
+      </div>
+      <div class="hero-actions">
+        <a [routerLink]="['/member/mentors', m.id]" class="btn btn-gold btn-sm">View Full Dossier</a>
+        <a routerLink="/member/discovery" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">All Mentors</a>
+      </div>
+    </div>
   </div>
 
   <!-- Match Quick Switcher Chips -->

@@ -1,9 +1,18 @@
-<div class="greet" style="display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap">
-  <div>
-    <h1>Notifications.</h1>
-    <p><b id="unreadCount">{{ unreadCount }}</b> unread</p>
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker">
+        <span class="hero-kicker-dot"></span>
+        INTELLIGENT ALERT CENTER
+      </div>
+      <h1>Notifications &amp; <span class="hero-highlight">alerts.</span></h1>
+      <p>Stay ahead with real-time updates for session reminders, mentor accepts, and discussion replies.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost btn-sm" id="markAll" (click)="markAllRead()" style="color:#fff;border-color:rgba(255,255,255,0.25)">Mark all read</button>
+      <span class="pill pill-blue" style="background:rgba(56,189,248,0.15);color:#38bdf8;border:1px solid rgba(56,189,248,0.3)"><b id="unreadCount">{{ unreadCount }}</b> unread</span>
+    </div>
   </div>
-  <button type="button" class="btn btn-ghost btn-sm" id="markAll" (click)="markAllRead()">Mark all read</button>
 </div>
 
 <div class="stabs" id="ntfTabs">

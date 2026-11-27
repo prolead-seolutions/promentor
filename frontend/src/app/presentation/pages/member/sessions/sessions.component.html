@@ -5,65 +5,70 @@
   </div>
 }
 
-<!-- Top Header -->
-<div class="greet">
-  <div>
-    <div class="mono-k" style="margin-bottom:6px;color:var(--blue)">EXECUTIVE CALENDAR &amp; SESSIONS</div>
-    <h1>Sessions &amp; schedule.</h1>
-    <p>
-      <b>{{ periodTitle() }}</b> · {{ todayCount() }} sessions today · {{ thisWeekCount() }} this week · {{ completedCount() }} attended
-    </p>
-  </div>
-
-  <div class="sess-actions">
-    <div class="cal-nav-group" role="group" aria-label="Date navigation">
-      <button type="button" class="cal-nav-btn" (click)="prevPeriod()" title="Previous">‹</button>
-      <button type="button" class="cal-nav-btn cal-nav-today" (click)="goToToday()">Today</button>
-      <button type="button" class="cal-nav-btn" (click)="nextPeriod()" title="Next">›</button>
+<!-- Top Header Hero -->
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        EXECUTIVE CALENDAR &amp; SESSIONS
+      </div>
+      <h1>Sessions &amp; <span class="hero-highlight-gold">schedule.</span></h1>
+      <p>
+        <b>{{ periodTitle() }}</b> · {{ todayCount() }} sessions today · {{ thisWeekCount() }} this week · {{ completedCount() }} attended
+      </p>
     </div>
 
-    <div class="stabs sess-tabs" id="calTabs" role="tablist">
-      <button
-        type="button"
-        class="stab"
-        [class.on]="calTab() === 'week'"
-        (click)="setCalTab('week')"
-      >
-        Week
-      </button>
-      <button
-        type="button"
-        class="stab"
-        [class.on]="calTab() === 'month'"
-        (click)="setCalTab('month')"
-      >
-        Month
-      </button>
-      <button
-        type="button"
-        class="stab"
-        [class.on]="calTab() === 'agenda'"
-        (click)="setCalTab('agenda')"
-      >
-        Agenda
-      </button>
-      <button
-        type="button"
-        class="stab"
-        [class.on]="calTab() === 'list'"
-        (click)="setCalTab('list')"
-      >
-        List
-      </button>
-    </div>
+    <div class="hero-actions sess-actions">
+      <div class="cal-nav-group" role="group" aria-label="Date navigation" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.18)">
+        <button type="button" class="cal-nav-btn" (click)="prevPeriod()" title="Previous" style="color:#fff;border-color:rgba(255,255,255,0.18)">‹</button>
+        <button type="button" class="cal-nav-btn cal-nav-today" (click)="goToToday()" style="color:#fff;border-color:rgba(255,255,255,0.18)">Today</button>
+        <button type="button" class="cal-nav-btn" (click)="nextPeriod()" title="Next" style="color:#fff;border-color:rgba(255,255,255,0.18)">›</button>
+      </div>
 
-    <a routerLink="/member/discovery" class="btn btn-blue btn-sm">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;vertical-align:-1px">
-        <line x1="12" y1="5" x2="12" y2="19"></line>
-        <line x1="5" y1="12" x2="19" y2="12"></line>
-      </svg>
-      Book New Session
-    </a>
+      <div class="stabs sess-tabs" id="calTabs" role="tablist">
+        <button
+          type="button"
+          class="stab"
+          [class.on]="calTab() === 'week'"
+          (click)="setCalTab('week')"
+        >
+          Week
+        </button>
+        <button
+          type="button"
+          class="stab"
+          [class.on]="calTab() === 'month'"
+          (click)="setCalTab('month')"
+        >
+          Month
+        </button>
+        <button
+          type="button"
+          class="stab"
+          [class.on]="calTab() === 'agenda'"
+          (click)="setCalTab('agenda')"
+        >
+          Agenda
+        </button>
+        <button
+          type="button"
+          class="stab"
+          [class.on]="calTab() === 'list'"
+          (click)="setCalTab('list')"
+        >
+          List
+        </button>
+      </div>
+
+      <a routerLink="/member/discovery" class="btn btn-blue btn-sm">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;vertical-align:-1px">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        Book New Session
+      </a>
+    </div>
   </div>
 </div>
 

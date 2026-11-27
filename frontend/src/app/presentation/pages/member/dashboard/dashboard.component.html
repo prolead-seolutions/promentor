@@ -1,8 +1,20 @@
 <div class="dash-view">
-  <!-- Prototype Greeting with Real User Name -->
-  <div class="greet">
-    <h1>Good {{ greetingTime() }}, <span class="text-ink">{{ firstName() }}.</span></h1>
-    <p>You're on a <b>{{ streakWeeks() }}-week streak</b> — {{ nextSessionLead() }}.</p>
+  <!-- Executive Talent Hero Section -->
+  <div class="member-hero">
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-kicker gold">
+          <span class="hero-kicker-dot"></span>
+          EXECUTIVE TALENT DASHBOARD
+        </div>
+        <h1>Good {{ greetingTime() }}, <span class="hero-highlight">{{ firstName() }}.</span></h1>
+        <p>You're on a <b>{{ streakWeeks() }}-week streak</b> — {{ nextSessionLead() }}.</p>
+      </div>
+      <div class="hero-actions">
+        <a routerLink="/member/discovery" class="btn btn-blue btn-sm">Find a Mentor</a>
+        <a routerLink="/member/sessions" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Calendar</a>
+      </div>
+    </div>
   </div>
 
   <!-- Next Session Banner with Real Countdown & Prepare Link -->
