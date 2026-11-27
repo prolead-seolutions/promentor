@@ -756,7 +756,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       this.toggleCam();
     }
     if (this.proleadMeetingComponent) {
-      this.proleadMeetingComponent.sendDataMessage('audio-priority', { enabled: true });
+      (this.proleadMeetingComponent as any)?.sendDataMessage?.('audio-priority', { enabled: true });
     }
   }
 
@@ -766,7 +766,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       this.toggleCam();
     }
     if (this.proleadMeetingComponent) {
-      this.proleadMeetingComponent.sendDataMessage('audio-priority', { enabled: false });
+      (this.proleadMeetingComponent as any)?.sendDataMessage?.('audio-priority', { enabled: false });
     }
   }
 
