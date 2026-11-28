@@ -2325,3 +2325,73 @@ section > * {
     outline: 3px solid #fff;
   }
 }
+
+/* ==========================================================================
+   MODAL SYSTEM - Refined High-Contrast Overlays (Dark & Light)
+   ========================================================================== */
+.modal-veil .modal,
+.modal-backdrop .modal,
+.modal-veil .modal-box,
+.modal-backdrop .modal-box,
+.modal.modal-session-detail,
+.modal.modal-prep,
+.modal.modal-reschedule,
+.modal.modal-cancel,
+.modal.modal-box,
+div.modal {
+  border-radius: 16px !important;
+
+  .modal-section,
+  .memo-card,
+  .timing-card,
+  .mentor-card,
+  .mentee-card,
+  .room-card,
+  .prep-item,
+  .summary-card,
+  .prep-meta-bar,
+  .prep-add-box,
+  .time-picker-grid label,
+  .override-type-selector .type-btn {
+    border-radius: 10px !important;
+  }
+
+  .status-pill,
+  .telemetry-pill,
+  .prep-kicker,
+  .slot-dur-chip,
+  .badge-today,
+  .mini-day-dots .mini-dot,
+  .radio-circle {
+    border-radius: 9999px !important;
+  }
+
+  .btn,
+  .btn-blue,
+  .btn-gold,
+  .btn-ghost,
+  .btn-subtle,
+  .btn-meet-launch,
+  .btn-footer-ghost,
+  .btn-footer-danger,
+  .btn-footer-danger-solid,
+  .btn-footer-secondary,
+  .btn-footer-close,
+  .btn-footer-primary,
+  .btn-prep-template,
+  .btn-prep-done,
+  .btn-prep-add,
+  .btn-theme-toggle,
+  .close-x,
+  .modal-close,
+  .prep-close-btn,
+  .prep-num,
+  .btn-remove-prep,
+  .prep-duration-badge,
+  .prep-time-select,
+  .time-input,
+  .form-input {
+    border-radius: 8px !important;
+  }
+}
+

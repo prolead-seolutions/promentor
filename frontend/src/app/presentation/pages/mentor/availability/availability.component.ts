@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { AvailabilityOverride } from '@core/domain/models/session.model';
@@ -16,7 +17,7 @@ export interface DaySchedule {
 @Component({
   selector: 'app-mentor-availability',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterModule],
   templateUrl: './availability.component.html',
   styleUrl: './availability.component.scss'
 })
@@ -25,13 +26,14 @@ export class MentorAvailabilityComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
 
   // Active navigation tab
-  activeTab = signal<'weekly' | 'overrides' | 'governance'>('weekly');
+  activeTab = signal<'weekly' | 'timeline' | 'overrides' | 'governance'>('weekly');
 
   // Hero & global status
   openToRequests = signal<boolean>(true);
   loading = signal<boolean>(true);
   saving = signal<boolean>(false);
   savedNotice = signal<boolean>(false);
+  toastMessage = signal<string>('');
   errorMessage = signal<string>('');
 
   // Weekly hours matrix
@@ -67,8 +69,15 @@ export class MentorAvailabilityComponent implements OnInit {
   newOverrideEnd = signal<string>('17:00');
   newOverrideReason = signal<string>('Out of Office / Vacation');
 
+  // Modal Theme
+  modalTheme = signal<'dark' | 'light'>('dark');
+
+  // Timeline Hour Slots (for visual timeline preview 08:00 to 21:00)
+  readonly timelineHours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+
   // Computed metrics
   activeDaysCount = computed(() => this.weekDays().filter(d => d.active).length);
+
   totalWeeklyHours = computed(() => {
     let totalMins = 0;
     for (const day of this.weekDays()) {
@@ -85,49 +94,63 @@ export class MentorAvailabilityComponent implements OnInit {
     return Math.round(totalMins / 60);
   });
 
+  // Current time in selected timezone preview
+  currentTimeInTz = computed(() => {
+    try {
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone: this.timezone(),
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  });
+
   readonly timezoneOptions = [
-    { label: 'UTC (Coordinated Universal Time)', value: 'UTC' },
-    { label: 'Africa/Accra (GMT +0)', value: 'Africa/Accra' },
-    { label: 'Africa/Lagos (WAT +1)', value: 'Africa/Lagos' },
-    { label: 'Africa/Nairobi (EAT +3)', value: 'Africa/Nairobi' },
-    { label: 'Africa/Johannesburg (SAST +2)', value: 'Africa/Johannesburg' },
-    { label: 'Europe/London (GMT/BST)', value: 'Europe/London' },
-    { label: 'Europe/Paris (CET +1)', value: 'Europe/Paris' },
-    { label: 'Europe/Berlin (CET +1)', value: 'Europe/Berlin' },
-    { label: 'America/New_York (EST/EDT -5/-4)', value: 'America/New_York' },
-    { label: 'America/Chicago (CST/CDT -6/-5)', value: 'America/Chicago' },
-    { label: 'America/Denver (MST/MDT -7/-6)', value: 'America/Denver' },
-    { label: 'America/Los_Angeles (PST/PDT -8/-7)', value: 'America/Los_Angeles' },
-    { label: 'America/Toronto (EST/EDT)', value: 'America/Toronto' },
-    { label: 'Asia/Dubai (GST +4)', value: 'Asia/Dubai' },
-    { label: 'Asia/Kolkata (IST +5:30)', value: 'Asia/Kolkata' },
-    { label: 'Asia/Singapore (SGT +8)', value: 'Asia/Singapore' },
-    { label: 'Asia/Tokyo (JST +9)', value: 'Asia/Tokyo' },
-    { label: 'Australia/Sydney (AEST +10)', value: 'Australia/Sydney' }
+    { label: 'UTC (Coordinated Universal Time)', value: 'UTC', region: 'Global' },
+    { label: 'Africa/Accra (GMT +0)', value: 'Africa/Accra', region: 'Africa' },
+    { label: 'Africa/Lagos (WAT +1)', value: 'Africa/Lagos', region: 'Africa' },
+    { label: 'Africa/Nairobi (EAT +3)', value: 'Africa/Nairobi', region: 'Africa' },
+    { label: 'Africa/Johannesburg (SAST +2)', value: 'Africa/Johannesburg', region: 'Africa' },
+    { label: 'Europe/London (GMT/BST)', value: 'Europe/London', region: 'Europe' },
+    { label: 'Europe/Paris (CET +1)', value: 'Europe/Paris', region: 'Europe' },
+    { label: 'Europe/Berlin (CET +1)', value: 'Europe/Berlin', region: 'Europe' },
+    { label: 'America/New_York (EST/EDT -5/-4)', value: 'America/New_York', region: 'Americas' },
+    { label: 'America/Chicago (CST/CDT -6/-5)', value: 'America/Chicago', region: 'Americas' },
+    { label: 'America/Denver (MST/MDT -7/-6)', value: 'America/Denver', region: 'Americas' },
+    { label: 'America/Los_Angeles (PST/PDT -8/-7)', value: 'America/Los_Angeles', region: 'Americas' },
+    { label: 'America/Toronto (EST/EDT)', value: 'America/Toronto', region: 'Americas' },
+    { label: 'Asia/Dubai (GST +4)', value: 'Asia/Dubai', region: 'Asia' },
+    { label: 'Asia/Kolkata (IST +5:30)', value: 'Asia/Kolkata', region: 'Asia' },
+    { label: 'Asia/Singapore (SGT +8)', value: 'Asia/Singapore', region: 'Asia' },
+    { label: 'Asia/Tokyo (JST +9)', value: 'Asia/Tokyo', region: 'Asia' },
+    { label: 'Australia/Sydney (AEST +10)', value: 'Australia/Sydney', region: 'Pacific' }
   ];
 
   readonly bufferOptions = [
-    { label: 'No buffer (0 mins)', value: 0 },
-    { label: '10 minutes buffer', value: 10 },
-    { label: '15 minutes buffer', value: 15 },
-    { label: '30 minutes buffer', value: 30 },
-    { label: '45 minutes buffer', value: 45 }
+    { label: '0m', sub: 'No buffer between calls', value: 0 },
+    { label: '10m', sub: 'Quick stretch & hydration', value: 10 },
+    { label: '15m', sub: 'Recommended standard', value: 15 },
+    { label: '30m', sub: 'Executive debrief window', value: 30 },
+    { label: '45m', sub: 'Deep prep & note review', value: 45 }
   ];
 
   readonly noticeOptions = [
-    { label: '2 hours notice', value: 2 },
-    { label: '6 hours notice', value: 6 },
-    { label: '12 hours notice', value: 12 },
-    { label: '24 hours notice', value: 24 },
-    { label: '48 hours notice', value: 48 }
+    { label: '2 hours', sub: 'Agile fast-paced schedule', value: 2 },
+    { label: '6 hours', sub: 'Same-day booking allowed', value: 6 },
+    { label: '12 hours', sub: 'Half-day notice', value: 12 },
+    { label: '24 hours', sub: 'Standard recommended', value: 24 },
+    { label: '48 hours', sub: 'Protected calendar policy', value: 48 }
   ];
 
   readonly windowOptions = [
-    { label: '1 week out', value: 1 },
-    { label: '2 weeks out', value: 2 },
-    { label: '4 weeks out', value: 4 },
-    { label: '8 weeks out', value: 8 },
-    { label: '12 weeks out', value: 12 }
+    { label: '1 Week', sub: 'Short-term focus', value: 1 },
+    { label: '2 Weeks', sub: 'Bi-weekly visibility', value: 2 },
+    { label: '4 Weeks', sub: '1 Month Standard', value: 4 },
+    { label: '8 Weeks', sub: '2 Months Horizon', value: 8 },
+    { label: '12 Weeks', sub: 'Quarterly Scheduling', value: 12 }
   ];
 
   readonly maxPerDayOptions = [1, 2, 3, 4, 5, 6, 8];
@@ -139,7 +162,21 @@ export class MentorAvailabilityComponent implements OnInit {
       if (detected) this.timezone.set(detected);
     } catch {}
 
+    // Check saved modal theme
+    if (typeof localStorage !== 'undefined') {
+      const savedTheme = localStorage.getItem('pm_modal_theme') as 'dark' | 'light';
+      if (savedTheme) this.modalTheme.set(savedTheme);
+    }
+
     this.loadFullAvailability();
+  }
+
+  toggleModalTheme(): void {
+    const next = this.modalTheme() === 'dark' ? 'light' : 'dark';
+    this.modalTheme.set(next);
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('pm_modal_theme', next);
+    }
   }
 
   loadFullAvailability(): void {
@@ -281,6 +318,7 @@ export class MentorAvailabilityComponent implements OnInit {
       })
     );
     this.closeAddSlotModal();
+    this.showToastNotification(`Added ${this.formatSlotDisplay(slotStr)} to ${day.fullName}`);
   }
 
   removeSlot(day: DaySchedule, timeIndex: number): void {
@@ -301,7 +339,6 @@ export class MentorAvailabilityComponent implements OnInit {
     if (!source.times || source.times.length === 0) return;
     this.weekDays.update(days =>
       days.map(d => {
-        // Monday through Friday (1 to 5)
         if (d.dayIndex >= 1 && d.dayIndex <= 5) {
           return {
             ...d,
@@ -324,34 +361,37 @@ export class MentorAvailabilityComponent implements OnInit {
         times: [...source.times]
       }))
     );
-    this.showToastNotification(`Applied ${source.fullName} hours to all 7 days.`);
+    this.showToastNotification(`Applied ${source.fullName} hours across entire week.`);
   }
 
   // --- Presets ---
-  applyPreset(type: 'standard' | 'morning' | 'evening' | 'clear'): void {
+  applyPreset(type: 'standard' | 'morning' | 'evening' | 'weekend' | 'clear'): void {
     this.weekDays.update(days =>
       days.map(d => {
         switch (type) {
           case 'standard':
-            // Mon-Fri 9AM-5PM, Sat-Sun closed
             if (d.dayIndex >= 1 && d.dayIndex <= 5) {
               return { ...d, active: true, times: ['09:00 - 17:00'] };
             }
             return { ...d, active: false, times: [] };
 
           case 'morning':
-            // Mon-Fri 8AM-12PM
             if (d.dayIndex >= 1 && d.dayIndex <= 5) {
               return { ...d, active: true, times: ['08:00 - 12:00'] };
             }
             return { ...d, active: false, times: [] };
 
           case 'evening':
-            // Mon-Thu 5PM-8PM
             if (d.dayIndex >= 1 && d.dayIndex <= 4) {
               return { ...d, active: true, times: ['17:00 - 20:00'] };
             }
             return { ...d, active: false, times: [] };
+
+          case 'weekend':
+            if (d.dayIndex === 0 || d.dayIndex === 6) {
+              return { ...d, active: true, times: ['10:00 - 14:00'] };
+            }
+            return d;
 
           case 'clear':
             return { ...d, active: false, times: [] };
@@ -362,12 +402,43 @@ export class MentorAvailabilityComponent implements OnInit {
       })
     );
     const presetNames: Record<string, string> = {
-      standard: 'Standard 9 AM – 5 PM (Mon–Fri)',
-      morning: 'Morning Focus 8 AM – 12 PM (Mon–Fri)',
-      evening: 'Evening Strategy 5 PM – 8 PM (Mon–Thu)',
+      standard: '9 AM – 5 PM Weekdays',
+      morning: 'Morning Strategy (8 AM – 12 PM)',
+      evening: 'Evening Advisory (5 PM – 8 PM)',
+      weekend: 'Weekend Strategy (10 AM – 2 PM)',
       clear: 'All hours cleared'
     };
-    this.showToastNotification(`Applied schedule preset: ${presetNames[type]}`);
+    this.showToastNotification(`Applied preset: ${presetNames[type]}`);
+  }
+
+  // --- Visual Timeline Heatmap Helpers ---
+  isHourActive(day: DaySchedule, hour: number): boolean {
+    if (!day.active || !day.times || day.times.length === 0) return false;
+    for (const time of day.times) {
+      const parts = time.split('-').map(s => s.trim());
+      if (parts.length === 2) {
+        const startMin = this.parseMinutes(parts[0]);
+        const endMin = this.parseMinutes(parts[1]);
+        const slotHourMin = hour * 60;
+        if (slotHourMin >= startMin && slotHourMin < endMin) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  calculateSlotDuration(timeStr: string): string {
+    const parts = timeStr.split('-').map(s => s.trim());
+    if (parts.length !== 2) return '';
+    const s = this.parseMinutes(parts[0]);
+    const e = this.parseMinutes(parts[1]);
+    const diff = e - s;
+    if (diff <= 0) return '';
+    const hrs = Math.floor(diff / 60);
+    const mins = diff % 60;
+    if (mins === 0) return `${hrs}h`;
+    return `${hrs}h ${mins}m`;
   }
 
   // --- Overrides (Blackout / Vacation) ---
@@ -414,7 +485,7 @@ export class MentorAvailabilityComponent implements OnInit {
         this.overrideSubmitting.set(false);
         this.overrides.update(list => [...list, created]);
         this.closeAddOverrideModal();
-        this.showToastNotification(`Blackout date added for ${date}`);
+        this.showToastNotification(`Calendar exception added for ${date}`);
       },
       error: (err) => {
         this.overrideSubmitting.set(false);
@@ -428,7 +499,7 @@ export class MentorAvailabilityComponent implements OnInit {
     this.api.delete(`/mentor/availability/overrides/${override.id}`).subscribe({
       next: () => {
         this.overrides.update(list => list.filter(o => o.id !== override.id));
-        this.showToastNotification(`Removed override for ${override.date}`);
+        this.showToastNotification(`Removed calendar exception for ${override.date}`);
       },
       error: (err) => {
         this.errorMessage.set(err?.error?.message || 'Failed to remove date override.');
@@ -469,7 +540,7 @@ export class MentorAvailabilityComponent implements OnInit {
     };
 
     this.api.post('/mentor/availability/weekly', payload).subscribe({
-      next: (res: any) => {
+      next: () => {
         this.saving.set(false);
         this.showToastNotification('Availability schedule & calendar governance successfully saved!');
       },
@@ -488,6 +559,12 @@ export class MentorAvailabilityComponent implements OnInit {
       return `${this.to12h(parts[0])} – ${this.to12h(parts[1])}`;
     }
     return this.to12h(timeStr);
+  }
+
+  formatHourTimeline(hour: number): string {
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const h = hour % 12 === 0 ? 12 : hour % 12;
+    return `${h} ${ampm}`;
   }
 
   private to12h(time: string): string {
@@ -512,7 +589,11 @@ export class MentorAvailabilityComponent implements OnInit {
   }
 
   private showToastNotification(msg: string): void {
+    this.toastMessage.set(msg);
     this.savedNotice.set(true);
-    setTimeout(() => this.savedNotice.set(false), 3800);
+    setTimeout(() => {
+      this.savedNotice.set(false);
+      this.toastMessage.set('');
+    }, 4000);
   }
 }
