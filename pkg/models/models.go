@@ -1861,6 +1861,13 @@ func AutoMigrate(db *gorm.DB) error {
 	_ = db.Exec("UPDATE sessions SET topic = '1:1 Mentorship Strategy Session' WHERE topic IS NULL OR topic = '';").Error
 	_ = db.Exec("UPDATE sessions SET notes = 'Focus on career progression, architectural review, and leadership roadmap.' WHERE notes IS NULL OR notes = '';").Error
 	_ = db.Exec("UPDATE sessions SET status = 'pending', booking_status = 'pending_approval' WHERE mentor_id = 'ff494506-f452-4a0a-af58-a4bccc982d3e' AND status = 'scheduled' AND booking_status = 'confirmed' AND session_date >= CURRENT_DATE;").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_sessions_mentor_date_time ON sessions(mentor_id, session_date, start_time);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_sessions_mentee_status ON sessions(mentee_id, status);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_sessions_mentor_status ON sessions(mentor_id, status);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read, created_at);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_reviews_mentor_rating ON reviews(mentor_id, rating);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_messages_session_created ON messages(session_id, created_at);").Error
 	return nil
 }
 

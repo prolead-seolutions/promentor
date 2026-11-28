@@ -213,6 +213,32 @@ else
 fi
 
 echo ""
+echo -e "${BOLD}10. High-Concurrency Indexes & Distributed Idempotency${NC}"
+if [ -f "$SCRIPT_DIR/db/migrations/000006_performance_composite_indexes.up.sql" ]; then
+    pass "Composite performance index migration present (000006_performance_composite_indexes)"
+else
+    fail "Migration 000006_performance_composite_indexes missing"
+fi
+
+if grep -q "idx_sessions_mentor_date_time" "$SCRIPT_DIR/pkg/models/models.go" 2>/dev/null; then
+    pass "High-concurrency composite indexes registered in AutoMigrate schema"
+else
+    warn "AutoMigrate should include high-concurrency composite indexes"
+fi
+
+if grep -q "IsRedis" "$SCRIPT_DIR/pkg/middleware/idempotency.go" 2>/dev/null; then
+    pass "Cluster-wide distributed idempotency engine configured (Redis + In-memory fallback)"
+else
+    warn "Distributed idempotency missing in pkg/middleware/idempotency.go"
+fi
+
+if grep -q "TraceParentFromCtx" "$SCRIPT_DIR/pkg/proleadmeet/client.go" 2>/dev/null; then
+    pass "Distributed W3C traceparent & correlation context propagation active"
+else
+    warn "Traceparent context propagation missing in proleadmeet client"
+fi
+
+echo ""
 echo -e "${BLUE}================================================================${NC}"
 echo -e "${BOLD}AUDIT SUMMARY:${NC}  ${GREEN}Passed: $PASSED${NC}  |  ${YELLOW}Warnings: $WARNINGS${NC}  |  ${RED}Failed: $FAILED${NC}"
 echo -e "${BLUE}================================================================${NC}"

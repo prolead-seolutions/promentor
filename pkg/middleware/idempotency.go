@@ -2,10 +2,13 @@ package middleware
 
 import (
 	"bytes"
+	"encoding/base64"
+	"encoding/json"
 	"net/http"
 	"sync"
 	"time"
 
+	"promentor/pkg/cache"
 	"promentor/pkg/respond"
 )
 
@@ -15,6 +18,12 @@ type cachedResponse struct {
 	body        []byte
 	inProgress  bool
 	completedAt time.Time
+}
+
+type cachedPayloadDTO struct {
+	Status int                 `json:"status"`
+	Header map[string][]string `json:"header"`
+	BodyB64 string             `json:"body_b64"`
 }
 
 type IdempotencyStore struct {
@@ -65,6 +74,7 @@ func (r *responseRecorder) Write(b []byte) (int, error) {
 }
 
 // Idempotency returns a middleware that guarantees idempotency for mutating requests carrying an Idempotency-Key header.
+// It uses distributed Redis caching across backend nodes when available, with an automatic in-memory fallback.
 func Idempotency(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost && r.Method != http.MethodPut && r.Method != http.MethodPatch {
@@ -78,6 +88,59 @@ func Idempotency(next http.Handler) http.Handler {
 			return
 		}
 
+		redisKey := "idemp:" + key
+		cacheStore := cache.Default()
+
+		// Distributed Redis path
+		if cacheStore != nil && cacheStore.IsRedis() {
+			val, exists := cacheStore.Get(r.Context(), redisKey)
+			if exists {
+				if val == "IN_PROGRESS" {
+					respond.Error(w, http.StatusConflict, "a request with this idempotency key is currently being processed")
+					return
+				}
+
+				var dto cachedPayloadDTO
+				if err := json.Unmarshal([]byte(val), &dto); err == nil {
+					bodyBytes, _ := base64.StdEncoding.DecodeString(dto.BodyB64)
+					w.Header().Set("X-Cache", "HIT-IDEMPOTENT")
+					for k, vv := range dto.Header {
+						for _, v := range vv {
+							w.Header().Add(k, v)
+						}
+					}
+					w.WriteHeader(dto.Status)
+					_, _ = w.Write(bodyBytes)
+					return
+				}
+			}
+
+			// Mark in-progress lock in Redis (2 min TTL)
+			_ = cacheStore.Set(r.Context(), redisKey, "IN_PROGRESS", 2*time.Minute)
+
+			rec := &responseRecorder{
+				ResponseWriter: w,
+				status:         http.StatusOK,
+			}
+			next.ServeHTTP(rec, r)
+
+			// Store completed response if not server error, otherwise clear lock for retry
+			if rec.status < http.StatusInternalServerError {
+				dto := cachedPayloadDTO{
+					Status:  rec.status,
+					Header:  rec.Header().Clone(),
+					BodyB64: base64.StdEncoding.EncodeToString(rec.body.Bytes()),
+				}
+				if payloadBytes, err := json.Marshal(dto); err == nil {
+					_ = cacheStore.Set(r.Context(), redisKey, string(payloadBytes), 24*time.Hour)
+				}
+			} else {
+				_ = cacheStore.Delete(r.Context(), redisKey)
+			}
+			return
+		}
+
+		// In-Memory local fallback
 		store := defaultIdempotencyStore
 
 		store.mu.Lock()

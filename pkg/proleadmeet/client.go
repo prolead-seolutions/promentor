@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"promentor/pkg/config"
+	"promentor/pkg/middleware"
 )
 
 const (
@@ -126,10 +127,23 @@ func (c *Client) setAuthHeaders(req *http.Request) {
 	req.Header.Set(HeaderProLeadKey, c.apiKey)
 	req.Header.Set(HeaderAPIKey, c.apiKey)
 
-	if req.Header.Get("traceparent") == "" {
+	ctx := req.Context()
+	traceParent := middleware.TraceParentFromCtx(ctx)
+	reqID := middleware.RequestIDFromCtx(ctx)
+
+	if traceParent != "" {
+		req.Header.Set("traceparent", traceParent)
+	} else if req.Header.Get("traceparent") == "" {
 		traceID := fmt.Sprintf("%016x%016x", time.Now().UnixNano(), os.Getpid())
 		spanID := fmt.Sprintf("%016x", time.Now().UnixNano()%1000000000)
 		req.Header.Set("traceparent", fmt.Sprintf("00-%s-%s-01", traceID, spanID))
+	}
+
+	if reqID != "" {
+		req.Header.Set("X-Correlation-ID", reqID)
+		req.Header.Set("X-Request-ID", reqID)
+	} else if req.Header.Get("X-Correlation-ID") == "" {
+		traceID := fmt.Sprintf("%016x%016x", time.Now().UnixNano(), os.Getpid())
 		req.Header.Set("X-Correlation-ID", traceID)
 	}
 }

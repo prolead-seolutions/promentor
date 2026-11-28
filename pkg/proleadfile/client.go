@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"promentor/pkg/logger"
+	"promentor/pkg/middleware"
 
 	"go.uber.org/zap"
 )
@@ -91,6 +92,23 @@ func NewClient(baseURL, apiKey, bucket string) *Client {
 	}
 }
 
+func (c *Client) setOutgoingHeaders(req *http.Request) {
+	if c.apiKey != "" {
+		req.Header.Set("Authorization", "Bearer "+c.apiKey)
+		req.Header.Set("X-API-Key", c.apiKey)
+	}
+	ctx := req.Context()
+	traceParent := middleware.TraceParentFromCtx(ctx)
+	reqID := middleware.RequestIDFromCtx(ctx)
+	if traceParent != "" {
+		req.Header.Set("traceparent", traceParent)
+	}
+	if reqID != "" {
+		req.Header.Set("X-Correlation-ID", reqID)
+		req.Header.Set("X-Request-ID", reqID)
+	}
+}
+
 // UploadFile streams any io.Reader directly into Prolead File Storage (CAS Deduplication & Token-based URLs)
 func (c *Client) UploadFile(ctx context.Context, bucket, objectPath string, reader io.Reader, contentType string) (*UploadResponse, error) {
 	if bucket == "" {
@@ -130,10 +148,7 @@ func (c *Client) UploadFile(ctx context.Context, bucket, objectPath string, read
 	}
 
 	req.Header.Set("Content-Type", writer.FormDataContentType())
-	if c.apiKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.apiKey)
-		req.Header.Set("X-API-Key", c.apiKey)
-	}
+	c.setOutgoingHeaders(req)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -179,10 +194,7 @@ func (c *Client) DeleteFile(ctx context.Context, bucket, objectPath string) erro
 	if err != nil {
 		return err
 	}
-	if c.apiKey != "" {
-		req.Header.Set("Authorization", "Bearer "+c.apiKey)
-		req.Header.Set("X-API-Key", c.apiKey)
-	}
+	c.setOutgoingHeaders(req)
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		return err
