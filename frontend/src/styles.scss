@@ -863,45 +863,29 @@ div.modal-card.card {
 /* Executive Mentee Hero Section */
 .mentee-hero,
 .member-hero {
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  background: var(--navy, #16224A) !important;
   color: #fff;
   padding: 26px 30px;
   border-radius: 0;
   margin-bottom: 24px;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line-navy, rgba(255, 255, 255, 0.12));
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.15);
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 200px;
-    height: 200px;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-
+  &::before,
   &::after {
-    content: '';
-    position: absolute;
-    bottom: -60px;
-    left: 20%;
-    width: 220px;
-    height: 120px;
-    background: radial-gradient(circle, rgba(244, 189, 42, 0.12) 0%, transparent 70%);
-    border-radius: 50%;
-    pointer-events: none;
+    display: none !important;
+    content: none !important;
   }
 
   &.mentor-hero {
-    border-left: 3px solid var(--gold, #f4bd2a);
+    border-left: 3px solid var(--gold, #f8c040);
 
+    &::before,
     &::after {
-      background: radial-gradient(circle, rgba(244, 189, 42, 0.18) 0%, transparent 70%);
+      display: none !important;
+      content: none !important;
     }
   }
 
