@@ -14,15 +14,8 @@ type ledgerRepository struct {
 	db *gorm.DB
 }
 
-// postgresLedgerRepository is kept as an alias for backwards-compatibility.
-type postgresLedgerRepository = ledgerRepository
-
 func NewLedgerRepository(db *gorm.DB) domain.LedgerRepository {
 	return &ledgerRepository{db: db}
-}
-
-func NewPostgresLedgerRepository(db *gorm.DB) domain.LedgerRepository {
-	return NewLedgerRepository(db)
 }
 
 func (r *ledgerRepository) RecordDoubleEntryTransaction(ctx context.Context, txID string, entries []domain.LedgerEntry) error {

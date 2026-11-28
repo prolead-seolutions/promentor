@@ -15,7 +15,7 @@ func TestDoubleEntryInvariance(t *testing.T) {
 		{AccountID: "platform", AccountType: "platform_commission", EntryType: "credit", Amount: 4000, Currency: "USD"},
 	}
 
-	repo := &postgresLedgerRepository{}
+	repo := &ledgerRepository{}
 	err := repo.RecordDoubleEntryTransaction(context.Background(), "tx-1", unbalanced)
 	if err != domain.ErrUnbalancedLedger {
 		t.Fatalf("expected ErrUnbalancedLedger, got %v", err)
