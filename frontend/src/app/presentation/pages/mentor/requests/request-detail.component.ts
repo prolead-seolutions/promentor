@@ -4,6 +4,7 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { SessionStatus } from '@core/domain/models/session.model';
+import { environment } from '@env/environment';
 
 @Component({
   selector: 'app-mentor-request-detail',
@@ -116,7 +117,13 @@ export class MentorRequestDetailComponent implements OnInit {
   }
 
   openProleadMeeting(): void {
-    const link = this.sessionMeetingLink() || `http://localhost:45731/room/pro-sess-${this.requestId}`;
+    const meetBase = environment.proleadMeetUrl || 'https://meet.proleadsolutions.co';
+    let link = this.sessionMeetingLink() || `${meetBase}/room/pro-sess-${this.requestId}`;
+    if (environment.production) {
+      link = link.replace(/https?:\/\/localhost:(?:4201|45731)/g, meetBase);
+    } else {
+      link = link.replace('localhost:4201', 'localhost:45731');
+    }
     window.open(link, '_blank', 'noopener,noreferrer');
   }
 

@@ -6,6 +6,7 @@ import { SessionRepository } from '@core/domain/repositories/session.repository'
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { MentorshipSession, SessionAgendaItem } from '@core/domain/models/session.model';
 import { VideoCallMetrics } from '@core/domain/models/communication.model';
+import { environment } from '@env/environment';
 
 export type SessionTab = 'upcoming' | 'pending' | 'past' | 'cancelled';
 export type CalendarViewTab = 'week' | 'month' | 'agenda' | 'list';
@@ -470,9 +471,18 @@ export class SessionsComponent implements OnInit {
     if (event) event.stopPropagation();
     this.statusFeedback.set('Opening ProLead Meet call in a new tab…');
 
+    const meetBase = environment.proleadMeetUrl || 'https://meet.proleadsolutions.co';
+    const sanitizeMeetUrl = (raw: string): string => {
+      if (!raw) return '';
+      if (environment.production) {
+        return raw.replace(/https?:\/\/localhost:(?:4201|45731)/g, meetBase);
+      }
+      return raw.replace('localhost:4201', 'localhost:45731');
+    };
+
     const directUrl = session.roomUrl || session.meetingLink;
     if (directUrl && (directUrl.includes('/room/') || directUrl.includes('/meet/'))) {
-      const fixedUrl = directUrl.replace('localhost:4201', 'localhost:45731');
+      const fixedUrl = sanitizeMeetUrl(directUrl);
       window.open(fixedUrl, '_blank', 'noopener,noreferrer');
       this.statusFeedback.set('ProLead Meet launched in external tab.');
       setTimeout(() => this.statusFeedback.set(''), 4000);
@@ -480,7 +490,7 @@ export class SessionsComponent implements OnInit {
     }
 
     if (!session.id) {
-      const fallback = `http://localhost:45731/room/pro-pm-${Date.now() % 100000}`;
+      const fallback = `${meetBase}/room/pro-pm-${Date.now() % 100000}`;
       window.open(fallback, '_blank', 'noopener,noreferrer');
       this.statusFeedback.set('ProLead Meet launched in external tab.');
       setTimeout(() => this.statusFeedback.set(''), 4000);
@@ -489,14 +499,14 @@ export class SessionsComponent implements OnInit {
 
     this.commRepo.getVideoRoomCredentials(session.id).subscribe({
       next: (creds) => {
-        let url = creds.roomUrl || creds.room_url || `http://localhost:45731/room/pro-sess-${session.id}`;
-        url = url.replace('localhost:4201', 'localhost:45731');
+        let url = creds.roomUrl || creds.room_url || `${meetBase}/room/pro-sess-${session.id}`;
+        url = sanitizeMeetUrl(url);
         window.open(url, '_blank', 'noopener,noreferrer');
         this.statusFeedback.set('ProLead Meet launched in external tab.');
         setTimeout(() => this.statusFeedback.set(''), 4000);
       },
       error: () => {
-        const fallback = `http://localhost:45731/room/pro-sess-${session.id}`;
+        const fallback = `${meetBase}/room/pro-sess-${session.id}`;
         window.open(fallback, '_blank', 'noopener,noreferrer');
         this.statusFeedback.set('ProLead Meet launched in external tab.');
         setTimeout(() => this.statusFeedback.set(''), 4000);

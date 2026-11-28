@@ -255,6 +255,17 @@ else
     chmod 600 "$APP_DIR/.env"
 fi
 
+# Ensure production CORS and ProLead Meet endpoints are configured
+if grep -q "PROLEAD_MEET_CLIENT_URL" "$APP_DIR/.env" 2>/dev/null; then
+    sed -i 's|PROLEAD_MEET_API_URL=.*|PROLEAD_MEET_API_URL=https://meet.proleadsolutions.co/api/v1|g' "$APP_DIR/.env"
+    sed -i 's|PROLEAD_MEET_CLIENT_URL=.*|PROLEAD_MEET_CLIENT_URL=https://meet.proleadsolutions.co|g' "$APP_DIR/.env"
+    sed -i 's|VIDEO_DOMAIN=.*|VIDEO_DOMAIN=meet.proleadsolutions.co|g' "$APP_DIR/.env"
+else
+    echo "PROLEAD_MEET_API_URL=https://meet.proleadsolutions.co/api/v1" >> "$APP_DIR/.env"
+    echo "PROLEAD_MEET_CLIENT_URL=https://meet.proleadsolutions.co" >> "$APP_DIR/.env"
+    echo "VIDEO_DOMAIN=meet.proleadsolutions.co" >> "$APP_DIR/.env"
+fi
+
 echo -e "${YELLOW}Phase 4: Direct Compilation (Go Binary Build)${NC}"
 
 export PATH=$PATH:/usr/local/go/bin

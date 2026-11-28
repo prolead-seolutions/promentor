@@ -36,10 +36,11 @@ echo -e "${BLUE}================================================================
 echo -e "${CYAN}${BOLD}         PROMENTOR - FULL-STACK PRODUCTION DEPLOYMENT          ${NC}"
 echo -e "${BLUE}================================================================${NC}"
 echo ""
-echo -e "${YELLOW}This master orchestrator will deploy all 3 production components for getpromentor.com:${NC}"
+echo -e "${YELLOW}This master orchestrator will deploy all core production components for getpromentor.com:${NC}"
 echo -e "   1. ${BOLD}Backend Go Cluster${NC}      (Multi-Instance API on https://api.getpromentor.com)"
 echo -e "   2. ${BOLD}Public Website & App${NC}    (Landing & Portal on https://getpromentor.com)"
 echo -e "   3. ${BOLD}Admin Operations Portal${NC} (Command Center on https://admin.getpromentor.com)"
+echo -e "   4. ${BOLD}ProLead Meet Conferencing${NC} (WebRTC Video Room on https://meet.proleadsolutions.co)"
 echo ""
 read -p "Do you want to proceed with full-stack production deployment? (y/n) [default: y]: " CONFIRM_DEPLOY
 CONFIRM_DEPLOY=${CONFIRM_DEPLOY:-y}
@@ -49,25 +50,36 @@ if [ "$CONFIRM_DEPLOY" != "y" ] && [ "$CONFIRM_DEPLOY" != "Y" ]; then
     exit 0
 fi
 
+read -p "Do you also want to deploy ProLead Meet (https://meet.proleadsolutions.co)? (y/n) [default: y]: " DEPLOY_MEET
+DEPLOY_MEET=${DEPLOY_MEET:-y}
+
 START_TIME=$(date +%s)
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 1 / 3: Deploying Production Backend Cluster...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 1: Deploying Production Backend Cluster...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-backend.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 2 / 3: Deploying Production Public Website & Portal...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 2: Deploying Production Public Website & Portal...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-frontend.sh"
 
 echo ""
 echo -e "${BLUE}================================================================${NC}"
-echo -e "${CYAN}${BOLD}>>> STEP 3 / 3: Deploying Production Admin Portal...${NC}"
+echo -e "${CYAN}${BOLD}>>> STEP 3: Deploying Production Admin Portal...${NC}"
 echo -e "${BLUE}================================================================${NC}"
 bash "$SCRIPT_DIR/deploy-admin-frontend.sh"
+
+if [ "$DEPLOY_MEET" = "y" ] || [ "$DEPLOY_MEET" = "Y" ]; then
+    echo ""
+    echo -e "${BLUE}================================================================${NC}"
+    echo -e "${CYAN}${BOLD}>>> STEP 4: Deploying ProLead Meet (meet.proleadsolutions.co)...${NC}"
+    echo -e "${BLUE}================================================================${NC}"
+    bash "$SCRIPT_DIR/deploy-meet.sh"
+fi
 
 END_TIME=$(date +%s)
 DURATION=$((END_TIME - START_TIME))
@@ -86,11 +98,14 @@ echo -e "${BOLD}Production Service Summary:${NC}"
 echo -e "  🌐 ${CYAN}Public Website & Portal:${NC} https://getpromentor.com"
 echo -e "  🛡️ ${CYAN}Admin Operations:${NC}       https://admin.getpromentor.com"
 echo -e "  ⚡ ${CYAN}API Gateway:${NC}            https://api.getpromentor.com"
+echo -e "  📹 ${CYAN}ProLead Meet:${NC}           https://meet.proleadsolutions.co"
 echo ""
 echo -e "${BOLD}Management Commands:${NC}"
 echo -e "  • Cluster Status:     ${CYAN}sudo systemctl status promentor-backend.target${NC}"
+echo -e "  • ProLead Meet Status:${CYAN}sudo systemctl status prolead-meet${NC}"
 echo -e "  • Cluster Restart:    ${CYAN}sudo systemctl restart promentor-backend.target${NC}"
 echo -e "  • Real-time Logs:     ${CYAN}sudo journalctl -u 'promentor-backend@*' -f${NC}"
+echo -e "  • Meet Real-time Logs:${CYAN}sudo journalctl -u prolead-meet -f${NC}"
 echo -e "  • Nginx Status:       ${CYAN}sudo systemctl status nginx${NC}"
 echo -e "${GREEN}================================================================${NC}"
 echo ""

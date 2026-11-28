@@ -651,17 +651,26 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     const sessId = this.sessionId;
     if (!sessId) return;
 
+    const meetBase = environment.proleadMeetUrl || 'https://meet.proleadsolutions.co';
+    const sanitizeMeetUrl = (raw: string): string => {
+      if (!raw) return '';
+      if (environment.production) {
+        return raw.replace(/https?:\/\/localhost:(?:4201|45731)/g, meetBase);
+      }
+      return raw.replace('localhost:4201', 'localhost:45731');
+    };
+
     this.videoLoading.set(true);
     this.commRepo.getVideoRoomCredentials(sessId).subscribe({
       next: (creds) => {
         this.videoRoomCreds.set(creds);
         let url = creds.roomUrl || creds.room_url || '';
         if (url) {
-          url = url.replace('localhost:4201', 'localhost:45731');
+          url = sanitizeMeetUrl(url);
           this.rawProleadMeetUrl.set(url);
           this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
         } else {
-          const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:45731'}/room/pro-sess-${sessId}`;
+          const fallbackUrl = `${meetBase}/room/pro-sess-${sessId}`;
           this.rawProleadMeetUrl.set(fallbackUrl);
           this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
         }
@@ -671,7 +680,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       },
       error: (err) => {
         console.warn('ProLead Meet room credentials note, using fallback URL:', err);
-        const fallbackUrl = `${environment.proleadMeetUrl || 'http://localhost:45731'}/room/pro-sess-${sessId}`;
+        const fallbackUrl = `${meetBase}/room/pro-sess-${sessId}`;
         this.rawProleadMeetUrl.set(fallbackUrl);
         this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
         this.videoLoading.set(false);
