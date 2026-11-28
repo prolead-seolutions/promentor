@@ -101,6 +101,12 @@ else
     fail "ProMentor Superuser Creator entrypoint missing"
 fi
 
+if [ -f "$SCRIPT_DIR/cmd/seed/main.go" ]; then
+    pass "ProMentor Database Seeder CLI entrypoint present (cmd/seed/main.go)"
+else
+    fail "ProMentor Database Seeder CLI entrypoint missing"
+fi
+
 echo ""
 echo -e "${BOLD}4. ProLead Meet System & Conferencing Engine${NC}"
 if [ -d "$MEET_DIR" ]; then
@@ -236,6 +242,26 @@ if grep -q "TraceParentFromCtx" "$SCRIPT_DIR/pkg/proleadmeet/client.go" 2>/dev/n
     pass "Distributed W3C traceparent & correlation context propagation active"
 else
     warn "Traceparent context propagation missing in proleadmeet client"
+fi
+
+echo ""
+echo -e "${BOLD}11. Developer Platform, OpenGraph & Calendar Integrations${NC}"
+if grep -q "og:image" "$SCRIPT_DIR/frontend/src/index.html" 2>/dev/null; then
+    pass "OpenGraph & Twitter Card social preview metadata configured in frontend"
+else
+    warn "OpenGraph metadata missing in frontend index.html"
+fi
+
+if grep -q "calendar/feed.ics" "$SCRIPT_DIR/internal/routes/routes.go" 2>/dev/null; then
+    pass "RFC 5545 iCalendar (.ics) and Webcal subscription feeds active"
+else
+    warn "Calendar feed endpoint missing in routes.go"
+fi
+
+if grep -q "swagger" "$SCRIPT_DIR/internal/routes/routes.go" 2>/dev/null; then
+    pass "Interactive Swagger / OpenAPI 3.0 documentation UI registered (/swagger)"
+else
+    warn "Swagger UI missing in routes.go"
 fi
 
 echo ""

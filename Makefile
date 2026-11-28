@@ -30,6 +30,10 @@ migrate-status:
 createsuperuser:
 	go run ./cmd/createsuperuser/main.go
 
+## seed: Seed database with production and operational demonstration data
+seed:
+	go run ./cmd/seed/main.go
+
 ## build: Compile the application binary to ./bin/server
 build:
 	@mkdir -p $(BUILD_DIR)
