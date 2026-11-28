@@ -10,21 +10,29 @@ import (
 	"gorm.io/gorm"
 )
 
-type postgresLedgerRepository struct {
+type ledgerRepository struct {
 	db *gorm.DB
 }
 
-func NewPostgresLedgerRepository(db *gorm.DB) domain.LedgerRepository {
-	return &postgresLedgerRepository{db: db}
+// postgresLedgerRepository is kept as an alias for backwards-compatibility.
+type postgresLedgerRepository = ledgerRepository
+
+func NewLedgerRepository(db *gorm.DB) domain.LedgerRepository {
+	return &ledgerRepository{db: db}
 }
 
-func (r *postgresLedgerRepository) RecordDoubleEntryTransaction(ctx context.Context, txID string, entries []domain.LedgerEntry) error {
+func NewPostgresLedgerRepository(db *gorm.DB) domain.LedgerRepository {
+	return NewLedgerRepository(db)
+}
+
+func (r *ledgerRepository) RecordDoubleEntryTransaction(ctx context.Context, txID string, entries []domain.LedgerEntry) error {
 	// Invariance check: sum(debits) must equal sum(credits)
 	var totalDebits, totalCredits int64
 	for _, e := range entries {
-		if e.EntryType == "debit" {
+		switch e.EntryType {
+		case "debit":
 			totalDebits += e.Amount
-		} else if e.EntryType == "credit" {
+		case "credit":
 			totalCredits += e.Amount
 		}
 	}
@@ -53,7 +61,7 @@ func (r *postgresLedgerRepository) RecordDoubleEntryTransaction(ctx context.Cont
 	})
 }
 
-func (r *postgresLedgerRepository) GetAccountBalance(ctx context.Context, accountID string) (int64, error) {
+func (r *ledgerRepository) GetAccountBalance(ctx context.Context, accountID string) (int64, error) {
 	var credits, debits int64
 
 	err := r.db.WithContext(ctx).Model(&models.LedgerEntry{}).
@@ -73,7 +81,7 @@ func (r *postgresLedgerRepository) GetAccountBalance(ctx context.Context, accoun
 	return credits - debits, nil
 }
 
-func (r *postgresLedgerRepository) CreateEscrowHold(ctx context.Context, hold *domain.EscrowHold) error {
+func (r *ledgerRepository) CreateEscrowHold(ctx context.Context, hold *domain.EscrowHold) error {
 	model := models.EscrowHold{
 		SessionID: hold.SessionID,
 		MenteeID:  hold.MenteeID,
@@ -87,7 +95,7 @@ func (r *postgresLedgerRepository) CreateEscrowHold(ctx context.Context, hold *d
 	return r.db.WithContext(ctx).Create(&model).Error
 }
 
-func (r *postgresLedgerRepository) GetEscrowHoldBySession(ctx context.Context, sessionID string) (*domain.EscrowHold, error) {
+func (r *ledgerRepository) GetEscrowHoldBySession(ctx context.Context, sessionID string) (*domain.EscrowHold, error) {
 	var model models.EscrowHold
 	err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).First(&model).Error
 	if err != nil {
@@ -111,7 +119,7 @@ func (r *postgresLedgerRepository) GetEscrowHoldBySession(ctx context.Context, s
 	}, nil
 }
 
-func (r *postgresLedgerRepository) UpdateEscrowHoldStatus(ctx context.Context, sessionID, status string) error {
+func (r *ledgerRepository) UpdateEscrowHoldStatus(ctx context.Context, sessionID, status string) error {
 	updates := map[string]interface{}{
 		"status": status,
 	}
@@ -124,7 +132,7 @@ func (r *postgresLedgerRepository) UpdateEscrowHoldStatus(ctx context.Context, s
 		Updates(updates).Error
 }
 
-func (r *postgresLedgerRepository) GetMaturedEscrowHolds(ctx context.Context, now time.Time) ([]domain.EscrowHold, error) {
+func (r *ledgerRepository) GetMaturedEscrowHolds(ctx context.Context, now time.Time) ([]domain.EscrowHold, error) {
 	var rows []models.EscrowHold
 	err := r.db.WithContext(ctx).
 		Where("status = 'held' AND release_at <= ?", now).
