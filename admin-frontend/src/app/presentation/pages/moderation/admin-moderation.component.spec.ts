@@ -59,8 +59,14 @@ describe('AdminModerationComponent', () => {
       }),
       contentModeration: signal(mockModerationList),
       fraudAlerts: signal([]),
+      flaggedMessages: signal([]),
+      piiAlerts: signal([]),
+      livenessAudits: signal([]),
       loadModeration: vi.fn(),
-      loadFraudAlerts: vi.fn()
+      loadFraudAlerts: vi.fn(),
+      loadFlaggedMessages: vi.fn(),
+      loadPIIAlerts: vi.fn(),
+      loadLivenessAudits: vi.fn()
     };
 
     mockAdminRepo = {
