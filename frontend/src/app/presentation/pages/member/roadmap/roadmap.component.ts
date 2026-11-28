@@ -69,7 +69,7 @@ export class RoadmapComponent implements OnInit {
     return `${dStr} at ${tStr}`.trim();
   });
 
-  // Real database-driven milestones from PostgreSQL
+  // Real database-driven milestones
   readonly foundationMilestones = computed(() => {
     return this.tasks().filter(t => t.status === 'done');
   });

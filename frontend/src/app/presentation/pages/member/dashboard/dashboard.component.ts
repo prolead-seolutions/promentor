@@ -83,7 +83,7 @@ export class MemberDashboardComponent implements OnInit {
     return `your session with ${mentorFirstName} is coming up`;
   });
 
-  // Stat Metrics (Real Data directly from Postgres Backend)
+  // Stat Metrics (Real Data directly from Backend)
   readonly completedSessions = computed(() => this.sessions().filter(s => s.status === 'completed'));
   readonly completedSessionsCount = computed(() => this.completedSessions().length);
   readonly quarterSessionsCount = computed(() => this.completedSessions().length);

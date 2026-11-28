@@ -26,8 +26,8 @@ import { AppStore } from '../../../state/app.store';
         </div>
         <div class="card stat card-hover">
           <span class="sv">{{ userCount() }}</span>
-          <span class="sk">Active PostgreSQL Users</span>
-          <span class="st up">Indexed via pgvector</span>
+          <span class="sk">Active Platform Users</span>
+          <span class="st up">Indexed &amp; Verified</span>
         </div>
         <div class="card stat card-hover">
           <span class="sv">100%</span>
@@ -60,7 +60,7 @@ import { AppStore } from '../../../state/app.store';
         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:12px;font-size:13px;">
           <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">DATABASE ENGINE</div>
-            <strong>PostgreSQL 16 with pgvector</strong>
+            <strong>Primary Relational Storage</strong>
           </div>
           <div style="background:var(--bg-2);padding:12px 14px;border-radius:0 !important;border:1px solid var(--line);">
             <div style="color:var(--muted);font-size:11px;font-family:var(--font-mono)">REALTIME SIGNALING</div>
