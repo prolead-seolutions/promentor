@@ -495,6 +495,126 @@ div.modal-card.card {
   }
 
   /* ========================================================================
+     MODAL DARK MODE (.theme-dark, .modal-dark)
+     ======================================================================== */
+  &.theme-dark,
+  &.modal-dark {
+    background: linear-gradient(180deg, #131d33 0%, #0e1628 100%) !important;
+    color: #f1f5f9 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 32px 80px -15px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.06) !important;
+
+    h1, h2, h3, h4,
+    .modal-title,
+    .session-detail-title,
+    .prep-title-heading {
+      color: #ffffff !important;
+    }
+
+    p, .modal-subtitle, .prep-modal-sub, .cancel-msg, .reschedule-subtext {
+      color: #cbd5e1 !important;
+    }
+
+    .mono-k,
+    .modal-kicker,
+    .prep-kicker {
+      color: #f59e0b !important;
+    }
+
+    .card,
+    .modal-section,
+    .memo-card,
+    .mentor-card,
+    .mentee-card,
+    .timing-card,
+    .room-card,
+    .prep-item,
+    .summary-card {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      color: #f1f5f9 !important;
+
+      b, strong, .mentor-name, .mentee-name, .t-val {
+        color: #ffffff !important;
+      }
+
+      .t-lbl, .mentor-title, .mentee-title {
+        color: #94a3b8 !important;
+      }
+    }
+
+    .memo-card {
+      background: rgba(255, 255, 255, 0.04) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      .memo-text {
+        color: #cbd5e1 !important;
+      }
+    }
+
+    .status-pill {
+      background: rgba(56, 189, 248, 0.14) !important;
+      border: 1px solid rgba(56, 189, 248, 0.35) !important;
+      color: #38bdf8 !important;
+    }
+
+    .telemetry-pill {
+      background: rgba(16, 185, 129, 0.14) !important;
+      border: 1px solid rgba(16, 185, 129, 0.35) !important;
+      color: #34d399 !important;
+    }
+
+    .btn-ghost,
+    .btn-subtle,
+    .btn-footer-ghost,
+    .btn-footer-secondary {
+      background: rgba(255, 255, 255, 0.05) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: #cbd5e1 !important;
+      &:hover {
+        background: rgba(255, 255, 255, 0.12) !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+      }
+    }
+
+    .btn-bad,
+    .btn-danger,
+    .btn-footer-danger {
+      background: rgba(244, 63, 94, 0.1) !important;
+      border: 1px solid rgba(244, 63, 94, 0.3) !important;
+      color: #fb7185 !important;
+      &:hover {
+        background: #e11d48 !important;
+        border-color: #e11d48 !important;
+        color: #ffffff !important;
+      }
+    }
+
+    .close-x,
+    .modal-close,
+    .close-btn,
+    .modal-close-btn,
+    .prep-close-btn,
+    .btn-theme-toggle {
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #94a3b8 !important;
+      &:hover {
+        background: rgba(255, 255, 255, 0.14) !important;
+        color: #ffffff !important;
+        border-color: rgba(255, 255, 255, 0.25) !important;
+      }
+    }
+
+    .modal-head,
+    .modal-header,
+    .modal-foot,
+    .modal-footer {
+      border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+  }
+
+  /* ========================================================================
      MODAL LIGHT MODE (.theme-light, .modal-light)
      ======================================================================== */
   &.theme-light,

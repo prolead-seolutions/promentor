@@ -381,7 +381,7 @@
     >
       <div class="modal-head">
         <div>
-          <div class="mono-k">CONFIRMED MENTORSHIP SESSION</div>
+          <div class="mono-k">SESSION DETAILS · {{ (selectedSession()?.status || 'SCHEDULED') | uppercase }}</div>
           <h2 class="session-detail-title">{{ selectedSession()?.topic }}</h2>
         </div>
         <div class="modal-head-actions">
