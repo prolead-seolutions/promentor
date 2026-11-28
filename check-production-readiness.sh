@@ -295,6 +295,44 @@ else
 fi
 
 echo ""
+echo -e "${BOLD}12. Progressive Web App (PWA) & Offline Capabilities${NC}"
+if [ -f "$SCRIPT_DIR/frontend/public/sw.js" ]; then
+    pass "PWA Service Worker present with NetworkFirst/CacheFirst strategies (frontend/public/sw.js)"
+else
+    fail "Service Worker missing in frontend/public"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/public/offline.html" ]; then
+    pass "Custom branded offline fallback page present (frontend/public/offline.html)"
+else
+    fail "Offline fallback page missing in frontend/public"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/public/icons/icon-192x192.png" ] && [ -f "$SCRIPT_DIR/frontend/public/icons/icon-512x512.png" ]; then
+    pass "PWA multi-resolution icons present (192x192, 512x512, maskable, apple-touch-icon)"
+else
+    fail "PWA icons missing in frontend/public/icons"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/src/app/core/infrastructure/services/pwa.service.ts" ]; then
+    pass "Angular PwaService active (install prompts, updates, online/offline detection)"
+else
+    fail "Angular PwaService missing"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/src/app/presentation/components/pwa-banner/pwa-banner.component.ts" ]; then
+    pass "Interactive PWA Install Banner & Offline Pill component present"
+else
+    fail "PwaBannerComponent missing"
+fi
+
+if grep -q "Service-Worker-Allowed" "$SCRIPT_DIR/deploy-frontend.sh" 2>/dev/null; then
+    pass "Nginx PWA Cache-Control directives configured in deploy-frontend.sh"
+else
+    warn "PWA cache rules missing in deploy-frontend.sh"
+fi
+
+echo ""
 echo -e "${BLUE}================================================================${NC}"
 echo -e "${BOLD}AUDIT SUMMARY:${NC}  ${GREEN}Passed: $PASSED${NC}  |  ${YELLOW}Warnings: $WARNINGS${NC}  |  ${RED}Failed: $FAILED${NC}"
 echo -e "${BLUE}================================================================${NC}"

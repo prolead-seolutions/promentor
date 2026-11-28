@@ -8,6 +8,7 @@ import { MemberShellComponent } from './presentation/layouts/member-shell/member
 import { MentorShellComponent } from './presentation/layouts/mentor-shell/mentor-shell.component';
 import { AppStore } from './presentation/state/app.store';
 import { SeoConfig, SeoService } from './core/infrastructure/services/seo.service';
+import { PwaBannerComponent } from './presentation/components/pwa-banner/pwa-banner.component';
 
 @Component({
   selector: 'app-root',
@@ -18,7 +19,8 @@ import { SeoConfig, SeoService } from './core/infrastructure/services/seo.servic
     NavbarComponent,
     FooterComponent,
     MemberShellComponent,
-    MentorShellComponent
+    MentorShellComponent,
+    PwaBannerComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'

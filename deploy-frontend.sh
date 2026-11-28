@@ -258,6 +258,13 @@ server {
         try_files \$uri \$uri/ /index.html;
     }
 
+    # Progressive Web App (PWA) Service Worker, Manifest, and SEO files
+    location ~* (?:sw\.js|manifest\.json|robots\.txt|sitemap\.xml)$ {
+        expires -1;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Service-Worker-Allowed "/";
+    }
+
     # Static assets long-term cache
     location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg|webp|avif)$ {
         expires 1y;
@@ -278,6 +285,12 @@ server {
 
     location / {
         try_files \$uri \$uri/ /index.html;
+    }
+
+    location ~* (?:sw\.js|manifest\.json|robots\.txt|sitemap\.xml)$ {
+        expires -1;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        add_header Service-Worker-Allowed "/";
     }
 
     location ~* \.(?:ico|css|js|gif|jpe?g|png|woff2?|eot|ttf|svg|webp|avif)$ {
