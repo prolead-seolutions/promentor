@@ -92,6 +92,34 @@ echo -e "${YELLOW}Ensuring system packages (git, curl, make, postgresql, nginx, 
 apt-get update -qq
 apt-get install -y -qq git curl make postgresql postgresql-contrib nginx ufw rsync fail2ban
 
+echo -e "${YELLOW}Phase 1.5: Kernel Socket Buffers & System Limits Hardening${NC}"
+mkdir -p /etc/sysctl.d /etc/systemd/journald.conf.d
+
+cat << 'SYSCTL_EOF' > /etc/sysctl.d/99-promentor.conf
+# High-concurrency socket buffers & connection backlogs
+net.core.rmem_max = 16777216
+net.core.wmem_max = 16777216
+net.core.rmem_default = 262144
+net.core.wmem_default = 262144
+fs.file-max = 2097152
+net.core.somaxconn = 65535
+net.ipv4.tcp_max_syn_backlog = 8192
+net.ipv4.ip_local_port_range = 1024 65535
+SYSCTL_EOF
+
+sysctl --system >/dev/null 2>&1 || true
+echo -e "${GREEN}✓ Kernel socket buffers & file descriptors tuned (99-promentor.conf)${NC}"
+
+# Cap systemd journald log disk usage to 1GB
+cat << 'JOURNAL_EOF' > /etc/systemd/journald.conf.d/promentor.conf
+[Journal]
+SystemMaxUse=1G
+SystemMaxFileSize=100M
+JOURNAL_EOF
+
+systemctl restart systemd-journald >/dev/null 2>&1 || true
+echo -e "${GREEN}✓ Systemd journal size capped at 1GB to prevent disk exhaustion${NC}"
+
 echo -e "${YELLOW}Phase 2: Directory & Code Placement${NC}"
 
 mkdir -p /opt/promentor
@@ -201,6 +229,16 @@ if [ "$DB_SETUP_CHOICE" = "1" ]; then
     sudo -u postgres psql -c "GRANT ALL PRIVILEGES ON DATABASE $DB_NAME TO $DB_USER;"
     sudo -u postgres psql -c "ALTER DATABASE $DB_NAME OWNER TO $DB_USER;"
     echo -e "${GREEN}✓ PostgreSQL database '$DB_NAME' configured successfully${NC}"
+
+    # Tune PostgreSQL max_connections for multi-instance cluster
+    echo -e "${YELLOW}Tuning PostgreSQL max_connections to 250 for cluster concurrency...${NC}"
+    for conf in /etc/postgresql/*/main/postgresql.conf; do
+        if [ -f "$conf" ]; then
+            sed -i 's/^#*max_connections = .*/max_connections = 250/' "$conf"
+        fi
+    done
+    systemctl reload postgresql 2>/dev/null || systemctl restart postgresql 2>/dev/null || true
+    echo -e "${GREEN}✓ PostgreSQL max_connections tuned to 250${NC}"
 fi
 
 # Automated PostgreSQL Backup Configuration
@@ -228,6 +266,15 @@ mkdir -p "$BACKUP_DIR"
 sudo -u postgres pg_dump "$DB_NAME" | gzip > "$BACKUP_FILE"
 find "$BACKUP_DIR" -name "*.sql.gz" -type f -mtime +$RETENTION_DAYS -delete
 echo "[$(date)] Backup completed: $BACKUP_FILE"
+
+# Off-site backup sync (if RCLONE_REMOTE or S3_BUCKET is configured in /opt/promentor/backend/.env)
+if [ -f "/opt/promentor/backend/.env" ]; then
+    RCLONE_TARGET=$(grep -E "^RCLONE_REMOTE=" /opt/promentor/backend/.env | cut -d= -f2 | tr -d '"'\'' ')
+    if [ -n "$RCLONE_TARGET" ] && command -v rclone &>/dev/null; then
+        rclone copy "$BACKUP_FILE" "$RCLONE_TARGET" >> /opt/promentor/backend/logs/backup.log 2>&1 || true
+        echo "[$(date)] Synced backup to off-site remote: $RCLONE_TARGET"
+    fi
+fi
 BACKUP_SCRIPT
 
     sed -i "s/REPLACE_DB_NAME/$DB_NAME/g" "$APP_DIR/backup_postgres.sh"
@@ -237,7 +284,7 @@ BACKUP_SCRIPT
     echo -e "${GREEN}✓ Automated daily backup configured (02:00 AM UTC)${NC}"
 fi
 
-echo -e "${YELLOW}Phase 3: Environment Configuration${NC}"
+echo -e "${YELLOW}Phase 3: Environment Configuration & Cryptographic Secrets${NC}"
 
 if [ ! -f "$APP_DIR/.env" ]; then
     if [ -f "$APP_DIR/.env.example" ]; then
@@ -265,6 +312,20 @@ else
     echo "PROLEAD_MEET_CLIENT_URL=https://meet.proleadsolutions.co" >> "$APP_DIR/.env"
     echo "VIDEO_DOMAIN=meet.proleadsolutions.co" >> "$APP_DIR/.env"
 fi
+
+# Ensure high-entropy cryptographic keys exist (prevent default / placeholder secrets)
+for secret_key in JWT_SECRET SESSION_SECRET PROLEAD_MEET_SECRET; do
+    current_val=$(grep -E "^${secret_key}=" "$APP_DIR/.env" 2>/dev/null | cut -d= -f2- | tr -d '"'\'' ' || true)
+    if [ -z "$current_val" ] || [[ "$current_val" == *"change_me"* ]] || [[ "$current_val" == *"secret"* && ${#current_val} -lt 30 ]]; then
+        rand_token=$(openssl rand -hex 32 2>/dev/null || date +%s%N | sha256sum | head -c 64)
+        if grep -q "^${secret_key}=" "$APP_DIR/.env"; then
+            sed -i "s|^${secret_key}=.*|${secret_key}=${rand_token}|g" "$APP_DIR/.env"
+        else
+            echo "${secret_key}=${rand_token}" >> "$APP_DIR/.env"
+        fi
+        echo -e "${GREEN}✓ Generated secure 256-bit ${secret_key}${NC}"
+    fi
+done
 
 echo -e "${YELLOW}Phase 4: Direct Compilation (Go Binary Build)${NC}"
 
