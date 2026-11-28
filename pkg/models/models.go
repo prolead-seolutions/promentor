@@ -1866,8 +1866,8 @@ func AutoMigrate(db *gorm.DB) error {
 	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_sessions_mentor_status ON sessions(mentor_id, status);").Error
 	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);").Error
 	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read, created_at);").Error
-	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_reviews_mentor_rating ON reviews(mentor_id, rating);").Error
-	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_messages_session_created ON messages(session_id, created_at);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_reviews_reviewee_rating ON reviews(reviewee_id, rating);").Error
+	_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(sender_id, receiver_id, created_at);").Error
 	return nil
 }
 

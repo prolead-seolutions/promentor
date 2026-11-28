@@ -15,7 +15,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, is_read, created_at);
 
 -- Speed up mentor review filtering and rating aggregation
-CREATE INDEX IF NOT EXISTS idx_reviews_mentor_rating ON reviews(mentor_id, rating);
+CREATE INDEX IF NOT EXISTS idx_reviews_reviewee_rating ON reviews(reviewee_id, rating);
 
--- Speed up session chat history chronological seeks
-CREATE INDEX IF NOT EXISTS idx_messages_session_created ON messages(session_id, created_at);
+-- Speed up direct message conversation chronological seeks
+CREATE INDEX IF NOT EXISTS idx_messages_conversation ON messages(sender_id, receiver_id, created_at);
