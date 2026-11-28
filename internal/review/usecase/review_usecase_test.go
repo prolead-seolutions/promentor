@@ -37,6 +37,24 @@ func (m *mockSessionRepo) SetDaySlots(_ context.Context, _ string, _ int, _ []se
 func (m *mockSessionRepo) GetAvailability(_ context.Context, _ string) ([]sessionDomain.Availability, error) {
 	return nil, nil
 }
+func (m *mockSessionRepo) SetWeeklyAvailability(_ context.Context, _ string, _ *sessionDomain.SetWeeklyAvailabilityRequest) error {
+	return nil
+}
+func (m *mockSessionRepo) GetFullAvailability(_ context.Context, _ string) (*sessionDomain.FullAvailabilityResponse, error) {
+	return &sessionDomain.FullAvailabilityResponse{}, nil
+}
+func (m *mockSessionRepo) GetAvailabilitySettings(_ context.Context, _ string) (*sessionDomain.AvailabilitySettingDTO, error) {
+	return &sessionDomain.AvailabilitySettingDTO{Timezone: "UTC"}, nil
+}
+func (m *mockSessionRepo) GetAvailabilityOverrides(_ context.Context, _ string) ([]sessionDomain.AvailabilityOverrideDTO, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) AddAvailabilityOverride(_ context.Context, _ string, override *sessionDomain.AvailabilityOverrideDTO) (*sessionDomain.AvailabilityOverrideDTO, error) {
+	return override, nil
+}
+func (m *mockSessionRepo) DeleteAvailabilityOverride(_ context.Context, _, _ string) error {
+	return nil
+}
 func (m *mockSessionRepo) HasOverlap(_ context.Context, _, _, _, _, _ string) (bool, error) {
 	return false, nil
 }
@@ -54,6 +72,9 @@ func (m *mockSessionRepo) GetUserSessions(_ context.Context, _, _ string, _ sess
 	return nil, nil
 }
 func (m *mockSessionRepo) UpdateSessionStatus(_ context.Context, _, _, _ string, _ *time.Time, _ int64) error {
+	return nil
+}
+func (m *mockSessionRepo) UpdateSessionMeetingLink(_ context.Context, _, _ string) error {
 	return nil
 }
 func (m *mockSessionRepo) RescheduleSession(_ context.Context, _ string, _ *sessionDomain.Session) error {
