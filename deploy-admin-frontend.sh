@@ -216,7 +216,7 @@ server {
 }
 
 server {
-    listen 443 ssl;
+    listen 443 ssl http2;
     server_name $ADMIN_DOMAIN;
     server_tokens off;
 

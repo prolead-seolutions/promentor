@@ -120,6 +120,36 @@ JOURNAL_EOF
 systemctl restart systemd-journald >/dev/null 2>&1 || true
 echo -e "${GREEN}✓ Systemd journal size capped at 1GB to prevent disk exhaustion${NC}"
 
+# Configure Fail2ban for SSH and Nginx Rate Limits
+if command -v fail2ban-client &>/dev/null || [ -d /etc/fail2ban ]; then
+    cat << 'FAIL2BAN_EOF' > /etc/fail2ban/jail.local
+[DEFAULT]
+bantime = 1h
+findtime = 10m
+maxretry = 5
+
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+maxretry = 3
+
+[nginx-http-auth]
+enabled = true
+filter = nginx-http-auth
+port = http,https
+
+[nginx-limit-req]
+enabled = true
+filter = nginx-limit-req
+port = http,https
+maxretry = 10
+FAIL2BAN_EOF
+    systemctl enable fail2ban >/dev/null 2>&1 || true
+    systemctl restart fail2ban >/dev/null 2>&1 || true
+    echo -e "${GREEN}✓ Fail2ban hardened for SSH and Nginx (jail.local)${NC}"
+fi
+
 echo -e "${YELLOW}Phase 2: Directory & Code Placement${NC}"
 
 mkdir -p /opt/promentor
@@ -554,7 +584,7 @@ $(echo -e "$UPSTREAM_WS_SERVERS")
 
 # Rate limiting zones
 limit_req_zone \$binary_remote_addr zone=promentor_api_limit:10m rate=60r/s;
-limit_req_zone \$binary_remote_addr zone=promentor_auth_limit:10m rate=15r/s;
+limit_req_zone \$binary_remote_addr zone=promentor_auth_limit:10m rate=5r/s;
 
 server {
     listen 80;
@@ -570,7 +600,7 @@ server {
 }
 
 server {
-    listen 443 ssl;
+    listen 443 ssl http2;
     server_name $API_DOMAIN;
     server_tokens off;
 
@@ -599,8 +629,8 @@ server {
     client_max_body_size 50M;
 
     # Rate-limited Auth Endpoints Load Balanced
-    location /api/v1/auth/login {
-        limit_req zone=promentor_auth_limit burst=20 nodelay;
+    location /api/v1/auth/ {
+        limit_req zone=promentor_auth_limit burst=10 nodelay;
         proxy_pass http://promentor_backend_cluster;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;
@@ -620,8 +650,8 @@ server {
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto \$scheme;
-        proxy_read_timeout 86400s;
-        proxy_send_timeout 86400s;
+        proxy_read_timeout 3600s;
+        proxy_send_timeout 3600s;
     }
 
     # API Proxy to Load Balanced Upstream Cluster

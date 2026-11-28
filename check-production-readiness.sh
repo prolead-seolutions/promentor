@@ -179,6 +179,40 @@ else
 fi
 
 echo ""
+echo -e "${BOLD}8. HTTP/2, Rate Limiting & Fail2ban Hardening${NC}"
+if grep -q "listen 443 ssl http2;" "$SCRIPT_DIR/deploy-backend.sh" 2>/dev/null; then
+    pass "Nginx HTTP/2 multiplexing configured for API"
+else
+    warn "HTTP/2 should be enabled in deploy-backend.sh"
+fi
+
+if grep -q "promentor_auth_limit" "$SCRIPT_DIR/deploy-backend.sh" 2>/dev/null; then
+    pass "Nginx brute-force protection configured for /api/v1/auth/"
+else
+    warn "Rate limiting zone for auth endpoints missing in deploy-backend.sh"
+fi
+
+if grep -q "fail2ban" "$SCRIPT_DIR/deploy-backend.sh" 2>/dev/null; then
+    pass "Fail2ban automated jail configuration present (SSH & Nginx protection)"
+else
+    warn "Fail2ban integration missing in deploy-backend.sh"
+fi
+
+echo ""
+echo -e "${BOLD}9. Data Durability & Automated Backup Systems${NC}"
+if grep -q "backup_postgres.sh" "$SCRIPT_DIR/deploy-backend.sh" 2>/dev/null; then
+    pass "PostgreSQL daily automated backup with off-site sync hook configured"
+else
+    warn "PostgreSQL backup missing in deploy-backend.sh"
+fi
+
+if grep -q "backup_sqlite.sh" "$MEET_DIR/deploy.sh" 2>/dev/null; then
+    pass "ProLead Meet SQLite online backup with off-site sync hook configured"
+else
+    warn "SQLite online backup missing in prolead-meet/deploy.sh"
+fi
+
+echo ""
 echo -e "${BLUE}================================================================${NC}"
 echo -e "${BOLD}AUDIT SUMMARY:${NC}  ${GREEN}Passed: $PASSED${NC}  |  ${YELLOW}Warnings: $WARNINGS${NC}  |  ${RED}Failed: $FAILED${NC}"
 echo -e "${BLUE}================================================================${NC}"
