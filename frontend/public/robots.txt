@@ -1,0 +1,29 @@
+# ProMentor Robots Directives
+# Domain: https://getpromentor.com
+
+User-agent: *
+Allow: /
+Allow: /mentors
+Allow: /pricing
+Allow: /how-it-works
+Allow: /masterclasses
+Allow: /login
+Allow: /signup
+Allow: /mentor/apply
+Allow: /images/
+
+# Restrict authenticated and private user portals
+Disallow: /mentee/
+Disallow: /member/
+Disallow: /mentor/dashboard
+Disallow: /mentor/sessions
+Disallow: /mentor/requests
+Disallow: /mentor/earnings
+Disallow: /mentor/activation
+Disallow: /session-room/
+Disallow: /api/
+Disallow: /ws
+Disallow: /admin
+
+# Search Engine Sitemaps
+Sitemap: https://getpromentor.com/sitemap.xml

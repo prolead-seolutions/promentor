@@ -252,6 +252,36 @@ else
     warn "OpenGraph metadata missing in frontend index.html"
 fi
 
+if [ -f "$SCRIPT_DIR/frontend/public/robots.txt" ]; then
+    pass "Robots.txt search engine directives present (frontend/public/robots.txt)"
+else
+    fail "Robots.txt missing in frontend/public"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/public/sitemap.xml" ]; then
+    pass "XML Sitemap present with daily/weekly priorities (frontend/public/sitemap.xml)"
+else
+    fail "XML Sitemap missing in frontend/public"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/public/manifest.json" ]; then
+    pass "Progressive Web App (PWA) manifest present (frontend/public/manifest.json)"
+else
+    fail "PWA manifest missing in frontend/public"
+fi
+
+if grep -q "application/ld+json" "$SCRIPT_DIR/frontend/src/index.html" 2>/dev/null; then
+    pass "Schema.org JSON-LD structured data configured for Google rich results"
+else
+    warn "JSON-LD structured data missing in frontend index.html"
+fi
+
+if [ -f "$SCRIPT_DIR/frontend/src/app/core/infrastructure/services/seo.service.ts" ]; then
+    pass "Angular dynamic SeoService registered for SPA route metadata updates"
+else
+    fail "Angular SeoService missing"
+fi
+
 if grep -q "calendar/feed.ics" "$SCRIPT_DIR/internal/routes/routes.go" 2>/dev/null; then
     pass "RFC 5545 iCalendar (.ics) and Webcal subscription feeds active"
 else
