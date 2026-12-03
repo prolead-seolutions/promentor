@@ -42,10 +42,10 @@ func Require(keys ...string) {
 }
 
 // ValidateSecurity validates critical security posture of environment variables.
-// When APP_ENV is set to "production" or "staging", strict checks are enforced.
+// When APP_ENV is set to "production", "prod", "staging", or "stage", strict checks are enforced.
 func ValidateSecurity() error {
 	env := strings.ToLower(Get("APP_ENV", "development"))
-	if env == "production" || env == "prod" || env == "staging" {
+	if env == "production" || env == "prod" || env == "staging" || env == "stage" {
 		jwtSec := Get("JWT_SECRET", "")
 		if len(jwtSec) < 32 || strings.Contains(jwtSec, "super-secret") || strings.Contains(jwtSec, "local-key") {
 			return fmt.Errorf("insecure JWT_SECRET configured in %s environment: must be >=32 characters and not use placeholder values", env)

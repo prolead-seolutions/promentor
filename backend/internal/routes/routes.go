@@ -91,7 +91,7 @@ func Register(r chi.Router, deps *Dependencies, pingDB func(r *http.Request) boo
 	// CORS configuration
 	rawOrigins := config.Get("ALLOWED_ORIGINS", "*")
 	appEnv := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
-	isProdEnv := appEnv == "production" || appEnv == "prod" || appEnv == "staging"
+	isProdEnv := appEnv == "production" || appEnv == "prod" || appEnv == "staging" || appEnv == "stage"
 	var allowedOrigins []string
 	for _, o := range strings.Split(rawOrigins, ",") {
 		trimmed := strings.TrimSpace(o)

@@ -13,7 +13,7 @@ APP_NAME="promentor-backend-staging"
 APP_DIR="/opt/promentor-staging/backend"
 USER="afari"
 GROUP="www-data"
-BACKEND_PORT=8005
+BACKEND_PORT=9000
 DEFAULT_DOMAIN="api-staging.getpromentor.com"
 
 # Database Configuration Defaults

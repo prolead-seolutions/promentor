@@ -2,7 +2,7 @@
 # ==============================================================================
 # ProMentor - Master Staging Deployment Orchestrator
 # Executes full-stack staging deployment in a single run:
-#   1. Staging Backend Go API Server (Port 8005 / Staging DB)
+#   1. Staging Backend Go API Server (Port 9000 / Staging DB)
 #   2. Staging Public Website & Portal SPA (Angular Build & Nginx Hosting)
 #   3. Staging Admin Operations Portal SPA (Angular Build & Nginx Hosting)
 #
@@ -34,7 +34,7 @@ echo -e "${CYAN}${BOLD}       PROMENTOR - FULL-STACK STAGING DEPLOYMENT         
 echo -e "${BLUE}================================================================${NC}"
 echo ""
 echo -e "${YELLOW}This master orchestrator will deploy all 3 staging components for getpromentor.com:${NC}"
-echo -e "   1. ${BOLD}Staging Backend API${NC}     (https://api-staging.getpromentor.com on port 8005)"
+echo -e "   1. ${BOLD}Staging Backend API${NC}     (https://api-staging.getpromentor.com on port 9000)"
 echo -e "   2. ${BOLD}Staging Public Website${NC}  (https://staging.getpromentor.com)"
 echo -e "   3. ${BOLD}Staging Admin Portal${NC}    (https://admin-staging.getpromentor.com)"
 echo ""
