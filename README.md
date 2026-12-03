@@ -4,44 +4,54 @@ ProMentor is an enterprise mentorship platform structured as a modular monolith 
 
 ## Architecture
 
-ProMentor is structured as a **Clean Architecture Modular Monolith**. All domains live in the same backend binary under `internal/` with strict domain separation, complemented by dedicated Angular web clients:
+ProMentor is structured as a **Clean Architecture Monorepo**. The Go backend is isolated in `backend/` with domain separation, and web clients are grouped under `apps/`:
 
 ```
 promentor/
-├── cmd/
-│   └── server/          # Main application entry point (main.go)
-├── internal/            # Domain modules (Clean Architecture)
-│   ├── admin/           # Platform metrics & admin management
-│   ├── analytics/       # Aggregation, cohorts & event telemetry
-│   ├── communication/   # Real-time WebSocket chat, rooms & attachments
-│   ├── content/         # Articles, discussions, comments & assessments
-│   ├── developer/       # Webhooks, sandbox & API keys
-│   ├── enterprise/      # Organizations, SSO & SCIM 2.0
-│   ├── insights/        # AI mentorship recommendations & trends
-│   ├── marketplace/     # Packages, credit vouchers & waitlists
-│   ├── match/           # Mentor search & recommendation
-│   ├── notification/    # Push, email & in-app notifications
-│   ├── payment/         # Transactions, Stripe billing & retainers
-│   ├── review/          # Ratings, reviews & endorsements
-│   ├── session/         # Booking, availability, goals & async teardowns
-│   ├── trust/           # Verification, disputes & reporting
-│   ├── user/            # Auth, MFA, passkeys & profiles
-│   └── worker/          # Asynchronous outbox & background jobs
-├── pkg/                 # Shared infrastructure & utilities
-│   ├── auth/            # JWT authentication & claims
-│   ├── config/          # Environment configuration & security checks
-│   ├── db/              # PostgreSQL GORM connection & pooling
-│   ├── email/           # Resilient SMTP mailer with circuit breaker
-│   ├── encryption/      # AES-256-GCM encryption helpers
-│   ├── logger/          # Zap structured logger
-│   ├── middleware/      # RBAC permissions, auth, rate limiting & idempotency
-│   ├── stripe/          # Stripe billing SDK wrapper with circuit breaker
-│   └── telemetry/       # Metrics, OpenTelemetry & circuit breaker
-├── frontend/            # Main Mentee & Mentor Angular 22 Web Application
-├── admin-frontend/      # Platform Governance & Admin Angular 22 Web Application
-├── db/                  # SQL migrations and seed data
-├── Dockerfile           # Multi-stage Go production container
-└── docker-compose.yml   # Multi-service compose (Postgres, Redis, App, Frontends)
+├── apps/
+│   ├── web/             # Main Mentee & Mentor Angular 22 Web Application
+│   └── admin/           # Platform Governance & Admin Angular 22 Web Application
+├── backend/             # Go Modular Monolith Backend
+│   ├── cmd/
+│   │   ├── server/      # Main application entry point (main.go)
+│   │   ├── migrate/     # Database migration CLI
+│   │   ├── seed/        # Database seed runner
+│   │   └── createsuperuser/ # Admin user generator
+│   ├── internal/        # Domain modules (Clean Architecture)
+│   │   ├── admin/       # Platform metrics & admin management
+│   │   ├── analytics/   # Aggregation, cohorts & event telemetry
+│   │   ├── communication/ # Real-time WebSocket chat, rooms & attachments
+│   │   ├── content/     # Articles, discussions, comments & assessments
+│   │   ├── enterprise/  # Organizations, SSO & SCIM 2.0
+│   │   ├── insights/    # AI mentorship recommendations & trends
+│   │   ├── marketplace/ # Packages, credit vouchers & waitlists
+│   │   ├── match/       # Mentor search & recommendation
+│   │   ├── notification/ # Push, email & in-app notifications
+│   │   ├── payment/     # Transactions, Stripe billing, retainers & ledger
+│   │   ├── review/      # Ratings, reviews & endorsements
+│   │   ├── session/     # Booking, availability, goals & async teardowns
+│   │   ├── trust/       # Verification, disputes & reporting
+│   │   ├── user/        # Auth, MFA, passkeys & profiles
+│   │   └── worker/      # Asynchronous outbox & background jobs
+│   ├── pkg/             # Shared infrastructure & utilities
+│   │   ├── auth/        # JWT authentication & claims
+│   │   ├── config/      # Environment configuration & security checks
+│   │   ├── db/          # PostgreSQL GORM connection & pooling
+│   │   ├── email/       # Resilient SMTP mailer with circuit breaker
+│   │   ├── encryption/  # AES-256-GCM encryption helpers
+│   │   ├── logger/      # Zap structured logger
+│   │   ├── middleware/  # RBAC permissions, auth, rate limiting & idempotency
+│   │   ├── stripe/      # Stripe billing SDK wrapper with circuit breaker
+│   │   └── telemetry/   # Metrics, OpenTelemetry & circuit breaker
+│   ├── db/              # SQL database migrations
+│   ├── docs/            # Generated OpenAPI / Swagger specifications
+│   ├── Dockerfile       # Multi-stage Go production container
+│   ├── go.mod
+│   └── go.sum
+├── deploy/              # K8s, Prometheus, and Grafana configurations
+├── scripts/             # Production deployment orchestrators & audit scripts
+├── Makefile             # Monorepo command runner
+└── docker-compose.yml   # Multi-service compose (Postgres, Redis, Backend, Apps)
 ```
 
 ## Running the Application
@@ -59,12 +69,15 @@ The application will start and listen on `http://localhost:8080`.
 Ensure PostgreSQL is running on `localhost:5432` with database `promentor` created using the SQL files in `init-scripts/`.
 
 ```bash
-# Build the binary
-go build -o bin/server ./cmd/server
+# Using Makefile (from root):
+make build        # Compiles backend to ./bin/server
+make run          # Runs the backend API
+make web          # Starts web frontend (port 4200)
+make admin        # Starts admin portal (port 4201)
+make check-all    # Runs all tests across backend, web, and admin
 
-# Run the server
-./bin/server
-# Or directly:
+# Or directly in backend/:
+cd backend
 go run ./cmd/server
 ```
 

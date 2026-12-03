@@ -1,62 +1,72 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# ProMentor — Makefile
+# ProMentor — Monorepo Makefile
 # Usage: make <target>
 # ─────────────────────────────────────────────────────────────────────────────
 
 BINARY      := server
 BUILD_DIR   := bin
+BACKEND_DIR := backend
+WEB_DIR     := apps/web
+ADMIN_DIR   := apps/admin
 CMD         := ./cmd/server
 DOCKER_IMG  := promentor-app
 COVER_FILE  := coverage.out
 
-.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status smoke-test verify check-all dev-all dev-down
+.PHONY: all build run test cover lint lint-install vet fmt tidy docker docker-up docker-down clean help migrate-up migrate-down migrate-status smoke-test verify check-all dev-all dev-all-down web admin doctor backup restore smoke
 
-## all: Build the binary (default)
+## all: Build the backend binary (default)
 all: build
 
 ## migrate-up: Apply all pending SQL database migrations
 migrate-up:
-	go run ./cmd/migrate up
+	(cd $(BACKEND_DIR) && go run ./cmd/migrate up)
 
 ## migrate-down: Roll back the last SQL migration
 migrate-down:
-	go run ./cmd/migrate down
+	(cd $(BACKEND_DIR) && go run ./cmd/migrate down)
 
 ## migrate-status: Check database migration status
 migrate-status:
-	go run ./cmd/migrate status
+	(cd $(BACKEND_DIR) && go run ./cmd/migrate status)
 
 ## createsuperuser: Interactively create a superuser/admin account
 createsuperuser:
-	go run ./cmd/createsuperuser/main.go
+	(cd $(BACKEND_DIR) && go run ./cmd/createsuperuser/main.go)
 
 ## seed: Seed database with production and operational demonstration data
 seed:
-	go run ./cmd/seed/main.go
+	(cd $(BACKEND_DIR) && go run ./cmd/seed/main.go)
 
-## build: Compile the application binary to ./bin/server
+## build: Compile the backend application binary to ./bin/server
 build:
 	@mkdir -p $(BUILD_DIR)
-	CGO_ENABLED=0 go build -ldflags="-w -s" -trimpath -o $(BUILD_DIR)/$(BINARY) $(CMD)
+	(cd $(BACKEND_DIR) && CGO_ENABLED=0 go build -ldflags="-w -s" -trimpath -o ../$(BUILD_DIR)/$(BINARY) $(CMD))
 	@echo "✓ Built $(BUILD_DIR)/$(BINARY)"
 
-## run: Run the application locally (requires a running Postgres + .env)
+## run: Run the backend API locally (requires a running Postgres + .env)
 run:
-	go run $(CMD)
+	(cd $(BACKEND_DIR) && go run $(CMD))
 
-## test: Run all unit and integration tests
+## web: Start the public web frontend development server (port 4200)
+web:
+	(cd $(WEB_DIR) && npm start)
+
+## admin: Start the admin console frontend development server (port 4201)
+admin:
+	(cd $(ADMIN_DIR) && npm start)
+
+## test: Run all backend unit and integration tests
 test:
-	go test -race -count=1 ./...
+	(cd $(BACKEND_DIR) && go test -race -count=1 ./...)
 
 ## check-all: Run all backend tests, vet, frontend tests, and admin tests
 check-all:
 	@echo "==> Running Go vet and race tests..."
-	go vet ./...
-	go test -race ./pkg/... ./internal/...
+	(cd $(BACKEND_DIR) && go vet ./... && go test -race ./pkg/... ./internal/...)
 	@echo "==> Running Frontend tests..."
-	(cd frontend && npm run test:ci)
+	(cd $(WEB_DIR) && npm run test:ci)
 	@echo "==> Running Admin Frontend tests..."
-	(cd admin-frontend && npm run test:ci)
+	(cd $(ADMIN_DIR) && npm run test:ci)
 	@echo "✓ All test suites passed cleanly!"
 
 ## smoke-test: Run automated API smoke tests against a running environment
@@ -69,8 +79,7 @@ verify:
 
 ## cover: Run tests and open an HTML coverage report
 cover:
-	go test -race -coverprofile=$(COVER_FILE) -covermode=atomic ./...
-	go tool cover -html=$(COVER_FILE)
+	(cd $(BACKEND_DIR) && go test -race -coverprofile=$(COVER_FILE) -covermode=atomic ./... && go tool cover -html=$(COVER_FILE))
 
 ## lint-install: Install golangci-lint locally into bin/
 lint-install:
@@ -84,29 +93,29 @@ lint-install:
 ## lint: Run golangci-lint
 lint:
 	@if command -v golangci-lint >/dev/null 2>&1; then \
-		golangci-lint run ./...; \
+		(cd $(BACKEND_DIR) && golangci-lint run ./...); \
 	elif [ -x "$(BUILD_DIR)/golangci-lint" ]; then \
-		$(BUILD_DIR)/golangci-lint run ./...; \
+		(cd $(BACKEND_DIR) && ../$(BUILD_DIR)/golangci-lint run ./...); \
 	else \
 		echo "golangci-lint not found. Run 'make lint-install' or install it globally."; \
 		exit 1; \
 	fi
 
-## vet: Run go vet on all packages
+## vet: Run go vet on backend packages
 vet:
-	go vet ./...
+	(cd $(BACKEND_DIR) && go vet ./...)
 
 ## fmt: Format all Go source files
 fmt:
-	gofmt -w -s .
+	(cd $(BACKEND_DIR) && gofmt -w -s .)
 
 ## tidy: Tidy go.mod and go.sum
 tidy:
-	go mod tidy
+	(cd $(BACKEND_DIR) && go mod tidy)
 
-## docker: Build the Docker image
+## docker: Build the backend Docker image
 docker:
-	docker build -t $(DOCKER_IMG):latest .
+	docker build -t $(DOCKER_IMG):latest -f $(BACKEND_DIR)/Dockerfile $(BACKEND_DIR)
 
 ## docker-up: Start the full stack via Docker Compose
 docker-up:
@@ -179,13 +188,13 @@ smoke:
 	@echo -n "5. Redis Cache Container Check:                   "
 	@docker ps --filter "name=redis" --format "{{.Status}}" 2>/dev/null | grep -q "Up" && echo "\033[32m[PASS] Running\033[0m" || echo "\033[33m[OFFLINE] Container down\033[0m"
 	@echo -n "6. Synthetic Go Test Suite Verification:          "
-	@go test -run 'TestGetCalendarInviteLinks|TestGetSessionRecording' ./internal/session/... >/dev/null 2>&1 && echo "\033[32m[PASS] 100% Passed\033[0m" || echo "\033[31m[FAIL]\033[0m"
+	@(cd $(BACKEND_DIR) && go test -run 'TestGetCalendarInviteLinks|TestGetSessionRecording' ./internal/session/... >/dev/null 2>&1) && echo "\033[32m[PASS] 100% Passed\033[0m" || echo "\033[31m[FAIL]\033[0m"
 	@echo "=========================================================="
 	@echo "✓ Ecosystem smoke test completed."
 
 ## clean: Remove build artifacts
 clean:
-	rm -rf $(BUILD_DIR) $(COVER_FILE)
+	rm -rf $(BUILD_DIR) $(COVER_FILE) $(BACKEND_DIR)/$(COVER_FILE)
 
 ## help: Show this help message
 help:

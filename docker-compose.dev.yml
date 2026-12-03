@@ -37,7 +37,7 @@ services:
   # ── ProMentor Backend & Frontend ──
   promentor-backend:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     container_name: promentor-backend
     ports:
@@ -63,7 +63,7 @@ services:
 
   promentor-frontend:
     build:
-      context: ./frontend
+      context: ./apps/web
       dockerfile: Dockerfile
     container_name: promentor-frontend
     ports:

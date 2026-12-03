@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 152" width="100%" height="100%">
+  <defs>
+    <clipPath id="pm-blue-clip">
+      <rect x="2" y="2" width="114" height="114" rx="10" />
+    </clipPath>
+  </defs>
+  <!-- Background Yellow/Gold Square -->
+  <rect x="36" y="36" width="114" height="114" rx="10" fill="#F8C747" />
+  <!-- Foreground Blue Square -->
+  <rect x="2" y="2" width="114" height="114" rx="10" fill="#3D61A9" />
+  <!-- Blended Overlap Region -->
+  <g clip-path="url(#pm-blue-clip)">
+    <rect x="36" y="36" width="114" height="114" rx="10" fill="#385690" />
+  </g>
+</svg>

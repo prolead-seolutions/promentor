@@ -1,0 +1,442 @@
+/* ============ TOP ANNOUNCEMENT ============ */
+.annc {
+  background: var(--navy-deep);
+  color: #fff;
+  position: relative;
+  z-index: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.annc-in {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.annc .dot {
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  border-radius: 0;
+  flex: none;
+}
+
+.annc-text {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.annc a.annc-link {
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.85;
+    text-decoration: underline;
+  }
+}
+
+.annc-x {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 18px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+/* ============ MAIN MARKETING NAVBAR ============ */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: var(--navy);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+
+  &.scrolled {
+    background: rgba(22, 34, 74, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+}
+
+.nav-in {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+/* ============ LOGO BRAND ============ */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  flex: none;
+
+  .logo-img {
+    height: 32px;
+    width: auto;
+    display: block;
+    object-fit: contain;
+    transition: opacity 0.2s ease;
+
+    &:hover {
+      opacity: 0.92;
+    }
+
+    @media (max-width: 640px) {
+      height: 27px;
+    }
+  }
+}
+
+.logo-mark {
+  background: var(--gold);
+  color: var(--navy);
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 !important;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.logo-wordmark {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  display: inline-flex;
+  align-items: baseline;
+  color: #fff;
+}
+
+.logo-pro {
+  font-weight: 400;
+  opacity: 0.95;
+}
+
+.logo-mentor {
+  font-weight: 900;
+}
+
+.logo-dot {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+/* ============ PRIMARY NAV LINKS ============ */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.nav-item {
+  position: relative;
+  text-decoration: none;
+  color: inherit;
+  padding: 8px 0;
+  transition: color 0.2s ease;
+
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  &:hover {
+    color: #fff;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+
+  &.active {
+    color: #fff;
+    font-weight: 700;
+
+    &::after {
+      transform: scaleX(1);
+    }
+  }
+}
+
+/* ============ NAV CTA & AUTH ACTIONS ============ */
+.nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: none;
+}
+
+.nav-signin {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  padding: 8px 4px;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #fff;
+  }
+}
+
+.btn-nav {
+  padding: 11px 20px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border-radius: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  .arr {
+    font-size: 13px;
+    transition: transform 0.2s ease;
+  }
+
+  &:hover .arr {
+    transform: translateX(3px);
+  }
+}
+
+/* Authenticated User Status in Navbar */
+.nav-auth-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.role-pill {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0 !important;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.05);
+
+  &.mentor-role {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(248, 192, 64, 0.1);
+  }
+}
+
+.btn-nav-logout {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0 !important;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+/* ============ BURGER BUTTON ============ */
+.burger {
+  display: none;
+  width: 38px;
+  height: 38px;
+  position: relative;
+  z-index: 700;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 0 !important;
+  cursor: pointer;
+
+  span {
+    position: absolute;
+    left: 8px;
+    width: 20px;
+    height: 2px;
+    background: #fff;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  span:nth-child(1) {
+    top: 13px;
+  }
+
+  span:nth-child(2) {
+    top: 21px;
+  }
+
+  &.open span:nth-child(1) {
+    top: 17px;
+    transform: rotate(45deg);
+  }
+
+  &.open span:nth-child(2) {
+    top: 17px;
+    transform: rotate(-45deg);
+  }
+}
+
+/* ============ MOBILE DRAWER ============ */
+.mmenu {
+  position: fixed;
+  inset: 0;
+  background: var(--navy-deep);
+  z-index: 650;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 8vw;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.45s ease;
+  visibility: hidden;
+
+  &.open {
+    clip-path: inset(0 0 0% 0);
+    visibility: visible;
+  }
+}
+
+.mmenu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  a {
+    font-size: clamp(22px, 5vw, 32px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #fff;
+    padding: 8px 0;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      color: var(--gold);
+      transform: translateX(4px);
+    }
+  }
+}
+
+.mmenu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mmenu-signin {
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  padding: 8px 0;
+}
+
+.mmenu-btn {
+  align-self: flex-start;
+  border-radius: 0 !important;
+}
+
+.mm-sub {
+  margin-top: 24px;
+  color: var(--muted-navy);
+  font-size: 13px;
+}
+
+/* ============ RESPONSIVE BREAKPOINTS ============ */
+@media (max-width: 960px) {
+  .nav-links,
+  .nav-signin,
+  .nav-auth-user .role-pill,
+  .btn-nav-logout {
+    display: none;
+  }
+
+  .burger {
+    display: block;
+  }
+
+  .nav-in {
+    padding: 0 20px;
+    height: 64px;
+    gap: 16px;
+  }
+
+  .annc-in {
+    padding: 8px 16px;
+    font-size: 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}

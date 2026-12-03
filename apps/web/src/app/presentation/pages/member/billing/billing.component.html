@@ -1,0 +1,780 @@
+<div class="member-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        FINANCIAL LEDGER &amp; EMPLOYER REIMBURSEMENT
+      </div>
+      <h1>Billing &amp; <span class="hero-highlight-gold">Expensing.</span></h1>
+      <p>Manage payment methods, invoices for employer L&amp;D reimbursement, and automated session credits.</p>
+    </div>
+    <div class="hero-actions">
+      <button type="button" class="btn btn-ghost btn-sm export-btn" (click)="exportTransactionsCsv()" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Export all (.csv)</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="dgrid">
+  <div class="card stat card-hover">
+    <div class="stat-header">
+      <span class="stat-badge badge-green">Active Balance</span>
+    </div>
+    <span class="sv">${{ sessionCredit() }}.00</span>
+    <span class="sk">Session credit</span>
+    <span class="st up">Automatically deducted from your next booking</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <div class="stat-header">
+      <span class="stat-badge badge-navy">Escrow Protected</span>
+    </div>
+    <span class="sv">${{ nextAmount() }}.00</span>
+    <span class="sk">Next charge</span>
+    <span class="st" style="color:var(--muted)">{{ nextChargeInfo() }}</span>
+  </div>
+
+  <div class="card stat card-hover">
+    <div class="stat-header">
+      <span class="stat-badge badge-gold">L&D Budget</span>
+    </div>
+    <span class="sv">${{ totalSpent() }}.00</span>
+    <span class="sk">Spent this year</span>
+    <span class="st" style="color:var(--muted)">{{ completedCount() }} sessions · 100% expensable to employer</span>
+  </div>
+</div>
+
+<!-- Subscription & Membership Status Section -->
+@if (isProMember() || subscriptionPlans().length > 0) {
+  <div class="membership-section card card-pad">
+  @if (subscriptionActionMessage(); as msg) {
+    <div class="sub-alert" [class.sub-alert-ok]="msg.success" [class.sub-alert-bad]="!msg.success">
+      <span>{{ msg.text }}</span>
+      <button type="button" class="sub-alert-close" (click)="subscriptionActionMessage.set(null)">&times;</button>
+    </div>
+  }
+
+  @if (isProMember()) {
+    <!-- Active Pro Accelerator Plan -->
+    <div class="sub-active-container">
+      <div class="sub-active-header">
+        <div class="sub-header-left">
+          <div class="sub-badges">
+            <span class="pill pill-gold">PRO ACCELERATOR</span>
+            <span class="sub-status-live">
+              <span class="live-dot"></span>
+              ACTIVE
+            </span>
+          </div>
+          <h2>{{ userSubscription()?.tier === 'premium_annual' ? 'Annual Plan ($24/mo)' : 'Monthly Plan ($29/mo)' }}</h2>
+          <p class="sub-renewal">
+            @if (renewalDateFormatted()) {
+              Renews on <b>{{ renewalDateFormatted() }}</b> &middot; Auto-renewal enabled
+            } @else {
+              Active platform subscription
+            }
+          </p>
+        </div>
+        <div class="sub-header-actions">
+          @if (userSubscription()?.tier !== 'premium_annual') {
+            <button type="button" class="btn btn-gold btn-sm" (click)="openUpgradeModal('premium_annual')">
+              Switch to Annual (Save 20%)
+            </button>
+          }
+          <button type="button" class="btn btn-ghost btn-sm btn-danger-soft" (click)="openCancelModal()">
+            Cancel Subscription
+          </button>
+        </div>
+      </div>
+
+      <div class="sub-perks-grid">
+        <div class="sub-perk-item">
+          <span class="perk-check">&#10003;</span>
+          <div>
+            <b>15% Off All Sessions &amp; Masterclasses</b>
+            <p>Automatically deducted at checkout for every vetted mentor call.</p>
+          </div>
+        </div>
+        <div class="sub-perk-item">
+          <span class="perk-check">&#10003;</span>
+          <div>
+            <b>Unlimited AI Rehearsal Coach</b>
+            <p>Unlimited sessions with the Pushback Simulator and RFC Teardowns.</p>
+          </div>
+        </div>
+        <div class="sub-perk-item">
+          <span class="perk-check">&#10003;</span>
+          <div>
+            <b>Priority Scheduling Queue</b>
+            <p>Early access to high-demand engineering directors &amp; staff architects.</p>
+          </div>
+        </div>
+        <div class="sub-perk-item">
+          <span class="perk-check">&#10003;</span>
+          <div>
+            <b>Executive Roundtables</b>
+            <p>Quarterly invitations to private peer mastermind cohorts.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else if (subscriptionPlans().length > 0) {
+    <!-- Free Community Tier / Upgrade Callout -->
+    <div class="sub-upgrade-container">
+      <div class="sub-upgrade-header">
+        <div>
+          <div class="sub-badges">
+            <span class="pill pill-navy">MEMBERSHIP PLANS</span>
+          </div>
+          <h2>Choose a Membership Plan</h2>
+          <p class="sub-desc">
+            Select one of the active plans below to subscribe via Stripe.
+          </p>
+        </div>
+        <button type="button" class="btn btn-gold" (click)="openUpgradeModal()">
+          Subscribe Now &rarr;
+        </button>
+      </div>
+
+      <div class="sub-plans-preview">
+        @for (plan of subscriptionPlans(); track plan.id) {
+          <div class="sub-preview-card" [class.selected]="selectedUpgradeTier() === plan.slug" (click)="selectedUpgradeTier.set(plan.slug)">
+            @if (plan.interval === 'year') {
+              <div class="sp-badge">ANNUAL</div>
+            }
+            <div class="sp-name">{{ plan.name }}</div>
+            <div class="sp-price">
+              <span class="sp-val">${{ (plan.amount_cents / 100) | number:'1.0-2' }}</span>
+              <span class="sp-per">/{{ plan.interval }}</span>
+            </div>
+            <div class="sp-note">{{ plan.description || ('Billed every ' + plan.interval) }}</div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  </div>
+}
+
+<!-- Middle Section: Payment Method & Employer Expensing Info -->
+<div class="billing-mid-grid">
+  <!-- Saved Payment Method Card -->
+  <div class="card card-pad pay-card">
+    <div class="mid-header">
+      <div class="mid-title-group">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+          <line x1="1" y1="10" x2="23" y2="10"></line>
+        </svg>
+        <h3>Payment method</h3>
+      </div>
+      @if (paymentMethod()) {
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" style="border-radius:0 !important" (click)="openStripeCardSetup()">
+            Update on Stripe
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" style="border-radius:0 !important;color:#b91c1c;border-color:#fca5a5" (click)="removeSavedCard(paymentMethod()?.id || '')">
+            Remove
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (paymentMethod(); as card) {
+      <div class="card-visual" style="border-radius:0 !important">
+        <div class="card-chip"></div>
+        <div class="card-brand">{{ card.brand }}</div>
+        <div class="card-number">•••• •••• •••• {{ card.last4 }}</div>
+        <div class="card-footer-info">
+          <div class="card-holder">
+            <small>EXPIRES</small>
+            <b>{{ card.expMonth }}/{{ card.expYear }}</b>
+          </div>
+          <span class="pill pill-gold card-default-pill" style="border-radius:0 !important">STRIPE TOKENIZED</span>
+        </div>
+      </div>
+    } @else {
+      <div class="empty-entity-box" style="border-radius:0 !important">
+        <div class="empty-icon-wrap" style="border-radius:0 !important">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+            <line x1="1" y1="10" x2="23" y2="10"></line>
+          </svg>
+        </div>
+        <div class="empty-entity-text">
+          <b>No payment method configured</b>
+          <p>Add a payment method via Stripe to authorize session bookings and escrow milestones.</p>
+        </div>
+        <button type="button" class="btn btn-navy btn-sm" style="border-radius:0 !important" (click)="openStripeCardSetup()" [disabled]="stripeLoading()">
+          @if (stripeLoading()) {
+            <span>Initializing Stripe...</span>
+          } @else {
+            <span>+ Add Payment Method via Stripe</span>
+          }
+        </button>
+      </div>
+    }
+
+    <div class="stripe-trust-note" style="border-radius:0 !important">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span>Processed securely via <b>Stripe 256-bit SSL</b> · Zero card data stored</span>
+    </div>
+  </div>
+
+  <!-- Employer Expensing & Invoicing Card -->
+  <div class="card card-pad exp-card">
+    <div class="mid-header">
+      <div class="mid-title-group">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <h3>Employer L&D Invoicing</h3>
+      </div>
+      @if (expensingInfo()) {
+        <button type="button" class="btn btn-ghost btn-sm" (click)="showExpensingModal.set(true)">
+          Edit info
+        </button>
+      }
+    </div>
+
+    @if (expensingInfo(); as exp) {
+      <div class="exp-details-list">
+        <div class="exp-item">
+          <span class="exp-label">Company Legal Name</span>
+          <b class="exp-val">{{ exp.companyName }}</b>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Tax ID / VAT Number</span>
+          <b class="exp-val">{{ exp.taxId }}</b>
+        </div>
+        <div class="exp-item">
+          <span class="exp-label">Accounts Payable Email</span>
+          <b class="exp-val">{{ exp.billingEmail }}</b>
+        </div>
+        @if (exp.notes) {
+          <div class="exp-item exp-notes-item">
+            <span class="exp-label">Reimbursement Note</span>
+            <span class="exp-val-sub">{{ exp.notes }}</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-entity-box">
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+          </svg>
+        </div>
+        <div class="empty-entity-text">
+          <b>No employer details configured</b>
+          <p>Add your company name, tax ID/VAT, and billing email for 1-click expense receipts.</p>
+        </div>
+        <button type="button" class="btn btn-navy btn-sm" (click)="showExpensingModal.set(true)">
+          + Add billing info
+        </button>
+      </div>
+    }
+
+    <div class="exp-notice">
+      <span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:4px;"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-7 7c0 2.38 1.19 4.47 3 5.74V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.26c1.81-1.27 3-3.36 3-5.74a7 7 0 0 0-7-7z"></path></svg>
+        Generated invoices and PDF receipts automatically include these details for rapid employer reimbursement.
+      </span>
+    </div>
+  </div>
+</div>
+
+<!-- Active Monthly Retainers Section -->
+@if (retainers().length > 0) {
+  <div class="card card-pad retainers-card" style="margin-bottom: 28px;">
+    <div class="mid-header">
+      <div class="mid-title-group">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+        <h3>Active Mentorship Retainers</h3>
+      </div>
+      <span class="pill pill-gold">{{ retainers().length }} Subscription{{ retainers().length > 1 ? 's' : '' }}</span>
+    </div>
+    <div class="retainers-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px;">
+      @for (r of retainers(); track r.id) {
+        <div class="card card-pad" style="border: 1px solid var(--line-2); background: #fafafa;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+            <div>
+              <b style="font-size: 15px; color: var(--navy); display: block;">Monthly Mentorship Retainer</b>
+              <small style="color: var(--muted);">ID: {{ r.id.substring(0, 8) }}</small>
+            </div>
+            <span class="pill" [class.pill-ok]="r.status === 'active'" [class.pill-navy]="r.status === 'paused'">
+              {{ r.status | uppercase }}
+            </span>
+          </div>
+          <div style="margin-bottom: 14px; font-size: 13px; color: var(--ink);">
+            <div style="margin-bottom: 4px;"><b>${{ r.monthlyFeeCents / 100 }}.00</b> / month</div>
+            <div style="color: var(--muted);">Includes <b>{{ r.sessionsIncludedPerMonth }} sessions</b> monthly with priority SLA</div>
+          </div>
+          @if (r.status === 'active') {
+            <button type="button" class="btn btn-ghost btn-sm" style="color: #b91c1c; border-color: #fca5a5;" (click)="cancelRetainer(r.id)">
+              Cancel retainer
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Transaction History Section -->
+<div class="card card-pad tx-history-card">
+  <div class="tx-header-wrap">
+    <div>
+      <h3>Transaction history</h3>
+      <p class="tx-sub">All charges, escrow milestones, and credits with downloadable VAT receipts.</p>
+    </div>
+
+    <div class="tx-controls">
+      <!-- Category Tabs -->
+      <div class="tx-tabs">
+        <button
+          type="button"
+          class="tx-tab"
+          [class.on]="selectedCategory() === 'all'"
+          (click)="setCategory('all')"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          class="tx-tab"
+          [class.on]="selectedCategory() === 'sessions'"
+          (click)="setCategory('sessions')"
+        >
+          Sessions
+        </button>
+        <button
+          type="button"
+          class="tx-tab"
+          [class.on]="selectedCategory() === 'subscriptions'"
+          (click)="setCategory('subscriptions')"
+        >
+          Subscriptions
+        </button>
+        <button
+          type="button"
+          class="tx-tab"
+          [class.on]="selectedCategory() === 'credits'"
+          (click)="setCategory('credits')"
+        >
+          Credits
+        </button>
+      </div>
+
+      <!-- Search Input -->
+      <div class="disc-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="5" stroke="#6A7080" stroke-width="1.5" />
+          <path d="M11 11l3.5 3.5" stroke="#6A7080" stroke-width="1.5" />
+        </svg>
+        <input
+          class="disc-inp"
+          placeholder="Search reference, mentor, date…"
+          [value]="searchQuery()"
+          (input)="onSearch($event)"
+          aria-label="Search transactions"
+        />
+      </div>
+    </div>
+  </div>
+
+  @if (filteredTransactions().length === 0) {
+    <div class="empty-tx-box">
+      <div class="empty-icon-circle">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+      </div>
+      <h4>No transactions found</h4>
+      <p>No billing records match your search or selected filter.</p>
+      @if (searchQuery()) {
+        <button type="button" class="btn btn-navy btn-sm" (click)="searchQuery.set('')">Clear search</button>
+      }
+    </div>
+  } @else {
+    <div class="tx-table">
+      @for (tx of filteredTransactions(); track tx.id) {
+        <div class="tx-row">
+          <span class="tx-q" [ngClass]="tx.qClass"></span>
+          <div class="si2">
+            <b class="tx-title">{{ tx.title }}</b>
+            <span class="tx-meta">{{ tx.date }} · <span class="mono-ref">{{ tx.ref }}</span></span>
+          </div>
+
+          <div class="tx-status-wrap">
+            <span class="pill" [class.pill-ok]="tx.status === 'settled' || tx.status === 'credited'" [class.pill-navy]="tx.status === 'paid'">
+              <i></i>{{ tx.statusLabel }}
+            </span>
+          </div>
+
+          <b class="tx-amount" [style.color]="tx.isCredit ? 'var(--ok)' : 'var(--ink)'">
+            {{ tx.isCredit ? '+' : '' }}${{ tx.amount }}.00
+          </b>
+
+          <div style="display: flex; gap: 6px;">
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm download-invoice-btn"
+              (click)="downloadReceipt(tx)"
+              title="Download official PDF receipt for reimbursement"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Receipt</span>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm download-invoice-btn"
+              style="border-color: var(--blue-tint); color: var(--navy);"
+              (click)="openReimbursementModal(tx)"
+              title="Generate employer L&D reimbursement packet PDF"
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+              </svg>
+              <span>Packet</span>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+<!-- Employer Stipend & Voucher Redemption -->
+<div class="card card-pad voucher-card">
+  <div class="voucher-info">
+    <div class="voucher-icon-box">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+      </svg>
+    </div>
+    <div>
+      <h4>Have an employer education stipend or gift voucher?</h4>
+      <p>Enter your corporate coupon or voucher code to add instant credit toward your next 1-on-1 session.</p>
+    </div>
+  </div>
+
+  <div class="voucher-form">
+    <input
+      type="text"
+      class="voucher-inp"
+      placeholder="e.g. CORP-STIPEND-50"
+      [value]="voucherCode()"
+      (input)="voucherCode.set($any($event.target).value)"
+    />
+    <button type="button" class="btn btn-navy btn-sm" (click)="applyVoucher()">
+      Apply credit
+    </button>
+  </div>
+</div>
+
+@if (voucherStatus(); as vStatus) {
+  <div class="voucher-alert" [class.success]="vStatus.success" [class.error]="!vStatus.success">
+    <span>{{ vStatus.message }}</span>
+    <button type="button" class="alert-close" (click)="voucherStatus.set(null)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+  </div>
+}
+
+<!-- Edit Expensing Modal -->
+@if (showExpensingModal()) {
+  <div class="modal-backdrop" (click)="showExpensingModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>Employer L&D Invoicing Details</h2>
+          <p>These details will appear on all your downloadable PDF invoices for company expensing.</p>
+        </div>
+        <button type="button" class="close-btn" (click)="showExpensingModal.set(false)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="companyName">Company Legal Name</label>
+          <input #companyInput id="companyName" class="modal-inp" [value]="expensingInfo()?.companyName || ''" placeholder="e.g. Acme Corp Inc." />
+        </div>
+        <div class="form-group">
+          <label for="taxId">Tax ID / VAT Number</label>
+          <input #taxInput id="taxId" class="modal-inp" [value]="expensingInfo()?.taxId || ''" placeholder="e.g. US-123456789 or GB-998877" />
+        </div>
+        <div class="form-group">
+          <label for="billingEmail">Accounts Payable Email</label>
+          <input #emailInput id="billingEmail" class="modal-inp" [value]="expensingInfo()?.billingEmail || ''" placeholder="e.g. expenses@acme.com" />
+        </div>
+        <div class="form-group">
+          <label for="expNotes">Reimbursement Notes (Optional)</label>
+          <input #notesInput id="expNotes" class="modal-inp" [value]="expensingInfo()?.notes || ''" placeholder="e.g. Approved under 2026 Executive L&D Budget" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="showExpensingModal.set(false)">Cancel</button>
+        <button type="button" class="btn btn-navy btn-sm" (click)="saveExpensing(companyInput.value, taxInput.value, emailInput.value, notesInput.value)">
+          Save expensing info
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Subscription Upgrade Modal -->
+@if (showUpgradeModal()) {
+  <div class="modal-backdrop" (click)="showUpgradeModal.set(false)">
+    <div class="modal-card sub-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div style="flex:1;min-width:0;padding-right:16px">
+          <div class="sub-badges" style="margin-bottom:8px">
+            <span class="pill pill-gold">MEMBERSHIP PLAN</span>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:18px">Activate Membership Plan</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45">Select an active plan below to subscribe securely via Stripe.</p>
+        </div>
+        <button type="button" class="close-btn" (click)="showUpgradeModal.set(false)" aria-label="Close modal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-tier-picker">
+          @for (plan of subscriptionPlans(); track plan.id) {
+            <div class="tier-pick-option" [class.active]="selectedUpgradeTier() === plan.slug" (click)="selectedUpgradeTier.set(plan.slug)">
+              <div class="tpo-radio">
+                <span class="radio-dot"></span>
+              </div>
+              <div class="tpo-info">
+                <div class="tpo-top">
+                  <b>{{ plan.name }}</b>
+                  @if (plan.interval === 'year') {
+                    <span class="badge-discount">ANNUAL</span>
+                  }
+                </div>
+                <div class="tpo-price">${{ (plan.amount_cents / 100) | number:'1.0-2' }} <small>/{{ plan.interval }}</small></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="modal-perks-summary">
+          <div class="mps-item">&#10003; 15% discount automatically applied to all mentor sessions</div>
+          <div class="mps-item">&#10003; Unlimited AI Pushback Simulator &amp; RFC Teardowns</div>
+          <div class="mps-item">&#10003; 100% money-back satisfaction guarantee</div>
+          <div class="mps-item">&#10003; Itemized receipts suitable for employer L&amp;D expensing</div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" (click)="showUpgradeModal.set(false)" [disabled]="isUpgrading()">Cancel</button>
+        <button type="button" class="btn btn-gold" (click)="confirmUpgrade()" [disabled]="isUpgrading()">
+          @if (isUpgrading()) {
+            <span>Activating...</span>
+          } @else {
+            <span>Confirm &amp; Subscribe &rarr;</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Subscription Cancellation Modal -->
+@if (showCancelModal()) {
+  <div class="modal-backdrop" (click)="showCancelModal.set(false)">
+    <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div style="flex:1;min-width:0;padding-right:16px">
+          <span class="pill pill-navy" style="display:inline-block;margin-bottom:8px">MEMBERSHIP CANCELLATION</span>
+          <h3 style="margin:0 0 6px;font-size:18px">Cancel Active Subscription?</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45">You will lose your membership benefits at the end of your billing cycle.</p>
+        </div>
+        <button type="button" class="close-btn" (click)="showCancelModal.set(false)" aria-label="Close modal">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size:13.5px;color:var(--muted);line-height:1.5">
+          Your account will be downgraded to the Free Community plan. Your past session recordings, transcripts, and notes will always remain accessible.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" (click)="showCancelModal.set(false)" [disabled]="isCanceling()">Keep My Membership</button>
+        <button type="button" class="btn btn-danger-filled" (click)="confirmCancel()" [disabled]="isCanceling()">
+          @if (isCanceling()) {
+            <span>Canceling...</span>
+          } @else {
+            <span>Confirm Cancellation</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Stripe Zero-Card Storage Modal -->
+@if (showCardModal()) {
+  <div class="modal-backdrop" (click)="showCardModal.set(false)">
+    <div class="modal-card" style="border-radius:0 !important;max-width:520px" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <h2 style="margin:0;font-size:18px">Stripe Payment Method Setup</h2>
+            <span class="pill pill-navy" style="font-size:10px;border-radius:0 !important">PCI LEVEL 1</span>
+          </div>
+          <p style="margin:4px 0 0;font-size:13px;color:var(--muted)">Zero-card data stored on ProMentor servers.</p>
+        </div>
+        <button type="button" class="close-btn" style="border-radius:0 !important" (click)="showCardModal.set(false)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background:#635bff0f;border-left:3px solid #635bff;padding:12px 14px;margin-bottom:18px;font-size:13px;color:#1e293b;border-radius:0 !important">
+          <b style="color:#635bff">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-1px;margin-right:3px;"><rect x="3" y="11" width="18" height="11"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            End-to-End Encryption:
+          </b> All card numbers, expiry dates, and security codes are transmitted directly to Stripe over TLS 1.3. ProMentor only receives a secure token (<code>pm_...</code>) for escrow authorization.
+        </div>
+
+        <div style="border:1px solid var(--line);padding:16px;background:var(--paper);margin-bottom:16px;border-radius:0 !important">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span style="font-size:13px;font-weight:600;color:var(--ink)">Stripe Customer Session</span>
+            <span class="pill pill-ok" style="font-size:10px;border-radius:0 !important"><i></i>Ready</span>
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">
+            Your Stripe SetupIntent has been initialized. Authorizing this card saves it directly to your Stripe Customer Profile for seamless escrow booking and creator memberships.
+          </p>
+        </div>
+
+        <!-- Sample card brand selection for sandbox demonstration -->
+        <div class="form-group">
+          <label for="cardBrand" style="font-size:13px;font-weight:600">Card Provider for Stripe Setup</label>
+          <select #brandSelect id="cardBrand" class="modal-inp" style="border-radius:0 !important">
+            <option value="Visa">Visa (Stripe Verified)</option>
+            <option value="Mastercard">Mastercard (Stripe Verified)</option>
+            <option value="American Express">American Express (Stripe Verified)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="border-radius:0 !important">
+        <button type="button" class="btn btn-ghost btn-sm" style="border-radius:0 !important" (click)="showCardModal.set(false)">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-navy btn-sm"
+          style="border-radius:0 !important;background:#635bff;border-color:#635bff"
+          (click)="saveCard(brandSelect.value, '4242', '12', '28')"
+        >
+          Confirm &amp; Attach with Stripe →
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Employer Reimbursement Packet Modal -->
+@if (showPacketModal() && packetTx(); as tx) {
+  <div class="modal-backdrop" (click)="closeReimbursementModal()">
+    <div class="modal-card" style="max-width: 540px;" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2>IRS & Enterprise Reimbursement Packet</h2>
+          <p>Generate a certified PDF packet for {{ tx.ref }} to submit to your company L&D or finance department.</p>
+        </div>
+        <button type="button" class="close-btn" (click)="closeReimbursementModal()"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="packetEmpId">Employee ID / Payroll #</label>
+            <input
+              id="packetEmpId"
+              class="modal-inp"
+              [value]="packetEmployeeId()"
+              (input)="packetEmployeeId.set($any($event.target).value)"
+              placeholder="e.g. EMP-94810"
+            />
+          </div>
+          <div class="form-group">
+            <label for="packetDept">Department / Cost Center</label>
+            <input
+              id="packetDept"
+              class="modal-inp"
+              [value]="packetDepartment()"
+              (input)="packetDepartment.set($any($event.target).value)"
+              placeholder="e.g. Engineering - Core Platform"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="packetJustification">Professional Learning Justification</label>
+          <textarea
+            id="packetJustification"
+            class="modal-inp"
+            rows="3"
+            style="resize: vertical; font-family: inherit; line-height: 1.5;"
+            [value]="packetJustification()"
+            (input)="packetJustification.set($any($event.target).value)"
+            placeholder="Explain how this mentorship session addresses role competencies, engineering standards, or project delivery..."
+          ></textarea>
+        </div>
+
+        <div style="background: var(--blue-tint2); padding: 12px 14px; border-left: 3px solid var(--navy); font-size: 12.5px; color: var(--navy);">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:-2px;margin-right:3px;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          Includes official ProMentor corporate certification, escrow settlement timestamps, mentor verification ID, and tax deduction compliance statement.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="closeReimbursementModal()">Cancel</button>
+        <button
+          type="button"
+          class="btn btn-navy btn-sm"
+          [disabled]="isGeneratingPacket()"
+          (click)="generateAndDownloadPacket()"
+        >
+          @if (isGeneratingPacket()) {
+            <span>Generating PDF…</span>
+          } @else {
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download Certified Packet (PDF)</span>
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

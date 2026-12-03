@@ -1,0 +1,166 @@
+version: "3.9"
+
+# ==============================================================================
+# ProMentor — Production Docker Compose Stack
+# Usage:
+#   cp .env.example .env  # Populate all production secrets first
+#   docker compose -f docker-compose.prod.yml up -d --build
+# ==============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: promentor-prod-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-promentor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_DB: ${POSTGRES_DB:-promentor}
+    volumes:
+      - promentor-prod-db-data:/var/lib/postgresql/data
+    networks:
+      - promentor-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-promentor} -d ${POSTGRES_DB:-promentor}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+
+  redis:
+    image: redis:7-alpine
+    container_name: promentor-prod-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - promentor-prod-redis-data:/data
+    networks:
+      - promentor-internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: promentor-prod-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      - PORT=8080
+      - APP_ENV=production
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - AUTO_MIGRATE=${AUTO_MIGRATE:-false}
+      - ENABLE_SWAGGER=${ENABLE_SWAGGER:-false}
+      - APP_BASE_URL=${APP_BASE_URL:-https://getpromentor.com}
+      - API_BASE_URL=${API_BASE_URL:-https://api.getpromentor.com}
+      - DATABASE_URL=postgres://${POSTGRES_USER:-promentor}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-promentor}?sslmode=${DB_SSLMODE:-disable}
+      - REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379/0
+      - JWT_SECRET=${JWT_SECRET:?JWT_SECRET must be at least 32 characters}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:?ENCRYPTION_KEY must be exactly 32 bytes}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://getpromentor.com,https://www.getpromentor.com,https://admin.getpromentor.com,https://meet.proleadsolutions.co}
+      - ALLOWED_ORIGIN=${ALLOWED_ORIGIN:-https://getpromentor.com}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:?STRIPE_PUBLISHABLE_KEY is required}
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:?STRIPE_SECRET_KEY is required}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:?STRIPE_WEBHOOK_SECRET is required}
+      - PROLEAD_MEET_API_URL=${PROLEAD_MEET_API_URL:-https://meet.proleadsolutions.co/api/v1}
+      - PROLEAD_MEET_CLIENT_URL=${PROLEAD_MEET_CLIENT_URL:-https://meet.proleadsolutions.co}
+      - PROLEAD_MEET_API_KEY=${PROLEAD_MEET_API_KEY:?PROLEAD_MEET_API_KEY is required}
+      - PROLEAD_MEET_PROJECT_ID=${PROLEAD_MEET_PROJECT_ID:-}
+      - PROLEAD_MEET_SECRET=${PROLEAD_MEET_SECRET:?PROLEAD_MEET_SECRET must be at least 32 characters}
+      - STORAGE_PROVIDER=${STORAGE_PROVIDER:-s3}
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - promentor-prod-uploads:/app/uploads
+    networks:
+      - promentor-internal
+      - promentor-edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: "2.0"
+
+  frontend:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: promentor-prod-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:80"
+    networks:
+      - promentor-edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/index.html > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+  admin-frontend:
+    build:
+      context: ./apps/admin
+      dockerfile: Dockerfile
+    container_name: promentor-prod-admin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:80"
+    networks:
+      - promentor-edge
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/index.html > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    depends_on:
+      app:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "0.5"
+
+networks:
+  promentor-internal:
+    driver: bridge
+    internal: true
+  promentor-edge:
+    driver: bridge
+
+volumes:
+  promentor-prod-db-data:
+  promentor-prod-redis-data:
+  promentor-prod-uploads:

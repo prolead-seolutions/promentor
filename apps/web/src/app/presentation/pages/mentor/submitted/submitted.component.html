@@ -1,0 +1,121 @@
+<div class="auth">
+  <div class="auth-brand">
+    <div class="ab-shapes">
+      <span class="s1"></span>
+      <span class="s2"></span>
+      <span class="s3"></span>
+    </div>
+    <a class="logo" routerLink="/" aria-label="promentor Home">
+      <img src="/images/logo-white.png" alt="promentor" class="logo-img" height="28" />
+    </a>
+    <div class="ab-mid">
+      <h2>Welcome, {{ userName() }}. <span class="serif-i">Review in progress.</span></h2>
+      <p>Our executive committee reviews every mentor application by hand — ensuring our engineering mentees learn from the world's best.</p>
+    </div>
+    <div class="ab-foot">Application Reference: {{ appId() }}</div>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-card" style="max-width:560px">
+      @if (isApproved()) {
+        <!-- APPROVED STATE -->
+        <span class="okq big-ok" style="margin:0 0 20px;background:var(--ok);color:#fff">✓</span>
+        <div style="display:inline-block;padding:4px 10px;background:var(--ok-tint);color:var(--ok);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
+          Accreditation Approved · Active Mentor
+        </div>
+        <h1 style="font-size:28px">Welcome to the Mentor Practice.</h1>
+        <p class="sub" style="margin-top:8px">
+          Your credentials and identity have been verified by the ProMentor team. All platform features including sessions, availability calendar, and payouts are unlocked.
+        </p>
+        <button type="button" class="btn btn-gold btn-block" style="margin-top:24px;font-weight:700" (click)="goToDashboard()">
+          Go to Mentor Dashboard &rarr;
+        </button>
+      } @else {
+        <!-- PENDING REVIEW STATE -->
+        @if (notice() === 'pending_approval') {
+          <div style="margin-bottom:20px;padding:12px 16px;background:rgba(200,162,88,0.15);border-left:4px solid var(--gold);color:var(--ink);font-size:13px;line-height:1.5">
+            <b style="color:var(--gold);display:block;margin-bottom:2px">Activity Limited Until Approval</b>
+            You attempted to access an active mentor workspace. To ensure platform trust and security, mentor activities (sessions, availability scheduling, payouts) are restricted until accreditation is approved.
+          </div>
+        }
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+          <span class="status-pill-amber">
+            <span class="pulse-dot-amber"></span>
+            Under Executive Review
+          </span>
+          <span style="font-size:12px;color:var(--muted);font-family:monospace">Ref: {{ appId() }}</span>
+        </div>
+
+        <h1 style="font-size:28px">Application Under Review</h1>
+        <p class="sub" style="margin-top:8px">
+          We’re vetting your dossier and credentials. Updates will be delivered to <b style="color:var(--ink)">{{ userEmail() }}</b>. Typical review time: <b style="color:var(--ink)">24–48 business hours</b>.
+        </p>
+
+        <!-- 4-Stage Timeline -->
+        <div class="tl" style="margin:24px 0">
+          <div class="tl-i done">
+            <span></span>
+            <div>
+              <b>Profile Dossier Setup</b>
+              <small>Completed</small>
+            </div>
+          </div>
+          <div class="tl-i done">
+            <span></span>
+            <div>
+              <b>Application &amp; Credentials</b>
+              <small>Submitted</small>
+            </div>
+          </div>
+          <div class="tl-i on">
+            <span></span>
+            <div>
+              <b>Admin Vetting &amp; Identity</b>
+              <small>In review by committee</small>
+            </div>
+          </div>
+          <div class="tl-i">
+            <span></span>
+            <div>
+              <b>Full Platform Activation</b>
+              <small>Pending approval</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Limited Activities Explainer -->
+        <div style="margin-top:20px;padding:16px;background:var(--paper);border:1px solid var(--line);font-size:12.5px;color:var(--ink-2);line-height:1.55">
+          <b style="color:var(--navy);display:block;margin-bottom:6px">Current Platform Restrictions:</b>
+          <ul style="margin:0;padding-left:18px">
+            <li>Calendar availability slots cannot be published to the public marketplace.</li>
+            <li>Mentee 1:1 booking requests and payment payouts are paused.</li>
+            <li>Masterclass publishing remains in draft status.</li>
+          </ul>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);color:var(--ink-2)">
+            <b>Allowed Action:</b> You can continue refining your bio, domain specialties, and hourly rate in your <a routerLink="/mentor/profile" style="color:var(--blue);font-weight:600">Profile Dossier &rarr;</a>
+          </div>
+        </div>
+
+        @if (statusMessage()) {
+          <div style="margin-top:16px;padding:12px 14px;background:rgba(22,34,74,0.06);border:1px solid var(--line);font-size:13px;color:var(--ink);font-weight:600">
+            {{ statusMessage() }}
+          </div>
+        }
+
+        <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+          <button type="button" class="btn btn-gold" style="flex:1;min-width:180px" [disabled]="checkingStatus()" (click)="refreshStatus()">
+            {{ checkingStatus() ? 'Checking Server…' : 'Check Approval Status ⟳' }}
+          </button>
+          <a routerLink="/mentor/profile" class="btn btn-ghost" style="flex:1;min-width:160px;text-align:center">
+            Edit Profile Dossier
+          </a>
+        </div>
+
+        <a routerLink="/" class="btn btn-link btn-block" style="margin-top:12px;font-size:13px;text-align:center">
+          &larr; Return to Homepage
+        </a>
+      }
+    </div>
+  </div>
+</div>

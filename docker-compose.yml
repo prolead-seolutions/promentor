@@ -35,7 +35,7 @@ services:
 
   app:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     container_name: promentor-app
     ports:
@@ -50,7 +50,7 @@ services:
       - ALLOWED_ORIGINS=http://localhost:3000,http://localhost:3001
       - UPLOAD_DIR=/app/uploads
     volumes:
-      - ./uploads:/app/uploads
+      - ./backend/uploads:/app/uploads
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health || exit 1"]
       interval: 5s
@@ -65,7 +65,7 @@ services:
 
   frontend:
     build:
-      context: ./frontend
+      context: ./apps/web
       dockerfile: Dockerfile
     container_name: promentor-frontend
     ports:
@@ -81,7 +81,7 @@ services:
 
   admin-frontend:
     build:
-      context: ./admin-frontend
+      context: ./apps/admin
       dockerfile: Dockerfile
     container_name: promentor-admin-frontend
     ports:
@@ -97,7 +97,7 @@ services:
 
   migration:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     container_name: promentor-migration
     entrypoint: ["go", "run", "./cmd/migrate"]

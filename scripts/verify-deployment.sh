@@ -30,39 +30,42 @@ command -v node >/dev/null 2>&1 || fail "Node.js runtime not found in PATH"
 command -v npm >/dev/null 2>&1 || fail "npm package manager not found in PATH"
 pass "Toolchain prerequisites verified (Go: $(go version | awk '{print $3}'), Node: $(node --version))"
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+
 # 2. Database Migrations Sanity Check
 info "Auditing database migrations..."
-MIGRATIONS_DIR="db/migrations"
+MIGRATIONS_DIR="$REPO_ROOT/backend/db/migrations"
 if [ -d "$MIGRATIONS_DIR" ]; then
   MIGRATION_COUNT=$(ls -1 "$MIGRATIONS_DIR"/*.sql 2>/dev/null | wc -l)
   if [ "$MIGRATION_COUNT" -gt 0 ]; then
-    pass "Discovered $MIGRATION_COUNT migration scripts in ./$MIGRATIONS_DIR"
+    pass "Discovered $MIGRATION_COUNT migration scripts in $MIGRATIONS_DIR"
   else
-    fail "No migration SQL files found in ./$MIGRATIONS_DIR"
+    fail "No migration SQL files found in $MIGRATIONS_DIR"
   fi
 else
-  fail "Directory ./$MIGRATIONS_DIR not found"
+  fail "Directory $MIGRATIONS_DIR not found"
 fi
 
 # 3. Backend Static Analysis (go vet)
 info "Running Go static analysis (go vet)..."
-go vet ./... || fail "Go vet detected issues"
+(cd "$REPO_ROOT/backend" && go vet ./...) || fail "Go vet detected issues"
 pass "Go static analysis passed cleanly"
 
 # 4. Backend Unit & Package Tests
 info "Executing core Go test suites..."
-go test -count=1 ./pkg/... ./internal/session/delivery/http/... || fail "Go test suites failed"
+(cd "$REPO_ROOT/backend" && go test -count=1 ./pkg/... ./internal/session/delivery/http/...) || fail "Go test suites failed"
 pass "Go unit and package tests passed"
 
 # 5. Backend Production Binary Compilation
 info "Verifying backend server production compilation..."
-CGO_ENABLED=0 go build -ldflags="-w -s" -trimpath -o /dev/null ./cmd/server || fail "Backend production build failed"
+(cd "$REPO_ROOT/backend" && CGO_ENABLED=0 go build -ldflags="-w -s" -trimpath -o /dev/null ./cmd/server) || fail "Backend production build failed"
 pass "Backend server binary compiled successfully"
 
 # 6. Frontend Angular Production Build
 info "Compiling Angular client application..."
 (
-  cd frontend
+  cd "$REPO_ROOT/apps/web"
   npm run build || fail "Frontend production build failed"
 )
 pass "Angular client application compiled successfully"

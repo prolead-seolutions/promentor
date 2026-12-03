@@ -1,0 +1,250 @@
+<div class="auth">
+  <div class="auth-brand">
+    <div class="ab-shapes">
+      <span class="s1"></span>
+      <span class="s2"></span>
+      <span class="s3"></span>
+    </div>
+    <a class="logo" routerLink="/" aria-label="promentor Home">
+      <img src="/images/logo-white.png" alt="promentor" class="logo-img" height="28" />
+    </a>
+    <div class="ab-mid">
+      <h2>A curated community, <span class="serif-i">worth the vetting.</span></h2>
+      <p>Seven short steps. Everything autosaves — you can leave and come back. Most decisions land within two business days.</p>
+    </div>
+    <div class="ab-foot">Identity · experience · references · payouts — all verified</div>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-card" style="max-width:520px">
+      <div class="mob-bar" id="mobBar">
+        @for (step of [1, 2, 3, 4, 5, 6, 7]; track step) {
+          <i [class.on]="currentStep >= step"></i>
+        }
+      </div>
+
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert" style="margin-bottom:16px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px;border-radius:0;">
+          <span>&#9888; {{ errorMessage() }}</span>
+        </div>
+      }
+
+      <!-- Step 1 -->
+      @if (currentStep === 1) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 1 of 7 · Eligibility</span>
+          <h1 style="font-size:24px">Confirm the essentials</h1>
+          <div style="margin-top:18px">
+            <label class="check" style="margin-bottom:12px">
+              <input type="checkbox" [(ngModel)]="eligibility1">
+              <span>I have 5+ years of professional experience</span>
+            </label>
+            <label class="check" style="margin-bottom:12px">
+              <input type="checkbox" [(ngModel)]="eligibility2">
+              <span>I can commit to responding within 48 hours</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" [(ngModel)]="eligibility3">
+              <span>I understand mentoring is not medical, legal, or financial advice</span>
+            </label>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Cancel</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 2 -->
+      @if (currentStep === 2) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 2 of 7 · Identity</span>
+          <h1 style="font-size:24px">We verify every mentor</h1>
+          <div style="margin-top:18px">
+            <label class="field">
+              <span>Legal name</span>
+              <input class="input" [(ngModel)]="legalName" placeholder="Your full legal name">
+            </label>
+
+            @if (!isLoggedIn()) {
+              <label class="field">
+                <span>Work Email (for your Mentor account)</span>
+                <input class="input" type="email" [(ngModel)]="email" placeholder="you@work.com">
+                <span class="hint">You will use this to sign in to your mentor portal.</span>
+              </label>
+
+              <label class="field">
+                <span>Account Password</span>
+                <input class="input" type="password" [(ngModel)]="password" placeholder="10+ characters, uppercase, digit, symbol">
+                <span class="hint">10+ chars, uppercase letter, number, and special character.</span>
+              </label>
+            }
+
+            <div class="field" style="margin-top:14px">
+              <span style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--ink-2);margin-bottom:6px">
+                Government ID / Credential
+              </span>
+              <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf,.png,.jpg,.jpeg" style="display:none">
+
+              @if (!idFile()) {
+                <div class="upload-dropzone" (click)="fileInput.click()" role="button" tabindex="0">
+                  <span class="upload-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                  </span>
+                  <div class="upload-text">
+                    <strong>Click to upload ID or Professional Credential</strong>
+                    <span>Passport, Driver's License, or Certification (PDF, PNG, JPG up to 10MB)</span>
+                  </div>
+                </div>
+              } @else {
+                <div class="upload-file-card">
+                  <span class="up-q"></span>
+                  <div class="file-details">
+                    <strong class="file-name">{{ idFileName() }}</strong>
+                    <span class="file-meta">{{ idFileSize() }} · Ready for verification</span>
+                  </div>
+                  <span class="pill pill-ok" style="margin-left:auto"><i></i>Attached</span>
+                  <button type="button" class="btn-remove-file" (click)="removeIdFile($event)" title="Remove and select another file">✕</button>
+                </div>
+              }
+            </div>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 3 -->
+      @if (currentStep === 3) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 3 of 7 · Expertise</span>
+          <h1 style="font-size:24px">Show your track record</h1>
+          <div style="margin-top:18px">
+            <label class="field">
+              <span>Current role &amp; company</span>
+              <input class="input" [(ngModel)]="role" placeholder="e.g. VP Product, Northstar">
+            </label>
+            <label class="field">
+              <span>LinkedIn profile URL</span>
+              <input class="input" [(ngModel)]="linkedin" placeholder="https://linkedin.com/in/yourprofile">
+            </label>
+            <label class="field">
+              <span>A reference who can vouch for you</span>
+              <input class="input" [(ngModel)]="reference" placeholder="Name, role, or contact info">
+            </label>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 4 -->
+      @if (currentStep === 4) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 4 of 7 · Mentoring style</span>
+          <h1 style="font-size:24px">How you like to help</h1>
+          <div style="margin-top:18px">
+            <div class="mono-k" style="margin-bottom:10px">Your areas</div>
+            <div class="mc-tags" style="margin-bottom:18px">
+              @for (area of areas; track area) {
+                <span class="m-tag2">{{ area }}</span>
+              }
+            </div>
+            <label class="field" style="margin-bottom:0">
+              <span>Your approach, in a line</span>
+              <input class="input" [(ngModel)]="approach" placeholder="e.g. Hands-on systems architecture with real-world scenarios">
+            </label>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 5 -->
+      @if (currentStep === 5) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 5 of 7 · Rates &amp; Payouts</span>
+          <h1 style="font-size:24px">Compensation settings</h1>
+          <div style="margin-top:18px">
+            <label class="field">
+              <span>Target rate per 45-min session (USD)</span>
+              <input class="input" type="number" [(ngModel)]="rate">
+              <span class="hint">Recommended for your tier: $120 - $180</span>
+            </label>
+            <label class="field">
+              <span>Payout account</span>
+              <input class="input" [(ngModel)]="payoutAccount" placeholder="Bank routing/account or Stripe email">
+            </label>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 6 -->
+      @if (currentStep === 6) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 6 of 7 · Availability</span>
+          <h1 style="font-size:24px">When can you mentor?</h1>
+          <div style="margin-top:18px">
+            <label class="field">
+              <span>Minimum booking notice</span>
+              <input class="input" [(ngModel)]="daysNotice">
+            </label>
+            <label class="field">
+              <span>Weekly commitment</span>
+              <input class="input" [(ngModel)]="weeklyHours">
+            </label>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-blue" (click)="nextStep()">Continue</button>
+          </div>
+        </div>
+      }
+
+      <!-- Step 7 -->
+      @if (currentStep === 7) {
+        <div class="mob-step on">
+          <span class="eyebrow-sq">Step 7 of 7 · Final Review</span>
+          <h1 style="font-size:24px">Ready to submit</h1>
+          <div style="margin-top:18px">
+            <p style="font-size:14px;color:var(--muted);line-height:1.6">
+              You are applying as <b>{{ legalName }}</b> ({{ role }}). Your profile will be reviewed by our operator team within 48 hours.
+            </p>
+            <div class="card card-pad quiet-card" style="margin-top:16px">
+              <div class="sum-r"><span>Rate</span><b>${{ rate }}/session</b></div>
+              <div class="sum-r"><span>Notice</span><b>{{ daysNotice }}</b></div>
+              <div class="sum-r"><span>Verification</span><b>{{ idFileName() || 'Credential document attached' }}</b></div>
+            </div>
+          </div>
+          <div class="ob-foot" style="margin-top:26px">
+            <button type="button" class="btn btn-quiet" (click)="prevStep()" [disabled]="submitting()">Back</button>
+            <span class="autosave on"><i></i>Saved</span>
+            <button type="button" class="btn btn-gold btn-lg" (click)="submitApplication()" [disabled]="submitting()">
+              {{ submitting() ? 'Submitting Application…' : 'Submit Application' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

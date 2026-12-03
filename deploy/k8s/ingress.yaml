@@ -10,16 +10,20 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
     nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
     nginx.ingress.kubernetes.io/websocket-services: "promentor-api-svc"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "X-Forwarded-Proto https";
 spec:
   tls:
     - hosts:
-        - promentor.io
-        - api.promentor.io
+        - getpromentor.com
+        - www.getpromentor.com
+        - api.getpromentor.com
+        - admin.getpromentor.com
       secretName: promentor-tls-cert
   rules:
-    - host: api.promentor.io
+    - host: api.getpromentor.com
       http:
         paths:
           - path: /
@@ -29,7 +33,31 @@ spec:
                 name: promentor-api-svc
                 port:
                   number: 8080
-    - host: promentor.io
+    - host: admin.getpromentor.com
+      http:
+        paths:
+          - path: /api/v1/
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+          - path: /ws/
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-api-svc
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-admin-svc
+                port:
+                  number: 80
+    - host: getpromentor.com
       http:
         paths:
           - path: /api/v1/
@@ -53,6 +81,16 @@ spec:
                 name: promentor-api-svc
                 port:
                   number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: promentor-frontend-svc
+                port:
+                  number: 80
+    - host: www.getpromentor.com
+      http:
+        paths:
           - path: /
             pathType: Prefix
             backend:

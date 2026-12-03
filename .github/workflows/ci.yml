@@ -42,19 +42,24 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
           cache: true
+          cache-dependency-path: backend/go.sum
 
       - name: Download dependencies
+        working-directory: backend
         run: go mod download
 
       - name: go vet
+        working-directory: backend
         run: go vet ./...
 
       - name: Build
+        working-directory: backend
         run: CGO_ENABLED=0 go build -o /dev/null ./...
 
       - name: Run tests with coverage
+        working-directory: backend
         env:
           DATABASE_URL: postgres://postgres:password@localhost:5432/promentor_test?sslmode=disable
           REDIS_URL: localhost:6379
@@ -64,6 +69,7 @@ jobs:
         run: go test -race -coverprofile=coverage.out -covermode=atomic ./...
 
       - name: Run automated smoke tests
+        working-directory: backend
         env:
           DATABASE_URL: postgres://postgres:password@localhost:5432/promentor_test?sslmode=disable
           REDIS_URL: localhost:6379
@@ -80,13 +86,13 @@ jobs:
             fi
             sleep 0.5
           done
-          ./scripts/smoke_test.sh
+          ../scripts/smoke_test.sh
           kill $SERVER_PID || true
 
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v4
         with:
-          files: coverage.out
+          files: backend/coverage.out
           fail_ci_if_error: false
 
   lint:
@@ -99,13 +105,14 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version-file: go.mod
+          go-version-file: backend/go.mod
           cache: true
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@v6
         with:
           version: latest
+          working-directory: backend
           args: --timeout=5m
 
   frontend-check:
@@ -120,18 +127,18 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: apps/web/package-lock.json
 
       - name: Install dependencies
-        working-directory: frontend
+        working-directory: apps/web
         run: npm ci
 
       - name: Build frontend
-        working-directory: frontend
+        working-directory: apps/web
         run: npm run build
 
       - name: Test frontend
-        working-directory: frontend
+        working-directory: apps/web
         run: npm run test:ci
 
   admin-frontend-check:
@@ -146,16 +153,16 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
-          cache-dependency-path: admin-frontend/package-lock.json
+          cache-dependency-path: apps/admin/package-lock.json
 
       - name: Install dependencies
-        working-directory: admin-frontend
+        working-directory: apps/admin
         run: npm ci
 
       - name: Build admin frontend
-        working-directory: admin-frontend
+        working-directory: apps/admin
         run: npm run build
 
       - name: Test admin frontend
-        working-directory: admin-frontend
+        working-directory: apps/admin
         run: npm run test:ci

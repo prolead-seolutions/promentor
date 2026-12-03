@@ -1,0 +1,109 @@
+<div class="auth">
+  <div class="auth-brand">
+    <div class="ab-shapes">
+      <span class="s1"></span>
+      <span class="s2"></span>
+      <span class="s3"></span>
+    </div>
+    <a class="logo" routerLink="/" aria-label="promentor Home">
+      <img src="/images/logo-white.png" alt="promentor" class="logo-img" height="28" />
+    </a>
+    <div class="ab-mid">
+      <h2>You’re in. <span class="serif-i">Welcome, {{ userName() }}.</span></h2>
+      <p>Three quick steps and your profile goes live to matched mentees.</p>
+    </div>
+    <div class="ab-foot">Approved · Jul 3, 2026</div>
+  </div>
+
+  <div class="auth-form">
+    <div class="auth-card" style="max-width:520px">
+      <span class="pill pill-ok" style="margin-bottom:14px"><i></i>Application approved</span>
+      <h1 style="font-size:26px">Let’s go live.</h1>
+
+      <div class="act-steps">
+        <div class="act-i" [class.done]="orientationWatched()">
+          <span class="act-n">
+            @if (orientationWatched()) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            } @else {
+              1
+            }
+          </span>
+          <div>
+            <b>Orientation</b>
+            <small>{{ orientationWatched() ? 'Completed · Ready for live calls' : 'How great sessions run on ProMentor' }}</small>
+          </div>
+          @if (orientationWatched()) {
+            <span class="pill pill-ok"><i></i>Completed</span>
+          } @else {
+            <button type="button" class="btn btn-ghost btn-sm act-do" (click)="openOrientation()">Watch (3 min)</button>
+          }
+        </div>
+
+        <div class="act-i">
+          <span class="act-n">2</span>
+          <div>
+            <b>Open your first times</b>
+            <small>3 blocks added this week</small>
+          </div>
+          <a routerLink="/mentor/availability" class="btn btn-ghost btn-sm act-do">Set hours</a>
+        </div>
+
+        <div class="act-i">
+          <span class="act-n">3</span>
+          <div>
+            <b>Preview &amp; publish</b>
+            <small>See what mentees see</small>
+          </div>
+          <a routerLink="/mentee/mentor-profile" class="btn btn-ghost btn-sm act-do">Preview</a>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-gold btn-lg btn-block"
+        style="margin-top:22px"
+        id="mactPublish"
+        [disabled]="publishing()"
+        (click)="publishProfile()"
+      >
+        {{ publishing() ? 'Publishing…' : 'Publish my profile' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Orientation Guide Modal -->
+@if (showOrientationModal()) {
+  <div class="modal-veil open show" (click)="closeOrientation()">
+    <div class="modal card card-pad" (click)="$event.stopPropagation()">
+      <div class="mono-k" style="margin-bottom:8px">MENTOR ORIENTATION</div>
+      <h3 style="font-size:22px;margin-bottom:6px">The ProMentor Standard</h3>
+      <p class="msub" style="margin-bottom:18px">
+        Executive mentorship is about velocity, candor, and accountability.
+      </p>
+
+      <div class="grid" style="gap:14px;margin-bottom:24px;font-size:13.5px;color:var(--ink-2);">
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
+          <strong style="color:var(--navy);display:block;margin-bottom:4px;">1. Review the Pre-Session Memo</strong>
+          <span>Mentees draft their real challenges beforehand. Take 2 minutes in the Prep Room before the call starts.</span>
+        </div>
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
+          <strong style="color:var(--navy);display:block;margin-bottom:4px;">2. Candor over Flattery</strong>
+          <span>Top engineers seek out ProMentor specifically for unvarnished feedback on their systems and career moves.</span>
+        </div>
+        <div style="background:var(--bg-2);padding:14px;border-radius:0;border:1px solid var(--line);">
+          <strong style="color:var(--navy);display:block;margin-bottom:4px;">3. Wrap with a Clear Next Step</strong>
+          <span>Leave the mentee with 1 concrete takeaway or deliverable before concluding the session.</span>
+        </div>
+      </div>
+
+      <div class="mrow" style="display:flex;justify-content:flex-end;gap:12px;">
+        <button type="button" class="btn btn-ghost" (click)="closeOrientation()">Close</button>
+        <button type="button" class="btn btn-blue" (click)="completeOrientation()">
+          Mark Orientation Complete
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,916 @@
+<div class="finance-view">
+  <!-- Toast banner -->
+  @if (toastMessage()) {
+    <div class="toast-banner">
+      <span class="toast-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </span>
+      <span>{{ toastMessage() }}</span>
+    </div>
+  }
+
+  <div class="greet" style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1>Financial Operations &amp; Escrow</h1>
+      <p>${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }} GMV / 30 days · ~15-20% take rate · 100% Stripe Connect settlement.</p>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadFinancials()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+        Refresh Ledger
+      </button>
+      <button type="button" class="btn btn-burgundy btn-sm" (click)="showPayoutModal.set(true)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+        Release Batch Payouts
+      </button>
+    </div>
+  </div>
+
+  <!-- Real KPIs in .dgrid -->
+  <div class="dgrid" style="margin-bottom: 24px;">
+    <div class="stat">
+      <div class="sv">${{ (store.financials().monthlyVolumeCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">GROSS MERCHANDISE VOL (30D)</div>
+      <div class="st up">Platform Ledger</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (store.financials().netRevenueCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">NET PLATFORM REVENUE</div>
+      <div class="st up">Platform take rate</div>
+    </div>
+    <div class="stat">
+      <div class="sv">${{ (store.financials().pendingPayoutsCents / 100) | number:'1.0-0' }}</div>
+      <div class="sk">PENDING ESCROW POOL</div>
+      <div class="st">Scheduled for disbursement</div>
+    </div>
+    <div class="stat">
+      <div class="sv">{{ store.stats().activeDisputes }}</div>
+      <div class="sk">ACTIVE DISPUTES</div>
+      <div class="st">Flagged escrow holds</div>
+    </div>
+  </div>
+
+  <!-- Main Finance Tabs -->
+  <div class="card card-pad" style="margin-bottom: 20px; padding: 12px 18px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="fchip" [class.active]="mainTab() === 'escrow'" (click)="mainTab.set('escrow')">
+        Escrow &amp; Dispute Arbitration Ledger
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'tax'" (click)="mainTab.set('tax')">
+        Annual IRS Form 1099-K &amp; Tax Compliance
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'commission'" (click)="mainTab.set('commission')">
+        Dynamic Tiered Commission &amp; Surge Engine
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'chargebacks'" (click)="mainTab.set('chargebacks')">
+        Stripe Chargebacks &amp; Defense Packager
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'underwriting'" (click)="setTab('underwriting')">
+        Cancellation Liability &amp; Rolling Reserve
+      </button>
+      <button class="fchip" [class.active]="mainTab() === 'subscriptions'" (click)="setTab('subscriptions')">
+        Subscription Plans &amp; Stripe Sync
+      </button>
+    </div>
+  </div>
+
+  @if (mainTab() === 'escrow') {
+  <!-- Escrow Ledger Table Card -->
+  <div class="card card-pad">
+    <div class="panel-h" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+      <div>
+        <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Active Escrow Holds &amp; Real-time Settlements</h3>
+        <span style="font-size:12px; color:var(--text-muted);">Funds held in platform clearing escrow until session completion and 24h cooldown expiry.</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="fchip" [class.active]="filterStatus() === 'all'" (click)="filterStatus.set('all')">All</button>
+        <button class="fchip" [class.active]="filterStatus() === 'held'" (click)="filterStatus.set('held')">In Escrow</button>
+        <button class="fchip" [class.active]="filterStatus() === 'disputed'" (click)="filterStatus.set('disputed')">Disputed</button>
+        <button class="fchip" [class.active]="filterStatus() === 'released'" (click)="filterStatus.set('released')">Settled</button>
+      </div>
+    </div>
+    
+    <div class="table-card" style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+      <table class="data-table" style="min-width:650px;">
+        <thead>
+          <tr>
+            <th>HOLD REF</th>
+            <th>MENTEE</th>
+            <th>MENTOR</th>
+            <th>ESCROW AMOUNT</th>
+            <th>RELEASE TRIGGER</th>
+            <th>STATUS</th>
+            <th style="text-align: right;">ARBITRATION ACTIONS</th>
+          </tr>
+        </thead>
+      <tbody>
+        @for (h of filteredHolds(); track h.id) {
+          <tr [class.highlight-row]="selectedHold()?.id === h.id">
+            <td class="font-mono">
+              <a href="javascript:void(0)" (click)="inspectHold(h)" style="color:var(--burgundy); font-weight:700; text-decoration:none;">
+                {{ h.id }}
+              </a>
+            </td>
+            <td>
+              <div style="font-weight:600;">{{ h.mentee }}</div>
+              <div class="text-muted">{{ h.menteeEmail || 'mentee@promentor.io' }}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">{{ h.mentor }}</div>
+              <div class="text-muted">{{ h.mentorEmail || 'mentor@promentor.io' }}</div>
+            </td>
+            <td class="font-mono"><strong>${{ h.amount | number:'1.2-2' }}</strong></td>
+            <td>{{ h.date }}</td>
+            <td>
+              @if (h.status === 'held') {
+                <span class="pill pill-warn"><i></i>Held in Escrow</span>
+              } @else if (h.status === 'released') {
+                <span class="pill pill-ok">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:3px; vertical-align:-1px;"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  Released
+                </span>
+              } @else if (h.status === 'disputed') {
+                <span class="pill pill-bad">Dispute Active</span>
+              } @else {
+                <span class="pill pill-bad">Refunded</span>
+              }
+            </td>
+            <td style="text-align: right;">
+              <div style="display:flex; gap:6px; justify-content:flex-end;">
+                <button type="button" class="btn btn-ghost btn-sm" (click)="inspectHold(h)" title="Inspect arbitration evidence">
+                  Inspect
+                </button>
+                @if (h.status === 'held' || h.status === 'disputed') {
+                  <button type="button" class="btn btn-outline btn-sm" (click)="releasePayout(h.id)" title="Release funds directly to mentor payout account">
+                    Release
+                  </button>
+                  <button type="button" class="btn btn-sm" style="border:1px solid var(--bad);color:var(--bad);" (click)="refundPayout(h.id)" title="Refund full transaction to mentee card">
+                    Refund
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+              No active escrow holds or transactions in platform ledger.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- Dispute / Escrow Inspection Drawer -->
+  @if (selectedHold(); as h) {
+    <div class="drawer-backdrop" (click)="selectedHold.set(null)"></div>
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <div>
+          <div style="font-size:11px; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); font-weight:700;">ESCROW ARBITRATION CASE</div>
+          <h2 style="font-size:18px; margin:4px 0 0 0; color:var(--text-primary); font-family:var(--font-sans);">{{ h.id }}</h2>
+        </div>
+        <button class="drawer-close-btn" (click)="selectedHold.set(null)">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Summary Banner -->
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:16px; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <span style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--text-muted);">TRANSACTION HOLD VALUE</span>
+            <span style="font-size:20px; font-weight:800; font-family:var(--font-mono); color:var(--burgundy);">${{ h.amount | number:'1.2-2' }} USD</span>
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; font-size:12px;">
+            <div>
+              <span style="color:var(--text-muted);">Mentee:</span>
+              <div style="font-weight:700;">{{ h.mentee }}</div>
+              <div style="color:var(--text-muted); font-family:var(--font-mono);">{{ h.menteeEmail || 'mentee@promentor.io' }}</div>
+            </div>
+            <div>
+              <span style="color:var(--text-muted);">Mentor:</span>
+              <div style="font-weight:700;">{{ h.mentor }}</div>
+              <div style="color:var(--text-muted); font-family:var(--font-mono);">{{ h.mentorEmail || 'mentor@promentor.io' }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Arbitration details -->
+        <div style="margin-bottom:20px;">
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">CASE NOTES &amp; COMPLIANCE LOG</h4>
+          <div style="background:#fff; border:1px solid var(--line); padding:14px; font-size:13px; line-height:1.5; color:var(--text-primary);">
+            @if (h.disputeReason) {
+              <p style="margin:0 0 8px 0; color:var(--bad); font-weight:600;">Filed Dispute: "{{ h.disputeReason }}"</p>
+            }
+            <p style="margin:0; color:var(--text-muted);">
+              {{ h.sessionNotes || 'Session completed via WebRTC room with 47 minutes recorded duration. Audio waveform and chat transcripts archived for arbitration compliance.' }}
+            </p>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">ADMIN RESOLUTION NOTE</h4>
+          <textarea [(ngModel)]="arbitrationNote" placeholder="Document arbitration rationale for the regulatory audit trail..." rows="3" style="width:100%; border:1px solid var(--line); padding:10px; font-size:13px; font-family:inherit;"></textarea>
+        </div>
+      </div>
+
+      <div class="drawer-footer" style="display:flex; justify-content:space-between; gap:12px;">
+        <button class="btn btn-ghost btn-sm" (click)="selectedHold.set(null)">Close</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" style="border:1px solid var(--bad); color:var(--bad);" (click)="refundPayout(h.id); selectedHold.set(null)">
+            Issue Full Refund (${{ h.amount }})
+          </button>
+          <button class="btn btn-outline btn-sm" style="border:1px solid var(--gold); color:var(--gold);" (click)="splitPayout(h.id); selectedHold.set(null)">
+            50/50 Split (${{ (h.amount / 2) | number:'1.2-2' }})
+          </button>
+          <button class="btn btn-burgundy btn-sm" (click)="releasePayout(h.id); selectedHold.set(null)">
+            Release to Mentor (${{ h.amount }})
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+  }
+
+  @if (mainTab() === 'tax') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h3 style="font-size:16px; font-weight:700; color:var(--text-primary); margin:0;">
+            Annual Tax &amp; Form 1099-K Compliance Summary
+          </h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Regulatory earnings reporting for accredited mentors exceeding IRS filing thresholds.
+          </span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <select [ngModel]="selectedTaxYear()" (ngModelChange)="onTaxYearChange($event)" style="padding:6px 12px; background:var(--bg-card); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px; font-size:13px;">
+            <option [value]="2026">Tax Year 2026 (Current)</option>
+            <option [value]="2025">Tax Year 2025</option>
+            <option [value]="2024">Tax Year 2024</option>
+          </select>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="downloadTaxSummaryCSV()">
+            Export 1099-K CSV
+          </button>
+        </div>
+      </div>
+
+      @if (taxReport(); as r) {
+        <div class="dgrid" style="margin-bottom:20px;">
+          <div class="stat">
+            <div class="sv">${{ (r.total_gross_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">ANNUAL GROSS VOLUME</div>
+            <div class="st">Total billings processed</div>
+          </div>
+          <div class="stat">
+            <div class="sv">${{ (r.total_net_payouts_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">DISBURSED PAYOUTS</div>
+            <div class="st">Net mentor disbursements</div>
+          </div>
+          <div class="stat">
+            <div class="sv">${{ (r.total_platform_fees_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">PLATFORM COMMISSIONS</div>
+            <div class="st">ProMentor take-rate revenue</div>
+          </div>
+          <div class="stat">
+            <div class="sv">{{ r.mentors_count }}</div>
+            <div class="sk">REPORTABLE MENTORS</div>
+            <div class="st">1099-K / NEC filing queue</div>
+          </div>
+        </div>
+
+        <div class="table-card" style="overflow-x:auto;">
+          <table class="data-table" style="min-width:700px;">
+            <thead>
+              <tr>
+                <th>MENTOR</th>
+                <th>GROSS BILLED</th>
+                <th>NET EARNED</th>
+                <th>PLATFORM FEE</th>
+                <th>SESSIONS</th>
+                <th>IRS 1099-NEC STATUS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of r.mentors; track m.mentor_id) {
+                <tr>
+                  <td>
+                    <div style="font-weight:600;">{{ m.mentor_name }}</div>
+                    <div class="text-muted" style="font-size:11px;">{{ m.mentor_email }}</div>
+                  </td>
+                  <td class="font-mono"><b>${{ (m.gross_earnings_cents / 100) | number:'1.2-2' }}</b></td>
+                  <td class="font-mono">${{ (m.net_payout_cents / 100) | number:'1.2-2' }}</td>
+                  <td class="font-mono text-muted">${{ (m.platform_fee_cents / 100) | number:'1.2-2' }}</td>
+                  <td>{{ m.sessions_count }} completed</td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.eligible_1099_nec" [class.badge-muted]="!m.eligible_1099_nec">
+                      {{ m.eligible_1099_nec ? '1099-NEC Mandatory (> $600)' : 'Below Threshold' }}
+                    </span>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="6" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                    No reportable mentor payouts recorded for tax year {{ r.tax_year }}.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Dynamic Tiered Commission & Surge Engine Tab -->
+  @if (mainTab() === 'commission') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Dynamic Tiered Commission &amp; Surge Multipliers</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Automated volume rebates rewarded to active mentors: 15% standard down to 9% executive take-rate.
+          </span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadCommissionTiers()">
+            Refresh Rates
+          </button>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="saveCommissionTiers()">
+            Deploy Commission Calibration
+          </button>
+        </div>
+      </div>
+
+      <!-- Projection Overview -->
+      <div class="dgrid" style="margin-bottom:24px;">
+        <div class="stat">
+          <div class="sv">${{ retainedGmv() | number:'1.0-0' }}</div>
+          <div class="sk">PROJECTED PLATFORM GMV</div>
+          <div class="st up">Tier-incentivized retention</div>
+        </div>
+        <div class="stat">
+          <div class="sv">15.0% &rarr; 9.0%</div>
+          <div class="sk">COMMISSION SLAB SPREAD</div>
+          <div class="st">Volume rebate engine</div>
+        </div>
+        <div class="stat">
+          <div class="sv">{{ surgeSchedules().length }} Active</div>
+          <div class="sk">SURGE SCHEDULE WINDOWS</div>
+          <div class="st up">Peak pricing multipliers</div>
+        </div>
+      </div>
+
+      <!-- Commission Tiers Cards -->
+      <div style="margin-bottom:28px;">
+        <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 14px 0;">
+          Volume Take-Rate Tiers
+        </h4>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+          @for (tier of commissionTiers(); track tier.tier_id) {
+            <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:18px; border-radius:4px; position:relative;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px;">
+                <div>
+                  <h4 style="margin:0 0 4px 0; font-size:15px; font-weight:700;">{{ tier.tier_name }}</h4>
+                  <span class="mono-meta" style="font-size:11px;">{{ tier.min_monthly_sessions }} - {{ tier.max_monthly_sessions > 1000 ? '∞' : tier.max_monthly_sessions }} sessions / month</span>
+                </div>
+                <span class="badge" [class.badge-emerald]="tier.platform_take_rate <= 10" [class.badge-blue]="tier.platform_take_rate > 10 && tier.platform_take_rate <= 13" [class.badge-muted]="tier.platform_take_rate > 13">
+                  {{ tier.platform_take_rate }}% TAKE-RATE
+                </span>
+              </div>
+              <div style="margin-bottom:14px;">
+                <div style="font-size:12px; color:var(--text-secondary); margin-bottom:4px;">Platform Commission Percentage:</div>
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <input type="number" step="0.5" min="5" max="30" [(ngModel)]="tier.platform_take_rate" style="width:90px; padding:6px 10px; font-size:13px; font-weight:700; background:var(--bg-input, #0f172a); border:1px solid var(--border-subtle); color:var(--text-primary); border-radius:4px;" />
+                  <span style="font-size:13px; color:var(--text-muted);">% (Mentor receives {{ 100 - tier.platform_take_rate }}%)</span>
+                </div>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); border-top:1px solid var(--border-subtle); padding-top:10px;">
+                Active mentors in tier: <strong style="color:var(--text-primary);">{{ tier.active_mentors_count }}</strong>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Surge Schedules Table -->
+      <div>
+        <h4 style="font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted); margin:0 0 14px 0;">
+          Dynamic Surge Pricing Windows &amp; Emergency Triggers
+        </h4>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>SURGE WINDOW NAME</th>
+                <th>SCHEDULE / TRIGGER</th>
+                <th>RATE MULTIPLIER</th>
+                <th>ENGINE STATUS</th>
+                <th style="text-align:right;">TOGGLE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (surge of surgeSchedules(); track surge.name; let i = $index) {
+                <tr>
+                  <td><strong>{{ surge.name }}</strong></td>
+                  <td>
+                    <span>{{ surge.days || surge.hours || surge.trigger }}</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-emerald" style="font-weight:700;">{{ surge.multiplier }}x Multiplier</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="surge.is_active" [class.badge-muted]="!surge.is_active">
+                      {{ surge.is_active ? 'ACTIVE' : 'PAUSED' }}
+                    </span>
+                  </td>
+                  <td style="text-align:right;">
+                    <button type="button" class="btn btn-outline btn-sm" (click)="toggleSurgeSchedule(i)">
+                      {{ surge.is_active ? 'Deactivate' : 'Activate' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 4: Stripe Chargebacks & Certified Evidence Defense Packager -->
+  @if (mainTab() === 'chargebacks') {
+    <div class="card card-pad">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">Stripe Chargeback Disputes &amp; Certified WebRTC Defense</h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Compile verified call attendance, MOS telemetry, and chat logs into certified rebuttal PDF packets for Stripe dispute arbitration.
+          </span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadChargebackDisputes()">
+          Poll Stripe Webhooks
+        </button>
+      </div>
+
+      <div class="table-card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>DISPUTE ID</th>
+              <th>MENTEE &amp; MENTOR</th>
+              <th>DISPUTED AMOUNT</th>
+              <th>REASON CODE</th>
+              <th>CALL EVIDENCE</th>
+              <th>DEADLINE</th>
+              <th>STATUS</th>
+              <th style="text-align:right;">DISPUTE ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (dp of chargebackDisputes(); track dp.id) {
+              <tr>
+                <td>
+                  <strong class="mono-meta" style="color:var(--burgundy-glow, #e03164);">{{ dp.id | slice:0:14 }}...</strong>
+                  <div style="font-size:11px; color:var(--text-muted);">Session: {{ dp.session_id }}</div>
+                </td>
+                <td>
+                  <div><b>Client:</b> {{ dp.mentee_name }}</div>
+                  <div style="font-size:11px; color:var(--text-muted);"><b>Host:</b> {{ dp.mentor_name }}</div>
+                </td>
+                <td>
+                  <strong>${{ (dp.disputed_amount_cents / 100) | number:'1.2-2' }}</strong>
+                  <div style="font-size:11px; color:#ef4444;">+$15.00 dispute fee</div>
+                </td>
+                <td>
+                  <span class="badge badge-amber">{{ dp.reason }}</span>
+                </td>
+                <td>
+                  <span class="badge badge-emerald">Verified ({{ dp.call_duration_min }}m · MOS {{ dp.mos_quality }})</span>
+                </td>
+                <td>
+                  <span style="font-size:12px; color:#f59e0b; font-weight:700;">{{ dp.evidence_deadline }}</span>
+                </td>
+                <td>
+                  @if (dp.status === 'needs_response') {
+                    <span class="badge badge-rose">ACTION REQUIRED</span>
+                  } @else {
+                    <span class="badge badge-blue">{{ dp.status | uppercase }}</span>
+                  }
+                </td>
+                <td style="text-align:right;">
+                  <button type="button" class="btn btn-burgundy btn-sm" (click)="packageEvidence(dp)">
+                    Compile Defense Packet
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                  No active credit card chargebacks. All payments clean and settled.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Tab 5: Mentor Cancellation Liability & Automated Rolling Reserve Engine -->
+  @if (mainTab() === 'underwriting') {
+    <div class="card card-pad">
+      @if (cancellationUnderwriting(); as under) {
+        <div class="dgrid" style="margin-bottom:20px;">
+          <div class="stat">
+            <div class="sv" style="color:#10b981;">{{ under.total_underwritten_mentors }}</div>
+            <div class="sk">UNDERWRITTEN MENTORS</div>
+            <div class="st up">Platform actuarial risk profile</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#ef4444;">${{ (under.total_reserve_held_cents / 100) | number:'1.2-2' }}</div>
+            <div class="sk">TOTAL ROLLING FORFEITURE RESERVE</div>
+            <div class="st">Collateral held against late ghosting</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#f59e0b;">{{ under.default_reserve_percent }}%</div>
+            <div class="sk">BASELINE HOLD RATE</div>
+            <div class="st">Auto-calculated by reliability score</div>
+          </div>
+          <div class="stat">
+            <div class="sv" style="color:#38bdf8;">${{ under.apology_voucher_amount_usd }}.00</div>
+            <div class="sk">INSTANT MENTEE APOLOGY VOUCHER</div>
+            <div class="st up">Debited from mentor reserve</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="corp-table">
+            <thead>
+              <tr>
+                <th>MENTOR ID &amp; NAME</th>
+                <th>COMPLETED SESSIONS</th>
+                <th>LATE CANCELS</th>
+                <th>LIABILITY SCORE</th>
+                <th>RISK TIER</th>
+                <th>CURRENT RESERVE HELD</th>
+                <th>STATUS</th>
+                <th style="text-align:right;">UNDERWRITING DISPATCH</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of under.mentors; track m.mentor_id) {
+                <tr>
+                  <td>
+                    <strong>{{ m.name }}</strong>
+                    <div style="font-size:11px; color:var(--text-muted); font-family:monospace;">{{ m.mentor_id }} · {{ m.email }}</div>
+                  </td>
+                  <td><b>{{ m.completed_sessions }}</b></td>
+                  <td>
+                    <span [style.color]="m.late_cancellations > 0 ? '#ef4444' : '#10b981'" style="font-weight:700;">
+                      {{ m.late_cancellations }} late
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.liability_score < 20" [class.badge-gold]="m.liability_score >= 20 && m.liability_score < 60" [class.badge-rose]="m.liability_score >= 60">
+                      Score: {{ m.liability_score }}/100
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-indigo">{{ m.risk_tier | uppercase }}</span>
+                  </td>
+                  <td>
+                    <strong style="color:#f59e0b;">${{ (m.current_reserve_cents / 100) | number:'1.2-2' }}</strong>
+                    <span style="font-size:11px; color:var(--text-muted);"> ({{ m.reserve_hold_percent }}% hold)</span>
+                  </td>
+                  <td>
+                    <span class="badge" [class.badge-emerald]="m.status === 'good_standing'" [class.badge-rose]="m.status !== 'good_standing'">
+                      {{ m.status | uppercase }}
+                    </span>
+                  </td>
+                  <td style="text-align:right;">
+                    <div style="display:flex; justify-content:flex-end; gap:6px;">
+                      @if (m.late_cancellations > 0) {
+                        <button type="button" class="btn btn-burgundy btn-sm" (click)="issueApologyVoucher(m.mentor_id, 'mentee@client.com', 'sess-sample')">
+                          Issue $25 Apology Credit
+                        </button>
+                      }
+                      <button type="button" class="btn btn-outline btn-sm" (click)="adjustReserve(m.mentor_id, m.reserve_hold_percent === 15 ? 5 : 15)">
+                        {{ m.reserve_hold_percent === 15 ? 'Lower Reserve (5%)' : 'Raise Reserve (15%)' }}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:32px; color:var(--text-muted); font-size:13px;">
+                    No mentor accounts flagged for cancellation liability.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  }
+
+  @if (mainTab() === 'subscriptions') {
+    <!-- Subscription Plans & Live Stripe Catalog Card -->
+    <div class="card card-pad">
+      <div class="panel-h" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h3 style="font-size:15px; font-weight:700; color:var(--text-primary); margin:0;">
+            Platform Subscription Plans &amp; Live Stripe Catalog
+          </h3>
+          <span style="font-size:12px; color:var(--text-muted);">
+            Manage recurring subscription tiers. Creating a plan here immediately creates and syncs the Product and Price objects in Stripe.
+          </span>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" (click)="store.loadSubscriptionPlans()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><path d="M23 4v6h-6"></path><path d="M1 20v-6h6"></path><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            Refresh Plans
+          </button>
+          <button type="button" class="btn btn-burgundy btn-sm" (click)="openCreatePlanModal()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:4px; vertical-align:-1px;"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            + Create Plan &amp; Sync with Stripe
+          </button>
+        </div>
+      </div>
+
+      <div class="table-card" style="overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table class="data-table" style="min-width:850px;">
+          <thead>
+            <tr>
+              <th>PLAN NAME &amp; DESCRIPTION</th>
+              <th>SLUG</th>
+              <th>RECURRING PRICE</th>
+              <th>STRIPE PRODUCT ID</th>
+              <th>STRIPE PRICE ID</th>
+              <th>STATUS</th>
+              <th style="text-align: right;">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (plan of subscriptionPlans(); track plan.id) {
+              <tr>
+                <td>
+                  <div style="font-weight:700; color:var(--text-primary); font-size:13.5px; margin-bottom:2px;">
+                    {{ plan.name }}
+                  </div>
+                  @if (plan.description) {
+                    <div style="font-size:12px; color:var(--text-muted); line-height:1.3; margin-bottom:4px;">
+                      {{ plan.description }}
+                    </div>
+                  }
+                  @if (plan.features && plan.features.length > 0) {
+                    <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+                      @for (feat of plan.features; track feat) {
+                        <span style="font-size:10.5px; background:rgba(255,255,255,0.06); padding:2px 6px; border-radius:3px; color:var(--text-secondary);">
+                          ✓ {{ feat }}
+                        </span>
+                      }
+                    </div>
+                  }
+                </td>
+                <td>
+                  <span class="font-mono" style="font-size:12px; color:var(--text-secondary); background:rgba(0,0,0,0.15); padding:2px 6px; border-radius:3px;">
+                    {{ plan.slug }}
+                  </span>
+                </td>
+                <td>
+                  <div style="font-weight:700; font-family:var(--font-mono); font-size:14px; color:var(--text-primary);">
+                    ${{ (plan.amount_cents / 100) | number:'1.2-2' }}
+                    <span style="font-size:11px; font-weight:500; color:var(--text-muted); text-transform:uppercase;">
+                      {{ plan.currency }} / {{ plan.interval }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="font-mono" style="font-size:11.5px; color:#6366f1; background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.25); padding:2px 7px; border-radius:4px;">
+                      {{ plan.stripe_product_id }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="font-mono" style="font-size:11.5px; color:#10b981; background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.25); padding:2px 7px; border-radius:4px;">
+                      {{ plan.stripe_price_id }}
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  @if (plan.is_active) {
+                    <span style="font-size:11px; font-weight:700; color:#10b981; background:rgba(16,185,129,0.12); padding:3px 8px; border-radius:12px; border:1px solid rgba(16,185,129,0.3);">
+                      ● ACTIVE
+                    </span>
+                  } @else {
+                    <span style="font-size:11px; font-weight:700; color:#94a3b8; background:rgba(148,163,184,0.12); padding:3px 8px; border-radius:12px; border:1px solid rgba(148,163,184,0.3);">
+                      ○ ARCHIVED
+                    </span>
+                  }
+                </td>
+                <td style="text-align: right;">
+                  <button type="button" class="btn btn-xs" [class.btn-outline]="plan.is_active" [class.btn-burgundy]="!plan.is_active" (click)="togglePlanStatus(plan)">
+                    {{ plan.is_active ? 'Archive' : 'Activate' }}
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" style="text-align:center; padding:48px 16px; color:var(--text-muted); font-size:13.5px;">
+                  <div style="font-weight:600; font-size:15px; color:var(--text-primary); margin-bottom:6px;">No Subscription Plans Configured</div>
+                  <p style="max-width:480px; margin:0 auto 16px; font-size:12.5px; line-height:1.4;">
+                    Create subscription plans that sync directly with Stripe Product and Price objects to allow mentees to subscribe to monthly or annual packages.
+                  </p>
+                  <button type="button" class="btn btn-burgundy btn-sm" (click)="openCreatePlanModal()">
+                    + Create First Subscription Plan
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  <!-- Dispute Certified Evidence Packager Modal -->
+  @if (showEvidenceModal()) {
+    <div class="drawer-backdrop" (click)="showEvidenceModal.set(false)"></div>
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:16px; font-weight:700;">Certified Stripe Dispute Defense Dossier</h3>
+        <button class="drawer-close-btn" (click)="showEvidenceModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body" style="margin-top:14px; font-size:13px;">
+        @if (activeDisputePackage(); as pkg) {
+          <div style="background:var(--bg-card); border:1px solid var(--border-subtle); padding:16px; margin-bottom:14px;">
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">DISPUTE ID</div>
+            <div class="mono-meta" style="font-size:13px; font-weight:700; color:var(--text-primary);">{{ pkg.dispute_id }}</div>
+            <p style="margin:8px 0 0; color:var(--text-secondary); line-height:1.4;">{{ pkg.message }}</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:16px;">
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">ATTENDANCE</span>
+              <strong style="color:#10b981;">VERIFIED ({{ pkg.call_duration_seconds / 60 | number:'1.0-0' }} min)</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">TELEMETRY MOS</span>
+              <strong style="color:#38bdf8;">{{ pkg.telemetry_mos_score }} / 5.0 HIGH FIDELITY</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">CHAT EXCHANGES</span>
+              <strong style="color:var(--text-primary);">{{ pkg.chat_messages_count }} Messages Logged</strong>
+            </div>
+            <div style="padding:10px; background:rgba(255,255,255,0.02); border:1px solid var(--border-subtle); border-radius:4px;">
+              <span style="font-size:11px; color:var(--text-muted); display:block;">WHITEBOARD ARTIFACTS</span>
+              <strong style="color:var(--text-primary);">{{ pkg.whiteboard_drawn_count }} Strokes Preserved</strong>
+            </div>
+          </div>
+        }
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; gap:10px; margin-top:16px;">
+        <button class="btn btn-ghost btn-sm" (click)="showEvidenceModal.set(false)">Cancel</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-outline btn-sm" (click)="showToast('Opening signed evidence PDF...')">Preview Dossier PDF</button>
+          <button class="btn btn-burgundy btn-sm" (click)="submitDisputeEvidence(selectedDispute()?.id || '')">
+            Submit Directly to Stripe API
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Batch Payout Execution Modal -->
+  @if (showPayoutModal()) {
+    <div class="drawer-backdrop" (click)="showPayoutModal.set(false)"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3>Confirm Batch Payout Release</h3>
+        <button class="drawer-close-btn" (click)="showPayoutModal.set(false)">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted); font-size:13px; margin-bottom:16px;">
+          Initiating immediate Stripe Connect transfer for all cleared mentor earnings across 247 accredited accounts.
+        </p>
+        <div style="background:var(--bg-warm); border:1px solid var(--line); padding:16px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">Total Disbursement Pool:</span>
+            <span style="font-weight:800; font-family:var(--font-mono); font-size:15px; color:var(--burgundy);">$84,200.00 USD</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+            <span style="color:var(--text-muted); font-size:13px;">Accredited Mentors:</span>
+            <span style="font-weight:700; font-size:13px;">247 Verified Accounts</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--text-muted); font-size:13px;">Settlement Gateway:</span>
+            <span style="font-weight:700; font-size:13px;">Stripe Custom Connect (Automated ACH)</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px;">
+        <button class="btn btn-ghost btn-sm" (click)="showPayoutModal.set(false)">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" (click)="confirmBatchPayout()">
+          Execute Payout Disbursement
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Create Subscription Plan Modal -->
+  @if (showCreatePlanModal()) {
+    <div class="drawer-backdrop" (click)="closeCreatePlanModal()"></div>
+    <div class="modal-dialog" style="max-width:620px;">
+      <div class="modal-header">
+        <h3 style="margin:0; font-size:16px; font-weight:700; display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Create Subscription Plan &amp; Sync with Stripe
+        </h3>
+        <button class="drawer-close-btn" (click)="closeCreatePlanModal()">✕</button>
+      </div>
+      <div class="modal-body" style="margin-top:14px; font-size:13px;">
+        <div style="background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.25); border-radius:6px; padding:12px 14px; margin-bottom:16px;">
+          <div style="font-size:12px; font-weight:700; color:#818cf8; margin-bottom:4px; display:flex; align-items:center; gap:6px;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            Automatic Stripe Synchronization
+          </div>
+          <p style="margin:0; color:var(--text-secondary); font-size:12px; line-height:1.4;">
+            Saving this form will call Stripe's API to immediately create a recurring <strong>Product</strong> and <strong>Price</strong> object with matching metadata.
+          </p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+              Plan Name *
+            </label>
+            <input type="text" [(ngModel)]="newPlan.name" (input)="onPlanNameInput()" placeholder="e.g. Pro Monthly Tier" class="plan-form-input" style="width:100%; box-sizing:border-box;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+              Slug (URL Identifier) *
+            </label>
+            <input type="text" [(ngModel)]="newPlan.slug" placeholder="e.g. pro-monthly" class="plan-form-input font-mono" style="width:100%; box-sizing:border-box;" />
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+              Price (USD $) *
+            </label>
+            <input type="number" [(ngModel)]="newPlan.priceUsd" min="1" step="1" class="plan-form-input font-mono" style="width:100%; box-sizing:border-box;" />
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+              Billing Interval *
+            </label>
+            <select [(ngModel)]="newPlan.interval" class="plan-form-input" style="width:100%; box-sizing:border-box;">
+              <option value="month">Monthly</option>
+              <option value="year">Yearly (Annual)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+              Currency
+            </label>
+            <select [(ngModel)]="newPlan.currency" class="plan-form-input" style="width:100%; box-sizing:border-box;">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+            Plan Description
+          </label>
+          <input type="text" [(ngModel)]="newPlan.description" placeholder="Brief tagline shown on pricing table and checkout" class="plan-form-input" style="width:100%; box-sizing:border-box;" />
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label style="display:block; font-size:11.5px; font-weight:700; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase;">
+            Included Features (One feature per line)
+          </label>
+          <textarea [(ngModel)]="newPlan.featuresText" rows="4" class="plan-form-input" style="width:100%; box-sizing:border-box; font-size:12px; line-height:1.4;" placeholder="Unlimited direct messaging with mentors&#10;Access to live weekly masterclasses&#10;1 free 30-min strategy review session each month"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+        <button class="btn btn-ghost btn-sm" [disabled]="isCreatingPlan()" (click)="closeCreatePlanModal()">Cancel</button>
+        <button class="btn btn-burgundy btn-sm" [disabled]="isCreatingPlan() || !newPlan.name || !newPlan.slug || newPlan.priceUsd <= 0" (click)="submitCreatePlan()">
+          @if (isCreatingPlan()) {
+            <span>Syncing with Stripe...</span>
+          } @else {
+            <span>Sync &amp; Create Plan</span>
+          }
+        </button>
+      </div>
+    </div>
+  }
+</div>
