@@ -10,7 +10,29 @@ import { MentorshipSession } from '@core/domain/models/session.model';
 import { VideoRoomCredentials, VideoCallMetrics, CalendarInviteLinks } from '@core/domain/models/communication.model';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { environment } from '@env/environment';
-import { ProLeadCaptionEvent, ProLeadLeaveEvent, ProLeadEndedEvent, ProLeadQualityEvent } from '@prolead/meet-embed';
+
+export interface ProLeadQualityEvent {
+  rtt: number;
+  packetLoss: number;
+  bitrate: number;
+  quality: 'excellent' | 'good' | 'poor';
+}
+
+export interface ProLeadCaptionEvent {
+  speakerName: string;
+  text: string;
+  isFinal: boolean;
+  roomCode?: string;
+}
+
+export interface ProLeadLeaveEvent {
+  roomCode?: string;
+  peerId?: string;
+}
+
+export interface ProLeadEndedEvent {
+  roomCode?: string;
+}
 
 interface ChatMessage {
   id: number;
