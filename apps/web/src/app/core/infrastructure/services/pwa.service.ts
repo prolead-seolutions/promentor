@@ -1,5 +1,6 @@
 import { Injectable, signal, inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { environment } from '@env/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -45,6 +46,16 @@ export class PwaService {
 
   private registerServiceWorker(): void {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      if (!environment.production) {
+        // In development, never run the service worker: its cache-first script
+        // strategy serves stale bundles and hides code changes. Remove any
+        // previously registered worker and its caches.
+        navigator.serviceWorker.getRegistrations().then((regs) => regs.forEach((r) => r.unregister()));
+        if (typeof caches !== 'undefined') {
+          caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+        }
+        return;
+      }
       window.addEventListener('load', () => {
         navigator.serviceWorker
           .register('/sw.js')
