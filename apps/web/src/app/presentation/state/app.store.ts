@@ -75,6 +75,16 @@ export class AppStore {
       }
     });
 
+    // Only fetch notifications for authenticated visitors; anonymous visitors on
+    // public pages (e.g. the landing page) would otherwise trigger a 401.
+    let hasToken = false;
+    try {
+      hasToken = !!localStorage.getItem('pm_auth_token');
+    } catch {}
+    if (!hasToken) {
+      return;
+    }
+
     this.notifRepo.getNotifications().subscribe({
       next: (items) => {
         if (items && items.length > 0) {

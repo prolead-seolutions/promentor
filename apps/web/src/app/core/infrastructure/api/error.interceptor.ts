@@ -5,6 +5,32 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
 /**
+ * Public routes that must never force a redirect to /login on a 401.
+ */
+const PUBLIC_EXACT_PATHS = new Set<string>([
+  '/',
+  '/how-it-works',
+  '/mentors',
+  '/pricing',
+  '/login',
+  '/signup',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+  '/onboarding',
+  '/kit',
+  '/masterclasses',
+  '/mentor/welcome',
+  '/mentor/apply',
+  '/mentor/submitted'
+]);
+
+function isPublicPath(path: string): boolean {
+  const clean = (path.split('?')[0].split('#')[0] || '/').replace(/\/+$/, '') || '/';
+  return PUBLIC_EXACT_PATHS.has(clean);
+}
+
+/**
  * Global HTTP Error Interceptor.
  * Catches 401 Unauthorized responses from the API and gracefully redirects to /login.
  */
@@ -15,12 +41,12 @@ export const errorInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, n
     catchError((error: HttpErrorResponse) => {
       switch (error.status) {
         case 401: {
-          // Do not redirect if user is already on an auth page, handling an OAuth callback, or calling an auth endpoint
-          const currentPath = router.url.split('?')[0];
-          const isAuthPage = currentPath === '/login' || currentPath === '/signup' || currentPath === '/forgot-password' || currentPath === '/reset-password';
+          // Do not redirect if user is on a public page (landing, auth, marketing), handling an OAuth callback, or calling an auth endpoint
+          const currentPath = typeof window !== 'undefined' ? window.location.pathname : router.url;
+          const onPublicPage = isPublicPath(currentPath);
           const hasOAuthParams = typeof window !== 'undefined' && (window.location.search.includes('code=') || window.location.search.includes('oauth_token='));
           const isAuthEndpoint = req.url.includes('/auth/');
-          if (!isAuthEndpoint && !isAuthPage && !hasOAuthParams) {
+          if (!isAuthEndpoint && !onPublicPage && !hasOAuthParams) {
             try {
               localStorage.removeItem('pm_auth_token');
             } catch {}
