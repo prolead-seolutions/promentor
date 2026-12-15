@@ -2,6 +2,7 @@ import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LEGAL_TERMS_VERSION } from '@core/config/legal.config';
+import { PLATFORM_PRICING_CONFIG } from '@core/config/platform-pricing.config';
 
 @Component({
   selector: 'app-legal',
@@ -20,15 +21,15 @@ import { LEGAL_TERMS_VERSION } from '@core/config/legal.config';
         <h2>2. How We Use Data</h2>
         <p>To authenticate your session securely via HttpOnly cookies, match mentees with verified mentors, facilitate live video sessions, and issue verified certificates when earned.</p>
         <h2>3. Retention &amp; Rights</h2>
-        <p>You may export or request deletion of your account data at any time from your profile settings or by contacting <a href="mailto:support@getpromentor.com">support@getpromentor.com</a>.</p>
+        <p>Identity verification documents uploaded during mentor onboarding are stored in an access-controlled private store, accessed strictly via short-lived signed reviewer links with per-read audit logging, quarantined and purged within thirty days if an application is rejected, and retained only for active compliance verification on approved mentor accounts. You may export or request deletion of your account data at any time from your profile settings or by contacting <a href="mailto:support@getpromentor.com">support@getpromentor.com</a>.</p>
         <p style="margin-top:28px"><a routerLink="/terms" class="link-gold">Read Terms of Service &rarr;</a></p>
       } @else {
         <h1 style="margin:0 0 16px;font-size:2rem">Terms of Service</h1>
-        <p>By creating an account or booking a session on ProMentor, you agree to these Terms of Service (v2026.12).</p>
+        <p>By creating an account or booking a session on ProMentor, you agree to these Terms of Service ({{ termsVersion }}).</p>
         <h2>1. Platform Role &amp; Transaction Split</h2>
-        <p>ProMentor connects mentees with independent verified mentors. There is no mandatory platform subscription. Payments for 1:1 sessions, mentor plans, packages, and live classes are split 85% to the mentor and 15% platform fee (70% / 30% on self-paced masterclasses).</p>
+        <p>ProMentor connects mentees with independent verified mentors. {{ pricing.subscriptionStory }}</p>
         <h2>2. Cancellations &amp; Satisfaction Guarantee</h2>
-        <p>Sessions may be rescheduled or cancelled free of charge up to 24 hours prior to start time. All sessions are covered by our 100% Satisfaction Money-Back Guarantee.</p>
+        <p>Sessions may be rescheduled or cancelled free of charge up to 24 hours prior to start time. {{ pricing.guaranteeFaqAnswer }}</p>
         <h2>3. Acceptable Use</h2>
         <p>Users must provide accurate identity information, respect session confidentiality, and refrain from sharing unauthorized access links.</p>
         <p style="margin-top:28px"><a routerLink="/privacy" class="link-gold">Read Privacy Policy &rarr;</a></p>
@@ -38,6 +39,7 @@ import { LEGAL_TERMS_VERSION } from '@core/config/legal.config';
 })
 export class LegalComponent {
   private readonly route = inject(ActivatedRoute);
+  readonly pricing = PLATFORM_PRICING_CONFIG;
   readonly termsVersion = LEGAL_TERMS_VERSION;
   readonly docType = computed<'terms' | 'privacy'>(() => {
     const path = this.route.snapshot.routeConfig?.path || '';

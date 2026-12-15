@@ -23,6 +23,7 @@ type Availability struct {
 	DayOfWeek int       `json:"day_of_week"` // 0=Sunday to 6=Saturday
 	StartTime string    `json:"start_time"`  // Format: "15:00:00"
 	EndTime   string    `json:"end_time"`
+	Timezone  string    `json:"timezone,omitempty"` // IANA zone the window is expressed in (the mentor's zone)
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }

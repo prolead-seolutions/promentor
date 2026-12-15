@@ -55,8 +55,8 @@
             <div class="tile t-soft t-circle" data-depth=".85" data-float="a"><div class="tile-inner"></div></div>
           </div>
           <div class="badge">
-            <span class="bq">{{ sections()['hero']?.badge ? '★' : '4.9' }}</span>
-            <span class="bt">{{ sections()['hero']?.badge || 'Average session rating' }}<small>across 4,200+ sessions this quarter</small></span>
+            <span class="bq">✓</span>
+            <span class="bt">Identity-verified mentors<small>Funds held in escrow until your session is complete</small></span>
           </div>
         </div>
       </div>
@@ -267,8 +267,8 @@
         </div>
 
         <div class="loop-stat">
-          <span class="big">{{ sections()['loop']?.badge || '+31%' }}</span>
-          <p>more clarity on their next move — reported by mentees who complete three sessions.</p>
+          <span class="big">45 min</span>
+          <p>focused sessions that end with committed actions on your roadmap.</p>
         </div>
       </div>
     </section>
@@ -323,6 +323,9 @@
             <p>{{ sections()['testimonials']?.subtitle }}</p>
           }
         </div>
+        @if (testimonials().length === 0) {
+          <p style="text-align:center;color:var(--muted,#64748b)">Mentee stories will appear here once real reviews are published.</p>
+        }
         <div class="t-grid">
           @for (item of testimonials(); track item.author) {
             <article class="t-card">

@@ -52,7 +52,7 @@ export class CmsService {
             title: "Your next move, mentored by someone who's made it.",
             subtitle: "ProMentor matches you with vetted leaders for focused 1:1 sessions and on-demand masterclasses — so you learn exactly what you need, from people who've actually done it.",
             kicker: 'MENTORSHIP · MASTERCLASSES · REAL MOMENTUM',
-            badge: '4.9 Average session rating',
+            badge: 'Identity-verified mentors',
             order_index: 1,
             is_active: true,
             content_json: JSON.stringify({
@@ -61,7 +61,7 @@ export class CmsService {
               primary_cta_link: '/mentee/discovery',
               secondary_cta_text: 'Explore masterclasses',
               secondary_cta_link: '/masterclasses',
-              badges: ['4.9/5 Average Rating', '100% Verified Staff+ Mentors', '45-min Structured Sessions']
+              badges: ['Escrow Protected', 'Identity-Verified Staff+ Mentors', '45-min Structured Sessions']
             })
           },
           marquee: {
@@ -97,10 +97,10 @@ export class CmsService {
             is_active: true,
             content_json: JSON.stringify({
               stats: [
-                { number: '4.9/5', label: 'Average session rating' },
-                { number: '12,000+', label: 'Mentees growing' },
-                { number: '846', label: 'Verified mentors' },
-                { number: '94%', label: 'Sessions rated worth it' }
+                { number: PLATFORM_PRICING_CONFIG.mentorSessionKeepPct, label: 'Direct mentor payout' },
+                { number: PLATFORM_PRICING_CONFIG.sessionPriceBand, label: 'Mentor-set 1:1 rate' },
+                { number: '45 min', label: 'Structured 1:1 sessions' },
+                { number: '$0/mo', label: 'Platform subscription fee' }
               ]
             })
           },
@@ -156,7 +156,7 @@ export class CmsService {
             title: 'One session is good. A system is unstoppable.',
             subtitle: "ProMentor doesn't stop when the call ends. Every insight becomes an action on your roadmap.",
             kicker: 'THE GROWTH LOOP',
-            badge: '+31% Clarity',
+            badge: 'Structured Milestones',
             order_index: 7,
             is_active: true,
             content_json: JSON.stringify({
@@ -174,13 +174,13 @@ export class CmsService {
             title: 'Turn your experience into impact — and income.',
             subtitle: 'Set your own rate. Own your schedule. We handle matching, scheduling, and payments.',
             kicker: 'BECOME A MENTOR',
-            badge: 'Keep 85-90%',
+            badge: `Keep ${PLATFORM_PRICING_CONFIG.mentorSessionKeepPct}`,
             order_index: 8,
             is_active: true,
             content_json: JSON.stringify({
               cta_text: 'Apply to mentor',
               cta_link: '/mentor/welcome',
-              rate_info: 'Set your own hourly consulting rate · Keep 85-90% of earnings'
+              rate_info: `Set your own hourly consulting rate · Keep ${PLATFORM_PRICING_CONFIG.mentorSplitSummary}`
             })
           },
           testimonials: {
@@ -191,25 +191,9 @@ export class CmsService {
             kicker: 'MENTEE STORIES',
             badge: 'Verified',
             order_index: 9,
-            is_active: true,
+            is_active: false,
             content_json: JSON.stringify({
-              items: [
-                {
-                  quote: 'I booked one session with Maya to prep for a promotion conversation. I walked in with a plan instead of nerves — and was approved for Director within 30 days.',
-                  author: 'Jordan M.',
-                  role: 'Product Lead, Linear Labs'
-                },
-                {
-                  quote: 'The match explanation sold me. I could see exactly why this mentor fit, so I actually trusted the first session.',
-                  author: 'Priya R.',
-                  role: 'Engineering Manager, Vercel alumni'
-                },
-                {
-                  quote: 'I took a masterclass on a Tuesday night and used the template in a client pitch on Thursday. Then I booked the instructor for a 1:1.',
-                  author: 'Diego L.',
-                  role: 'Consultant & Startup Founder'
-                }
-              ]
+              items: []
             })
           },
           pricing: {
@@ -379,7 +363,7 @@ export class CmsService {
                   dimension: 'Risk & Guarantee',
                   adhoc: 'High time wasted',
                   coaching: 'Expensive retainer ($3k - $8k/mo)',
-                  promentor: 'Pay-as-you-go + 100% satisfaction money-back guarantee'
+                  promentor: `Pay-as-you-go + ${PLATFORM_PRICING_CONFIG.guaranteeShort}`
                 }
               ]
             })
@@ -415,8 +399,8 @@ export class CmsService {
                   open: true
                 },
                 {
-                  q: 'What is the 100% Satisfaction Guarantee?',
-                  a: 'If your first 1:1 mentorship session does not provide actionable, tangible clarity for your career or technical challenge, let us know within 48 hours and we will rematch you with another mentor or issue a 100% full refund.',
+                  q: PLATFORM_PRICING_CONFIG.guaranteeFaqQuestion,
+                  a: PLATFORM_PRICING_CONFIG.guaranteeFaqAnswer,
                   open: false
                 },
                 {
@@ -458,12 +442,12 @@ export class CmsService {
             title: 'Invest in the promotion that pays for itself.',
             subtitle: 'No hidden fees or compulsory subscriptions. Pay per session with transparent rates set by vetted leaders, or accelerate with our Pro Mentee toolkit.',
             kicker: 'TRANSPARENT, HIGH-ROI PRICING',
-            badge: '100% Satisfaction Guarantee',
+            badge: PLATFORM_PRICING_CONFIG.guaranteeHeadline,
             order_index: 1,
             is_active: true,
             content_json: JSON.stringify({
               trust_points: [
-                '100% Satisfaction Guarantee',
+                PLATFORM_PRICING_CONFIG.guaranteeHeadline,
                 '82% Expensed via Company L&D',
                 'Zero Hidden Platform Fees',
                 'Secure Stripe 256-Bit TLS'
@@ -491,7 +475,7 @@ export class CmsService {
                     'Direct 1:1 live video with session recording',
                     'Interactive RFC & code scratchpad',
                     'Structured executive action commitments',
-                    '100% Money-Back Satisfaction Guarantee',
+                    PLATFORM_PRICING_CONFIG.guaranteeHeadline,
                     'Direct Stripe Escrow protection'
                   ],
                   ctaText: 'Browse Mentors & Rates',
@@ -635,18 +619,18 @@ export class CmsService {
                   open: true
                 },
                 {
-                  q: 'How does the 100% Satisfaction Guarantee work?',
-                  a: 'If your first session does not meet your expectations or fails to deliver actionable clarity, simply click "Request Review" in your session dashboard within 48 hours. Our operations team will issue an immediate 100% refund or rematch you with another Staff+ leader at zero cost.',
+                  q: PLATFORM_PRICING_CONFIG.guaranteeFaqQuestion,
+                  a: PLATFORM_PRICING_CONFIG.guaranteeFaqAnswer,
                   open: false
                 },
                 {
                   q: 'Can I get an itemized VAT invoice for my employer?',
-                  a: 'Yes. Upon booking or subscription renewal, ProMentor automatically generates an itemized PDF invoice including your organization\'s legal entity name, address, and VAT / Tax ID number suitable for finance expensing.',
+                  a: 'Yes. Upon booking, ProMentor automatically generates an itemized PDF invoice including your organization\'s legal entity name, address, and VAT / Tax ID number suitable for finance expensing.',
                   open: false
                 },
                 {
-                  q: 'Can I cancel or pause my Pro Accelerator Mentee Plan anytime?',
-                  a: 'Yes, absolutely. You can cancel or pause your plan with one click in your Account Billing portal at any time. You will retain all Pro privileges until the end of your current billing cycle.',
+                  q: 'Is there a monthly platform subscription?',
+                  a: PLATFORM_PRICING_CONFIG.subscriptionStory,
                   open: false
                 },
                 {

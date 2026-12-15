@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CmsService } from '../../../../core/infrastructure/services/cms.service';
 import { PageSection } from '../../../../core/domain/models/cms.model';
+import { PLATFORM_PRICING_CONFIG } from '../../../../core/config/platform-pricing.config';
 
 export interface StepItem {
   num: string;
@@ -39,6 +40,7 @@ export interface ComparisonRow {
 })
 export class HowItWorksComponent implements OnInit {
   private readonly cms = inject(CmsService);
+  readonly pricing = PLATFORM_PRICING_CONFIG;
 
   readonly audienceTab = signal<'mentees' | 'mentors'>('mentees');
   readonly sections = signal<Record<string, PageSection>>(this.cms.getDefaultSections('how-it-works'));
@@ -157,7 +159,7 @@ export class HowItWorksComponent implements OnInit {
           dimension: 'Risk & Guarantee',
           adhoc: 'High time wasted',
           coaching: 'Expensive retainer ($3k - $8k/mo)',
-          promentor: 'Pay-as-you-go + 100% satisfaction money-back guarantee'
+          promentor: `Pay-as-you-go + ${PLATFORM_PRICING_CONFIG.guaranteeShort}`
         }
       ]
     });
@@ -171,8 +173,8 @@ export class HowItWorksComponent implements OnInit {
       open: true
     },
     {
-      q: 'What is the 100% Satisfaction Guarantee?',
-      a: 'If your first 1:1 mentorship session does not provide actionable, tangible clarity for your career or technical challenge, let us know within 48 hours and we will rematch you with another mentor or issue a 100% full refund.',
+      q: PLATFORM_PRICING_CONFIG.guaranteeFaqQuestion,
+      a: PLATFORM_PRICING_CONFIG.guaranteeFaqAnswer,
       open: false
     },
     {

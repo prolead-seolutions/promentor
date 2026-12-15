@@ -60,8 +60,6 @@ export class MentorPrepComponent implements OnInit {
           next: (res) => {
             if (res?.notes && res.notes.length > 0) {
               this.privateNotes.set(res.notes.map((n: any) => n.content).join('\n\n'));
-            } else if (!this.privateNotes()) {
-              this.privateNotes.set('Last session: focused on leadership scope. Bring Northstar reorg framework.');
             }
           },
           error: () => {}

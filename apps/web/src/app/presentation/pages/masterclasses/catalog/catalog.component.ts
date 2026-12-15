@@ -194,12 +194,12 @@ export class MasterclassCatalogComponent implements OnInit {
           });
 
           const matchedMentor = mentorMap.get(s.authorId);
-          const instName = matchedMentor ? matchedMentor.name : 'Executive Mentor';
-          const instTitle = matchedMentor?.title || 'Principal Platform Architect';
-          const instCompany = matchedMentor?.company || 'Technology Leadership';
+          const instName = matchedMentor ? matchedMentor.name : undefined;
+          const instTitle = matchedMentor?.title || undefined;
+          const instCompany = matchedMentor?.company || undefined;
           const instAva = matchedMentor?.avatarUrl || undefined;
-          const rating = matchedMentor?.averageRating || matchedMentor?.rating || 4.9;
-          const reviewCount = matchedMentor?.reviewCount || 24;
+          const rating = matchedMentor?.averageRating || matchedMentor?.rating || undefined;
+          const reviewCount = matchedMentor?.reviewCount || undefined;
 
           const totalMins = lessons.reduce((acc, l) => acc + (parseInt(l.duration || '15') || 15), 0);
 

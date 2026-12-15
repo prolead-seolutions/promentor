@@ -52,6 +52,8 @@ export interface BookSessionRequest {
   targetMilestone?: string;
   notes?: string;
   usePackageCredit?: boolean;
+  /** IANA zone in which scheduledAt's wall-clock time is expressed (the mentor's zone). */
+  timezone?: string;
 }
 
 export interface BookRecurringRequest {

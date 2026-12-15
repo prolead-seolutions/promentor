@@ -311,7 +311,8 @@ export class MentorProfileComponent implements OnInit {
       durationMinutes: 45,
       topic: topic,
       notes: notes,
-      usePackageCredit: this.usePackageCredit() && this.availableCreditsWithMentor() > 0
+      usePackageCredit: this.usePackageCredit() && this.availableCreditsWithMentor() > 0,
+      timezone: this.mentorAvailability()[0]?.timezone || 'UTC'
     }).subscribe({
       next: (sess) => {
         if (sess?.id && agendaList.length > 0) {

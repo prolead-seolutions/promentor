@@ -259,8 +259,29 @@ server {
     gzip_types text/plain text/css text/xml application/json application/javascript application/rss+xml application/atom+xml image/svg+xml;
 
     # SPA routing - redirect all non-file routes to index.html
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri =404;
+    }
+
+    location = / {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files /index.html =404;
+    }
+
+    location ~ ^/(how-it-works|mentors|pricing|login|signup|forgot-password|reset-password|verify-email|onboarding|terms|terms-of-service|privacy|privacy-policy|hub|kit|career-roadmap|ai-coach|learning-hub|mentee-dashboard|member-dashboard|mentee-sessions|member-sessions|mentee-profile|member-profile|masterclasses(/(player|checkout)/[^/]+|/[^/]+)?|session-room/[^/]+|mentee(/(dashboard|discovery|ai-match|mentor-profile|mentors/[^/]+|booking|payment|confirmed|sessions|calendar|session-room(/[^/]+)?|review|progress|coach|roadmap|learning|discussions|async-reviews|tasks|messages|billing|mentor/[^/]+|complete|payments|notifications|profile|trust|enterprise))?|member/(dashboard|discovery|ai-match|mentor-profile|mentors/[^/]+|booking|payment|confirmed|sessions|calendar|session-room(/[^/]+)?|review|progress|coach|roadmap|learning|discussions|async-reviews|tasks|messages|billing|mentor/[^/]+|complete|payments|notifications|profile|trust|enterprise|masterclasses)|mentor/(session-room(/[^/]+)?|messages|enterprise|trust|welcome|apply|submitted|review-status|classes|activation|dashboard|sessions|profile|prep|availability|earnings|plans|requests(/[^/]+)?|mentees|masterclasses|async-reviews|tasks|discussions))/?\$ {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri /index.html;
+    }
+
+    error_page 404 /index.html;
     location / {
-        try_files \$uri \$uri/ /index.html;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri @notfound;
+    }
+
+    location @notfound {
+        return 404;
     }
 
     # Progressive Web App (PWA) Service Worker, Manifest, and SEO files
@@ -288,8 +309,29 @@ server {
     root $WEB_DIR;
     index index.html;
 
+    location = /index.html {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri =404;
+    }
+
+    location = / {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files /index.html =404;
+    }
+
+    location ~ ^/(how-it-works|mentors|pricing|login|signup|forgot-password|reset-password|verify-email|onboarding|terms|terms-of-service|privacy|privacy-policy|hub|kit|career-roadmap|ai-coach|learning-hub|mentee-dashboard|member-dashboard|mentee-sessions|member-sessions|mentee-profile|member-profile|masterclasses(/(player|checkout)/[^/]+|/[^/]+)?|session-room/[^/]+|mentee(/(dashboard|discovery|ai-match|mentor-profile|mentors/[^/]+|booking|payment|confirmed|sessions|calendar|session-room(/[^/]+)?|review|progress|coach|roadmap|learning|discussions|async-reviews|tasks|messages|billing|mentor/[^/]+|complete|payments|notifications|profile|trust|enterprise))?|member/(dashboard|discovery|ai-match|mentor-profile|mentors/[^/]+|booking|payment|confirmed|sessions|calendar|session-room(/[^/]+)?|review|progress|coach|roadmap|learning|discussions|async-reviews|tasks|messages|billing|mentor/[^/]+|complete|payments|notifications|profile|trust|enterprise|masterclasses)|mentor/(session-room(/[^/]+)?|messages|enterprise|trust|welcome|apply|submitted|review-status|classes|activation|dashboard|sessions|profile|prep|availability|earnings|plans|requests(/[^/]+)?|mentees|masterclasses|async-reviews|tasks|discussions))/?\$ {
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri /index.html;
+    }
+
+    error_page 404 /index.html;
     location / {
-        try_files \$uri \$uri/ /index.html;
+        add_header Cache-Control "no-cache, no-store, must-revalidate";
+        try_files \$uri @notfound;
+    }
+
+    location @notfound {
+        return 404;
     }
 
     location ~* (?:sw\.js|manifest\.json|robots\.txt|sitemap\.xml)$ {

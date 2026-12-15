@@ -3,6 +3,7 @@ package stripe
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	"promentor/pkg/config"
@@ -37,12 +38,20 @@ func Init() {
 		logger.Log.Warn("STRIPE_SECRET_KEY is not set — Stripe payments will fail at runtime")
 		return
 	}
+	// Staging and development must never be able to take real money.
+	appEnv := strings.ToLower(config.Get("APP_ENV", "development"))
+	isProd := appEnv == "production" || appEnv == "prod"
+	if !isProd && detectMode(key) == "live" {
+		logger.Log.Error("refusing to initialise Stripe with a live key outside production; payments are disabled",
+			zap.String("app_env", appEnv))
+		return
+	}
 	stripe.Key = key
 	logger.Log.Info("Stripe SDK initialised", zap.String("mode", detectMode(key)))
 }
 
 func detectMode(key string) string {
-	if len(key) > 3 && key[3] == 't' {
+	if strings.HasPrefix(key, "sk_test_") || strings.HasPrefix(key, "rk_test_") {
 		return "test"
 	}
 	return "live"

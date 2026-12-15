@@ -32,11 +32,9 @@ export class ApiMentorRepository extends MentorRepository {
     // Backend match algorithm returns 19 as base score (15 rating + 4 reviews) when no roadmap/search keywords are matched.
     // Calibrate raw baseline scores to an authentic 92-98% range for top mentors.
     const rawMatch = Number(m.match_score) || 0;
-    const rating = Number(m.average_rating) || 5.0;
-    const reviews = Number(m.review_count) || 25;
-    const calibratedMatchScore = rawMatch >= 60
-      ? rawMatch
-      : Math.min(99, Math.round(91 + (rating / 5.0) * 5 + Math.min(3, reviews / 20)));
+    const rating = Number(m.average_rating) || 0;
+    const reviews = Number(m.review_count) || 0;
+    const calibratedMatchScore = rawMatch;
 
     return {
       id: m.user_id || m.id,
@@ -45,7 +43,7 @@ export class ApiMentorRepository extends MentorRepository {
       company: m.industry || 'Engineering Specialist',
       avatarUrl: avatar,
       bio: m.bio || '',
-      ratePerHour: Math.round((m.hourly_rate_cents || 18000) / 100),
+      ratePerHour: Math.round((m.hourly_rate_cents || 0) / 100),
       rating: rating,
       reviewsCount: reviews,
       matchScore: calibratedMatchScore,
@@ -55,8 +53,8 @@ export class ApiMentorRepository extends MentorRepository {
       experienceYears: 10,
       topics: topics.length > 0 ? topics : ['Engineering', 'Architecture', 'Leadership'],
       stats: {
-        sessionsCompleted: m.review_count || 30,
-        menteesGuided: Math.max(10, Math.round((m.review_count || 30) * 0.8)),
+        sessionsCompleted: m.review_count || 0,
+        menteesGuided: m.review_count || 0,
         avgResponseMinutes: 45
       }
     };

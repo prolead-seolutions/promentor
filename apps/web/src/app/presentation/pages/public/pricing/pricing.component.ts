@@ -52,6 +52,7 @@ export class PricingComponent implements OnInit {
   private readonly cms = inject(CmsService);
   readonly authRepo = inject(AuthRepository);
   private readonly paymentRepo = inject(PaymentRepository);
+  readonly pricing = PLATFORM_PRICING_CONFIG;
 
   readonly sections = signal<Record<string, PageSection>>(this.cms.getDefaultSections('pricing'));
   readonly livePlans = signal<SubscriptionPlanItem[]>([]);
@@ -120,7 +121,7 @@ export class PricingComponent implements OnInit {
           'Pre-session questionnaire & targeted agenda',
           'Live Pushback Simulator & promo case drills',
           'Private studio recording & transcript takeaways',
-          '100% money-back satisfaction guarantee'
+          PLATFORM_PRICING_CONFIG.guaranteeShort
         ],
         ctaText: 'Browse Mentors & Book',
         ctaLink: '/mentors',
@@ -257,8 +258,8 @@ export class PricingComponent implements OnInit {
       open: false
     },
     {
-      q: 'What is the 100% Satisfaction Guarantee?',
-      a: 'If your session doesn’t deliver high-leverage clarity or actionable progress on your architecture or promotion roadmap, email us within 48 hours and we will rematch you with another vetted mentor or refund 100% of your fee.',
+      q: PLATFORM_PRICING_CONFIG.guaranteeFaqQuestion,
+      a: PLATFORM_PRICING_CONFIG.guaranteeFaqAnswer,
       open: false
     },
     {
@@ -278,29 +279,7 @@ export class PricingComponent implements OnInit {
     }
   ]);
 
-  readonly reimburseTemplate = computed(() => {
-    return this.cms.parseJson<{
-      template_subject?: string;
-      template_body?: string;
-    }>(this.sections()['reimburse']?.content_json, {
-      template_subject: 'L&D Budget Pre-Approval: Technical Architecture Mentorship via ProMentor',
-      template_body: `Hi [Manager Name],
-
-I would like to use a portion of my annual professional development / L&D budget ($300–$500) to work with a vetted Staff/Director-level mentor on ProMentor (promentor.com).
-
-My specific goal is to accelerate our team deliverables and develop my Staff-level competencies in:
-- System Architecture & distributed RFC reviews (e.g. cache invalidation, latency benchmarks)
-- Executive communication and alignment on technical risk
-- Preparing high-leverage architectural deliverables for our upcoming quarter
-
-Each session includes a targeted agenda, private recording, and concrete action deliverables. Itemized business receipts with our company name and tax ID are provided for immediate expense submission.
-
-Please let me know if this sounds good to proceed with expensing through our education benefit.
-
-Best regards,
-[Your Name]`
-    });
-  });
+  readonly reimburseTemplate = computed(() => PLATFORM_PRICING_CONFIG.ldTemplate);
 
   ngOnInit(): void {
     this.loadCms();
@@ -317,7 +296,12 @@ Best regards,
           this.sections.set(data);
           const parsedFaq = this.cms.parseJson<{ faqs?: FaqItem[] }>(data['faq']?.content_json, null as any);
           if (parsedFaq && parsedFaq.faqs && parsedFaq.faqs.length > 0) {
-            this.faqs.set(parsedFaq.faqs.map((f, i) => ({ ...f, open: i === 0 })));
+            const filtered = parsedFaq.faqs
+              .filter(f => PLATFORM_PRICING_CONFIG.hasMonthlyPlan || !/monthly plan|cancel or pause my/i.test(`${f.q} ${f.a}`))
+              .map((f, i) => ({ ...f, open: i === 0 }));
+            if (filtered.length > 0) {
+              this.faqs.set(filtered);
+            }
           }
         }
       },
@@ -385,7 +369,7 @@ Receipt and VAT invoice attached. Fully compliant with company education reimbur
       '   flawed designs reach production code.',
       '2. Staff+ Retention: Senior ICs who receive targeted leadership mentorship are',
       '   3.4x more likely to grow internally rather than seeking external offers.',
-      '3. 100% Tax Deductible: Qualifies under standard corporate professional development,',
+      '3. Fully Tax Deductible: Qualifies under standard corporate professional development,',
       '   tuition assistance, and L&D budgets.',
       '',
       'SECURITY & ESCROW PROTECTION:',

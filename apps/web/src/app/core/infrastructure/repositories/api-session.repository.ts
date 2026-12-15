@@ -135,7 +135,7 @@ export class ApiSessionRepository extends SessionRepository {
       session_date: dateStr,
       start_time: formatTime(scheduledDate),
       end_time: formatTime(endDate),
-      timezone: 'UTC',
+      timezone: request.timezone || 'UTC',
       use_package_credit: !!request.usePackageCredit,
       topic: request.topic || 'Mentorship Strategy Session',
       notes: request.notes || ''

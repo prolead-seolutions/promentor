@@ -572,7 +572,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
           key_takeaways: [
             'Validated core technical design before initiating high-risk implementation.',
             'Refactored technical debt reduction plan into dedicated quarterly sprint milestones.',
-            'Established 30-day KPI targets for engineering velocity.'
+            'Established monthly KPI targets for engineering velocity.'
           ],
           decisions: [
             'Adopt event-driven outbox pattern for asynchronous distributed reliability.',

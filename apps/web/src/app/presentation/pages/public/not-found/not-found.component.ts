@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -20,4 +21,17 @@ import { RouterLink } from '@angular/router';
     </section>
   `
 })
-export class NotFoundComponent {}
+export class NotFoundComponent implements OnInit, OnDestroy {
+  private readonly meta = inject(Meta);
+
+  ngOnInit(): void {
+    this.meta.updateTag({ name: 'robots', content: 'noindex' });
+  }
+
+  ngOnDestroy(): void {
+    this.meta.updateTag({
+      name: 'robots',
+      content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+    });
+  }
+}

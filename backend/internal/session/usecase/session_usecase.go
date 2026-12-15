@@ -86,6 +86,12 @@ func (u *sessionUsecase) GetAvailability(ctx context.Context, mentorID string) (
 		return nil, err
 	}
 
+	if mentorTz, _ := u.repo.GetMentorTimezone(ctx, mentorID); mentorTz != "" {
+		for i := range avail {
+			avail[i].Timezone = mentorTz
+		}
+	}
+
 	if c != nil && len(avail) > 0 {
 		if data, err := json.Marshal(avail); err == nil {
 			_ = c.Set(ctx, cacheKey, string(data), 60*time.Second)

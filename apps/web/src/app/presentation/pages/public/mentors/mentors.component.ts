@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
+import { PLATFORM_PRICING_CONFIG } from '@core/config/platform-pricing.config';
 
 @Component({
   selector: 'app-public-mentors',
@@ -15,6 +16,7 @@ import { Mentor } from '@core/domain/models/mentor.model';
 export class PublicMentorsComponent implements OnInit {
   private readonly mentorRepo = inject(MentorRepository);
   private readonly router = inject(Router);
+  readonly pricing = PLATFORM_PRICING_CONFIG;
 
   readonly mentors = signal<Mentor[]>([]);
   readonly loading = signal<boolean>(true);

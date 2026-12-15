@@ -104,7 +104,7 @@ export class LandingComponent implements OnInit {
       primary_cta_link: '/mentee/discovery',
       secondary_cta_text: 'Explore masterclasses',
       secondary_cta_link: '/masterclasses',
-      badges: ['4.9/5 Average Rating', '100% Verified Staff+ Mentors', '45-min Structured Sessions']
+      badges: ['Escrow Protected', 'Identity-Verified Mentors', '45-min Structured Sessions']
     });
   });
 
@@ -167,26 +167,7 @@ export class LandingComponent implements OnInit {
 
   readonly testimonials = computed<TestimonialItem[]>(() => {
     const parsed = this.cms.parseJson<{ items?: TestimonialItem[] }>(this.sections()['testimonials']?.content_json, {
-      items: [
-        {
-          quote: 'I booked one session with Maya to prep for a promotion conversation. I walked in with a plan instead of nerves — and was approved for Director within 30 days.',
-          author: 'Jordan M.',
-          role: 'Product Lead, Linear Labs',
-          avatar: '/images/avatars/phA.jpg'
-        },
-        {
-          quote: 'The match explanation sold me. I could see exactly why this mentor fit, so I actually trusted the first session.',
-          author: 'Priya R.',
-          role: 'Engineering Manager, Vercel alumni',
-          avatar: '/images/avatars/ph4.jpg'
-        },
-        {
-          quote: 'I took a masterclass on a Tuesday night and used the template in a client pitch on Thursday. Then I booked the instructor for a 1:1.',
-          author: 'Diego L.',
-          role: 'Consultant & Startup Founder',
-          avatar: '/images/avatars/ph5.jpg'
-        }
-      ]
+      items: []
     });
     return parsed?.items && parsed.items.length > 0 ? parsed.items : [];
   });

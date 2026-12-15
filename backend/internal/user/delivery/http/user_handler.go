@@ -1005,6 +1005,12 @@ func (h *UserHandler) UploadKYCDocument(w http.ResponseWriter, r *http.Request) 
 		respond.BadRequest(w, "document must be between 1 byte and 10MB")
 		return
 	}
+	// Verify the content actually matches the declared type, not just the extension.
+	detected := http.DetectContentType(data)
+	if !(strings.HasPrefix(detected, "image/") || detected == "application/pdf") {
+		respond.BadRequest(w, "file content is not a valid PDF or image")
+		return
+	}
 
 	rnd := make([]byte, 16)
 	_, _ = rand.Read(rnd)
@@ -1093,8 +1099,19 @@ func (h *UserHandler) DownloadKYCDocument(w http.ResponseWriter, r *http.Request
 	}
 
 	log.Printf("[KYC_AUDIT] action=read doc_id=%s owner_id=%s viewer_id=%s role=%s", docID, ownerID, callerID, role)
+	contentTypes := map[string]string{
+		".pdf": "application/pdf", ".png": "image/png", ".jpg": "image/jpeg",
+		".jpeg": "image/jpeg", ".webp": "image/webp",
+	}
+	ct, known := contentTypes[strings.ToLower(filepath.Ext(docID))]
+	if !known {
+		ct = "application/octet-stream"
+	}
+	w.Header().Set("Content-Type", ct)
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Content-Security-Policy", "default-src 'none'; sandbox")
 	w.Header().Set("Cache-Control", "no-store")
-	w.Header().Set("Content-Disposition", fmt.Sprintf("inline; filename=%q", docID))
+	w.Header().Set("Content-Disposition", fmt.Sprintf("attachment; filename=%q", docID))
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(data)
 }
