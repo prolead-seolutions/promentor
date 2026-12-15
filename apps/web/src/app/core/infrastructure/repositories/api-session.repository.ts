@@ -18,7 +18,10 @@ import {
   QuickFeedback,
   MentorAvailabilitySlot,
   CancellationPolicy,
-  CoMentorSplit
+  CoMentorSplit,
+  CreateGroupSessionPayload,
+  GroupSessionItem,
+  SessionParticipantItem
 } from '../../domain/models/session.model';
 import { ApiClient } from '../api/api-client.service';
 import { environment } from '@env/environment';
@@ -133,6 +136,7 @@ export class ApiSessionRepository extends SessionRepository {
       start_time: formatTime(scheduledDate),
       end_time: formatTime(endDate),
       timezone: 'UTC',
+      use_package_credit: !!request.usePackageCredit,
       topic: request.topic || 'Mentorship Strategy Session',
       notes: request.notes || ''
     };
@@ -404,5 +408,26 @@ export class ApiSessionRepository extends SessionRepository {
 
   updateCalendarSyncSettings(settings: any): Observable<any> {
     return this.api.put<any>('/sessions/calendar/sync', settings);
+  }
+
+  createGroupSession(payload: CreateGroupSessionPayload): Observable<GroupSessionItem> {
+    return this.api.post<GroupSessionItem>('/sessions/group', payload);
+  }
+
+  listGroupSessions(mentorId?: string): Observable<GroupSessionItem[]> {
+    const qs = mentorId ? `?mentor_id=${encodeURIComponent(mentorId)}` : '';
+    return this.api.get<any>(`/sessions/group${qs}`).pipe(
+      map(res => (Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : [])))
+    );
+  }
+
+  leaveGroupSession(sessionId: string): Observable<{ message: string }> {
+    return this.api.delete<{ message: string }>(`/sessions/${sessionId}/join`);
+  }
+
+  getSessionParticipants(sessionId: string): Observable<SessionParticipantItem[]> {
+    return this.api.get<any>(`/sessions/${sessionId}/participants`).pipe(
+      map(res => (Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : [])))
+    );
   }
 }

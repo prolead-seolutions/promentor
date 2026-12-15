@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"crypto/hmac"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -113,9 +115,19 @@ func DefaultClient() *Client {
 	once.Do(func() {
 		apiURL := config.Get("PROLEAD_MEET_API_URL", "http://localhost:8085/api/v1")
 		clientURL := config.Get("PROLEAD_MEET_CLIENT_URL", "http://localhost:45731")
-		apiKey := config.Get("PROLEAD_MEET_API_KEY", "plk_live_7c17415ae783207c5ad1b235f760abf9")
-		projectID := config.Get("PROLEAD_MEET_PROJECT_ID", "0d93c23d-23ea-4ba6-871c-10f4632cc806")
-		secret := config.Get("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")
+		apiKey := config.Get("PROLEAD_MEET_API_KEY", "")
+		projectID := config.Get("PROLEAD_MEET_PROJECT_ID", "")
+		secret := config.Get("PROLEAD_MEET_SECRET", "")
+
+		// In non-production/non-staging environments (local dev / unit tests), mint an
+		// ephemeral per-process fallback secret if unset instead of shipping a hardcoded key.
+		env := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
+		if secret == "" && env != "production" && env != "prod" && env != "staging" && env != "stage" {
+			buf := make([]byte, 32)
+			if _, err := rand.Read(buf); err == nil {
+				secret = hex.EncodeToString(buf)
+			}
+		}
 
 		defaultClientInstance = NewClient(apiURL, clientURL, apiKey, projectID, secret)
 	})
@@ -124,8 +136,10 @@ func DefaultClient() *Client {
 
 // setAuthHeaders populates authentication headers and W3C distributed trace context on outgoing requests to ProLead Meet.
 func (c *Client) setAuthHeaders(req *http.Request) {
-	req.Header.Set(HeaderProLeadKey, c.apiKey)
-	req.Header.Set(HeaderAPIKey, c.apiKey)
+	if c.apiKey != "" {
+		req.Header.Set(HeaderProLeadKey, c.apiKey)
+		req.Header.Set(HeaderAPIKey, c.apiKey)
+	}
 
 	ctx := req.Context()
 	traceParent := middleware.TraceParentFromCtx(ctx)
@@ -363,10 +377,7 @@ func (c *Client) CreateBreakouts(ctx context.Context, parentCode string, count i
 		return nil, err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if c.apiKey != "" {
-		req.Header.Set(HeaderProLeadKey, c.apiKey)
-		req.Header.Set(HeaderAPIKey, c.apiKey)
-	}
+	c.setAuthHeaders(req)
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {

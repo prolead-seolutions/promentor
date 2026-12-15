@@ -58,6 +58,14 @@ func (m *mockMarketplaceRepo) GetPackagesByMentorID(ctx context.Context, mentorI
 	return list, nil
 }
 
+func (m *mockMarketplaceRepo) DeactivatePackage(ctx context.Context, packageID, mentorID string) error {
+	if pkg, ok := m.packages[packageID]; ok && pkg.MentorID == mentorID {
+		pkg.IsActive = false
+		return nil
+	}
+	return errors.New("not found")
+}
+
 func (m *mockMarketplaceRepo) CreateCredit(ctx context.Context, credit *models.SessionCredit) error {
 	credit.ID = "cred-123"
 	m.credits[credit.UserID] = append(m.credits[credit.UserID], *credit)

@@ -10,8 +10,10 @@
         <h1>Your <span class="hero-highlight-gold">masterclasses.</span></h1>
         <p>Teach once, earn while you sleep. Keep <b>70%</b> royalty on all live cohort ticket sales and recording streams.</p>
       </div>
-      <div class="hero-actions">
+      <div class="hero-actions" style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-gold btn-sm" (click)="openEditor()">+ New Masterclass</button>
+        <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)" (click)="openProgramModal('class')">+ New Live Class</button>
+        <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)" (click)="openProgramModal('certification')">+ New Certification</button>
       </div>
     </div>
   </div>
@@ -57,6 +59,47 @@
       <span class="st up">{{ publishedClasses().length ? 'Based on active cohorts' : 'No cohorts yet' }}</span>
     </div>
   </div>
+
+  <div class="panel-h" style="margin-top:32px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <h3>Live Classes &amp; Certification Programmes</h3>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" (click)="openProgramModal('class')">+ Live Class</button>
+      <button class="btn btn-primary btn-sm" (click)="openProgramModal('certification')">+ Certification Programme</button>
+    </div>
+  </div>
+  @if (myPrograms().length === 0) {
+    <app-empty-state
+      title="No live classes or certification programmes yet"
+      description="Create a live cohort class or certification programme that mentees can subscribe to and earn verified credentials."
+      actionLabel="+ Create Class or Certification"
+      (action)="openProgramModal('certification')"
+    ></app-empty-state>
+  } @else {
+    <div class="card">
+      @for (prog of myPrograms(); track prog.id) {
+        <div class="studio-row">
+          <div class="si2">
+            <span class="pill" [class.pill-gold]="prog.program_type === 'certification'" style="margin-right:8px">
+              {{ prog.program_type === 'certification' ? 'Certification Programme' : 'Live Class' }}
+            </span>
+            <b>{{ prog.title }}</b>
+            <span>
+              {{ prog.role_track }} · {{ prog.duration_weeks }} weeks ·
+              ${{ (prog.price_cents / 100) | number:'1.0-0' }}{{ prog.billing_interval === 'monthly' ? '/mo' : ' one-time' }}
+              · Max {{ prog.max_participants }} seats
+              @if (prog.is_certified && prog.certificate_title) {
+                · Certificate: {{ prog.certificate_title }}
+              }
+            </span>
+          </div>
+          <div class="st-actions-group">
+            <button class="btn btn-ghost btn-sm" (click)="openProgramEnrollments(prog)">Enrollments &amp; Approvals</button>
+            <button class="btn btn-quiet btn-sm text-danger" (click)="deleteProgram(prog.id)" title="Archive programme">Archive</button>
+          </div>
+        </div>
+      }
+    </div>
+  }
 
   <div class="panel-h" style="margin-top:32px;margin-bottom:16px"><h3>Published Classes</h3></div>
   @if (publishedClasses().length === 0) {
@@ -133,6 +176,126 @@
       }
     </div>
   }
+}
+
+@if (showProgramModal()) {
+  <div class="modal-backdrop" (click)="showProgramModal.set(false)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+      <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:1.1rem">
+          {{ progType() === 'certification' ? 'Create Certification Programme' : 'Create Live Class' }}
+        </h3>
+        <button type="button" (click)="showProgramModal.set(false)" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;max-height:75vh;overflow:auto">
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Type</span>
+          <select [(ngModel)]="progType" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px">
+            <option value="class">Live Class</option>
+            <option value="certification">Certification Programme</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Title</span>
+          <input type="text" [(ngModel)]="progTitle" placeholder="e.g. Distributed Systems Architecture Class" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Skill / Role Track</span>
+            <input type="text" [(ngModel)]="progTrack" placeholder="Staff Engineer" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Duration (weeks)</span>
+            <input type="number" min="1" [(ngModel)]="progWeeks" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Price (USD)</span>
+            <input type="number" min="0" [(ngModel)]="progPriceUsd" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Billing</span>
+            <select [(ngModel)]="progBilling" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px">
+              <option value="monthly">Monthly Subscription</option>
+              <option value="one_time">One-Time</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Max Seats</span>
+            <input type="number" min="1" [(ngModel)]="progMaxSeats" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Start Date</span>
+          <input type="date" [(ngModel)]="progStartDate" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+        </label>
+        @if (progType() === 'certification') {
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Certificate Title Awarded on Completion</span>
+            <input type="text" [(ngModel)]="progCertTitle" placeholder="e.g. Certified Distributed Systems Architect" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        }
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Description &amp; Syllabus Overview</span>
+          <textarea rows="3" [(ngModel)]="progDescription" placeholder="What mentees will learn, live session cadence, and capstone outcomes." style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+        </label>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn btn-ghost btn-sm" (click)="showProgramModal.set(false)">Cancel</button>
+        <button class="btn btn-primary btn-sm" [disabled]="savingProgram()" (click)="createProgram()">
+          {{ savingProgram() ? 'Publishing...' : 'Publish' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (selectedProgramForEnrollments(); as progModal) {
+  <div class="modal-backdrop" (click)="selectedProgramForEnrollments.set(null)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+      <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0;font-size:1.05rem">{{ progModal.title }}</h3>
+          <span style="font-size:0.8rem;color:#64748b">Enrolled Mentees &amp; Certificate Sign-Off</span>
+        </div>
+        <button type="button" (click)="selectedProgramForEnrollments.set(null)" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+      </div>
+      <div style="padding:20px;max-height:65vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
+        @if (loadingEnrollments()) {
+          <p style="margin:0;color:#64748b">Loading enrollments…</p>
+        } @else if (programEnrollments().length === 0) {
+          <p style="margin:0;color:#64748b">No mentees enrolled in this programme yet.</p>
+        } @else {
+          @for (enr of programEnrollments(); track enr.id) {
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <div>
+                <strong style="font-size:0.95rem">{{ enr.user_name }}</strong>
+                <div style="font-size:0.8rem;color:#64748b">
+                  {{ enr.user_email }} · Status: <b>{{ enr.status }}</b>
+                </div>
+              </div>
+              @if (enr.status === 'completed') {
+                <span class="pill pill-gold">Approved ✓</span>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="approvingUserId() === enr.user_id"
+                  (click)="approveEnrollment(enr.user_id)"
+                >
+                  {{ approvingUserId() === enr.user_id ? 'Approving…' : (progModal.is_certified ? 'Approve &amp; Issue Certificate' : 'Mark Completed') }}
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" (click)="selectedProgramForEnrollments.set(null)">Close</button>
+      </div>
+    </div>
+  </div>
 } @else {
   <!-- CLASS EDITOR (#mentor-masterclass-editor) -->
   <div class="ed-head">
@@ -541,4 +704,124 @@
       </div>
     </div>
   }
+}
+
+@if (showProgramModal()) {
+  <div class="modal-backdrop" (click)="showProgramModal.set(false)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+      <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:1.1rem">
+          {{ progType() === 'certification' ? 'Create Certification Programme' : 'Create Live Class' }}
+        </h3>
+        <button type="button" (click)="showProgramModal.set(false)" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px;max-height:75vh;overflow:auto">
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Type</span>
+          <select [(ngModel)]="progType" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px">
+            <option value="class">Live Class</option>
+            <option value="certification">Certification Programme</option>
+          </select>
+        </label>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Title</span>
+          <input type="text" [(ngModel)]="progTitle" placeholder="e.g. Distributed Systems Architecture Class" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Skill / Role Track</span>
+            <input type="text" [(ngModel)]="progTrack" placeholder="Staff Engineer" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Duration (weeks)</span>
+            <input type="number" min="1" [(ngModel)]="progWeeks" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Price (USD)</span>
+            <input type="number" min="0" [(ngModel)]="progPriceUsd" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Billing</span>
+            <select [(ngModel)]="progBilling" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px">
+              <option value="monthly">Monthly Subscription</option>
+              <option value="one_time">One-Time</option>
+            </select>
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Max Seats</span>
+            <input type="number" min="1" [(ngModel)]="progMaxSeats" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Start Date</span>
+          <input type="date" [(ngModel)]="progStartDate" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+        </label>
+        @if (progType() === 'certification') {
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Certificate Title Awarded on Completion</span>
+            <input type="text" [(ngModel)]="progCertTitle" placeholder="e.g. Certified Distributed Systems Architect" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        }
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Description &amp; Syllabus Overview</span>
+          <textarea rows="3" [(ngModel)]="progDescription" placeholder="What mentees will learn, live session cadence, and capstone outcomes." style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+        </label>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn btn-ghost btn-sm" (click)="showProgramModal.set(false)">Cancel</button>
+        <button class="btn btn-primary btn-sm" [disabled]="savingProgram()" (click)="createProgram()">
+          {{ savingProgram() ? 'Publishing...' : 'Publish' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (selectedProgramForEnrollments(); as progModal) {
+  <div class="modal-backdrop" (click)="selectedProgramForEnrollments.set(null)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+      <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h3 style="margin:0;font-size:1.05rem">{{ progModal.title }}</h3>
+          <span style="font-size:0.8rem;color:#64748b">Enrolled Mentees &amp; Certificate Sign-Off</span>
+        </div>
+        <button type="button" (click)="selectedProgramForEnrollments.set(null)" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+      </div>
+      <div style="padding:20px;max-height:65vh;overflow:auto;display:flex;flex-direction:column;gap:10px">
+        @if (loadingEnrollments()) {
+          <p style="margin:0;color:#64748b">Loading enrollments…</p>
+        } @else if (programEnrollments().length === 0) {
+          <p style="margin:0;color:#64748b">No mentees enrolled in this programme yet.</p>
+        } @else {
+          @for (enr of programEnrollments(); track enr.id) {
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:12px">
+              <div>
+                <strong style="font-size:0.95rem">{{ enr.user_name }}</strong>
+                <div style="font-size:0.8rem;color:#64748b">
+                  {{ enr.user_email }} · Status: <b>{{ enr.status }}</b>
+                </div>
+              </div>
+              @if (enr.status === 'completed') {
+                <span class="pill pill-gold">Approved ✓</span>
+              } @else {
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  [disabled]="approvingUserId() === enr.user_id"
+                  (click)="approveEnrollment(enr.user_id)"
+                >
+                  {{ approvingUserId() === enr.user_id ? 'Approving…' : (progModal.is_certified ? 'Approve &amp; Issue Certificate' : 'Mark Completed') }}
+                </button>
+              }
+            </div>
+          }
+        }
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end">
+        <button class="btn btn-ghost btn-sm" (click)="selectedProgramForEnrollments.set(null)">Close</button>
+      </div>
+    </div>
+  </div>
 }

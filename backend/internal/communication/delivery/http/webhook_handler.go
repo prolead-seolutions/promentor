@@ -56,7 +56,7 @@ func (h *CommunicationHandler) HandleProLeadWebhook(w http.ResponseWriter, r *ht
 		sigHeader = r.Header.Get("X-ProLead-Signature-256")
 	}
 
-	primarySecret := config.Get("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")
+	primarySecret := config.Get("PROLEAD_MEET_SECRET", "")
 	prevSecret := config.Get("PROLEAD_MEET_SECRET_PREVIOUS", "")
 	multipleSecrets := config.Get("PROLEAD_MEET_SECRETS", "")
 
@@ -76,7 +76,20 @@ func (h *CommunicationHandler) HandleProLeadWebhook(w http.ResponseWriter, r *ht
 		}
 	}
 
-	if len(candidateSecrets) > 0 && sigHeader != "" {
+	env := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
+	isStrictEnv := env == "production" || env == "prod" || env == "staging" || env == "stage"
+	if isStrictEnv && len(candidateSecrets) == 0 {
+		respond.Unauthorized(w, "webhook verification secret is required in production")
+		return
+	}
+
+	if len(candidateSecrets) > 0 {
+		if sigHeader == "" {
+			logger.Log.Warn("ProLead Meet webhook missing signature header")
+			respond.Unauthorized(w, "missing webhook signature")
+			return
+		}
+
 		sigValid := false
 		for _, secret := range candidateSecrets {
 			mac := hmac.New(sha256.New, []byte(secret))

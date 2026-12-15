@@ -53,6 +53,9 @@ func (m *mockSessionRepo) IsWithinAvailability(ctx context.Context, mentorID str
 func (m *mockSessionRepo) GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error) {
 	return m.count, nil
 }
+func (m *mockSessionRepo) DeductPackageCredit(ctx context.Context, userID, mentorID string) error {
+	return nil
+}
 func (m *mockSessionRepo) GetMentorTimezone(ctx context.Context, mentorID string) (string, error) {
 	return "UTC", nil
 }
@@ -89,7 +92,13 @@ func (m *mockSessionRepo) RescheduleSession(ctx context.Context, oldSessionID st
 func (m *mockSessionRepo) AddParticipant(ctx context.Context, p *domain.SessionParticipant) error {
 	return nil
 }
+func (m *mockSessionRepo) RemoveParticipant(ctx context.Context, sessionID, userID string) error {
+	return nil
+}
 func (m *mockSessionRepo) GetParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {
+	return nil, nil
+}
+func (m *mockSessionRepo) ListGroupSessions(ctx context.Context, mentorID string) ([]domain.Session, error) {
 	return nil, nil
 }
 func (m *mockSessionRepo) GetParticipantCount(ctx context.Context, sessionID string) (int64, error) {

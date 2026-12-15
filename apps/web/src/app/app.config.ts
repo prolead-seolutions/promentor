@@ -24,6 +24,7 @@ import { ReviewRepository } from './core/domain/repositories/review.repository';
 import { GoalTaskRepository } from './core/domain/repositories/goal-task.repository';
 import { AsyncReviewRepository } from './core/domain/repositories/async-review.repository';
 import { MasterclassRepository } from './core/domain/repositories/masterclass.repository';
+import { ProgramRepository } from './core/domain/repositories/program.repository';
 
 // Concrete Implementations
 import { ApiAuthRepository } from './core/infrastructure/repositories/api-auth.repository';
@@ -43,6 +44,7 @@ import { ApiReviewRepository } from './core/infrastructure/repositories/api-revi
 import { ApiGoalTaskRepository } from './core/infrastructure/repositories/api-goal-task.repository';
 import { ApiAsyncReviewRepository } from './core/infrastructure/repositories/api-async-review.repository';
 import { ApiMasterclassRepository } from './core/infrastructure/repositories/api-masterclass.repository';
+import { ApiProgramRepository } from './core/infrastructure/repositories/api-program.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -71,6 +73,7 @@ export const appConfig: ApplicationConfig = {
     { provide: ReviewRepository, useClass: ApiReviewRepository },
     { provide: GoalTaskRepository, useClass: ApiGoalTaskRepository },
     { provide: AsyncReviewRepository, useClass: ApiAsyncReviewRepository },
-    { provide: MasterclassRepository, useClass: ApiMasterclassRepository }
+    { provide: MasterclassRepository, useClass: ApiMasterclassRepository },
+    { provide: ProgramRepository, useClass: ApiProgramRepository }
   ]
 };

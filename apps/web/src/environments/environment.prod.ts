@@ -8,9 +8,5 @@ export const environment = {
   apiBaseUrl: '/api/v1',
   wsUrl: `${wsProtocol}//${wsHost}/api/v1`,
   proleadMeetUrl: 'https://meet.proleadsolutions.co',
-  proleadMeetApiUrl: 'https://meet.proleadsolutions.co/api/v1',
-  proleadFileUrl: 'https://file.getpromentor.com',
-  proleadFileApiKey: 'gostore-master-secret-key',
-  proleadLoggerUrl: 'https://logger.getpromentor.com',
-  proleadLoggerApiKey: 'pl_live_50f1b95e52d7ce62d06a17c61be46fd1'
+  proleadMeetApiUrl: 'https://meet.proleadsolutions.co/api/v1'
 };

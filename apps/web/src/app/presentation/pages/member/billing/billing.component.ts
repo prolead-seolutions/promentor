@@ -4,8 +4,19 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { PaymentRepository } from '@core/domain/repositories/payment.repository';
+import { MarketplaceRepository } from '@core/domain/repositories/marketplace.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
-import { MenteeExpenditure, MentorshipRetainer, PaymentMethodItem, SetupIntentResponse, SubscriptionPlanItem, UserSubscription } from '@core/domain/models/payment.model';
+import {
+  MenteeExpenditure,
+  MentorshipRetainer,
+  PaymentMethodItem,
+  SetupIntentResponse,
+  SubscriptionPlanItem,
+  TierSubscription,
+  UserSubscription
+} from '@core/domain/models/payment.model';
+import { PackageCredit } from '@core/domain/models/marketplace.model';
+import { catchError, of } from 'rxjs';
 
 export type TransactionCategory = 'all' | 'sessions' | 'subscriptions' | 'credits';
 
@@ -50,7 +61,11 @@ export interface PaymentMethodInfo {
 export class BillingComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
   private readonly paymentRepo = inject(PaymentRepository);
+  private readonly marketplaceRepo = inject(MarketplaceRepository);
   private readonly route = inject(ActivatedRoute);
+
+  readonly mentorSubscriptions = signal<TierSubscription[]>([]);
+  readonly packageCredits = signal<PackageCredit[]>([]);
 
   readonly userSubscription = signal<UserSubscription | null>(null);
   readonly subscriptionPlans = signal<SubscriptionPlanItem[]>([]);
@@ -167,6 +182,14 @@ export class BillingComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.paymentRepo.getMyTierSubscriptions().pipe(catchError(() => of([]))).subscribe(subs => {
+      this.mentorSubscriptions.set(subs.filter(s => s.status === 'active'));
+    });
+
+    this.marketplaceRepo.getUserCredits().pipe(catchError(() => of([]))).subscribe(credits => {
+      this.packageCredits.set(credits.filter(c => c.credits_used < c.credits_total));
+    });
+
     // Restore user-saved expensing info from local storage if previously configured
     try {
       const savedExp = localStorage.getItem('pm_billing_expensing_info');

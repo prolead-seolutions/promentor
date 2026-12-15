@@ -16,7 +16,10 @@ import {
   QuickFeedback,
   MentorAvailabilitySlot,
   CancellationPolicy,
-  CoMentorSplit
+  CoMentorSplit,
+  CreateGroupSessionPayload,
+  GroupSessionItem,
+  SessionParticipantItem
 } from '../models/session.model';
 
 export abstract class SessionRepository {
@@ -77,4 +80,10 @@ export abstract class SessionRepository {
   // Two-Way Calendar Sync
   abstract getCalendarSyncSettings(): Observable<any>;
   abstract updateCalendarSyncSettings(settings: any): Observable<any>;
+
+  // Group Sessions
+  abstract createGroupSession(payload: CreateGroupSessionPayload): Observable<GroupSessionItem>;
+  abstract listGroupSessions(mentorId?: string): Observable<GroupSessionItem[]>;
+  abstract leaveGroupSession(sessionId: string): Observable<{ message: string }>;
+  abstract getSessionParticipants(sessionId: string): Observable<SessionParticipantItem[]>;
 }

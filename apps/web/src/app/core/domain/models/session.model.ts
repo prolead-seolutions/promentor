@@ -51,6 +51,7 @@ export interface BookSessionRequest {
   topic: string;
   targetMilestone?: string;
   notes?: string;
+  usePackageCredit?: boolean;
 }
 
 export interface BookRecurringRequest {
@@ -193,4 +194,39 @@ export interface CalendarSyncConfig {
   auto_create_events: boolean;
   sync_status: string;
   last_synced_at?: string;
+}
+
+export interface CreateGroupSessionPayload {
+  session_date: string;
+  start_time: string;
+  end_time: string;
+  timezone?: string;
+  capacity: number;
+  topic: string;
+  notes?: string;
+}
+
+export interface GroupSessionItem {
+  id: string;
+  mentor_id: string;
+  session_date: string;
+  start_time: string;
+  end_time: string;
+  timezone?: string;
+  status: string;
+  capacity: number;
+  participant_count?: number;
+  topic: string;
+  notes?: string;
+  mentor_name?: string;
+  mentor_avatar?: string;
+  mentor_title?: string;
+}
+
+export interface SessionParticipantItem {
+  id: string;
+  session_id: string;
+  user_id: string;
+  status: string;
+  joined_at: string;
 }

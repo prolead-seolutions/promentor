@@ -297,6 +297,7 @@ type PaymentRepository interface {
 	CreateMembershipTier(ctx context.Context, tier *models.MentorMembershipTier) error
 	GetMembershipTiers(ctx context.Context, mentorID string) ([]models.MentorMembershipTier, error)
 	GetMembershipTierByID(ctx context.Context, id string) (*models.MentorMembershipTier, error)
+	DeactivateMembershipTier(ctx context.Context, tierID, mentorID string) error
 	SaveTierSubscription(ctx context.Context, sub *models.TierSubscription) error
 	GetTierSubscriptions(ctx context.Context, userID, role string) ([]models.TierSubscription, error)
 	SaveSurgeRule(ctx context.Context, rule *models.SurgePricingRule) error
@@ -362,6 +363,7 @@ type PaymentUsecase interface {
 	// Creator Membership Clubs & Surge Pricing
 	CreateMembershipTier(ctx context.Context, mentorID string, req *CreateMembershipTierRequest) (*MembershipTierDTO, error)
 	GetMembershipTiers(ctx context.Context, mentorID string) ([]MembershipTierDTO, error)
+	DeactivateMembershipTier(ctx context.Context, tierID, mentorID string) error
 	SubscribeToTier(ctx context.Context, menteeID, tierID string) (*TierSubscriptionDTO, error)
 	GetTierSubscriptions(ctx context.Context, userID, role string) ([]TierSubscriptionDTO, error)
 	SaveSurgeRule(ctx context.Context, mentorID string, req *SaveSurgeRuleRequest) (*SurgeRuleDTO, error)

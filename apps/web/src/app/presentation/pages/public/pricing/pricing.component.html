@@ -10,7 +10,7 @@
           {{ sections()['hero']?.title || 'Invest in the promotion that pays for itself.' }}
         </h1>
         <p class="pr-subtitle">
-          {{ sections()['hero']?.subtitle || 'No hidden fees or compulsory subscriptions. Pay per session with transparent rates set by vetted leaders, or accelerate with our Pro Mentee toolkit.' }}
+          {{ sections()['hero']?.subtitle || 'Zero platform subscriptions. Pay only for what you book — every 1:1 session, mentor plan, package, and live class runs on a transparent 85% / 15% transaction split.' }}
         </p>
 
         <!-- Glassmorphic Trust Badges Row -->
@@ -46,37 +46,8 @@
     </section>
   }
 
-  <!-- BILLING PERIOD TOGGLE & PRICING TIERS GRID -->
+  <!-- PRICING TIERS GRID (TRANSACTION SPLIT MODEL) -->
   @if (sections()['plans']?.is_active !== false) {
-    @if (livePlans().length > 0) {
-      <section class="pr-toggle-sec">
-        <div class="wrap">
-          <div class="toggle-container">
-            <span class="toggle-label">Mentee membership billing frequency:</span>
-            <div class="toggle-pill-group">
-              <button
-                type="button"
-                class="toggle-btn"
-                [class.active]="billingPeriod() === 'monthly'"
-                (click)="setBillingPeriod('monthly')"
-              >
-                Monthly
-              </button>
-              <button
-                type="button"
-                class="toggle-btn"
-                [class.active]="billingPeriod() === 'annual'"
-                (click)="setBillingPeriod('annual')"
-              >
-                Annual
-                <span class="save-tag">SAVE 20%</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-    }
-
     <section class="pr-cards-sec">
       <div class="wrap">
         <div class="tiers-grid">

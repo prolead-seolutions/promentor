@@ -479,22 +479,18 @@ func (r *postgresSessionRepository) BookSession(ctx context.Context, s *domain.S
 func (r *postgresSessionRepository) GetUserSessions(ctx context.Context, userID, role string, opts domain.ListOptions) ([]domain.Session, error) {
 	var rows []models.Session
 
-	roleColumn := map[string]string{
-		"mentor": "mentor_id",
-		"mentee": "mentee_id",
-	}
-
 	q := r.db.WithContext(ctx).Order("session_date DESC, start_time DESC").
 		Limit(opts.Limit).Offset(opts.Offset)
 
-	if role == "admin" {
+	switch role {
+	case "admin":
 		// admins see all
-	} else if role == "all" || role == "both" {
-		q = q.Where("mentor_id = ? OR mentee_id = ?", userID, userID)
-	} else if col, ok := roleColumn[role]; ok {
-		q = q.Where(col+" = ?", userID)
-	} else {
-		q = q.Where("mentee_id = ? OR mentor_id = ?", userID, userID)
+	case "mentor":
+		q = q.Where("mentor_id = ?", userID)
+	case "mentee":
+		q = q.Where("mentee_id = ? OR id IN (SELECT session_id FROM session_participants WHERE user_id = ? AND status != 'cancelled')", userID, userID)
+	default:
+		q = q.Where("mentee_id = ? OR mentor_id = ? OR id IN (SELECT session_id FROM session_participants WHERE user_id = ? AND status != 'cancelled')", userID, userID, userID)
 	}
 
 	if err := q.Find(&rows).Error; err != nil {
@@ -716,10 +712,11 @@ func (r *postgresSessionRepository) GetSessionByID(ctx context.Context, id strin
 func (r *postgresSessionRepository) UpdateSessionStatus(ctx context.Context, id, status, reason string, cancelledAt *time.Time, refundCents int64) error {
 	actualStatus := status
 	bookingStatus := "confirmed"
-	if status == "scheduled" || status == "confirmed" {
+	switch status {
+	case "scheduled", "confirmed":
 		actualStatus = "scheduled"
 		bookingStatus = "confirmed"
-	} else if status == "cancelled" {
+	case "cancelled":
 		actualStatus = "cancelled"
 		bookingStatus = "rejected"
 	}
@@ -862,6 +859,42 @@ func (r *postgresSessionRepository) AddParticipant(ctx context.Context, p *domai
 	})
 }
 
+func (r *postgresSessionRepository) DeductPackageCredit(ctx context.Context, userID, mentorID string) error {
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var credit models.SessionCredit
+		err := tx.
+			Where("user_id = ? AND mentor_id = ? AND credits_used < credits_total AND (expires_at IS NULL OR expires_at > ?)", userID, mentorID, time.Now().UTC()).
+			Order("expires_at ASC").
+			First(&credit).Error
+		if err != nil {
+			return errors.New("no valid package credits available for this mentor")
+		}
+		res := tx.Model(&models.SessionCredit{}).
+			Where("id = ? AND credits_used < credits_total", credit.ID).
+			UpdateColumn("credits_used", gorm.Expr("credits_used + 1"))
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("no valid package credits available for this mentor")
+		}
+		return nil
+	})
+}
+
+func (r *postgresSessionRepository) RemoveParticipant(ctx context.Context, sessionID, userID string) error {
+	res := r.db.WithContext(ctx).
+		Where("session_id = ? AND user_id = ?", sessionID, userID).
+		Delete(&models.SessionParticipant{})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errors.New("you are not registered in this group session")
+	}
+	return nil
+}
+
 func (r *postgresSessionRepository) GetParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {
 	var rows []models.SessionParticipant
 	if err := r.db.WithContext(ctx).Where("session_id = ?", sessionID).Find(&rows).Error; err != nil {
@@ -878,6 +911,99 @@ func (r *postgresSessionRepository) GetParticipants(ctx context.Context, session
 		}
 	}
 	return res, nil
+}
+
+func (r *postgresSessionRepository) ListGroupSessions(ctx context.Context, mentorID string) ([]domain.Session, error) {
+	var rows []models.Session
+	q := r.db.WithContext(ctx).
+		Where("capacity > 1 AND status = 'scheduled'").
+		Order("session_date ASC, start_time ASC")
+	if mentorID != "" {
+		q = q.Where("mentor_id = ?", mentorID)
+	}
+	if err := q.Find(&rows).Error; err != nil {
+		return nil, err
+	}
+
+	mentorIDs := make([]string, 0, len(rows))
+	sessionIDs := make([]string, 0, len(rows))
+	for _, s := range rows {
+		if s.MentorID != "" {
+			mentorIDs = append(mentorIDs, s.MentorID)
+		}
+		sessionIDs = append(sessionIDs, s.ID)
+	}
+
+	userMap := make(map[string]models.User)
+	profileMap := make(map[string]models.Profile)
+	countMap := make(map[string]int64)
+
+	if len(mentorIDs) > 0 {
+		var usrs []models.User
+		if err := r.db.WithContext(ctx).Where("id IN (?)", mentorIDs).Find(&usrs).Error; err == nil {
+			for _, u := range usrs {
+				userMap[u.ID] = u
+			}
+		}
+		var profs []models.Profile
+		if err := r.db.WithContext(ctx).Where("user_id IN (?)", mentorIDs).Find(&profs).Error; err == nil {
+			for _, p := range profs {
+				profileMap[p.UserID] = p
+			}
+		}
+	}
+
+	if len(sessionIDs) > 0 {
+		type countRow struct {
+			SessionID string
+			Cnt       int64
+		}
+		var counts []countRow
+		if err := r.db.WithContext(ctx).Model(&models.SessionParticipant{}).
+			Select("session_id, COUNT(*) as cnt").
+			Where("session_id IN (?) AND status != 'cancelled'", sessionIDs).
+			Group("session_id").
+			Scan(&counts).Error; err == nil {
+			for _, c := range counts {
+				countMap[c.SessionID] = c.Cnt
+			}
+		}
+	}
+
+	out := make([]domain.Session, len(rows))
+	for i, m := range rows {
+		u := userMap[m.MentorID]
+		p := profileMap[m.MentorID]
+		mentorName := strings.TrimSpace(p.FirstName + " " + p.LastName)
+		if mentorName == "" && u.Email != "" {
+			mentorName = strings.Split(u.Email, "@")[0]
+		}
+		if mentorName == "" {
+			mentorName = "Mentor"
+		}
+		out[i] = domain.Session{
+			ID:               m.ID,
+			MenteeID:         m.MenteeID,
+			MentorID:         m.MentorID,
+			SessionDate:      m.SessionDate,
+			StartTime:        m.StartTime,
+			EndTime:          m.EndTime,
+			Timezone:         m.Timezone,
+			Status:           m.Status,
+			BookingStatus:    m.BookingStatus,
+			MeetingLink:      m.MeetingLink,
+			Capacity:         m.Capacity,
+			ParticipantCount: countMap[m.ID],
+			Topic:            m.Topic,
+			Notes:            m.Notes,
+			MentorName:       mentorName,
+			MentorAvatar:     p.AvatarURL,
+			MentorTitle:      p.ExperienceLevel,
+			CreatedAt:        m.CreatedAt,
+			UpdatedAt:        m.UpdatedAt,
+		}
+	}
+	return out, nil
 }
 
 func (r *postgresSessionRepository) GetParticipantCount(ctx context.Context, sessionID string) (int64, error) {

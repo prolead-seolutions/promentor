@@ -360,6 +360,11 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/mentor/earnings/earnings.component').then(m => m.MentorEarningsComponent)
   },
   {
+    path: 'mentor/plans',
+    canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
+    loadComponent: () => import('./presentation/pages/mentor/plans/mentor-plans.component').then(m => m.MentorPlansComponent)
+  },
+  {
     path: 'mentor/requests',
     canActivate: [authGuard, roleGuard(['mentor', 'admin']), mentorApprovalGuard],
     loadComponent: () => import('./presentation/pages/mentor/requests/requests.component').then(m => m.MentorRequestsComponent)

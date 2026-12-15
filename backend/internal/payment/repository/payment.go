@@ -731,6 +731,19 @@ func (r *postgresPaymentRepository) GetMembershipTierByID(ctx context.Context, i
 	return &tier, nil
 }
 
+func (r *postgresPaymentRepository) DeactivateMembershipTier(ctx context.Context, tierID, mentorID string) error {
+	res := r.db.WithContext(ctx).Model(&models.MentorMembershipTier{}).
+		Where("id = ? AND mentor_id = ?", tierID, mentorID).
+		Update("is_active", false)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errors.New("membership tier not found or unauthorized")
+	}
+	return nil
+}
+
 func (r *postgresPaymentRepository) SaveTierSubscription(ctx context.Context, sub *models.TierSubscription) error {
 	sub.CreatedAt = time.Now().UTC()
 	return r.db.WithContext(ctx).Create(sub).Error

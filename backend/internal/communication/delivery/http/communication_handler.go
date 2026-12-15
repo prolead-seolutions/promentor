@@ -528,6 +528,17 @@ func (h *CommunicationHandler) ServeFile(w http.ResponseWriter, r *http.Request)
 			respond.Unauthorized(w, "invalid or expired token")
 			return
 		}
+		if auth.IsTokenRevoked(r.Context(), tokenStr) {
+			respond.Unauthorized(w, "token has been revoked")
+			return
+		}
+		if db.DB != nil {
+			var u models.User
+			if err := db.DB.WithContext(r.Context()).Select("is_active").Where("id = ?", claims.UserID).First(&u).Error; err == nil && !u.IsActive {
+				respond.Unauthorized(w, "account is deactivated or suspended")
+				return
+			}
+		}
 
 		if claims.Role != "admin" && claims.Role != "super_admin" {
 			isUploader := strings.HasPrefix(filename, claims.UserID+"_") || strings.HasPrefix(filename, "id_verify_"+claims.UserID+"_")

@@ -2,6 +2,8 @@ import { Component, signal, computed, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContentRepository } from '@core/domain/repositories/content.repository';
+import { ProgramRepository } from '@core/domain/repositories/program.repository';
+import { CohortProgram, ProgramEnrollmentWithUser, ProgramType } from '@core/domain/models/program.model';
 import { EmptyStateComponent } from '@presentation/components/empty-state/empty-state.component';
 import { catchError, of } from 'rxjs';
 
@@ -67,6 +69,25 @@ export interface DraftClassItem {
 })
 export class MentorMasterclassesComponent implements OnInit {
   private readonly contentRepo = inject(ContentRepository);
+  private readonly programRepo = inject(ProgramRepository);
+
+  readonly myPrograms = signal<CohortProgram[]>([]);
+  readonly selectedProgramForEnrollments = signal<CohortProgram | null>(null);
+  readonly programEnrollments = signal<ProgramEnrollmentWithUser[]>([]);
+  readonly loadingEnrollments = signal<boolean>(false);
+  readonly approvingUserId = signal<string>('');
+  readonly showProgramModal = signal<boolean>(false);
+  readonly savingProgram = signal<boolean>(false);
+  readonly progType = signal<ProgramType>('class');
+  readonly progTitle = signal<string>('');
+  readonly progTrack = signal<string>('Engineering Leadership');
+  readonly progWeeks = signal<number>(6);
+  readonly progPriceUsd = signal<number>(199);
+  readonly progBilling = signal<'one_time' | 'monthly'>('monthly');
+  readonly progMaxSeats = signal<number>(25);
+  readonly progStartDate = signal<string>(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+  readonly progDescription = signal<string>('');
+  readonly progCertTitle = signal<string>('');
 
   isEditing = signal<boolean>(false);
   editorStep = signal<number>(1);
@@ -138,6 +159,115 @@ export class MentorMasterclassesComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadSeriesFromBackend();
+    this.loadMyPrograms();
+  }
+
+  loadMyPrograms(): void {
+    this.programRepo.listMyPrograms().pipe(catchError(() => of([]))).subscribe(list => {
+      this.myPrograms.set(list);
+    });
+  }
+
+  openProgramModal(type: ProgramType): void {
+    this.progType.set(type);
+    this.progTitle.set('');
+    this.progTrack.set('System Architecture');
+    this.progWeeks.set(type === 'certification' ? 8 : 4);
+    this.progPriceUsd.set(type === 'certification' ? 499 : 149);
+    this.progBilling.set(type === 'class' ? 'monthly' : 'one_time');
+    this.progMaxSeats.set(25);
+    this.progStartDate.set(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    this.progDescription.set('');
+    this.progCertTitle.set('');
+    this.errorMessage.set('');
+    this.showProgramModal.set(true);
+  }
+
+  createProgram(): void {
+    const title = this.progTitle().trim();
+    if (!title) {
+      this.errorMessage.set('Please enter a title for the class or certification programme.');
+      return;
+    }
+    const priceCents = Math.max(0, Math.round((Number(this.progPriceUsd()) || 0) * 100));
+    const startIso = this.progStartDate()
+      ? new Date(`${this.progStartDate()}T09:00:00Z`).toISOString()
+      : new Date(Date.now() + 7 * 86400000).toISOString();
+
+    this.savingProgram.set(true);
+    this.errorMessage.set('');
+
+    this.programRepo.createProgram({
+      title,
+      program_type: this.progType(),
+      role_track: this.progTrack().trim() || 'Engineering',
+      duration_weeks: Math.max(1, Number(this.progWeeks()) || 4),
+      price_cents: priceCents,
+      billing_interval: this.progBilling(),
+      max_participants: Math.max(1, Number(this.progMaxSeats()) || 25),
+      start_date: startIso,
+      description: this.progDescription().trim(),
+      is_certified: this.progType() === 'certification',
+      certificate_title: this.progType() === 'certification'
+        ? (this.progCertTitle().trim() || `${title} Certificate`)
+        : ''
+    }).subscribe({
+      next: (created) => {
+        this.savingProgram.set(false);
+        this.myPrograms.update(list => [created, ...list]);
+        this.showProgramModal.set(false);
+        this.statusMessage.set(`${this.progType() === 'certification' ? 'Certification programme' : 'Live class'} "${created.title}" published!`);
+        setTimeout(() => this.statusMessage.set(''), 4000);
+      },
+      error: (err) => {
+        this.savingProgram.set(false);
+        this.errorMessage.set(err?.error?.error || err?.error?.message || 'Failed to create programme.');
+      }
+    });
+  }
+
+  deleteProgram(id: string): void {
+    if (!confirm('Archive this class/programme?')) return;
+    this.programRepo.deleteProgram(id).subscribe({
+      next: () => {
+        this.myPrograms.update(list => list.filter(p => p.id !== id));
+        this.statusMessage.set('Programme archived.');
+        setTimeout(() => this.statusMessage.set(''), 4000);
+      },
+      error: (err) => {
+        this.errorMessage.set(err?.error?.error || 'Could not archive programme.');
+      }
+    });
+  }
+
+  openProgramEnrollments(prog: CohortProgram): void {
+    this.selectedProgramForEnrollments.set(prog);
+    this.loadingEnrollments.set(true);
+    this.programEnrollments.set([]);
+    this.programRepo.listProgramEnrollments(prog.id).pipe(catchError(() => of([]))).subscribe(list => {
+      this.programEnrollments.set(list);
+      this.loadingEnrollments.set(false);
+    });
+  }
+
+  approveEnrollment(userId: string): void {
+    const prog = this.selectedProgramForEnrollments();
+    if (!prog) return;
+    this.approvingUserId.set(userId);
+    this.programRepo.approveProgramCompletion(prog.id, userId).subscribe({
+      next: () => {
+        this.approvingUserId.set('');
+        this.programEnrollments.update(list =>
+          list.map(e => (e.user_id === userId ? { ...e, status: 'completed', progress_percent: 100 } : e))
+        );
+        this.statusMessage.set('Completion approved & verified certificate issued!');
+        setTimeout(() => this.statusMessage.set(''), 4000);
+      },
+      error: (err) => {
+        this.approvingUserId.set('');
+        this.errorMessage.set(err?.error?.error || 'Failed to approve certificate.');
+      }
+    });
   }
 
   private decodeHtmlEntities(str: string): string {

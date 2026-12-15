@@ -4,6 +4,7 @@
 package storage
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -95,11 +96,16 @@ func (p *proleadStorage) Save(ctx context.Context, filename string, r io.Reader,
 	cleanName := filepath.Base(filename)
 	objectPath := fmt.Sprintf("uploads/%s", cleanName)
 
-	res, err := p.client.UploadFile(ctx, "", objectPath, r, contentType)
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return "", fmt.Errorf("read upload payload: %w", err)
+	}
+
+	res, err := p.client.UploadFile(ctx, "", objectPath, bytes.NewReader(data), contentType)
 	if err != nil {
 		logger.Log.Warn("Prolead File Storage upload failed, utilizing fallback", zap.Error(err), zap.String("file", cleanName))
 		if p.fallback != nil {
-			return p.fallback.Save(ctx, filename, r, contentType)
+			return p.fallback.Save(ctx, filename, bytes.NewReader(data), contentType)
 		}
 		return "", err
 	}

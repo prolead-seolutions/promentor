@@ -3,6 +3,9 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ContentRepository } from '@core/domain/repositories/content.repository';
 import { ContentItem } from '@core/domain/models/content.model';
+import { ProgramRepository } from '@core/domain/repositories/program.repository';
+import { CohortEnrollment, CohortProgram, VerifiedCertificate } from '@core/domain/models/program.model';
+import { catchError, of } from 'rxjs';
 
 export interface PlaybookCourse {
   id: string;
@@ -29,6 +32,30 @@ export interface PlaybookCourse {
 })
 export class LearningComponent implements OnInit {
   private readonly contentRepo = inject(ContentRepository);
+  private readonly programRepo = inject(ProgramRepository);
+
+  readonly programs = signal<CohortProgram[]>([]);
+  readonly enrollments = signal<CohortEnrollment[]>([]);
+  readonly certificates = signal<VerifiedCertificate[]>([]);
+  readonly programFilter = signal<'all' | 'class' | 'certification'>('all');
+  readonly programStatus = signal<string>('');
+  readonly programError = signal<string>('');
+  readonly busyProgramId = signal<string>('');
+
+  readonly filteredPrograms = computed(() => {
+    const f = this.programFilter();
+    const list = this.programs();
+    if (f === 'all') return list;
+    return list.filter(p => p.program_type === f);
+  });
+
+  readonly enrollmentMap = computed(() => {
+    const map = new Map<string, CohortEnrollment>();
+    for (const e of this.enrollments()) {
+      map.set(e.cohort_id, e);
+    }
+    return map;
+  });
 
   readonly searchQuery = signal('');
   readonly selectedCategory = signal('All topics');
@@ -55,6 +82,63 @@ export class LearningComponent implements OnInit {
     }
 
     this.loadContent();
+    this.loadProgramsAndCerts();
+  }
+
+  loadProgramsAndCerts(): void {
+    this.programRepo.listPrograms().pipe(catchError(() => of([]))).subscribe(list => {
+      this.programs.set(list);
+    });
+    this.programRepo.getMyEnrollments().pipe(catchError(() => of([]))).subscribe(list => {
+      this.enrollments.set(list);
+    });
+    this.programRepo.getMyCertificates().pipe(catchError(() => of([]))).subscribe(list => {
+      this.certificates.set(list);
+    });
+  }
+
+  enrollInProgram(prog: CohortProgram): void {
+    this.busyProgramId.set(prog.id);
+    this.programError.set('');
+    this.programStatus.set('');
+    this.programRepo.enrollInProgram(prog.id).subscribe({
+      next: (enrollment) => {
+        this.busyProgramId.set('');
+        this.enrollments.update(list => [enrollment, ...list.filter(e => e.cohort_id !== prog.id)]);
+        this.programStatus.set(`Subscribed & enrolled in "${prog.title}"!`);
+      },
+      error: (err) => {
+        this.busyProgramId.set('');
+        this.programError.set(err?.error?.error || err?.error?.message || 'Could not enroll in programme.');
+      }
+    });
+  }
+
+  completeProgram(prog: CohortProgram): void {
+    this.busyProgramId.set(prog.id);
+    this.programError.set('');
+    this.programStatus.set('');
+    this.programRepo.completeProgram(prog.id).subscribe({
+      next: (res) => {
+        this.busyProgramId.set('');
+        const nextStatus = res.pending_approval ? 'pending_approval' : 'completed';
+        this.enrollments.update(list =>
+          list.map(e => (e.cohort_id === prog.id ? { ...e, status: nextStatus, progress_percent: 100 } : e))
+        );
+        if (res.pending_approval) {
+          this.programStatus.set(`Submitted "${prog.title}" for mentor sign-off. Your verified certificate will be issued once approved.`);
+        } else if (res.certificate) {
+          this.loadProgramsAndCerts();
+          this.programStatus.set(`Completed "${prog.title}"! Your verified certificate has been issued below.`);
+        } else {
+          this.programStatus.set(`Completed "${prog.title}"!`);
+        }
+      },
+      error: (err) => {
+        this.busyProgramId.set('');
+        this.programError.set(err?.error?.error || err?.error?.message || 'Could not mark programme complete.');
+      }
+    });
   }
 
   loadContent(category?: string): void {

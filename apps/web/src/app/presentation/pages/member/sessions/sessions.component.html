@@ -1087,3 +1087,56 @@
     </div>
   </div>
 }
+
+<!-- Open Mentor Group Sessions -->
+@if (openGroupSessions().length > 0) {
+  <div class="card" style="margin-top:24px;padding:18px 20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div>
+        <div class="mono-k">GROUP SESSIONS</div>
+        <h3 style="margin:4px 0 0;font-size:1.08rem">Open Mentor Group Sessions</h3>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px">
+      @for (gs of openGroupSessions(); track gs.id) {
+        <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:0.96rem">{{ gs.topic }}</strong>
+              <span class="pill">{{ gs.participant_count || 0 }} / {{ gs.capacity }} seats</span>
+            </div>
+            <div style="font-size:0.8rem;color:var(--muted,#64748b);margin-top:4px">
+              {{ gs.mentor_name || 'Verified Mentor' }} · {{ gs.session_date }} · {{ gs.start_time.slice(0,5) }}–{{ gs.end_time.slice(0,5) }}
+            </div>
+            @if (gs.notes) {
+              <p style="margin:6px 0 0;font-size:0.82rem;color:var(--muted,#475569)">{{ gs.notes }}</p>
+            }
+          </div>
+          @if (joinedGroupIds().has(gs.id)) {
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              [disabled]="busyGroupId() === gs.id"
+              (click)="leaveGroupSession(gs)"
+            >
+              {{ busyGroupId() === gs.id ? 'Leaving…' : 'Joined ✓ (Leave)' }}
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-blue btn-sm"
+              [disabled]="busyGroupId() === gs.id || (gs.participant_count || 0) >= gs.capacity"
+              (click)="joinGroupSession(gs)"
+            >
+              @if ((gs.participant_count || 0) >= gs.capacity) {
+                Session Full
+              } @else {
+                {{ busyGroupId() === gs.id ? 'Joining…' : 'Join Group Session' }}
+              }
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -67,13 +67,36 @@ func ValidateSecurity() error {
 		}
 
 		meetSecret := Get("PROLEAD_MEET_SECRET", "")
-		if len(meetSecret) < 32 || strings.Contains(meetSecret, "default_secret") || strings.Contains(meetSecret, "change_in_prod") {
-			return fmt.Errorf("insecure PROLEAD_MEET_SECRET in %s: must be >=32 characters and not use placeholder values", env)
+		meetSecretLower := strings.ToLower(meetSecret)
+		if len(meetSecret) < 32 ||
+			strings.Contains(meetSecretLower, "default_secret") ||
+			strings.Contains(meetSecretLower, "change_in_prod") ||
+			strings.Contains(meetSecretLower, "change_me") ||
+			meetSecret == "prolead_secret_participant_token_auth_key_2026" {
+			return fmt.Errorf("insecure PROLEAD_MEET_SECRET in %s: must be >=32 characters and not use placeholder or default values", env)
 		}
 
 		meetKey := Get("PROLEAD_MEET_API_KEY", "")
-		if len(meetKey) < 16 || strings.Contains(meetKey, "placeholder") {
-			return fmt.Errorf("insecure PROLEAD_MEET_API_KEY in %s: must be configured", env)
+		meetKeyLower := strings.ToLower(meetKey)
+		if len(meetKey) < 16 ||
+			strings.Contains(meetKeyLower, "placeholder") ||
+			strings.Contains(meetKeyLower, "change_me") ||
+			meetKey == "plk_live_7c17415ae783207c5ad1b235f760abf9" {
+			return fmt.Errorf("insecure PROLEAD_MEET_API_KEY in %s: must be configured without placeholder or default values", env)
+		}
+
+		storageProvider := strings.ToLower(Get("STORAGE_PROVIDER", "local"))
+		fileKey := Get("PROLEAD_FILE_API_KEY", "")
+		if (storageProvider == "prolead" || storageProvider == "prolead-file" || storageProvider == "prolead_file" || storageProvider == "gostore" || fileKey != "") &&
+			(len(fileKey) < 16 || fileKey == "gostore-master-secret-key" || strings.Contains(strings.ToLower(fileKey), "placeholder") || strings.Contains(strings.ToLower(fileKey), "change_me")) {
+			return fmt.Errorf("insecure PROLEAD_FILE_API_KEY in %s: must be >=16 characters and not use default or placeholder values", env)
+		}
+
+		loggerURL := strings.TrimSpace(Get("PROLEAD_LOGGER_URL", ""))
+		loggerKey := Get("PROLEAD_LOGGER_API_KEY", "")
+		if (loggerURL != "" || loggerKey != "") &&
+			(len(loggerKey) < 16 || loggerKey == "pl_live_50f1b95e52d7ce62d06a17c61be46fd1" || strings.Contains(strings.ToLower(loggerKey), "placeholder") || strings.Contains(strings.ToLower(loggerKey), "change_me")) {
+			return fmt.Errorf("insecure PROLEAD_LOGGER_API_KEY in %s: must be >=16 characters and not use default or placeholder values", env)
 		}
 
 		for _, stripeKey := range []string{"STRIPE_WEBHOOK_SECRET", "STRIPE_PRICE_PREMIUM_MONTHLY", "STRIPE_PRICE_PREMIUM_ANNUAL"} {

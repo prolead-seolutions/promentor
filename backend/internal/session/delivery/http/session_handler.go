@@ -402,6 +402,36 @@ func (h *SessionHandler) BookRecurringSeries(w http.ResponseWriter, r *http.Requ
 	})
 }
 
+// CreateGroupSession creates a multi-participant group mentorship session hosted by a mentor.
+func (h *SessionHandler) CreateGroupSession(w http.ResponseWriter, r *http.Request) {
+	mentorID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	var req domain.CreateGroupSessionRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	s, err := h.SUsecase.CreateGroupSession(r.Context(), mentorID, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.Created(w, s)
+}
+
+// ListGroupSessions returns upcoming scheduled group sessions (optionally filtered by ?mentor_id=...).
+func (h *SessionHandler) ListGroupSessions(w http.ResponseWriter, r *http.Request) {
+	mentorID := r.URL.Query().Get("mentor_id")
+	list, err := h.SUsecase.ListGroupSessions(r.Context(), mentorID)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, list)
+}
+
 // JoinGroupSession godoc
 // @Summary      Join a group session
 // @Description  Adds the authenticated user as a participant in a group session
@@ -424,6 +454,21 @@ func (h *SessionHandler) JoinGroupSession(w http.ResponseWriter, r *http.Request
 		return
 	}
 	respond.OK(w, map[string]string{"message": "successfully joined session"})
+}
+
+// LeaveGroupSession removes the authenticated user from a group session.
+func (h *SessionHandler) LeaveGroupSession(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	sessionID := chi.URLParam(r, "id")
+	if err := h.SUsecase.LeaveGroupSession(r.Context(), sessionID, userID); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "left group session"})
 }
 
 // GetSessionParticipants godoc

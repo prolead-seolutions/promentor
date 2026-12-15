@@ -12,7 +12,7 @@ This document provides a comprehensive technical blueprint of the unified **ProM
  |                                                                                       |
  |   +------------------------------------+      +-----------------------------------+   |
  |   |        ProMentor Web App           |      |     ProLead Meet Web Client       |   |
- |   |        (Angular 19 / SPA)          |      |       (Angular 19 / SFU)          |   |
+ |   |        (Angular 22 / SPA)          |      |       (Angular 22 / SFU)          |   |
  |   |  - Mentorship dashboards           |      |  - Video/Audio grid               |   |
  |   |  - Session booking & payments      |      |  - Screen share & whiteboard      |   |
  |   |  - Embedded Meeting Player         |      |  - Virtual background / noise gate|   |
@@ -34,7 +34,7 @@ This document provides a comprehensive technical blueprint of the unified **ProM
  |                                                                                       |
  |   +------------------------------------+      +-----------------------------------+   |
  |   |         ProMentor API              |      |        ProLead Meet API & SFU     |   |
- |   |         (Go / Gin / REST)          |      |        (Go / Pion WebRTC SFU)     |   |
+ |   |         (Go / Chi / REST)          |      |        (Go / Pion WebRTC SFU)     |   |
  |   |                                    |      |                                   |   |
  |   |  - Auth & RBAC (JWT / Argon2id)    |      |  - WebRTC DTLS-SRTP Media Routing |   |
  |   |  - Mentor/Mentee Matchmaking       | REST |  - Dynamic Simulcast & Bandwidth  |   |
@@ -130,7 +130,7 @@ This document provides a comprehensive technical blueprint of the unified **ProM
 
 Both platforms are supported by official client libraries:
 - **`@prolead/meet-embed`**: Drop-in vanilla JS / Web Component iframe wrapper.
-- **`@prolead/meet-angular`**: Angular 19 reactive service and embed component.
+- **`@prolead/meet-angular`**: Angular 22 reactive service and embed component.
 - **React (`@prolead/meet-react`)**: React 18+ hook and component wrappers.
 - **Vue (`@prolead/meet-vue`)**: Vue 3 composables and component.
 - **Flutter (`prolead_meet_flutter`)**: Cross-platform mobile audio/video bridge.
@@ -140,6 +140,6 @@ Both platforms are supported by official client libraries:
 
 ## 5. Deployment Topology
 
-- **Docker Compose**: Standard unified stack (`compose.yaml`) with PostgreSQL, Redis, ProMentor API, ProMentor Frontend, ProLead Meet Backend, and ProLead Meet Frontend.
-- **Kubernetes**: Production manifests located in `prolead meet/deploy/k8s/` containing ConfigMaps, Secrets, Horizontal Pod Autoscalers, and Ingress with Traefik/Nginx routing.
+- **Docker Compose**: Standard unified stack (`docker-compose.yml`, `docker-compose.prod.yml`, `docker-compose.ecosystem.yml`) with PostgreSQL, Redis, ProMentor API, ProMentor Web App, and Admin Portal.
+- **Kubernetes**: Production manifests located in `deploy/k8s/` containing ConfigMaps, Secrets, Horizontal Pod Autoscalers, PodDisruptionBudgets, and Ingress with Nginx routing.
 - **Observability**: Prometheus metrics scraped at `:8080/metrics` visualizable via preconfigured Grafana dashboards (`deploy/grafana-dashboard.json`).

@@ -264,3 +264,109 @@
     </div>
   </div>
 }
+
+<!-- Live Classes & Certification Programmes -->
+<section class="programs-section" style="margin-top:36px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+    <div>
+      <div class="mono-k">CLASSES &amp; CERTIFICATION PROGRAMMES</div>
+      <h2 style="margin:4px 0 0;font-size:1.35rem">Mentor-Led Classes &amp; Certifications</h2>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn btn-sm" [class.btn-blue]="programFilter() === 'all'" [class.btn-ghost]="programFilter() !== 'all'" (click)="programFilter.set('all')">All</button>
+      <button type="button" class="btn btn-sm" [class.btn-blue]="programFilter() === 'class'" [class.btn-ghost]="programFilter() !== 'class'" (click)="programFilter.set('class')">Live Classes</button>
+      <button type="button" class="btn btn-sm" [class.btn-blue]="programFilter() === 'certification'" [class.btn-ghost]="programFilter() !== 'certification'" (click)="programFilter.set('certification')">Certifications</button>
+    </div>
+  </div>
+
+  @if (programError()) {
+    <div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:0.9rem">
+      {{ programError() }}
+    </div>
+  }
+  @if (programStatus()) {
+    <div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:0.9rem">
+      {{ programStatus() }}
+    </div>
+  }
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
+    @for (prog of filteredPrograms(); track prog.id) {
+      @let enrollment = enrollmentMap().get(prog.id);
+      <div class="card card-pad" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <span class="pill" [class.pill-gold]="prog.program_type === 'certification'">
+              {{ prog.program_type === 'certification' ? 'Certification Programme' : 'Live Class' }}
+            </span>
+            <strong style="font-size:1rem">
+              {{ prog.price_cents > 0 ? ('$' + ((prog.price_cents / 100) | number:'1.0-0') + (prog.billing_interval === 'monthly' ? '/mo' : '')) : 'Free' }}
+            </strong>
+          </div>
+          <h3 style="margin:0 0 6px;font-size:1.05rem">{{ prog.title }}</h3>
+          <div style="font-size:0.8rem;color:var(--muted,#64748b);margin-bottom:8px">
+            {{ prog.mentor_name || 'Verified Mentor' }} · {{ prog.duration_weeks }} weeks · {{ prog.role_track }}
+          </div>
+          <p style="margin:0;font-size:0.88rem;color:var(--ink-soft,#334155)">{{ prog.description }}</p>
+          @if (prog.is_certified && prog.certificate_title) {
+            <div style="margin-top:8px;font-size:0.8rem;color:#b45309;font-weight:600">
+              Awards: {{ prog.certificate_title }}
+            </div>
+          }
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          @if (!enrollment) {
+            <button
+              type="button"
+              class="btn btn-blue btn-sm"
+              style="width:100%"
+              [disabled]="busyProgramId() === prog.id"
+              (click)="enrollInProgram(prog)"
+            >
+              {{ busyProgramId() === prog.id ? 'Enrolling…' : 'Subscribe &amp; Enroll' }}
+            </button>
+          } @else if (enrollment.status === 'completed') {
+            <span class="pill pill-gold" style="width:100%;text-align:center">Completed ✓</span>
+          } @else if (enrollment.status === 'pending_approval') {
+            <span class="pill" style="width:100%;text-align:center">Pending Mentor Approval</span>
+          } @else {
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              style="width:100%"
+              [disabled]="busyProgramId() === prog.id"
+              (click)="completeProgram(prog)"
+            >
+              {{ busyProgramId() === prog.id ? 'Updating…' : (prog.is_certified ? 'Complete &amp; Claim Certificate' : 'Mark Completed') }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Earned Verified Certificates -->
+@if (certificates().length > 0) {
+  <section class="certificates-section" style="margin-top:36px">
+    <div class="mono-k">VERIFIED CREDENTIALS</div>
+    <h2 style="margin:4px 0 14px;font-size:1.35rem">Your Earned Certificates</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px">
+      @for (cert of certificates(); track cert.id) {
+        <div class="card card-pad" style="display:flex;flex-direction:column;gap:8px;border-left:4px solid #d97706">
+          <div style="font-size:0.75rem;color:#b45309;font-weight:700;text-transform:uppercase">
+            {{ cert.category }} · {{ cert.score_percent }}% Score
+          </div>
+          <h3 style="margin:0;font-size:1rem">{{ cert.title }}</h3>
+          <div style="font-size:0.82rem;color:var(--muted,#64748b)">
+            Issued by {{ cert.issuer_name }} · {{ cert.issued_at | date:'mediumDate' }}
+          </div>
+          <div style="font-size:0.75rem;font-family:monospace;color:var(--muted,#64748b)">
+            Hash: {{ cert.verification_hash }}
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+}
+

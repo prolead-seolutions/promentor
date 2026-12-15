@@ -4,6 +4,14 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
+import { GroupSessionItem } from '@core/domain/models/session.model';
+import { PaymentRepository } from '@core/domain/repositories/payment.repository';
+import { MarketplaceRepository } from '@core/domain/repositories/marketplace.repository';
+import { ProgramRepository } from '@core/domain/repositories/program.repository';
+import { MembershipTier } from '@core/domain/models/payment.model';
+import { MentorshipPackage } from '@core/domain/models/marketplace.model';
+import { CohortProgram } from '@core/domain/models/program.model';
+import { catchError, of } from 'rxjs';
 import { Mentor } from '@core/domain/models/mentor.model';
 import { MentorAvailabilitySlot, SessionAgendaItem } from '@core/domain/models/session.model';
 import { AppStore } from '@presentation/state/app.store';
@@ -18,6 +26,23 @@ import { AppStore } from '@presentation/state/app.store';
 export class MentorProfileComponent implements OnInit {
   private readonly mentorRepo = inject(MentorRepository);
   private readonly sessionRepo = inject(SessionRepository);
+  private readonly paymentRepo = inject(PaymentRepository);
+  private readonly marketplaceRepo = inject(MarketplaceRepository);
+  private readonly programRepo = inject(ProgramRepository);
+
+  readonly membershipTiers = signal<MembershipTier[]>([]);
+  readonly sessionPackages = signal<MentorshipPackage[]>([]);
+  readonly mentorPrograms = signal<CohortProgram[]>([]);
+  readonly groupSessions = signal<GroupSessionItem[]>([]);
+  readonly joinedGroupIds = signal<Set<string>>(new Set());
+  readonly subscribedTierIds = signal<Set<string>>(new Set());
+  readonly purchasedPackageIds = signal<Set<string>>(new Set());
+  readonly enrolledProgramIds = signal<Set<string>>(new Set());
+  readonly offerStatus = signal<string>('');
+  readonly offerError = signal<string>('');
+  readonly busyOfferId = signal<string>('');
+  readonly availableCreditsWithMentor = signal<number>(0);
+  readonly usePackageCredit = signal<boolean>(false);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   readonly store = inject(AppStore);
@@ -63,6 +88,7 @@ export class MentorProfileComponent implements OnInit {
           this.mentor.set(m);
           this.initBookingFields(m);
           this.loadAvailability(m.id);
+          this.loadMentorOffers(m.id);
           this.loading.set(false);
         } else {
           // Fallback search across list
@@ -72,6 +98,7 @@ export class MentorProfileComponent implements OnInit {
               this.mentor.set(found);
               this.initBookingFields(found);
               this.loadAvailability(found.id);
+              this.loadMentorOffers(found.id);
             } else {
               this.populateAvailableDaysAndTimes([]);
             }
@@ -94,6 +121,7 @@ export class MentorProfileComponent implements OnInit {
           this.mentor.set(list[0]);
           this.initBookingFields(list[0]);
           this.loadAvailability(list[0].id);
+          this.loadMentorOffers(list[0].id);
         } else {
           this.populateAvailableDaysAndTimes([]);
         }
@@ -282,7 +310,8 @@ export class MentorProfileComponent implements OnInit {
       scheduledAt: scheduledAt,
       durationMinutes: 45,
       topic: topic,
-      notes: notes
+      notes: notes,
+      usePackageCredit: this.usePackageCredit() && this.availableCreditsWithMentor() > 0
     }).subscribe({
       next: (sess) => {
         if (sess?.id && agendaList.length > 0) {
@@ -310,6 +339,115 @@ export class MentorProfileComponent implements OnInit {
       error: (err) => {
         this.isBooking.set(false);
         this.bookingError.set(err?.error?.error || 'Failed to complete booking. Please try again.');
+      }
+    });
+  }
+
+  private loadMentorOffers(mentorId: string): void {
+    this.paymentRepo.getMentorMembershipTiers(mentorId).pipe(catchError(() => of([]))).subscribe(tiers => {
+      this.membershipTiers.set(tiers);
+    });
+    this.marketplaceRepo.getMentorPackages(mentorId).pipe(catchError(() => of([]))).subscribe(pkgs => {
+      this.sessionPackages.set(pkgs);
+    });
+    this.programRepo.listPrograms({ mentorId }).pipe(catchError(() => of([]))).subscribe(progs => {
+      this.mentorPrograms.set(progs);
+    });
+    this.paymentRepo.getMyTierSubscriptions().pipe(catchError(() => of([]))).subscribe(subs => {
+      this.subscribedTierIds.set(new Set(subs.filter(s => s.status === 'active').map(s => s.tier_id)));
+    });
+    this.marketplaceRepo.getUserCredits().pipe(catchError(() => of([]))).subscribe(credits => {
+      this.purchasedPackageIds.set(new Set(credits.map(c => c.package_id)));
+      const remaining = credits
+        .filter(c => c.mentor_id === mentorId && c.credits_used < c.credits_total)
+        .reduce((acc, c) => acc + (c.credits_total - c.credits_used), 0);
+      this.availableCreditsWithMentor.set(remaining);
+      if (remaining > 0) {
+        this.usePackageCredit.set(true);
+      }
+    });
+    this.programRepo.getMyEnrollments().pipe(catchError(() => of([]))).subscribe(enrolls => {
+      this.enrolledProgramIds.set(new Set(enrolls.map(e => e.cohort_id)));
+    });
+    this.sessionRepo.listGroupSessions(mentorId).pipe(catchError(() => of([]))).subscribe(gs => {
+      this.groupSessions.set(gs);
+    });
+  }
+
+  joinGroupSession(gs: GroupSessionItem): void {
+    this.busyOfferId.set(gs.id);
+    this.offerError.set('');
+    this.offerStatus.set('');
+    this.sessionRepo.joinGroupSession(gs.id).subscribe({
+      next: () => {
+        this.busyOfferId.set('');
+        this.joinedGroupIds.update(set => new Set([...set, gs.id]));
+        this.groupSessions.update(list =>
+          list.map(item => item.id === gs.id ? { ...item, participant_count: (item.participant_count || 0) + 1 } : item)
+        );
+        this.offerStatus.set(`Joined group session "${gs.topic}"! Check your Sessions calendar for the room link.`);
+      },
+      error: (err) => {
+        this.busyOfferId.set('');
+        this.offerError.set(err?.error?.error || err?.error?.message || 'Unable to join group session.');
+      }
+    });
+  }
+
+  parsePerks(perks: string): string[] {
+    if (!perks) return [];
+    return perks.split(/\n|,/).map(s => s.trim()).filter(Boolean);
+  }
+
+  subscribeToPlan(tier: MembershipTier): void {
+    this.busyOfferId.set(tier.id);
+    this.offerError.set('');
+    this.offerStatus.set('');
+    this.paymentRepo.subscribeToTier(tier.id).subscribe({
+      next: () => {
+        this.busyOfferId.set('');
+        this.subscribedTierIds.update(set => new Set([...set, tier.id]));
+        this.offerStatus.set(`Subscribed to "${tier.name}"!`);
+      },
+      error: (err) => {
+        this.busyOfferId.set('');
+        this.offerError.set(err?.error?.error || err?.error?.message || 'Unable to subscribe to plan.');
+      }
+    });
+  }
+
+  buySessionPackage(pkg: MentorshipPackage): void {
+    this.busyOfferId.set(pkg.id);
+    this.offerError.set('');
+    this.offerStatus.set('');
+    this.marketplaceRepo.buyPackage(pkg.id).subscribe({
+      next: (cred) => {
+        this.busyOfferId.set('');
+        this.purchasedPackageIds.update(set => new Set([...set, pkg.id]));
+        this.availableCreditsWithMentor.update(n => n + (cred?.credits_total || pkg.session_count));
+        this.usePackageCredit.set(true);
+        this.offerStatus.set(`Purchased "${pkg.title}" (${pkg.session_count} session credits added)!`);
+      },
+      error: (err) => {
+        this.busyOfferId.set('');
+        this.offerError.set(err?.error?.error || err?.error?.message || 'Unable to purchase package.');
+      }
+    });
+  }
+
+  subscribeToProgram(prog: CohortProgram): void {
+    this.busyOfferId.set(prog.id);
+    this.offerError.set('');
+    this.offerStatus.set('');
+    this.programRepo.enrollInProgram(prog.id).subscribe({
+      next: () => {
+        this.busyOfferId.set('');
+        this.enrolledProgramIds.update(set => new Set([...set, prog.id]));
+        this.offerStatus.set(`Enrolled in "${prog.title}"! View it anytime in your Learning Hub.`);
+      },
+      error: (err) => {
+        this.busyOfferId.set('');
+        this.offerError.set(err?.error?.error || err?.error?.message || 'Unable to enroll in programme.');
       }
     });
   }

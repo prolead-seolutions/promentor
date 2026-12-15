@@ -91,9 +91,6 @@ func Default() *Client {
 			service = "promentor"
 		}
 		apiKey := os.Getenv("PROLEAD_LOGGER_API_KEY")
-		if apiKey == "" {
-			apiKey = "pl_live_50f1b95e52d7ce62d06a17c61be46fd1"
-		}
 		env := os.Getenv("APP_ENV")
 		if env == "" {
 			env = "development"
@@ -199,14 +196,22 @@ func (c *Client) batchFlusher() {
 
 	batch := make([]*LogPayload, 0, c.cfg.BatchSize)
 
-	flush := func() {
+	flush := func(syncSend bool) {
 		if len(batch) == 0 {
 			return
 		}
 		toSend := make([]*LogPayload, len(batch))
 		copy(toSend, batch)
 		batch = batch[:0]
-		go c.sendBatch(toSend)
+		if syncSend {
+			c.sendBatch(toSend)
+			return
+		}
+		c.wg.Add(1)
+		go func(items []*LogPayload) {
+			defer c.wg.Done()
+			c.sendBatch(items)
+		}(toSend)
 	}
 
 	for {
@@ -217,20 +222,20 @@ func (c *Client) batchFlusher() {
 				case item := <-c.bufferCh:
 					batch = append(batch, item)
 					if len(batch) >= c.cfg.BatchSize {
-						flush()
+						flush(true)
 					}
 				default:
-					flush()
+					flush(true)
 					return
 				}
 			}
 		case item := <-c.bufferCh:
 			batch = append(batch, item)
 			if len(batch) >= c.cfg.BatchSize {
-				flush()
+				flush(false)
 			}
 		case <-ticker.C:
-			flush()
+			flush(false)
 		}
 	}
 }

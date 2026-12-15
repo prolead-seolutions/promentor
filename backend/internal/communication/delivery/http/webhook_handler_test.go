@@ -63,4 +63,34 @@ func TestHandleProLeadWebhook_SignatureVerification(t *testing.T) {
 	if rec3.Code != http.StatusOK {
 		t.Errorf("expected 200 for previous key during rotation rollover, got %d: %s", rec3.Code, rec3.Body.String())
 	}
+
+	// 4. Missing signature header must be rejected when a secret is configured
+	req4 := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/prolead-meet", bytes.NewBufferString(payload))
+	req4.Header.Set("Content-Type", "application/json")
+	rec4 := httptest.NewRecorder()
+
+	h.HandleProLeadWebhook(rec4, req4)
+	if rec4.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401 when signature header is missing, got %d", rec4.Code)
+	}
+}
+
+func TestHandleProLeadWebhook_ProductionRequiresSecret(t *testing.T) {
+	os.Setenv("APP_ENV", "production")
+	os.Unsetenv("PROLEAD_MEET_SECRET")
+	os.Unsetenv("PROLEAD_MEET_SECRET_PREVIOUS")
+	os.Unsetenv("PROLEAD_MEET_SECRETS")
+	defer os.Unsetenv("APP_ENV")
+
+	h := NewCommunicationHandler(&mockCommUsecase{})
+	payload := `{"id":"evt-prod-1","type":"room.closed","timestamp":"2026-11-27T12:00:00Z","data":{"room_code":"pro-test-123"}}`
+
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/webhooks/prolead-meet", bytes.NewBufferString(payload))
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+
+	h.HandleProLeadWebhook(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("expected 401 in production when webhook secret is unconfigured, got %d", rec.Code)
+	}
 }

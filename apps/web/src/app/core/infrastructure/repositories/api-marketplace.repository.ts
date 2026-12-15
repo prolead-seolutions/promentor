@@ -13,15 +13,21 @@ export class ApiMarketplaceRepository extends MarketplaceRepository {
   }
 
   getMentorPackages(mentorId: string): Observable<MentorshipPackage[]> {
-    return this.api.get<MentorshipPackage[]>(`/marketplace/packages/${mentorId}`);
+    return this.api.get<MentorshipPackage[]>(`/marketplace/packages/${mentorId}`).pipe(
+      map(res => (Array.isArray(res) ? res : []))
+    );
   }
 
   createPackage(pkg: Partial<MentorshipPackage>): Observable<MentorshipPackage> {
     return this.api.post<MentorshipPackage>('/marketplace/packages', pkg);
   }
 
-  buyPackage(packageId: string): Observable<{ success: boolean; creditId: string }> {
-    return this.api.post<{ success: boolean; creditId: string }>(`/marketplace/packages/${packageId}/buy`, {});
+  deletePackage(packageId: string): Observable<{ success: boolean }> {
+    return this.api.delete<{ success: boolean }>(`/marketplace/packages/${packageId}`);
+  }
+
+  buyPackage(packageId: string): Observable<PackageCredit> {
+    return this.api.post<PackageCredit>(`/marketplace/packages/${packageId}/buy`, {});
   }
 
   getUserCredits(): Observable<PackageCredit[]> {

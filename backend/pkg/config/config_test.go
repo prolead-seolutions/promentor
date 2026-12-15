@@ -76,9 +76,34 @@ func TestValidateSecurity_ProductionRejectsInsecureSecrets(t *testing.T) {
 		t.Errorf("expected error for placeholder PROLEAD_MEET_SECRET in production, got nil")
 	}
 
-	// Mock Stripe webhook secret rejected in production
+	// Known hardcoded default ProLead Meet secret/key rejected in production
+	os.Setenv("PROLEAD_MEET_SECRET", "prolead_secret_participant_token_auth_key_2026")
+	if err := config.ValidateSecurity(); err == nil {
+		t.Errorf("expected error for hardcoded default PROLEAD_MEET_SECRET in production, got nil")
+	}
 	os.Setenv("PROLEAD_MEET_SECRET", "super-secret-production-meet-secret-32-bytes!")
+	os.Setenv("PROLEAD_MEET_API_KEY", "plk_live_7c17415ae783207c5ad1b235f760abf9")
+	if err := config.ValidateSecurity(); err == nil {
+		t.Errorf("expected error for hardcoded default PROLEAD_MEET_API_KEY in production, got nil")
+	}
+
+	// Hardcoded default ProLead File / Logger API keys rejected in production
 	os.Setenv("PROLEAD_MEET_API_KEY", "plk_live_test_api_key_valid")
+	os.Setenv("PROLEAD_FILE_API_KEY", "gostore-master-secret-key")
+	defer os.Unsetenv("PROLEAD_FILE_API_KEY")
+	if err := config.ValidateSecurity(); err == nil {
+		t.Errorf("expected error for default PROLEAD_FILE_API_KEY in production, got nil")
+	}
+	os.Unsetenv("PROLEAD_FILE_API_KEY")
+
+	os.Setenv("PROLEAD_LOGGER_API_KEY", "pl_live_50f1b95e52d7ce62d06a17c61be46fd1")
+	defer os.Unsetenv("PROLEAD_LOGGER_API_KEY")
+	if err := config.ValidateSecurity(); err == nil {
+		t.Errorf("expected error for default PROLEAD_LOGGER_API_KEY in production, got nil")
+	}
+	os.Unsetenv("PROLEAD_LOGGER_API_KEY")
+
+	// Mock Stripe webhook secret rejected in production
 	os.Setenv("STRIPE_WEBHOOK_SECRET", "whsec_MockStripeWebhookSecretForLocalDevTesting")
 	defer os.Unsetenv("STRIPE_WEBHOOK_SECRET")
 	if err := config.ValidateSecurity(); err == nil {

@@ -48,6 +48,7 @@ type Session struct {
 	RescheduledFromID  string     `json:"rescheduled_from_id,omitempty"`
 	RescheduleReason   string     `json:"reschedule_reason,omitempty"`
 	Capacity           int        `json:"capacity"`
+	ParticipantCount   int64      `json:"participant_count,omitempty"`
 	BufferMinutes      int        `json:"buffer_minutes"`
 	IsRecurring        bool       `json:"is_recurring"`
 	RecurringGroupID   string     `json:"recurring_group_id,omitempty"`
@@ -189,8 +190,9 @@ type BookSessionRequest struct {
 	Timezone      string `json:"timezone,omitempty"`
 	Capacity      int    `json:"capacity,omitempty"`
 	BufferMinutes int    `json:"buffer_minutes,omitempty"`
-	Topic         string `json:"topic,omitempty"`
-	Notes         string `json:"notes,omitempty"`
+	Topic            string `json:"topic,omitempty"`
+	Notes            string `json:"notes,omitempty"`
+	UsePackageCredit bool   `json:"use_package_credit,omitempty"`
 }
 
 type BookRecurringRequest struct {
@@ -261,6 +263,7 @@ type SessionRepository interface {
 	HasOverlap(ctx context.Context, mentorID, sessionDate, startTime, endTime, excludeSessionID string) (bool, error)
 	IsWithinAvailability(ctx context.Context, mentorID string, dayOfWeek int, startTime, endTime string) (bool, error)
 	GetMonthlySessionCount(ctx context.Context, menteeID string, year int, month time.Month) (int64, error)
+	DeductPackageCredit(ctx context.Context, userID, mentorID string) error
 	GetMentorTimezone(ctx context.Context, mentorID string) (string, error)
 	BookSession(ctx context.Context, s *Session) error
 	GetUserSessions(ctx context.Context, userID, role string, opts ListOptions) ([]Session, error)
@@ -271,8 +274,10 @@ type SessionRepository interface {
 
 	// Participant / Group Session
 	AddParticipant(ctx context.Context, p *SessionParticipant) error
+	RemoveParticipant(ctx context.Context, sessionID, userID string) error
 	GetParticipants(ctx context.Context, sessionID string) ([]SessionParticipant, error)
 	GetParticipantCount(ctx context.Context, sessionID string) (int64, error)
+	ListGroupSessions(ctx context.Context, mentorID string) ([]Session, error)
 
 	// Recurring Sessions
 	CreateRecurringSeries(ctx context.Context, rec *RecurringSession) error
@@ -391,7 +396,10 @@ type SessionUsecase interface {
 	DeleteAvailabilityOverride(ctx context.Context, mentorID, overrideID string) error
 	BookSession(ctx context.Context, menteeID, userTier string, req *BookSessionRequest) (*Session, error)
 	BookRecurringSeries(ctx context.Context, menteeID, userTier string, req *BookRecurringRequest) (*RecurringSession, []Session, error)
+	CreateGroupSession(ctx context.Context, mentorID string, req *CreateGroupSessionRequest) (*Session, error)
+	ListGroupSessions(ctx context.Context, mentorID string) ([]Session, error)
 	JoinGroupSession(ctx context.Context, sessionID, userID string) error
+	LeaveGroupSession(ctx context.Context, sessionID, userID string) error
 	GetSessionParticipants(ctx context.Context, sessionID string) ([]SessionParticipant, error)
 	GetUserSessions(ctx context.Context, userID, role string, opts ListOptions) ([]Session, error)
 	GetSessionByID(ctx context.Context, sessionID, userID, role string) (*Session, error)
@@ -426,4 +434,14 @@ type SessionUsecase interface {
 	CompleteAgendaItem(ctx context.Context, sessionID, itemID, userID, role string, completed bool) error
 	SaveWorkspace(ctx context.Context, sessionID, userID, role string, req *UpdateWorkspaceRequest) (*WorkspaceDTO, error)
 	GetWorkspace(ctx context.Context, sessionID, userID, role string) (*WorkspaceDTO, error)
+}
+
+type CreateGroupSessionRequest struct {
+	SessionDate string `json:"session_date"`
+	StartTime   string `json:"start_time"`
+	EndTime     string `json:"end_time"`
+	Timezone    string `json:"timezone"`
+	Capacity    int    `json:"capacity"`
+	Topic       string `json:"topic"`
+	Notes       string `json:"notes"`
 }

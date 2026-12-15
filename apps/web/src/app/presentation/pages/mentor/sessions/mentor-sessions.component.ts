@@ -4,7 +4,9 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
-import { MentorshipSession, MentorAvailabilitySlot } from '@core/domain/models/session.model';
+import { MentorshipSession, MentorAvailabilitySlot, GroupSessionItem } from '@core/domain/models/session.model';
+import { AppStore } from '@presentation/state/app.store';
+import { catchError, of } from 'rxjs';
 import { VideoCallMetrics } from '@core/domain/models/communication.model';
 import { environment } from '@env/environment';
 
@@ -31,6 +33,18 @@ export class MentorSessionsComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
   private readonly commRepo = inject(CommunicationRepository);
   private readonly router = inject(Router);
+  private readonly store = inject(AppStore);
+
+  readonly groupSessions = signal<GroupSessionItem[]>([]);
+  readonly showGroupModal = signal<boolean>(false);
+  readonly savingGroup = signal<boolean>(false);
+  readonly groupError = signal<string>('');
+  readonly groupTopic = signal<string>('');
+  readonly groupDate = signal<string>(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+  readonly groupStartTime = signal<string>('17:00');
+  readonly groupEndTime = signal<string>('18:00');
+  readonly groupCapacity = signal<number>(12);
+  readonly groupNotes = signal<string>('');
 
   readonly sessionMetrics = signal<VideoCallMetrics | null>(null);
   readonly calTab = signal<'week' | 'month' | 'agenda'>('week');
@@ -307,6 +321,59 @@ export class MentorSessionsComponent implements OnInit {
       },
       error: () => {
         this.availabilitySlots.set([]);
+      }
+    });
+
+    const mentorId = this.store.currentUser()?.id || '';
+    if (mentorId) {
+      this.sessionRepo.listGroupSessions(mentorId).pipe(catchError(() => of([]))).subscribe(list => {
+        this.groupSessions.set(list);
+      });
+    }
+  }
+
+  openGroupModal(): void {
+    this.groupTopic.set('');
+    this.groupDate.set(new Date(Date.now() + 86400000).toISOString().slice(0, 10));
+    this.groupStartTime.set('17:00');
+    this.groupEndTime.set('18:00');
+    this.groupCapacity.set(12);
+    this.groupNotes.set('');
+    this.groupError.set('');
+    this.showGroupModal.set(true);
+  }
+
+  createGroupSession(): void {
+    const topic = this.groupTopic().trim();
+    if (!topic) {
+      this.groupError.set('Please enter a topic for the group session.');
+      return;
+    }
+    this.savingGroup.set(true);
+    this.groupError.set('');
+
+    const start = this.groupStartTime().length === 5 ? `${this.groupStartTime()}:00` : this.groupStartTime();
+    const end = this.groupEndTime().length === 5 ? `${this.groupEndTime()}:00` : this.groupEndTime();
+
+    this.sessionRepo.createGroupSession({
+      topic,
+      session_date: this.groupDate(),
+      start_time: start,
+      end_time: end,
+      capacity: Math.max(2, Number(this.groupCapacity()) || 10),
+      notes: this.groupNotes().trim()
+    }).subscribe({
+      next: (created) => {
+        this.savingGroup.set(false);
+        this.groupSessions.update(list => [created, ...list]);
+        this.showGroupModal.set(false);
+        this.statusFeedback.set(`Group session "${created.topic}" scheduled (${created.capacity} seats)!`);
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+        this.loadData();
+      },
+      error: (err) => {
+        this.savingGroup.set(false);
+        this.groupError.set(err?.error?.error || err?.error?.message || 'Failed to schedule group session.');
       }
     });
   }

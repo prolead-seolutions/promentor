@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
 import { AdminUserSummary, MentorApplication, AdminRole, MentorReliabilityScorecard } from '../../../core/domain/models/admin.model';
+import { environment } from '@env/environment';
 
 @Component({
   selector: 'app-admin-users',
@@ -94,8 +95,9 @@ export class AdminUsersComponent implements OnInit {
   getCredentialUrl(url?: string): string | null {
     if (!url) return null;
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    if (url.startsWith('/uploads')) return `http://localhost:8080${url}`;
-    return `http://localhost:8080/uploads/${url}`;
+    const baseUrl = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
+    if (url.startsWith('/uploads')) return `${baseUrl}${url}`;
+    return `${baseUrl}/uploads/${url}`;
   }
 
   toggleMentorApproval(user: AdminUserSummary): void {

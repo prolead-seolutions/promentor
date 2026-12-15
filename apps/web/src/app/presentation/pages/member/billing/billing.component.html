@@ -51,117 +51,55 @@
   </div>
 </div>
 
-<!-- Subscription & Membership Status Section -->
-@if (isProMember() || subscriptionPlans().length > 0) {
-  <div class="membership-section card card-pad">
-  @if (subscriptionActionMessage(); as msg) {
-    <div class="sub-alert" [class.sub-alert-ok]="msg.success" [class.sub-alert-bad]="!msg.success">
-      <span>{{ msg.text }}</span>
-      <button type="button" class="sub-alert-close" (click)="subscriptionActionMessage.set(null)">&times;</button>
-    </div>
-  }
-
-  @if (isProMember()) {
-    <!-- Active Pro Accelerator Plan -->
-    <div class="sub-active-container">
-      <div class="sub-active-header">
-        <div class="sub-header-left">
-          <div class="sub-badges">
-            <span class="pill pill-gold">PRO ACCELERATOR</span>
-            <span class="sub-status-live">
-              <span class="live-dot"></span>
-              ACTIVE
-            </span>
-          </div>
-          <h2>{{ userSubscription()?.tier === 'premium_annual' ? 'Annual Plan ($24/mo)' : 'Monthly Plan ($29/mo)' }}</h2>
-          <p class="sub-renewal">
-            @if (renewalDateFormatted()) {
-              Renews on <b>{{ renewalDateFormatted() }}</b> &middot; Auto-renewal enabled
-            } @else {
-              Active platform subscription
-            }
-          </p>
+<!-- Transparent Transaction Split & Active Mentor Plans -->
+<div class="membership-section card card-pad">
+  <div class="sub-active-container">
+    <div class="sub-active-header">
+      <div class="sub-header-left">
+        <div class="sub-badges">
+          <span class="pill pill-gold">TRANSACTION SPLIT</span>
+          <span class="sub-status-live">
+            <span class="live-dot"></span>
+            $0/MO PLATFORM FEE
+          </span>
         </div>
-        <div class="sub-header-actions">
-          @if (userSubscription()?.tier !== 'premium_annual') {
-            <button type="button" class="btn btn-gold btn-sm" (click)="openUpgradeModal('premium_annual')">
-              Switch to Annual (Save 20%)
-            </button>
-          }
-          <button type="button" class="btn btn-ghost btn-sm btn-danger-soft" (click)="openCancelModal()">
-            Cancel Subscription
-          </button>
-        </div>
-      </div>
-
-      <div class="sub-perks-grid">
-        <div class="sub-perk-item">
-          <span class="perk-check">&#10003;</span>
-          <div>
-            <b>15% Off All Sessions &amp; Masterclasses</b>
-            <p>Automatically deducted at checkout for every vetted mentor call.</p>
-          </div>
-        </div>
-        <div class="sub-perk-item">
-          <span class="perk-check">&#10003;</span>
-          <div>
-            <b>Unlimited AI Rehearsal Coach</b>
-            <p>Unlimited sessions with the Pushback Simulator and RFC Teardowns.</p>
-          </div>
-        </div>
-        <div class="sub-perk-item">
-          <span class="perk-check">&#10003;</span>
-          <div>
-            <b>Priority Scheduling Queue</b>
-            <p>Early access to high-demand engineering directors &amp; staff architects.</p>
-          </div>
-        </div>
-        <div class="sub-perk-item">
-          <span class="perk-check">&#10003;</span>
-          <div>
-            <b>Executive Roundtables</b>
-            <p>Quarterly invitations to private peer mastermind cohorts.</p>
-          </div>
-        </div>
+        <h2>85% Mentor / 15% Platform Transaction Split</h2>
+        <p class="sub-renewal">
+          No platform subscription required. Every 1:1 session, mentor subscription plan, session package, and live class uses a transparent <b>85% / 15%</b> transaction split (<b>70% / 30%</b> on self-paced masterclasses).
+        </p>
       </div>
     </div>
-  } @else if (subscriptionPlans().length > 0) {
-    <!-- Free Community Tier / Upgrade Callout -->
-    <div class="sub-upgrade-container">
-      <div class="sub-upgrade-header">
+
+    <div class="sub-perks-grid">
+      <div class="sub-perk-item">
+        <span class="perk-check">&#10003;</span>
         <div>
-          <div class="sub-badges">
-            <span class="pill pill-navy">MEMBERSHIP PLANS</span>
-          </div>
-          <h2>Choose a Membership Plan</h2>
-          <p class="sub-desc">
-            Select one of the active plans below to subscribe via Stripe.
+          <b>Active Mentor Subscription Plans ({{ mentorSubscriptions().length }})</b>
+          <p>
+            @if (mentorSubscriptions().length === 0) {
+              None yet — subscribe to any mentor's plan from their profile.
+            } @else {
+              Active recurring access to {{ mentorSubscriptions().length }} mentor plan(s).
+            }
           </p>
         </div>
-        <button type="button" class="btn btn-gold" (click)="openUpgradeModal()">
-          Subscribe Now &rarr;
-        </button>
       </div>
-
-      <div class="sub-plans-preview">
-        @for (plan of subscriptionPlans(); track plan.id) {
-          <div class="sub-preview-card" [class.selected]="selectedUpgradeTier() === plan.slug" (click)="selectedUpgradeTier.set(plan.slug)">
-            @if (plan.interval === 'year') {
-              <div class="sp-badge">ANNUAL</div>
+      <div class="sub-perk-item">
+        <span class="perk-check">&#10003;</span>
+        <div>
+          <b>Prepaid Package Credits ({{ packageCredits().length }})</b>
+          <p>
+            @if (packageCredits().length === 0) {
+              No active package bundles. Buy a mentor's session package to lock in bundle rates.
+            } @else {
+              Redeemable directly when booking 1:1 sessions with your mentor.
             }
-            <div class="sp-name">{{ plan.name }}</div>
-            <div class="sp-price">
-              <span class="sp-val">${{ (plan.amount_cents / 100) | number:'1.0-2' }}</span>
-              <span class="sp-per">/{{ plan.interval }}</span>
-            </div>
-            <div class="sp-note">{{ plan.description || ('Billed every ' + plan.interval) }}</div>
-          </div>
-        }
+          </p>
+        </div>
       </div>
     </div>
-  }
   </div>
-}
+</div>
 
 <!-- Middle Section: Payment Method & Employer Expensing Info -->
 <div class="billing-mid-grid">
@@ -541,100 +479,6 @@
         <button type="button" class="btn btn-ghost btn-sm" (click)="showExpensingModal.set(false)">Cancel</button>
         <button type="button" class="btn btn-navy btn-sm" (click)="saveExpensing(companyInput.value, taxInput.value, emailInput.value, notesInput.value)">
           Save expensing info
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- Subscription Upgrade Modal -->
-@if (showUpgradeModal()) {
-  <div class="modal-backdrop" (click)="showUpgradeModal.set(false)">
-    <div class="modal-card sub-modal" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div style="flex:1;min-width:0;padding-right:16px">
-          <div class="sub-badges" style="margin-bottom:8px">
-            <span class="pill pill-gold">MEMBERSHIP PLAN</span>
-          </div>
-          <h3 style="margin:0 0 6px;font-size:18px">Activate Membership Plan</h3>
-          <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45">Select an active plan below to subscribe securely via Stripe.</p>
-        </div>
-        <button type="button" class="close-btn" (click)="showUpgradeModal.set(false)" aria-label="Close modal">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <div class="modal-tier-picker">
-          @for (plan of subscriptionPlans(); track plan.id) {
-            <div class="tier-pick-option" [class.active]="selectedUpgradeTier() === plan.slug" (click)="selectedUpgradeTier.set(plan.slug)">
-              <div class="tpo-radio">
-                <span class="radio-dot"></span>
-              </div>
-              <div class="tpo-info">
-                <div class="tpo-top">
-                  <b>{{ plan.name }}</b>
-                  @if (plan.interval === 'year') {
-                    <span class="badge-discount">ANNUAL</span>
-                  }
-                </div>
-                <div class="tpo-price">${{ (plan.amount_cents / 100) | number:'1.0-2' }} <small>/{{ plan.interval }}</small></div>
-              </div>
-            </div>
-          }
-        </div>
-
-        <div class="modal-perks-summary">
-          <div class="mps-item">&#10003; 15% discount automatically applied to all mentor sessions</div>
-          <div class="mps-item">&#10003; Unlimited AI Pushback Simulator &amp; RFC Teardowns</div>
-          <div class="mps-item">&#10003; 100% money-back satisfaction guarantee</div>
-          <div class="mps-item">&#10003; Itemized receipts suitable for employer L&amp;D expensing</div>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" (click)="showUpgradeModal.set(false)" [disabled]="isUpgrading()">Cancel</button>
-        <button type="button" class="btn btn-gold" (click)="confirmUpgrade()" [disabled]="isUpgrading()">
-          @if (isUpgrading()) {
-            <span>Activating...</span>
-          } @else {
-            <span>Confirm &amp; Subscribe &rarr;</span>
-          }
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-<!-- Subscription Cancellation Modal -->
-@if (showCancelModal()) {
-  <div class="modal-backdrop" (click)="showCancelModal.set(false)">
-    <div class="modal-card cancel-modal" (click)="$event.stopPropagation()">
-      <div class="modal-header">
-        <div style="flex:1;min-width:0;padding-right:16px">
-          <span class="pill pill-navy" style="display:inline-block;margin-bottom:8px">MEMBERSHIP CANCELLATION</span>
-          <h3 style="margin:0 0 6px;font-size:18px">Cancel Active Subscription?</h3>
-          <p style="margin:0;font-size:13px;color:var(--muted);line-height:1.45">You will lose your membership benefits at the end of your billing cycle.</p>
-        </div>
-        <button type="button" class="close-btn" (click)="showCancelModal.set(false)" aria-label="Close modal">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-
-      <div class="modal-body">
-        <p style="font-size:13.5px;color:var(--muted);line-height:1.5">
-          Your account will be downgraded to the Free Community plan. Your past session recordings, transcripts, and notes will always remain accessible.
-        </p>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-ghost" (click)="showCancelModal.set(false)" [disabled]="isCanceling()">Keep My Membership</button>
-        <button type="button" class="btn btn-danger-filled" (click)="confirmCancel()" [disabled]="isCanceling()">
-          @if (isCanceling()) {
-            <span>Canceling...</span>
-          } @else {
-            <span>Confirm Cancellation</span>
-          }
         </button>
       </div>
     </div>

@@ -53,6 +53,19 @@ func (r *postgresMarketplaceRepo) GetPackagesByMentorID(ctx context.Context, men
 	return pkgs, err
 }
 
+func (r *postgresMarketplaceRepo) DeactivatePackage(ctx context.Context, packageID, mentorID string) error {
+	res := r.db.WithContext(ctx).Model(&models.SessionPackage{}).
+		Where("id = ? AND mentor_id = ?", packageID, mentorID).
+		Update("is_active", false)
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return errors.New("package not found or unauthorized")
+	}
+	return nil
+}
+
 func (r *postgresMarketplaceRepo) CreateCredit(ctx context.Context, credit *models.SessionCredit) error {
 	return r.db.WithContext(ctx).Create(credit).Error
 }

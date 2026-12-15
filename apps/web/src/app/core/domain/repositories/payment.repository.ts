@@ -7,6 +7,7 @@ import {
   MenteeExpenditure,
   MentorEarnings,
   MembershipTier,
+  TierSubscription,
   SurgePricingRule,
   PromoCoupon,
   GiftVoucher,
@@ -39,9 +40,10 @@ export abstract class PaymentRepository {
 
   // Creator Membership Tiers & Surge Pricing
   abstract getMentorMembershipTiers(mentorId: string): Observable<MembershipTier[]>;
-  abstract createMembershipTier(tier: Partial<MembershipTier>): Observable<MembershipTier>;
-  abstract subscribeToTier(tierId: string): Observable<{ success: boolean; subscriptionId: string }>;
-  abstract getMyTierSubscriptions(): Observable<MembershipTier[]>;
+  abstract createMembershipTier(mentorId: string, tier: { name: string; price_cents: number; interval: string; perks: string }): Observable<MembershipTier>;
+  abstract deleteMembershipTier(mentorId: string, tierId: string): Observable<{ success: boolean }>;
+  abstract subscribeToTier(tierId: string): Observable<TierSubscription>;
+  abstract getMyTierSubscriptions(): Observable<TierSubscription[]>;
   abstract getSubscriptionPlans(activeOnly?: boolean): Observable<SubscriptionPlanItem[]>;
   abstract getUserSubscription(): Observable<UserSubscription>;
   abstract subscribe(tier: string, paymentMethodId?: string): Observable<UserSubscription>;

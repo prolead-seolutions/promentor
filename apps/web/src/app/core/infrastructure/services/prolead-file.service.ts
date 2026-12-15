@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpEventType, HttpRequest } from '@angular/common/http';
-import { Observable, map, filter } from 'rxjs';
+import { HttpClient, HttpEventType, HttpRequest } from '@angular/common/http';
+import { Observable, map, filter, throwError } from 'rxjs';
 import { environment } from '@env/environment';
 
 export interface ProleadFileUploadResult {
@@ -20,16 +20,29 @@ export interface UploadProgressEvent {
   result?: ProleadFileUploadResult;
 }
 
+interface BackendAttachmentPayload {
+  attachment_url?: string;
+  attachment_type?: string;
+  filename?: string;
+  size_bytes?: number;
+  data?: {
+    attachment_url?: string;
+    attachment_type?: string;
+    filename?: string;
+    size_bytes?: number;
+  };
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class ProleadFileService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = environment.proleadFileUrl || 'http://localhost:8088';
-  private readonly apiKey = environment.proleadFileApiKey || 'gostore-master-secret-key';
+  private readonly uploadEndpoint = `${environment.apiUrl}/messages/attachment`;
 
   /**
-   * Upload a File or Blob directly to Prolead File (https://github.com/Neighbor-Services/prolead-file-source)
+   * Upload a File or Blob through the authenticated ProMentor backend storage proxy.
+   * Storage credentials remain strictly server-side.
    */
   upload(file: File | Blob, objectPath: string, bucket = 'default'): Observable<ProleadFileUploadResult> {
     const formData = new FormData();
@@ -37,25 +50,13 @@ export class ProleadFileService {
     formData.append('file', file, filename);
     formData.append('path', objectPath);
 
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${this.apiKey}`,
-      'X-API-Key': this.apiKey
-    });
-
-    const endpoint = `${this.baseUrl}/v0/b/${encodeURIComponent(bucket)}/o`;
-
-    return this.http.post<ProleadFileUploadResult>(endpoint, formData, { headers }).pipe(
-      map(res => {
-        if (res.downloadUrl && res.downloadUrl.startsWith('/')) {
-          res.downloadUrl = `${this.baseUrl}${res.downloadUrl}`;
-        }
-        return res;
-      })
+    return this.http.post<BackendAttachmentPayload>(this.uploadEndpoint, formData).pipe(
+      map(res => this.mapUploadResult(res, objectPath, bucket, filename))
     );
   }
 
   /**
-   * Upload with reactive percentage progress reporting
+   * Upload with reactive percentage progress reporting through the authenticated backend proxy.
    */
   uploadWithProgress(file: File | Blob, objectPath: string, bucket = 'default'): Observable<UploadProgressEvent> {
     const formData = new FormData();
@@ -63,18 +64,11 @@ export class ProleadFileService {
     formData.append('file', file, filename);
     formData.append('path', objectPath);
 
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${this.apiKey}`,
-      'X-API-Key': this.apiKey
-    });
-
-    const endpoint = `${this.baseUrl}/v0/b/${encodeURIComponent(bucket)}/o`;
-    const req = new HttpRequest('POST', endpoint, formData, {
-      headers,
+    const req = new HttpRequest('POST', this.uploadEndpoint, formData, {
       reportProgress: true
     });
 
-    return this.http.request(req).pipe(
+    return this.http.request<BackendAttachmentPayload>(req).pipe(
       filter(event => event.type === HttpEventType.UploadProgress || event.type === HttpEventType.Response),
       map(event => {
         if (event.type === HttpEventType.UploadProgress) {
@@ -82,11 +76,8 @@ export class ProleadFileService {
           const progress = Math.round((100 * event.loaded) / total);
           return { status: 'uploading' as const, progress };
         } else if (event.type === HttpEventType.Response) {
-          const res = event.body as ProleadFileUploadResult;
-          if (res?.downloadUrl && res.downloadUrl.startsWith('/')) {
-            res.downloadUrl = `${this.baseUrl}${res.downloadUrl}`;
-          }
-          return { status: 'completed' as const, progress: 100, result: res };
+          const result = this.mapUploadResult(event.body ?? {}, objectPath, bucket, filename);
+          return { status: 'completed' as const, progress: 100, result };
         }
         return { status: 'uploading' as const, progress: 0 };
       })
@@ -94,14 +85,29 @@ export class ProleadFileService {
   }
 
   /**
-   * Remove an object from Prolead File storage
+   * Direct client-side storage deletion is disabled so storage master keys never ship to browsers.
    */
-  delete(objectPath: string, bucket = 'default'): Observable<any> {
-    const endpoint = `${this.baseUrl}/api/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectPath)}`;
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${this.apiKey}`,
-      'X-API-Key': this.apiKey
-    });
-    return this.http.delete(endpoint, { headers });
+  delete(_objectPath: string, _bucket = 'default'): Observable<never> {
+    return throwError(() => new Error('Direct client-side file deletion is disabled; use backend resource endpoints.'));
+  }
+
+  private mapUploadResult(
+    res: BackendAttachmentPayload,
+    objectPath: string,
+    bucket: string,
+    fallbackName: string
+  ): ProleadFileUploadResult {
+    const payload = res.data ?? res;
+    const downloadUrl = payload.attachment_url ?? '';
+    return {
+      id: objectPath || downloadUrl,
+      bucket,
+      path: objectPath,
+      name: payload.filename ?? fallbackName,
+      size: payload.size_bytes ?? 0,
+      contentType: payload.attachment_type ?? 'application/octet-stream',
+      downloadToken: '',
+      downloadUrl
+    };
   }
 }

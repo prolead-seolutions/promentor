@@ -674,17 +674,31 @@ func (u *paymentUsecase) GetMembershipTiers(ctx context.Context, mentorID string
 	return res, nil
 }
 
+func (u *paymentUsecase) DeactivateMembershipTier(ctx context.Context, tierID, mentorID string) error {
+	return u.repo.DeactivateMembershipTier(ctx, tierID, mentorID)
+}
+
 func (u *paymentUsecase) SubscribeToTier(ctx context.Context, menteeID, tierID string) (*domain.TierSubscriptionDTO, error) {
 	tier, err := u.repo.GetMembershipTierByID(ctx, tierID)
-	if err != nil {
-		return nil, errors.New("membership tier not found")
+	if err != nil || !tier.IsActive {
+		return nil, errors.New("membership tier not found or inactive")
+	}
+	if menteeID == tier.MentorID {
+		return nil, errors.New("cannot subscribe to your own membership tier")
+	}
+	duration := 30 * 24 * time.Hour
+	switch tier.Interval {
+	case "quarterly":
+		duration = 90 * 24 * time.Hour
+	case "yearly":
+		duration = 365 * 24 * time.Hour
 	}
 	sub := &models.TierSubscription{
 		TierID:       tier.ID,
 		MentorID:     tier.MentorID,
 		SubscriberID: menteeID,
 		Status:       "active",
-		CurrentEnd:   time.Now().UTC().Add(30 * 24 * time.Hour),
+		CurrentEnd:   time.Now().UTC().Add(duration),
 	}
 	if err := u.repo.SaveTierSubscription(ctx, sub); err != nil {
 		return nil, err

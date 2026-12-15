@@ -91,6 +91,22 @@ func (h *MarketplaceHandler) GetMentorPackages(w http.ResponseWriter, r *http.Re
 	respond.JSON(w, http.StatusOK, pkgs)
 }
 
+// DeletePackage deactivates a mentorship package owned by the authenticated mentor.
+func (h *MarketplaceHandler) DeletePackage(w http.ResponseWriter, r *http.Request) {
+	mentorID, ok := middleware.UserIDFromCtx(r)
+	if !ok || mentorID == "" {
+		respond.Error(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	packageID := chi.URLParam(r, "id")
+	if err := h.uc.DeactivatePackage(r.Context(), packageID, mentorID); err != nil {
+		respond.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	respond.JSON(w, http.StatusOK, map[string]interface{}{"success": true})
+}
+
 // BuyPackage godoc
 // @Summary      Purchase mentorship package
 // @Description  Purchases package credits for sessions with a mentor

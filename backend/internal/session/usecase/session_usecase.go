@@ -133,20 +133,9 @@ func (u *sessionUsecase) BookSession(ctx context.Context, menteeID, userTier str
 		return nil, errors.New("start_time must be before end_time")
 	}
 
-	tier := userTier
-	if u.paymentRepo != nil {
-		if sub, err := u.paymentRepo.GetSubscription(ctx, menteeID); err == nil && sub != nil {
-			if sub.Status == "active" && sub.CurrentPeriodEnd.After(time.Now().UTC()) {
-				tier = sub.Tier
-			}
-		}
-	}
-
-	if tier == "free" || tier == "" {
-		now := time.Now().UTC()
-		count, err := u.repo.GetMonthlySessionCount(ctx, menteeID, now.Year(), now.Month())
-		if err == nil && count >= 1 {
-			return nil, domain.ErrQuotaExceeded
+	if req.UsePackageCredit {
+		if err := u.repo.DeductPackageCredit(ctx, menteeID, req.MentorID); err != nil {
+			return nil, err
 		}
 	}
 
@@ -327,10 +316,58 @@ func (u *sessionUsecase) BookRecurringSeries(ctx context.Context, menteeID, user
 	return rec, sessions, nil
 }
 
+func (u *sessionUsecase) CreateGroupSession(ctx context.Context, mentorID string, req *domain.CreateGroupSessionRequest) (*domain.Session, error) {
+	if req.Topic == "" {
+		return nil, errors.New("topic is required")
+	}
+	if req.SessionDate == "" || req.StartTime == "" || req.EndTime == "" {
+		return nil, errors.New("session_date, start_time, and end_time are required")
+	}
+	if req.Capacity < 2 {
+		req.Capacity = 10
+	}
+	tz := req.Timezone
+	if tz == "" {
+		tz, _ = u.repo.GetMentorTimezone(ctx, mentorID)
+		if tz == "" {
+			tz = "UTC"
+		}
+	}
+
+	s := &domain.Session{
+		MenteeID:      mentorID,
+		MentorID:      mentorID,
+		SessionDate:   req.SessionDate,
+		StartTime:     req.StartTime,
+		EndTime:       req.EndTime,
+		Timezone:      tz,
+		Status:        "scheduled",
+		BookingStatus: "confirmed",
+		IsInstantBook: true,
+		Capacity:      req.Capacity,
+		Topic:         req.Topic,
+		Notes:         req.Notes,
+	}
+	if err := u.repo.BookSession(ctx, s); err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+func (u *sessionUsecase) ListGroupSessions(ctx context.Context, mentorID string) ([]domain.Session, error) {
+	return u.repo.ListGroupSessions(ctx, mentorID)
+}
+
 func (u *sessionUsecase) JoinGroupSession(ctx context.Context, sessionID, userID string) error {
 	session, err := u.repo.GetSessionByID(ctx, sessionID)
 	if err != nil {
 		return err
+	}
+	if session.Capacity <= 1 {
+		return errors.New("this is a 1:1 session, not a group session")
+	}
+	if session.MentorID == userID {
+		return errors.New("cannot join your own group session as a participant")
 	}
 	if session.Status != "scheduled" {
 		return errors.New("cannot join an inactive or completed session")
@@ -351,6 +388,10 @@ func (u *sessionUsecase) JoinGroupSession(ctx context.Context, sessionID, userID
 	})
 }
 
+func (u *sessionUsecase) LeaveGroupSession(ctx context.Context, sessionID, userID string) error {
+	return u.repo.RemoveParticipant(ctx, sessionID, userID)
+}
+
 func (u *sessionUsecase) GetSessionParticipants(ctx context.Context, sessionID string) ([]domain.SessionParticipant, error) {
 	return u.repo.GetParticipants(ctx, sessionID)
 }
@@ -365,7 +406,20 @@ func (u *sessionUsecase) GetSessionByID(ctx context.Context, sessionID, userID, 
 		return nil, err
 	}
 	if role != "admin" && userID != s.MenteeID && userID != s.MentorID {
-		return nil, domain.ErrSessionForbidden
+		isParticipant := false
+		if s.Capacity > 1 {
+			if parts, pErr := u.repo.GetParticipants(ctx, sessionID); pErr == nil {
+				for _, p := range parts {
+					if p.UserID == userID && p.Status != "cancelled" {
+						isParticipant = true
+						break
+					}
+				}
+			}
+		}
+		if !isParticipant {
+			return nil, domain.ErrSessionForbidden
+		}
 	}
 	return s, nil
 }

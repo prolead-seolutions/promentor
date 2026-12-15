@@ -230,7 +230,10 @@ func (m *mockPaymentRepo) GetMembershipTiers(ctx context.Context, mentorID strin
 	return []models.MentorMembershipTier{{ID: "tier-1", MentorID: mentorID, Name: "VIP"}}, nil
 }
 func (m *mockPaymentRepo) GetMembershipTierByID(ctx context.Context, id string) (*models.MentorMembershipTier, error) {
-	return &models.MentorMembershipTier{ID: id, MentorID: "mentor-1", Name: "VIP"}, nil
+	return &models.MentorMembershipTier{ID: id, MentorID: "mentor-1", Name: "VIP", IsActive: true}, nil
+}
+func (m *mockPaymentRepo) DeactivateMembershipTier(ctx context.Context, tierID, mentorID string) error {
+	return nil
 }
 func (m *mockPaymentRepo) SaveTierSubscription(ctx context.Context, sub *models.TierSubscription) error {
 	sub.ID = "sub-1"

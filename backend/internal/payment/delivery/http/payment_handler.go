@@ -130,9 +130,9 @@ func (h *PaymentHandler) ProcessSessionPayment(w http.ResponseWriter, r *http.Re
 func (h *PaymentHandler) Webhook(w http.ResponseWriter, r *http.Request) {
 	sigHeader := r.Header.Get("Stripe-Signature")
 	webhookSecret := config.Get("STRIPE_WEBHOOK_SECRET", "")
-	env := strings.ToLower(config.Get("APP_ENV", "development"))
+	env := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
 
-	if (env == "production" || env == "prod" || env == "staging") && (webhookSecret == "" || sigHeader == "") {
+	if (env == "production" || env == "prod" || env == "staging" || env == "stage") && (webhookSecret == "" || sigHeader == "") {
 		respond.Unauthorized(w, "Stripe-Signature header and webhook secret are required in production")
 		return
 	}
@@ -144,8 +144,8 @@ func (h *PaymentHandler) Webhook(w http.ResponseWriter, r *http.Request) {
 	}
 	r.Body = io.NopCloser(bytes.NewBuffer(bodyBytes))
 
-	if webhookSecret != "" && sigHeader != "" {
-		if !verifyStripeSignature(bodyBytes, sigHeader, webhookSecret) {
+	if webhookSecret != "" {
+		if sigHeader == "" || !verifyStripeSignature(bodyBytes, sigHeader, webhookSecret) {
 			respond.Unauthorized(w, "invalid webhook signature")
 			return
 		}
@@ -934,6 +934,40 @@ func (h *PaymentHandler) GetMembershipTiers(w http.ResponseWriter, r *http.Reque
 		return
 	}
 	respond.OK(w, tiers)
+}
+
+// DeleteMembershipTier deactivates a membership tier owned by the mentor.
+func (h *PaymentHandler) DeleteMembershipTier(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	mentorID := chi.URLParam(r, "id")
+	tierID := chi.URLParam(r, "tierID")
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "admin" && callerID != mentorID {
+		respond.Forbidden(w, "only the mentor or admin can delete membership tiers")
+		return
+	}
+	if err := h.PUsecase.DeactivateMembershipTier(r.Context(), tierID, mentorID); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{"success": true})
+}
+
+// GetTransactionSplit returns the platform's transparent transaction split schedule.
+func (h *PaymentHandler) GetTransactionSplit(w http.ResponseWriter, r *http.Request) {
+	respond.OK(w, map[string]interface{}{
+		"model":                        "transaction_split",
+		"platform_subscription_cents":  0,
+		"mentor_share_percent":         85,
+		"platform_fee_percent":         15,
+		"masterclass_mentor_percent":   70,
+		"masterclass_platform_percent": 30,
+		"description":                  "No platform subscription. Every 1:1 session, package, mentor plan, and live class is split 85% to the mentor and 15% platform fee.",
+	})
 }
 
 // SubscribeToTier godoc

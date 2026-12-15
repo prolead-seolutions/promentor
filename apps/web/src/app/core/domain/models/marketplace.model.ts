@@ -1,19 +1,23 @@
 export interface MentorshipPackage {
   id: string;
-  mentorId: string;
+  mentor_id: string;
   title: string;
   description: string;
-  sessionCount: number;
-  priceCents: number;
-  discountPercent: number;
+  session_count: number;
+  price_cents: number;
+  currency: string;
+  validity_days: number;
+  is_active: boolean;
 }
 
 export interface PackageCredit {
   id: string;
-  packageId: string;
-  mentorId: string;
-  totalCredits: number;
-  remainingCredits: number;
+  user_id: string;
+  mentor_id: string;
+  package_id: string;
+  credits_total: number;
+  credits_used: number;
+  expires_at?: string;
 }
 
 export interface SpotlightMentor {

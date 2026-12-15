@@ -57,9 +57,6 @@ func Default() *Client {
 			baseURL = "http://localhost:8088"
 		}
 		apiKey := os.Getenv("PROLEAD_FILE_API_KEY")
-		if apiKey == "" {
-			apiKey = "gostore-master-secret-key"
-		}
 		bucket := os.Getenv("PROLEAD_FILE_BUCKET")
 		if bucket == "" {
 			bucket = "default"
@@ -77,9 +74,6 @@ func NewClient(baseURL, apiKey, bucket string) *Client {
 	}
 	if bucket == "" {
 		bucket = "default"
-	}
-	if apiKey == "" {
-		apiKey = "gostore-master-secret-key"
 	}
 
 	return &Client{

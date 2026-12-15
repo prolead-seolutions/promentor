@@ -4,7 +4,8 @@ import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
-import { MentorshipSession, SessionAgendaItem } from '@core/domain/models/session.model';
+import { MentorshipSession, SessionAgendaItem, GroupSessionItem } from '@core/domain/models/session.model';
+import { catchError, of } from 'rxjs';
 import { VideoCallMetrics } from '@core/domain/models/communication.model';
 import { environment } from '@env/environment';
 
@@ -36,6 +37,9 @@ export class SessionsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly allSessions = signal<MentorshipSession[]>([]);
+  readonly openGroupSessions = signal<GroupSessionItem[]>([]);
+  readonly joinedGroupIds = signal<Set<string>>(new Set());
+  readonly busyGroupId = signal<string>('');
   readonly loading = signal<boolean>(true);
   readonly actionLoading = signal<boolean>(false);
   readonly statusFeedback = signal<string>('');
@@ -361,6 +365,56 @@ export class SessionsComponent implements OnInit {
       error: () => {
         this.allSessions.set([]);
         this.loading.set(false);
+      }
+    });
+
+    this.sessionRepo.listGroupSessions().pipe(catchError(() => of([]))).subscribe(gs => {
+      this.openGroupSessions.set(gs);
+    });
+  }
+
+  joinGroupSession(gs: GroupSessionItem): void {
+    this.busyGroupId.set(gs.id);
+    this.sessionRepo.joinGroupSession(gs.id).subscribe({
+      next: () => {
+        this.busyGroupId.set('');
+        this.joinedGroupIds.update(set => new Set([...set, gs.id]));
+        this.openGroupSessions.update(list =>
+          list.map(item => item.id === gs.id ? { ...item, participant_count: (item.participant_count || 0) + 1 } : item)
+        );
+        this.statusFeedback.set(`Joined group session "${gs.topic}"!`);
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+        this.loadSessions();
+      },
+      error: (err) => {
+        this.busyGroupId.set('');
+        this.statusFeedback.set(err?.error?.error || err?.error?.message || 'Unable to join group session.');
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+      }
+    });
+  }
+
+  leaveGroupSession(gs: GroupSessionItem): void {
+    this.busyGroupId.set(gs.id);
+    this.sessionRepo.leaveGroupSession(gs.id).subscribe({
+      next: () => {
+        this.busyGroupId.set('');
+        this.joinedGroupIds.update(set => {
+          const next = new Set(set);
+          next.delete(gs.id);
+          return next;
+        });
+        this.openGroupSessions.update(list =>
+          list.map(item => item.id === gs.id ? { ...item, participant_count: Math.max(0, (item.participant_count || 1) - 1) } : item)
+        );
+        this.statusFeedback.set(`Left group session "${gs.topic}".`);
+        setTimeout(() => this.statusFeedback.set(''), 4000);
+        this.loadSessions();
+      },
+      error: (err) => {
+        this.busyGroupId.set('');
+        this.statusFeedback.set(err?.error?.error || 'Unable to leave group session.');
+        setTimeout(() => this.statusFeedback.set(''), 4000);
       }
     });
   }

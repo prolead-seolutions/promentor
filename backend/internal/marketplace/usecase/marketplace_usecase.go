@@ -73,6 +73,10 @@ func (u *marketplaceUsecase) GetPackagesByMentor(ctx context.Context, mentorID s
 	return u.repo.GetPackagesByMentorID(ctx, mentorID)
 }
 
+func (u *marketplaceUsecase) DeactivatePackage(ctx context.Context, packageID, mentorID string) error {
+	return u.repo.DeactivatePackage(ctx, packageID, mentorID)
+}
+
 func (u *marketplaceUsecase) BuyPackage(ctx context.Context, menteeID, packageID string) (*models.SessionCredit, error) {
 	pkg, err := u.repo.GetPackageByID(ctx, packageID)
 	if err != nil || !pkg.IsActive {

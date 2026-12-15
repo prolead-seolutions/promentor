@@ -1,0 +1,205 @@
+<div class="member-hero mentor-hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-kicker gold">
+        <span class="hero-kicker-dot"></span>
+        MONETIZATION &amp; RETAINERS
+      </div>
+      <h1>Subscription <span class="hero-highlight-gold">plans &amp; packages.</span></h1>
+      <p>Create recurring mentorship subscription plans and bundled session packages that mentees can subscribe to directly from your profile.</p>
+    </div>
+    <div class="hero-actions" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-gold btn-sm" (click)="openTierModal()">+ New Subscription Plan</button>
+      <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)" (click)="openPackageModal()">+ New Session Package</button>
+    </div>
+  </div>
+</div>
+
+@if (errorMessage()) {
+  <div class="alert alert-error">
+    <span>{{ errorMessage() }}</span>
+    <button type="button" class="alert-close" (click)="errorMessage.set('')">&times;</button>
+  </div>
+}
+
+@if (statusMessage()) {
+  <div class="alert alert-success">
+    <span>{{ statusMessage() }}</span>
+  </div>
+}
+
+<div class="plans-grid">
+  <!-- Recurring Subscription Plans -->
+  <section class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Recurring Subscription Plans</h2>
+        <p class="muted">Monthly, quarterly, or annual retainers for ongoing mentorship &amp; async access.</p>
+      </div>
+      <button class="btn btn-primary btn-sm" (click)="openTierModal()">+ Add Plan</button>
+    </div>
+
+    @if (tiers().length === 0 && !loading()) {
+      <div class="empty-box">
+        <p>You haven't created any subscription plans yet.</p>
+        <button class="btn btn-ghost btn-sm" (click)="openTierModal()">Create your first plan</button>
+      </div>
+    } @else {
+      <div class="items-list">
+        @for (tier of tiers(); track tier.id) {
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <span class="badge badge-gold">{{ tier.interval | titlecase }}</span>
+                <h3>{{ tier.name }}</h3>
+              </div>
+              <div class="price-tag">
+                <strong>${{ (tier.price_cents / 100) | number:'1.0-0' }}</strong>
+                <span>/{{ tier.interval === 'yearly' ? 'yr' : (tier.interval === 'quarterly' ? 'qtr' : 'mo') }}</span>
+              </div>
+            </div>
+            @if (parsePerks(tier.perks).length > 0) {
+              <ul class="perks-list">
+                @for (perk of parsePerks(tier.perks); track $index) {
+                  <li>{{ perk }}</li>
+                }
+              </ul>
+            }
+            <div class="item-actions">
+              <button class="btn btn-ghost btn-xs danger" (click)="deleteTier(tier.id)">Remove</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Bundled Session Packages -->
+  <section class="card panel">
+    <div class="panel-head">
+      <div>
+        <h2>Session Packages</h2>
+        <p class="muted">Prepaid 1:1 session bundles with a validity window (e.g. 5 sessions over 90 days).</p>
+      </div>
+      <button class="btn btn-primary btn-sm" (click)="openPackageModal()">+ Add Package</button>
+    </div>
+
+    @if (packages().length === 0 && !loading()) {
+      <div class="empty-box">
+        <p>You haven't created any session packages yet.</p>
+        <button class="btn btn-ghost btn-sm" (click)="openPackageModal()">Create your first package</button>
+      </div>
+    } @else {
+      <div class="items-list">
+        @for (pkg of packages(); track pkg.id) {
+          <div class="item-card">
+            <div class="item-top">
+              <div>
+                <span class="badge badge-blue">{{ pkg.session_count }} Sessions</span>
+                <h3>{{ pkg.title }}</h3>
+              </div>
+              <div class="price-tag">
+                <strong>${{ (pkg.price_cents / 100) | number:'1.0-0' }}</strong>
+                <span>{{ pkg.currency || 'USD' }}</span>
+              </div>
+            </div>
+            @if (pkg.description) {
+              <p class="item-desc">{{ pkg.description }}</p>
+            }
+            <div class="item-meta">
+              <span>Valid for {{ pkg.validity_days }} days</span>
+              <span>${{ ((pkg.price_cents / 100) / (pkg.session_count || 1)) | number:'1.0-0' }} / session</span>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-ghost btn-xs danger" (click)="deletePackage(pkg.id)">Remove</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<!-- Create Subscription Plan Modal -->
+@if (showTierModal()) {
+  <div class="modal-backdrop" (click)="showTierModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Create Subscription Plan</h3>
+        <button class="modal-close" (click)="showTierModal.set(false)">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Plan Name</span>
+          <input type="text" [(ngModel)]="tierName" placeholder="e.g. Staff Career Accelerator" />
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span>Price (USD)</span>
+            <input type="number" min="1" [(ngModel)]="tierPriceUsd" />
+          </label>
+          <label class="field">
+            <span>Billing Interval</span>
+            <select [(ngModel)]="tierInterval">
+              <option value="monthly">Monthly</option>
+              <option value="quarterly">Quarterly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Included Perks (one per line)</span>
+          <textarea rows="4" [(ngModel)]="tierPerksText" placeholder="2x 1:1 sessions / month&#10;Async code &amp; architecture reviews"></textarea>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" (click)="showTierModal.set(false)">Cancel</button>
+        <button class="btn btn-primary btn-sm" [disabled]="savingTier()" (click)="createTier()">
+          {{ savingTier() ? 'Creating...' : 'Create Plan' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Create Session Package Modal -->
+@if (showPackageModal()) {
+  <div class="modal-backdrop" (click)="showPackageModal.set(false)">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <h3>Create Session Package</h3>
+        <button class="modal-close" (click)="showPackageModal.set(false)">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Package Title</span>
+          <input type="text" [(ngModel)]="pkgTitle" placeholder="e.g. 5-Session Promotion Prep Pack" />
+        </label>
+        <label class="field">
+          <span>Description</span>
+          <textarea rows="3" [(ngModel)]="pkgDescription" placeholder="Structured 5-session sprint covering system design, leadership narrative, and mock reviews."></textarea>
+        </label>
+        <div class="field-row three">
+          <label class="field">
+            <span>Sessions</span>
+            <input type="number" min="1" max="50" [(ngModel)]="pkgSessionCount" />
+          </label>
+          <label class="field">
+            <span>Price (USD)</span>
+            <input type="number" min="1" [(ngModel)]="pkgPriceUsd" />
+          </label>
+          <label class="field">
+            <span>Valid (days)</span>
+            <input type="number" min="7" [(ngModel)]="pkgValidityDays" />
+          </label>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost btn-sm" (click)="showPackageModal.set(false)">Cancel</button>
+        <button class="btn btn-primary btn-sm" [disabled]="savingPackage()" (click)="createPackage()">
+          {{ savingPackage() ? 'Publishing...' : 'Publish Package' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

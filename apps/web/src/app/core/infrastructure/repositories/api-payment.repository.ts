@@ -9,6 +9,7 @@ import {
   MenteeExpenditure,
   MentorEarnings,
   MembershipTier,
+  TierSubscription,
   SurgePricingRule,
   PromoCoupon,
   GiftVoucher,
@@ -128,22 +129,30 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   getMentorMembershipTiers(mentorId: string): Observable<MembershipTier[]> {
-    return this.api.get<MembershipTier[]>(`/mentors/${mentorId}/membership-tiers`);
+    return this.api.get<any>(`/mentors/${mentorId}/membership-tiers`).pipe(
+      map(res => (Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : [])))
+    );
   }
 
-  createMembershipTier(tier: Partial<MembershipTier>): Observable<MembershipTier> {
-    return this.api.post<MembershipTier>(`/mentors/${tier.mentorId}/membership-tiers`, tier);
+  createMembershipTier(mentorId: string, tier: { name: string; price_cents: number; interval: string; perks: string }): Observable<MembershipTier> {
+    return this.api.post<any>(`/mentors/${mentorId}/membership-tiers`, tier).pipe(
+      map(res => res?.data ?? res)
+    );
   }
 
-  subscribeToTier(tierId: string): Observable<{ success: boolean; subscriptionId: string }> {
+  deleteMembershipTier(mentorId: string, tierId: string): Observable<{ success: boolean }> {
+    return this.api.delete<{ success: boolean }>(`/mentors/${mentorId}/membership-tiers/${tierId}`);
+  }
+
+  subscribeToTier(tierId: string): Observable<TierSubscription> {
     return this.api.post<any>(`/mentors/membership-tiers/${tierId}/subscribe`, {}).pipe(
       map(res => res?.data ?? res)
     );
   }
 
-  getMyTierSubscriptions(): Observable<MembershipTier[]> {
+  getMyTierSubscriptions(): Observable<TierSubscription[]> {
     return this.api.get<any>('/mentors/memberships/me').pipe(
-      map(res => Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : []))
+      map(res => (Array.isArray(res) ? res : (Array.isArray(res?.data) ? res.data : [])))
     );
   }
 

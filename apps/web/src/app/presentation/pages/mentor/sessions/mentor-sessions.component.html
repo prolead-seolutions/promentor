@@ -53,7 +53,11 @@
         </button>
       </div>
 
-      <a routerLink="/mentor/availability" class="btn btn-gold btn-sm">
+      <button type="button" class="btn btn-gold btn-sm" (click)="openGroupModal()">
+        + New Group Session
+      </button>
+
+      <a routerLink="/mentor/availability" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)">
         Manage Availability
       </a>
     </div>
@@ -623,6 +627,81 @@
           (click)="confirmReschedule()"
         >
           {{ actionLoading() ? 'Rescheduling…' : 'Confirm Reschedule' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Group Sessions Hosted -->
+@if (groupSessions().length > 0) {
+  <div class="card" style="margin-top:24px;padding:18px 20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0;font-size:1.05rem">Hosted Group Sessions ({{ groupSessions().length }})</h3>
+      <button type="button" class="btn btn-ghost btn-sm" (click)="openGroupModal()">+ Add Group Session</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
+      @for (gs of groupSessions(); track gs.id) {
+        <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <strong style="font-size:0.95rem">{{ gs.topic }}</strong>
+            <span class="pill">{{ gs.participant_count || 0 }} / {{ gs.capacity }} seats</span>
+          </div>
+          <div style="font-size:0.82rem;color:var(--muted,#64748b)">
+            {{ gs.session_date }} · {{ gs.start_time.slice(0,5) }}–{{ gs.end_time.slice(0,5) }}
+          </div>
+          <a [routerLink]="['/mentor/session-room', gs.id]" class="btn btn-ghost btn-xs" style="align-self:flex-start;margin-top:4px">Enter Room →</a>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- Create Group Session Modal -->
+@if (showGroupModal()) {
+  <div class="modal-backdrop" (click)="showGroupModal.set(false)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;color:#0f172a;border-radius:16px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+      <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
+        <h3 style="margin:0;font-size:1.1rem">Host a Group Session</h3>
+        <button type="button" (click)="showGroupModal.set(false)" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:#64748b">&times;</button>
+      </div>
+      <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+        @if (groupError()) {
+          <div style="padding:8px 12px;border-radius:8px;background:#fef2f2;color:#b91c1c;font-size:0.85rem">{{ groupError() }}</div>
+        }
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Session Topic</span>
+          <input type="text" [(ngModel)]="groupTopic" placeholder="e.g. Staff Engineering System Design Q&amp;A" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+        </label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Date</span>
+            <input type="date" [(ngModel)]="groupDate" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Max Participants</span>
+            <input type="number" min="2" max="200" [(ngModel)]="groupCapacity" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">Start Time</span>
+            <input type="time" [(ngModel)]="groupStartTime" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+          <label style="display:flex;flex-direction:column;gap:4px">
+            <span style="font-size:0.82rem;font-weight:600">End Time</span>
+            <input type="time" [(ngModel)]="groupEndTime" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px" />
+          </label>
+        </div>
+        <label style="display:flex;flex-direction:column;gap:4px">
+          <span style="font-size:0.82rem;font-weight:600">Agenda / Notes</span>
+          <textarea rows="3" [(ngModel)]="groupNotes" placeholder="What mentees should bring or prepare for this group session." style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px"></textarea>
+        </label>
+      </div>
+      <div style="padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;justify-content:flex-end;gap:10px">
+        <button type="button" class="btn btn-ghost btn-sm" (click)="showGroupModal.set(false)">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" [disabled]="savingGroup()" (click)="createGroupSession()">
+          {{ savingGroup() ? 'Scheduling…' : 'Schedule Group Session' }}
         </button>
       </div>
     </div>

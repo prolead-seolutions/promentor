@@ -143,33 +143,27 @@ export class PricingComponent implements OnInit {
         ctaText: 'Request a Teardown',
         ctaLink: '/mentee/async-reviews',
         popular: true
+      },
+      {
+        id: 'transaction-split',
+        name: 'Mentor Plans, Classes & Certifications',
+        badge: 'TRANSPARENT SPLIT',
+        badgeClass: 'pill-blue',
+        price: '85% / 15%',
+        period: 'mentor payout / platform fee ($0 platform subscription)',
+        tagline: 'Subscribe directly to a mentor’s own plan, session package, live group session, or certification programme.',
+        features: [
+          '$0/month platform subscription fee for mentees',
+          '85% goes directly to your mentor, 15% platform fee',
+          '70% / 30% split on self-paced masterclass recordings',
+          'Redeemable session package credits with zero lock-in',
+          'Verified certificates on mentor-approved programmes'
+        ],
+        ctaText: 'Explore Mentors & Classes',
+        ctaLink: '/mentors',
+        popular: false
       }
     ];
-
-    if (plansFromApi.length > 0) {
-      const targetInterval = isAnnual ? 'year' : 'month';
-      const matchingPlans = plansFromApi.filter(p => p.interval === targetInterval);
-      const displayPlans = matchingPlans.length > 0 ? matchingPlans : plansFromApi;
-      displayPlans.forEach((plan) => {
-        const priceDollars = (plan.amount_cents / 100).toFixed(0);
-        baseTiers.push({
-          id: plan.slug,
-          name: plan.name,
-          badge: plan.interval === 'year' ? 'ANNUAL PLAN' : 'MEMBERSHIP',
-          badgeClass: 'pill-blue',
-          price: `$${priceDollars}`,
-          period: `per ${plan.interval}, billed ${plan.interval === 'year' ? 'annually' : 'monthly'}`,
-          tagline: plan.description || 'Structured mentorship membership.',
-          features: Array.isArray(plan.features) ? plan.features : [],
-          ctaText: this.authRepo.getCurrentUser() ? `Upgrade to ${plan.name}` : 'Start Membership',
-          ctaLink: this.authRepo.getCurrentUser()
-            ? `/mentee/billing?action=upgrade&tier=${encodeURIComponent(plan.slug)}`
-            : `/signup?plan=${encodeURIComponent(plan.slug)}&billing=${this.billingPeriod()}`,
-          popular: false
-        });
-      });
-      return baseTiers;
-    }
 
     return baseTiers;
   });

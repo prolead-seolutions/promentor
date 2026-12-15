@@ -88,13 +88,21 @@ export interface MentorEarnings {
 
 export interface MembershipTier {
   id: string;
-  mentorId: string;
+  mentor_id: string;
   name: string;
-  description: string;
-  priceMonthlyCents: number;
-  perks: string[];
-  maxMentees?: number;
-  currentSubscribersCount: number;
+  price_cents: number;
+  interval: 'monthly' | 'quarterly' | 'yearly' | string;
+  perks: string;
+  is_active: boolean;
+}
+
+export interface TierSubscription {
+  id: string;
+  tier_id: string;
+  mentor_id: string;
+  subscriber_id: string;
+  status: string;
+  current_end: string;
 }
 
 export interface SurgePricingRule {

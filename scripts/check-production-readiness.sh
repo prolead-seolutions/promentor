@@ -11,7 +11,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 WEB_DIR="$REPO_ROOT/apps/web"
 ADMIN_DIR="$REPO_ROOT/apps/admin"
 BACKEND_DIR="$REPO_ROOT/backend"
-MEET_DIR="/home/afari/Projects/promentor system/prolead meet"
+MEET_DIR="${PROLEAD_MEET_DIR:-$(cd "$REPO_ROOT/.." && pwd)/prolead meet}"
 
 # Colors
 GREEN='\033[0;32m'
@@ -128,10 +128,10 @@ if [ -d "$MEET_DIR" ]; then
     if [ -f "$MEET_DIR/deploy.sh" ]; then
         pass "ProLead Meet production deployment script present"
     else
-        fail "ProLead Meet deploy.sh missing"
+        warn "ProLead Meet deploy.sh missing"
     fi
 else
-    fail "ProLead Meet repository directory not found"
+    warn "Optional sibling ProLead Meet repository directory not found at: $MEET_DIR (set PROLEAD_MEET_DIR to override)"
 fi
 
 echo ""
@@ -230,7 +230,7 @@ else
     fail "Migration 000006_performance_composite_indexes missing"
 fi
 
-if grep -q "idx_sessions_mentor_date_time" "$BACKEND_DIR/pkg/models/models.go" 2>/dev/null; then
+if grep -rq "idx_sessions_mentor_date_time" "$BACKEND_DIR/pkg/models/" 2>/dev/null; then
     pass "High-concurrency composite indexes registered in AutoMigrate schema"
 else
     warn "AutoMigrate should include high-concurrency composite indexes"
@@ -286,16 +286,16 @@ else
     fail "Angular SeoService missing"
 fi
 
-if grep -q "calendar/feed.ics" "$BACKEND_DIR/internal/routes/routes.go" 2>/dev/null; then
+if grep -rq "calendar/feed.ics" "$BACKEND_DIR/internal/routes/" 2>/dev/null; then
     pass "RFC 5545 iCalendar (.ics) and Webcal subscription feeds active"
 else
-    warn "Calendar feed endpoint missing in routes.go"
+    warn "Calendar feed endpoint missing in routes"
 fi
 
-if grep -q "swagger" "$BACKEND_DIR/internal/routes/routes.go" 2>/dev/null; then
+if grep -rq "swagger" "$BACKEND_DIR/internal/routes/" 2>/dev/null; then
     pass "Interactive Swagger / OpenAPI 3.0 documentation UI registered (/swagger)"
 else
-    warn "Swagger UI missing in routes.go"
+    warn "Swagger UI missing in routes"
 fi
 
 echo ""

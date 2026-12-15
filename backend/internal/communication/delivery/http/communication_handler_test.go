@@ -5,11 +5,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
 	commDomain "promentor/internal/communication/domain"
+	"promentor/pkg/auth"
 	"promentor/pkg/middleware"
 )
 
@@ -149,5 +152,70 @@ func TestGetVideoCallDurationHandler_ProLeadMeet(t *testing.T) {
 	}
 	if len(resp.Participants) != 1 {
 		t.Errorf("expected 1 participant, got %d", len(resp.Participants))
+	}
+}
+
+func TestServeFile_AuthAndRevocation(t *testing.T) {
+	tempDir, err := os.MkdirTemp("", "promentor_serve_test_*")
+	if err != nil {
+		t.Fatalf("MkdirTemp failed: %v", err)
+	}
+	defer os.RemoveAll(tempDir)
+
+	os.Setenv("UPLOAD_DIR", tempDir)
+	defer os.Unsetenv("UPLOAD_DIR")
+
+	privateFile := "user-123_attachment.txt"
+	if err := os.WriteFile(filepath.Join(tempDir, privateFile), []byte("secret-notes"), 0600); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
+	avatarFile := "avatar_user-123.png"
+	if err := os.WriteFile(filepath.Join(tempDir, avatarFile), []byte("avatar-bytes"), 0600); err != nil {
+		t.Fatalf("WriteFile failed: %v", err)
+	}
+
+	handler := NewCommunicationHandler(&mockCommUsecase{})
+	r := chi.NewRouter()
+	r.Get("/uploads/{filename}", handler.ServeFile)
+
+	// 1. Unauthenticated private attachment -> 401
+	req1 := httptest.NewRequest(http.MethodGet, "/uploads/"+privateFile, nil)
+	rec1 := httptest.NewRecorder()
+	r.ServeHTTP(rec1, req1)
+	if rec1.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for unauthenticated private attachment, got %d", rec1.Code)
+	}
+
+	// 2. Valid uploader token -> 200
+	token, err := auth.GenerateToken("user-123", "mentee")
+	if err != nil {
+		t.Fatalf("GenerateToken failed: %v", err)
+	}
+	req2 := httptest.NewRequest(http.MethodGet, "/uploads/"+privateFile, nil)
+	req2.Header.Set("Authorization", "Bearer "+token)
+	rec2 := httptest.NewRecorder()
+	r.ServeHTTP(rec2, req2)
+	if rec2.Code != http.StatusOK {
+		t.Fatalf("expected 200 for authorized uploader, got %d: %s", rec2.Code, rec2.Body.String())
+	}
+
+	// 3. Revoked token -> 401
+	if err := auth.RevokeToken(context.Background(), token); err != nil {
+		t.Fatalf("RevokeToken failed: %v", err)
+	}
+	req3 := httptest.NewRequest(http.MethodGet, "/uploads/"+privateFile, nil)
+	req3.Header.Set("Authorization", "Bearer "+token)
+	rec3 := httptest.NewRecorder()
+	r.ServeHTTP(rec3, req3)
+	if rec3.Code != http.StatusUnauthorized {
+		t.Fatalf("expected 401 for revoked token, got %d", rec3.Code)
+	}
+
+	// 4. Avatar file remains publicly accessible -> 200
+	req4 := httptest.NewRequest(http.MethodGet, "/uploads/"+avatarFile, nil)
+	rec4 := httptest.NewRecorder()
+	r.ServeHTTP(rec4, req4)
+	if rec4.Code != http.StatusOK {
+		t.Fatalf("expected 200 for public avatar, got %d", rec4.Code)
 	}
 }
