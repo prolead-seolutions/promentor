@@ -1890,7 +1890,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Our mentees build scalable systems, lead organizations, and earn promotion to Staff, Principal, and VP.",
 				OrderIndex:  3,
 				IsActive:    true,
-				ContentJSON: `{"stats":[{"number":"98.4%","label":"Promotion or Level-Up","subtext":"Within 6 months of coaching"},{"number":"14,000+","label":"Completed Sessions","subtext":"Across 42 tech hubs globally"},{"number":"45 min","label":"Focused Executive Format","subtext":"Designed for busy engineering leaders"},{"number":"$180","label":"Transparent Starting Rate","subtext":"Direct hourly billing, no hidden fees"}]}`,
+				ContentJSON: `{"stats":[{"number":"100%","label":"Escrow Protected","subtext":"Funds held until session completion"},{"number":"45 min","label":"Focused Executive Format","subtext":"Designed for busy engineering leaders"},{"number":"$120 – $280","label":"Mentor-Set 1:1 Rate","subtext":"Transparent direct hourly billing"},{"number":"85% / 15%","label":"Direct Mentor Payout Split","subtext":"Zero platform subscriptions"}]}`,
 			},
 			{
 				PageKey:     "landing",
@@ -1940,7 +1940,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Join an elite collective of technical leaders giving back and monetizing their hard-won wisdom.",
 				OrderIndex:  8,
 				IsActive:    true,
-				ContentJSON: `{"cta_text":"Apply as Mentor","cta_link":"/mentor/welcome","rate_info":"Set your own hourly consulting rate · Keep 85-90% of earnings"}`,
+				ContentJSON: `{"cta_text":"Apply as Mentor","cta_link":"/mentor/welcome","rate_info":"Set your own hourly consulting rate · Keep 85% on 1:1 sessions & 70% on masterclasses"}`,
 			},
 			{
 				PageKey:     "landing",
@@ -1950,14 +1950,14 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Real feedback from software engineers, tech leads, and engineering directors.",
 				OrderIndex:  9,
 				IsActive:    true,
-				ContentJSON: `{"items":[{"quote":"Working with my mentor at ProMentor was the single catalyst that got my Staff promotion unblocked at Datadog.","author":"Michael Chen","role":"Staff Engineer, Datadog"},{"quote":"The architectural teardowns saved our startup from rewriting our core event-streaming ingestion pipeline.","author":"Elena Rostova","role":"VP of Engineering, FlowMetrics"}]}`,
+				ContentJSON: `{"items":[]}`,
 			},
 			{
 				PageKey:     "landing",
 				SectionKey:  "pricing",
 				Title:       "Executive coaching that pays for itself",
 				Kicker:      "TRANSPARENT VALUE",
-				Subtitle:    "No locking contracts or mandatory subscriptions. Pay per session or subscribe for ongoing guidance.",
+				Subtitle:    "Zero platform subscriptions. Pay per session, mentor package, or live class.",
 				OrderIndex:  10,
 				IsActive:    true,
 				ContentJSON: `{"cta_text":"View Full Pricing & Plans","cta_link":"/pricing","highlight":"Expensable via Corporate L&D Stipends"}`,
@@ -2110,7 +2110,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Most tech employers offer $1,500 – $5,000/year in annual education and professional development stipends.",
 				OrderIndex:  6,
 				IsActive:    true,
-				ContentJSON: `{"template_subject":"Request for Professional Development & Mentorship Budget","template_body":"Hi Manager,\n\nI would like to request approval to use our annual professional development stipend for 1:1 technical mentorship on ProMentor. I will be working with a verified Staff+ leader to accelerate my technical leadership and system architecture skills.\n\nTotal Cost: $480/month (or single sessions from $140)\n\nThank you!"}`,
+				ContentJSON: `{"template_subject":"Request for Professional Development & Mentorship Budget","template_body":"Hi Manager,\n\nI would like to request approval to use our annual professional development stipend for 1:1 technical mentorship on ProMentor. I will be working with a verified Staff+ leader to accelerate my technical leadership and system architecture skills.\n\nEstimated Cost: $120 – $280 per 1:1 session (or multi-session mentor packages; no platform subscription)\n\nThank you!"}`,
 			},
 			{
 				PageKey:     "pricing",
@@ -2120,7 +2120,7 @@ func (r *postgresAdminRepository) seedDefaultSections(ctx context.Context, pageK
 				Subtitle:    "Everything you need to know about invoices, corporate expensing, and guarantees.",
 				OrderIndex:  7,
 				IsActive:    true,
-				ContentJSON: `{"faqs":[{"q":"Can I change or cancel my monthly plan?","a":"Yes, you can pause or cancel at any time with one click from your billing settings."},{"q":"Do unused sessions roll over?","a":"Yes, unused sessions roll over for up to 90 days as active credits on your account."},{"q":"Do you generate official tax and VAT invoices?","a":"Yes, all transactions generate itemized PDF invoices suitable for employer reimbursement and tax filing."}]}`,
+				ContentJSON: `{"faqs":[{"q":"Is there a monthly platform subscription?","a":"No. ProMentor charges zero platform subscriptions—you pay per 1:1 session, mentor package, or live class."},{"q":"Do unused package credits roll over?","a":"Yes, unused session package credits remain active on your account with zero lock-in."},{"q":"Do you generate official tax and VAT invoices?","a":"Yes, all transactions generate itemized PDF invoices suitable for employer reimbursement and tax filing."}]}`,
 			},
 			{
 				PageKey:     "pricing",

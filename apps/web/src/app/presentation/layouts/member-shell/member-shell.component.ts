@@ -7,6 +7,7 @@ import { AuthRepository } from '@core/domain/repositories/auth.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { UserRole } from '@core/domain/models/user.model';
+import { CoachStatusService } from '@core/infrastructure/services/coach-status.service';
 
 @Component({
   selector: 'app-member-shell',
@@ -17,6 +18,7 @@ import { UserRole } from '@core/domain/models/user.model';
 })
 export class MemberShellComponent implements OnInit {
   readonly store = inject(AppStore);
+  readonly coachStatus = inject(CoachStatusService);
   private readonly router = inject(Router);
   private readonly authRepo = inject(AuthRepository);
   private readonly sessionRepo = inject(SessionRepository);
@@ -43,6 +45,7 @@ export class MemberShellComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.coachStatus.load();
     this.refreshSidebarCounts();
   }
 

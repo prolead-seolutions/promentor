@@ -1,4 +1,13 @@
 <div class="coach-page">
+  @if (!coachStatus.configured()) {
+    <div class="card card-pad" style="max-width:640px;margin:32px auto;text-align:center">
+      <h2 style="margin:0 0 8px">Career Coach is not enabled in this environment</h2>
+      <p style="color:var(--muted);margin:0 0 20px;line-height:1.5">
+        Live 1:1 mentorship is available now. Book a session with a verified mentor for personalized guidance on your roadmap, RFCs, and career growth.
+      </p>
+      <a routerLink="/mentee/discovery" class="btn btn-navy">Find a Verified Mentor &rarr;</a>
+    </div>
+  } @else {
   <!-- Executive Coach Hero -->
   <div class="member-hero">
     <div class="hero-content">
@@ -233,4 +242,5 @@
 
     <p class="coach-disc">Roadmap-grounded advisory · Responses are private and encrypted · Not a substitute for professional counsel</p>
   </div>
+  }
 </div>

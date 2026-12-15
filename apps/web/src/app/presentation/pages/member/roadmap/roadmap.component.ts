@@ -9,6 +9,7 @@ import { GoalTask, GoalTaskStatus } from '@core/domain/models/goal-task.model';
 import { MentorshipSession } from '@core/domain/models/session.model';
 import { UserProfile } from '@core/domain/models/user.model';
 import { AppStore } from '@presentation/state/app.store';
+import { CoachStatusService } from '@core/infrastructure/services/coach-status.service';
 
 @Component({
   selector: 'app-roadmap',
@@ -22,6 +23,7 @@ export class RoadmapComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
   private readonly userRepo = inject(UserRepository);
   private readonly store = inject(AppStore);
+  readonly coachStatus = inject(CoachStatusService);
 
   readonly tasks = signal<GoalTask[]>([]);
   readonly sessions = signal<MentorshipSession[]>([]);

@@ -32,6 +32,7 @@ func registerSessionAndCommRoutes(r chi.Router, h *handlers) {
 		r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/calendar/sync", h.session.GetCalendarSyncSettings)
 		r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Put("/calendar/sync", h.session.UpdateCalendarSyncSettings)
 
+		r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Get("/ai-copilot/status", h.session.HandleAICopilotStatus)
 		r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/ai-copilot/chat", h.session.HandleAICopilotChat)
 
 		r.With(middleware.RequirePermission(middleware.Perm_Sessions_ViewOwn)).Post("/{id}/attendance", h.session.RecordSessionAttendance)

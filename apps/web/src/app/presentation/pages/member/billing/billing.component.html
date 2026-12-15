@@ -160,6 +160,12 @@
       </div>
     }
 
+    @if (stripeError()) {
+      <div style="margin-top: 12px; padding: 10px 14px; border-left: 3px solid #dc2626; background: #fef2f2; color: #991b1b; font-size: 13px;">
+        {{ stripeError() }}
+      </div>
+    }
+
     <div class="stripe-trust-note" style="border-radius:0 !important">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2">
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -508,13 +514,29 @@
           </b> All card numbers, expiry dates, and security codes are transmitted directly to Stripe over TLS 1.3. ProMentor only receives a secure token (<code>pm_...</code>) for escrow authorization.
         </div>
 
+        @if (stripeError()) {
+          <div style="background:#fef2f2;border-left:3px solid #dc2626;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#991b1b;border-radius:0 !important">
+            {{ stripeError() }}
+          </div>
+        }
+
         <div style="border:1px solid var(--line);padding:16px;background:var(--paper);margin-bottom:16px;border-radius:0 !important">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
             <span style="font-size:13px;font-weight:600;color:var(--ink)">Stripe Customer Session</span>
-            <span class="pill pill-ok" style="font-size:10px;border-radius:0 !important"><i></i>Ready</span>
+            @if (stripeLoading()) {
+              <span class="pill pill-gold" style="font-size:10px;border-radius:0 !important">Initializing...</span>
+            } @else if (stripeError()) {
+              <span class="pill" style="font-size:10px;border-radius:0 !important;background:#fee2e2;color:#991b1b">Unavailable</span>
+            } @else {
+              <span class="pill pill-ok" style="font-size:10px;border-radius:0 !important"><i></i>Ready</span>
+            }
           </div>
           <p style="font-size:12px;color:var(--muted);margin:0;line-height:1.5">
-            Your Stripe SetupIntent has been initialized. Authorizing this card saves it directly to your Stripe Customer Profile for seamless escrow booking and creator memberships.
+            @if (stripeError()) {
+              Stripe payment setup could not be initialized in this environment. No card details can be submitted until Stripe is configured.
+            } @else {
+              Your Stripe SetupIntent has been initialized. Authorizing this card saves it directly to your Stripe Customer Profile for seamless escrow booking and creator memberships.
+            }
           </p>
         </div>
 
@@ -535,6 +557,7 @@
           type="button"
           class="btn btn-navy btn-sm"
           style="border-radius:0 !important;background:#635bff;border-color:#635bff"
+          [disabled]="stripeLoading() || !!stripeError() || !stripeSetupIntent()"
           (click)="saveCard(brandSelect.value, '4242', '12', '28')"
         >
           Confirm &amp; Attach with Stripe →

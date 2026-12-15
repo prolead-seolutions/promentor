@@ -10,7 +10,9 @@
     </div>
     <div class="hero-actions">
       <a routerLink="/mentee/tasks" class="btn btn-blue btn-sm">Growth Goals Board</a>
+      @if (coachStatus.configured()) {
       <a routerLink="/mentee/coach" class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.25)">Consult AI Coach</a>
+      }
     </div>
   </div>
   <div class="hero-stats">
@@ -126,6 +128,8 @@
   <div class="mono-k" style="margin-bottom:8px;color:var(--blue)">Roadmap insight</div>
   <p style="font-size:14px;color:var(--ink-2);margin:0">
     You’re one conversation from unlocking the final phase.
+    @if (coachStatus.configured()) {
     <a routerLink="/mentee/coach" class="btn btn-quiet" style="padding:0;margin-left:6px;display:inline">Rehearse it with your coach &rarr;</a>
+    }
   </p>
 </div>

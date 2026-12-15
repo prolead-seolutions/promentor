@@ -6,6 +6,7 @@ import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
 import { AppStore } from '@presentation/state/app.store';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
+import { CoachStatusService } from '@core/infrastructure/services/coach-status.service';
 
 @Component({
   selector: 'app-ai-match',
@@ -19,6 +20,7 @@ export class AiMatchComponent implements OnInit {
   private readonly store = inject(AppStore);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(ApiClient);
+  readonly coachStatus = inject(CoachStatusService);
 
   readonly mentor = signal<Mentor | null>(null);
   readonly allMatches = signal<Mentor[]>([]);

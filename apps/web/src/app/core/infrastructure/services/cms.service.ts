@@ -3,6 +3,7 @@ import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 import { ApiClient } from '../api/api-client.service';
 import { PageSection } from '../../domain/models/cms.model';
+import { PLATFORM_PRICING_CONFIG } from '../../config/platform-pricing.config';
 
 @Injectable({
   providedIn: 'root'
@@ -483,7 +484,7 @@ export class CmsService {
                 {
                   id: 'live',
                   name: '1:1 Live Deep-Dives',
-                  price: '$120 - $280',
+                  price: PLATFORM_PRICING_CONFIG.sessionPriceBand,
                   period: '/ 45-min session',
                   tagline: 'Focused, high-touch video strategy session with a verified Staff+ leader.',
                   features: [

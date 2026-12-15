@@ -35,6 +35,15 @@ type CopilotChatResponse struct {
 	ContextUsed []string `json:"context_used,omitempty"`
 }
 
+// HandleAICopilotStatus returns whether an AI model provider is configured for the career coach.
+func (h *SessionHandler) HandleAICopilotStatus(w http.ResponseWriter, r *http.Request) {
+	configured := strings.TrimSpace(os.Getenv("OPENAI_API_KEY")) != "" ||
+		strings.TrimSpace(os.Getenv("GEMINI_API_KEY")) != ""
+	respond.OK(w, map[string]bool{
+		"configured": configured,
+	})
+}
+
 // HandleAICopilotChat godoc
 // @Summary      Context-aware AI mentorship copilot
 // @Description  Backend LLM copilot grounded in the mentee's session notes, roadmap, Kanban tasks, and assessment scores

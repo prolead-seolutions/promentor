@@ -124,9 +124,11 @@
         <a [routerLink]="['/mentee/mentor', m.id]" class="btn btn-blue btn-block" style="margin-top:18px">
           View full profile &amp; schedule
         </a>
+        @if (coachStatus.configured()) {
         <a routerLink="/mentee/coach" class="btn btn-gold btn-block" style="margin-top:10px">
           Prepare with AI Coach
         </a>
+        }
         <a routerLink="/mentee/discovery" class="btn btn-ghost btn-block" style="margin-top:10px">
           Back to all matches
         </a>

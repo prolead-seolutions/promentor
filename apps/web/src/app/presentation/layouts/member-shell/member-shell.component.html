@@ -29,10 +29,12 @@
       }
     </a>
 
+    @if (coachStatus.configured()) {
     <a routerLink="/mentee/coach" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-spark"><i></i><i></i><i></i></span>
       <span>Coach</span>
     </a>
+    }
 
     <a routerLink="/mentee/roadmap" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-map"><i></i><i></i><i></i></span>

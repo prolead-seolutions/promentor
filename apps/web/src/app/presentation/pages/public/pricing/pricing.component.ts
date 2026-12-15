@@ -7,6 +7,7 @@ import { AuthRepository } from '../../../../core/domain/repositories/auth.reposi
 import { PaymentRepository } from '../../../../core/domain/repositories/payment.repository';
 import { PageSection } from '../../../../core/domain/models/cms.model';
 import { SubscriptionPlanItem } from '../../../../core/domain/models/payment.model';
+import { PLATFORM_PRICING_CONFIG } from '../../../../core/config/platform-pricing.config';
 
 export interface PricingTier {
   id: string;
@@ -111,7 +112,7 @@ export class PricingComponent implements OnInit {
       {
         id: 'live',
         name: '1:1 Live Deep-Dives',
-        price: '$120 - $280',
+        price: PLATFORM_PRICING_CONFIG.sessionPriceBand,
         period: 'per session (set by mentor)',
         tagline: 'Direct, focused strategy calls with vetted engineering directors and staff architects.',
         features: [

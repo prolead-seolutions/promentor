@@ -1,7 +1,9 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { CoachStatusService } from '@core/infrastructure/services/coach-status.service';
 import { AppStore } from '@presentation/state/app.store';
 import { UserRepository } from '@core/domain/repositories/user.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
@@ -32,7 +34,7 @@ export interface ChatMessage {
 @Component({
   selector: 'app-coach',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './coach.component.html',
   styleUrl: './coach.component.scss'
 })
@@ -42,6 +44,7 @@ export class CoachComponent implements OnInit {
   private readonly sessionRepo = inject(SessionRepository);
   private readonly goalTaskRepo = inject(GoalTaskRepository);
   private readonly api = inject(ApiClient);
+  readonly coachStatus = inject(CoachStatusService);
 
   readonly user = this.store.currentUser;
   readonly sessions = signal<MentorshipSession[]>([]);
@@ -169,6 +172,7 @@ export class CoachComponent implements OnInit {
   readonly messages = signal<ChatMessage[]>([]);
 
   ngOnInit(): void {
+    this.coachStatus.load();
     forkJoin({
       sessions: this.sessionRepo.getSessions(),
       tasks: this.goalTaskRepo.listTasks(),
