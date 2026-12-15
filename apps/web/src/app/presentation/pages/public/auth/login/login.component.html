@@ -76,6 +76,18 @@
           </svg>
           {{ passkeyLoading() ? 'Authenticating with device…' : 'Sign in with Passkey / Biometrics' }}
         </button>
+        <div style="margin-top: 14px; text-align: center;">
+          <button
+            type="button"
+            (click)="resendVerification()"
+            [disabled]="resendingVerification()"
+            style="background: none; border: none; padding: 0; font-size: 13px; color: var(--color-text-secondary, #64748b); text-decoration: underline; cursor: pointer;">
+            {{ resendingVerification() ? 'Sending verification email...' : 'Need a new verification email? Resend verification' }}
+          </button>
+          @if (resendNotice()) {
+            <p style="margin-top: 8px; font-size: 13px; color: var(--color-text-secondary, #475569);">{{ resendNotice() }}</p>
+          }
+        </div>
         <p class="auth-switch">New to ProMentor? <a routerLink="/signup">Create an account</a></p>
         <p class="auth-switch" style="margin-top:8px">
           Want to share your expertise? <a routerLink="/signup" [queryParams]="{ role: 'mentor' }">Apply to become a mentor &rarr;</a>

@@ -74,6 +74,60 @@ func main() {
 		}
 	}
 
+	// Ensure every approved mentor has weekly availability slots & settings so /mentee/discovery is bookable
+	var approvedMentors []models.Profile
+	db.DB.Where("is_mentor_approved = ?", true).Find(&approvedMentors)
+	for _, mentor := range approvedMentors {
+		var slotCount int64
+		db.DB.Model(&models.Availability{}).Where("mentor_id = ?", mentor.UserID).Count(&slotCount)
+		if slotCount == 0 {
+			for day := 1; day <= 5; day++ {
+				db.DB.Create(&models.Availability{
+					MentorID:  mentor.UserID,
+					DayOfWeek: day,
+					StartTime: "09:00:00",
+					EndTime:   "17:00:00",
+				})
+			}
+		}
+		var settingCount int64
+		db.DB.Model(&models.AvailabilitySetting{}).Where("mentor_id = ?", mentor.UserID).Count(&settingCount)
+		if settingCount == 0 {
+			tz := mentor.Timezone
+			if tz == "" {
+				tz = "UTC"
+			}
+			db.DB.Create(&models.AvailabilitySetting{
+				MentorID:           mentor.UserID,
+				Timezone:           tz,
+				MinNoticeHours:     24,
+				BookingWindowWeeks: 4,
+				MaxPerDay:          4,
+				BufferMinutes:      15,
+				IsAcceptingMentees: true,
+			})
+		}
+	}
+
+	// Ensure at least one published masterclass (ContentSeries) exists for /masterclasses
+	var seriesCount int64
+	db.DB.Model(&models.ContentSeries{}).Count(&seriesCount)
+	if seriesCount == 0 && len(approvedMentors) > 0 {
+		authorID := approvedMentors[0].UserID
+		db.DB.Create(&models.ContentSeries{
+			AuthorID: authorID,
+			Title:    "Designing Zero-Data-Loss Distributed Systems",
+			Slug:     "designing-zero-data-loss-distributed-systems",
+			Description: `{"category":"Distributed Systems","level":"Advanced","price":149,"description":"End-to-end architecture patterns for idempotent pipelines, backpressure, and high-availability consensus.","modules":[{"title":"Module 1: Replication & Consensus","lessons":[{"title":"Quorum reads and leader election","durationMinutes":25},{"title":"Idempotency keys and outbox pattern","durationMinutes":30}]},{"title":"Module 2: Observability & Recovery","lessons":[{"title":"Backpressure and dead-letter queues","durationMinutes":25}]}]}`,
+		})
+		db.DB.Create(&models.ContentSeries{
+			AuthorID: authorID,
+			Title:    "Staff+ Engineering Leadership & RFC Strategy",
+			Slug:     "staff-engineering-leadership-rfc-strategy",
+			Description: `{"category":"Engineering Leadership","level":"Intermediate","price":129,"description":"Writing high-leverage technical RFCs, aligning cross-org stakeholders, and driving architectural decisions.","modules":[{"title":"Module 1: High-Leverage RFCs","lessons":[{"title":"Framing trade-offs for executive review","durationMinutes":20},{"title":"Running architecture review boards","durationMinutes":25}]}]}`,
+		})
+	}
+
 	// Verify counts
 	var mentorCount, userCount, sessionCount, badgeCount int64
 	db.DB.Model(&models.User{}).Where("role = ?", "mentor").Count(&mentorCount)

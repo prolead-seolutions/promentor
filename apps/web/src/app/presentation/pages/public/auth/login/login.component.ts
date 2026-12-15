@@ -35,6 +35,8 @@ export class LoginComponent implements OnInit {
   isLoading = signal<boolean>(false);
   errorMessage = signal<string | null>(null);
   googleLoading = signal<boolean>(false);
+  resendingVerification = signal<boolean>(false);
+  resendNotice = signal<string | null>(null);
 
   ngOnInit(): void {
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -228,6 +230,26 @@ export class LoginComponent implements OnInit {
       error: () => {
         this.passkeyLoading.set(false);
         this.executeLogin();
+      }
+    });
+  }
+
+  resendVerification(): void {
+    const trimmed = this.email.trim().toLowerCase();
+    if (!trimmed || !trimmed.includes('@')) {
+      this.errorMessage.set('Enter your email address above first to resend the verification link.');
+      return;
+    }
+    this.resendingVerification.set(true);
+    this.resendNotice.set(null);
+    this.authRepo.resendVerificationEmail(trimmed).subscribe({
+      next: () => {
+        this.resendingVerification.set(false);
+        this.resendNotice.set(`If an unverified account exists for ${trimmed}, a new verification link has been sent.`);
+      },
+      error: () => {
+        this.resendingVerification.set(false);
+        this.resendNotice.set(`If an unverified account exists for ${trimmed}, a new verification link has been sent.`);
       }
     });
   }

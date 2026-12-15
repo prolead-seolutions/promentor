@@ -87,6 +87,26 @@ export class App {
       title: 'Reset Password',
       description: 'Choose a new password for your ProMentor account.',
       canonicalUrl: 'https://getpromentor.com/reset-password'
+    },
+    '/terms': {
+      title: 'Terms of Service — ProMentor',
+      description: 'Read ProMentor Terms of Service, transaction split terms, and cancellation policy.',
+      canonicalUrl: 'https://getpromentor.com/terms'
+    },
+    '/terms-of-service': {
+      title: 'Terms of Service — ProMentor',
+      description: 'Read ProMentor Terms of Service, transaction split terms, and cancellation policy.',
+      canonicalUrl: 'https://getpromentor.com/terms'
+    },
+    '/privacy': {
+      title: 'Privacy Policy — ProMentor',
+      description: 'Learn how ProMentor collects, protects, and manages your personal data.',
+      canonicalUrl: 'https://getpromentor.com/privacy'
+    },
+    '/privacy-policy': {
+      title: 'Privacy Policy — ProMentor',
+      description: 'Learn how ProMentor collects, protects, and manages your personal data.',
+      canonicalUrl: 'https://getpromentor.com/privacy'
     }
   };
 

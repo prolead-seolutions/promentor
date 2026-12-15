@@ -649,8 +649,11 @@ func (u *userUsecase) SendEmailVerification(ctx context.Context, userID string) 
 
 func (u *userUsecase) ResendVerificationByEmail(ctx context.Context, email string) error {
 	emailAddr := strings.ToLower(strings.TrimSpace(email))
+	if emailAddr == "" || !allowResetForEmail("verify:"+emailAddr) {
+		return nil
+	}
 	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
-	if err != nil || user == nil {
+	if err != nil || user == nil || user.EmailVerifiedAt != nil {
 		return nil // Prevent email enumeration
 	}
 	return u.SendEmailVerification(ctx, user.ID)
