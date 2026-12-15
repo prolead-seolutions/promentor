@@ -158,7 +158,7 @@ type MentorApplication struct {
 	ExperienceSummary string     `gorm:"type:text"`
 	LinkedInURL       string     `gorm:"size:255"`
 	ResumeURL         string     `gorm:"size:512"`
-	CurrentRole       string     `gorm:"size:255;default:''"`
+	CurrentRole       string     `gorm:"column:applicant_role;size:255;default:''"`
 	Company           string     `gorm:"size:255;default:''"`
 	ReferenceContact  string     `gorm:"size:255;default:''"`
 	HourlyRateCents   int64      `gorm:"default:0"`

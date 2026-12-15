@@ -8,4 +8,4 @@ ALTER TABLE mentor_applications
     DROP COLUMN IF EXISTS hourly_rate_cents,
     DROP COLUMN IF EXISTS reference_contact,
     DROP COLUMN IF EXISTS company,
-    DROP COLUMN IF EXISTS current_role;
+    DROP COLUMN IF EXISTS applicant_role;
