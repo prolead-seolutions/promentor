@@ -18,7 +18,7 @@ export class AdminLoginComponent {
   private readonly api = inject(ApiClient);
   private readonly store = inject(AdminStore);
 
-  email = 'admin@promentor.io';
+  email = '';
   password = '';
   errorMessage = signal<string>('');
   isLoading = signal<boolean>(false);
@@ -52,8 +52,8 @@ export class AdminLoginComponent {
             'support_agent',
             'compliance_officer'
           ];
-          if (role && !allowedAdminRoles.includes(role)) {
-            this.errorMessage.set('Access denied: Administrative privileges required.');
+          if (!role || !allowedAdminRoles.includes(role)) {
+            this.errorMessage.set('Invalid administrative credentials or insufficient privileges.');
             return;
           }
           try {
@@ -68,9 +68,9 @@ export class AdminLoginComponent {
           this.errorMessage.set('Invalid login response from authentication service.');
         }
       },
-      error: (err) => {
+      error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set(err.error?.message || err.error?.error || 'Invalid administrative credentials.');
+        this.errorMessage.set('Invalid administrative credentials or insufficient privileges.');
       }
     });
   }

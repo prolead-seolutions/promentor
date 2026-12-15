@@ -155,7 +155,7 @@
               <a routerLink="/mentee/discovery" class="btn btn-gold">Find my mentor</a>
             </div>
             <div class="wface">
-              <img src="/images/avatars/phM.jpg" alt="Maya Chen" />
+              <img src="/images/avatars/default.svg" alt="1:1 Mentor Session" />
             </div>
           </article>
 
@@ -167,14 +167,14 @@
             <ul>
               <li>Built by real operators, not lecturers</li>
               <li>Downloadable tools you'll actually use</li>
-              <li>Lifetime access · 30-day money-back guarantee</li>
+              <li>Lifetime access · {{ pricing.guaranteeShort }}</li>
               <li>Add a private 1:1 with your instructor anytime</li>
             </ul>
             <div class="way-cta">
               <a routerLink="/masterclasses" class="btn btn-blue">Explore masterclasses</a>
             </div>
             <div class="wface">
-              <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" />
+              <img src="/images/avatars/default.svg" alt="Masterclass Instructor" />
             </div>
           </article>
         </div>
@@ -203,58 +203,42 @@
           </a>
         </div>
 
-        <div class="m-row">
-          <article class="m-card">
-            <div class="m-photo">
-              <img src="/images/avatars/phM.jpg" alt="Maya Chen" class="m-img" />
-              <span class="m-rate">From $180 / hr</span>
-            </div>
-            <div class="m-body">
-              <div class="m-name">Maya Chen</div>
-              <div class="m-role">VP Product, Northstar · Stripe alumni</div>
-              <div class="m-tags"><span class="m-tag">Product strategy</span><span class="m-tag">Leadership</span><span class="m-tag">Zero to one</span></div>
-              <p class="m-quote">"The goal isn't advice. It's your next decision, made with confidence."</p>
-              <div class="m-meta">
-                <span class="star-icon">&#9733;</span> 4.98 · 86 sessions
-              </div>
-              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-            </div>
-          </article>
-
-          <article class="m-card">
-            <div class="m-photo">
-              <img src="/images/avatars/ph1.jpg" alt="Marcus Vance" class="m-img" />
-              <span class="m-rate">From $210 / hr</span>
-            </div>
-            <div class="m-body">
-              <div class="m-name">Marcus Vance</div>
-              <div class="m-role">VP Engineering, Datadog alumni</div>
-              <div class="m-tags"><span class="m-tag">Engineering leadership</span><span class="m-tag">Architecture</span><span class="m-tag">Scale</span></div>
-              <p class="m-quote">"Taste and judgment are skills. We'll train yours on real architectures, not theory."</p>
-              <div class="m-meta">
-                <span class="star-icon">&#9733;</span> 4.95 · 120+ sessions
-              </div>
-              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-            </div>
-          </article>
-
-          <article class="m-card">
-            <div class="m-photo">
-              <img src="/images/avatars/ph2.jpg" alt="Elena Rostova" class="m-img" />
-              <span class="m-rate">From $195 / hr</span>
-            </div>
-            <div class="m-body">
-              <div class="m-name">Elena Rostova</div>
-              <div class="m-role">VP Product Design, Figma community</div>
-              <div class="m-tags"><span class="m-tag">Design Systems</span><span class="m-tag">Design Exec</span><span class="m-tag">Craft</span></div>
-              <p class="m-quote">"Executive presence isn't how loud you talk. It's how clearly your work speaks."</p>
-              <div class="m-meta">
-                <span class="star-icon">&#9733;</span> 5.0 · 64 sessions
-              </div>
-              <a routerLink="/mentee/mentor-profile" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
-            </div>
-          </article>
-        </div>
+        @if (featuredMentors().length > 0) {
+          <div class="m-row">
+            @for (m of featuredMentors(); track m.id) {
+              <article class="m-card">
+                <div class="m-photo">
+                  <img [src]="m.avatarUrl || '/images/avatars/default.svg'" [alt]="m.name" class="m-img" />
+                  <span class="m-rate">${{ m.ratePerHour }} / session</span>
+                </div>
+                <div class="m-body">
+                  <div class="m-name">{{ m.name }}</div>
+                  <div class="m-role">{{ m.title }}@if (m.company) { · {{ m.company }} }</div>
+                  <div class="m-tags">
+                    @for (t of (m.topics || []).slice(0, 3); track t) {
+                      <span class="m-tag">{{ t }}</span>
+                    }
+                  </div>
+                  @if (m.bio) {
+                    <p class="m-quote">"{{ m.bio }}"</p>
+                  }
+                  <div class="m-meta">
+                    <span class="star-icon">&#9733;</span> {{ m.rating || 'New' }} · {{ m.reviewsCount || 0 }} reviews
+                  </div>
+                  <a [routerLink]="['/mentee/mentors', m.id]" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
+                </div>
+              </article>
+            }
+          </div>
+        } @else if (mentorsLoaded()) {
+          <div class="card card-pad" style="text-align:center;padding:36px 20px">
+            <h3 style="margin:0 0 8px">No verified mentors published yet</h3>
+            <p style="margin:0 0 18px;color:var(--muted,#64748b)">
+              We only display real, identity-verified mentors. Are you a Staff+ or executive leader?
+            </p>
+            <a routerLink="/mentor/apply" class="btn btn-blue btn-sm">Apply to Become a Mentor &rarr;</a>
+          </div>
+        }
         <p class="m-note">Every mentor is verified against our strict Tier-1 operational benchmarks.</p>
       </div>
     </section>
@@ -296,7 +280,7 @@
       <div class="wrap fm-grid">
         <div class="fm-visual">
           <div class="fv-gold"></div>
-          <img src="/images/avatars/phM.jpg" alt="Maya Chen mentoring" class="fv-photo" />
+          <img src="/images/avatars/default.svg" alt="Structured mentorship session" class="fv-photo" />
           <div class="fv-blue"></div>
           <div class="fv-earn">
             <div class="k">You keep</div>
@@ -384,23 +368,23 @@
           <div class="p-card hot">
             <div class="p-tag">MOST POPULAR</div>
             <div class="p-k">1:1 Session</div>
-            <div class="p-price">$95–180</div>
+            <div class="p-price">{{ pricing.sessionPriceBand }}</div>
             <div class="p-sub">Set by each mentor · 45 minutes</div>
             <p class="desc">Book focused time with your matched mentor. Escrow released only after you confirm.</p>
             <ul>
               <li>Agenda prepared in advance</li>
               <li>Action commitments captured</li>
               <li>Free reschedule up to 24h before</li>
-              <li>Stripe Escrow protection</li>
+              <li>{{ pricing.guaranteeHeadline }}</li>
             </ul>
             <a routerLink="/mentee/discovery" class="btn btn-gold btn-block">Find my mentor</a>
           </div>
 
           <div class="p-card">
             <div class="p-k">Masterclass</div>
-            <div class="p-price">From $49</div>
+            <div class="p-price">From $89</div>
             <div class="p-sub">One-time purchase</div>
-            <p class="desc">Lifetime access, downloadable tools, 30-day money-back guarantee.</p>
+            <p class="desc">Lifetime access, downloadable tools, {{ pricing.guaranteeShort }}.</p>
             <ul>
               <li>Built by real operators</li>
               <li>Templates you'll actually use</li>
@@ -411,7 +395,7 @@
         </div>
 
         <p class="risk">
-          Free to get matched. Never charged until you confirm. Every masterclass backed by a 30-day guarantee. <em>The only risk is staying where you are.</em>
+          {{ pricing.subscriptionStory }} Backed by our {{ pricing.guaranteeShort }}. <em>The only risk is staying where you are.</em>
         </p>
       </div>
     </section>

@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { TokenSessionService } from '../auth/token-session.service';
 
 /**
  * Public routes that must never force a redirect to /login on a 401.
@@ -18,6 +19,10 @@ const PUBLIC_EXACT_PATHS = new Set<string>([
   '/reset-password',
   '/verify-email',
   '/onboarding',
+  '/terms',
+  '/terms-of-service',
+  '/privacy',
+  '/privacy-policy',
   '/kit',
   '/masterclasses',
   '/mentor/welcome',
@@ -36,6 +41,7 @@ function isPublicPath(path: string): boolean {
  */
 export const errorInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
   const router = inject(Router);
+  const tokenSession = inject(TokenSessionService);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -47,10 +53,8 @@ export const errorInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, n
           const hasOAuthParams = typeof window !== 'undefined' && (window.location.search.includes('code=') || window.location.search.includes('oauth_token='));
           const isAuthEndpoint = req.url.includes('/auth/');
           if (!isAuthEndpoint && !onPublicPage && !hasOAuthParams) {
-            try {
-              localStorage.removeItem('pm_auth_token');
-            } catch {}
-            router.navigate(['/login'], { queryParams: { returnUrl: router.url } });
+            tokenSession.clear();
+            router.navigate(['/login'], { queryParams: { next: router.url } });
           }
           break;
         }

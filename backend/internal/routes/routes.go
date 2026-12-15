@@ -166,7 +166,6 @@ func registerGlobalMiddleware(r chi.Router) {
 	r.Use(chiMiddleware.Recoverer)
 	r.Use(telemetry.OtelMiddleware("promentor"))
 	r.Use(proleadlogger.Middleware("promentor"))
-	r.Use(httprate.LimitByIP(100, 1*time.Minute))
 
 	rawOrigins := config.Get("ALLOWED_ORIGINS", "*")
 	appEnv := strings.ToLower(strings.TrimSpace(config.Get("APP_ENV", "development")))
@@ -213,6 +212,7 @@ func registerGlobalMiddleware(r chi.Router) {
 
 	r.Use(middleware.SecurityHeaders)
 	r.Use(middleware.CorrelationID)
+	r.Use(httprate.LimitByIP(100, 1*time.Minute))
 	r.Use(middleware.MaintenanceMode)
 	r.Use(middleware.Idempotency)
 	r.Use(chiMiddleware.Compress(5))

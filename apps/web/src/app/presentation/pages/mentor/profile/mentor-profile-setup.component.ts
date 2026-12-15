@@ -197,9 +197,6 @@ export class MentorProfileSetupComponent implements OnInit {
             avatarUrl: this.avatarUrl() || u.avatarUrl,
             profileComplete: true
           };
-          try {
-            localStorage.setItem('pm_auth_user', JSON.stringify(next));
-          } catch {}
           return next;
         });
 
@@ -245,9 +242,6 @@ export class MentorProfileSetupComponent implements OnInit {
           this.avatarUrl.set(res.avatarUrl);
           this.store.currentUser.update(u => {
             const next = { ...u, avatarUrl: res.avatarUrl };
-            try {
-              localStorage.setItem('pm_auth_user', JSON.stringify(next));
-            } catch {}
             return next;
           });
         }

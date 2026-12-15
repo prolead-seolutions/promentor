@@ -53,9 +53,6 @@ export class MentorSubmittedComponent implements OnInit {
       next: (user) => {
         this.checkingStatus.set(false);
         this.store.currentUser.set(user);
-        try {
-          localStorage.setItem('pm_auth_user', JSON.stringify(user));
-        } catch {}
 
         if (user.isMentorApproved) {
           this.statusMessage.set('Congratulations! Your mentor accreditation has been approved. You now have full access to your Mentor Dashboard.');

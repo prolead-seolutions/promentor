@@ -11,7 +11,7 @@
             <p>"Two calls a week, real impact, and it pays for our holidays."</p>
             <div class="qw">
               <span class="ava ava-32 phO"></span>
-              <div><b>David Okafor</b><span>CPO &amp; Staff Mentor</span></div>
+              <div><b>Verified Engineering Mentors</b><span>Identity-checked Staff+ &amp; Executive Leaders</span></div>
             </div>
           </div>
         } @else {
@@ -32,7 +32,7 @@
       <div class="auth-card">
         @if (needsVerification()) {
           <div class="auth-verification-box" style="text-align:center;padding:12px 0;">
-            <div style="font-size:44px;margin-bottom:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>️</div>
+            <div style="font-size:44px;margin-bottom:16px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg></div>
             <span class="eyebrow-sq" style="color:var(--good, #2E9E6B)">Account Created</span>
             <h1 style="font-size:24px;margin:8px 0 12px">Verify your email address</h1>
             <p class="sub" style="margin-bottom:20px;line-height:1.6">
@@ -67,9 +67,11 @@
             </div>
 
             <div style="padding-top:16px;border-top:1px solid var(--line,#E4E2DC)">
+            @if (allowSkipVerification) {
               <button type="button" class="lnk" (click)="proceedToApp()">
                 I will verify later &mdash; continue to {{ accountType === 'mentor' ? 'application' : 'dashboard' }} &rarr;
               </button>
+            }
             </div>
           </div>
         } @else {
@@ -98,7 +100,7 @@
           @if (accountType === 'mentor') {
             <span class="eyebrow-sq" style="color:var(--gold)">Mentor application</span>
             <h1>Join as a Verified Mentor.</h1>
-            <p class="sub">Set your own rates. Weekly payouts. Keep 100% during beta.</p>
+            <p class="sub">Set your own rates. Weekly payouts. Keep 85% on 1:1 sessions, plans &amp; classes · 70% on masterclasses.</p>
           } @else {
             <span class="eyebrow-sq">Create account</span>
             <h1>Let's get you matched.</h1>
@@ -145,7 +147,7 @@
             </label>
             <label class="check" style="margin-bottom:22px">
               <input type="checkbox" [(ngModel)]="agreedToTerms" name="agreedToTerms" required>
-              <span>I agree to the Terms of Service and Privacy Policy.</span>
+              <span>I agree to the <a routerLink="/terms" target="_blank" class="link-gold">Terms of Service</a> and <a routerLink="/privacy" target="_blank" class="link-gold">Privacy Policy</a> (v2026.12).</span>
             </label>
             <button
               class="btn btn-lg btn-block"

@@ -43,6 +43,24 @@ export const routes: Routes = [
     path: 'onboarding',
     loadComponent: () => import('./presentation/pages/public/onboarding/onboarding.component').then(m => m.OnboardingComponent)
   },
+  {
+    path: 'terms',
+    loadComponent: () => import('./presentation/pages/public/legal/legal.component').then(m => m.LegalComponent)
+  },
+  {
+    path: 'terms-of-service',
+    redirectTo: 'terms',
+    pathMatch: 'full'
+  },
+  {
+    path: 'privacy',
+    loadComponent: () => import('./presentation/pages/public/legal/legal.component').then(m => m.LegalComponent)
+  },
+  {
+    path: 'privacy-policy',
+    redirectTo: 'privacy',
+    pathMatch: 'full'
+  },
 
   // Prototype Hub & Design Kit
   {
@@ -56,6 +74,12 @@ export const routes: Routes = [
   },
 
   // Mentee Domain (Protected)
+  {
+    path: 'mentee',
+    canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
+    redirectTo: 'mentee/dashboard',
+    pathMatch: 'full'
+  },
   {
     path: 'mentee/dashboard',
     canActivate: [authGuard, roleGuard(['mentee', 'admin'])],
@@ -322,6 +346,16 @@ export const routes: Routes = [
     path: 'mentor/submitted',
     loadComponent: () => import('./presentation/pages/mentor/submitted/submitted.component').then(m => m.MentorSubmittedComponent)
   },
+  {
+    path: 'mentor/review-status',
+    redirectTo: 'mentor/submitted',
+    pathMatch: 'full'
+  },
+  {
+    path: 'mentor/classes',
+    redirectTo: 'mentor/masterclasses',
+    pathMatch: 'full'
+  },
 
   // Mentor Domain (Protected Portal)
   {
@@ -426,23 +460,9 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/member/payment/payment.component').then(m => m.PaymentComponent)
   },
 
-  // Admin & Operations Bridge
-  {
-    path: 'admin/dashboard',
-    loadComponent: () => import('./presentation/pages/public/admin-bridge/admin-bridge.component').then(m => m.AdminBridgeComponent)
-  },
-  {
-    path: 'admin/module/:id',
-    loadComponent: () => import('./presentation/pages/public/admin-bridge/admin-bridge.component').then(m => m.AdminBridgeComponent)
-  },
-  {
-    path: 'admin/review/:id',
-    loadComponent: () => import('./presentation/pages/public/admin-bridge/admin-bridge.component').then(m => m.AdminBridgeComponent)
-  },
-
-  // Catch-all
+  // 404 Catch-all (keeps /admin and all unknown paths off the public origin)
   {
     path: '**',
-    redirectTo: ''
+    loadComponent: () => import('./presentation/pages/public/not-found/not-found.component').then(m => m.NotFoundComponent)
   }
 ];

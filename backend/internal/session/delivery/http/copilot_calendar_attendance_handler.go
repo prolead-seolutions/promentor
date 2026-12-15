@@ -1,8 +1,14 @@
 package http
 
 import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
@@ -92,73 +98,135 @@ func (h *SessionHandler) HandleAICopilotChat(w http.ResponseWriter, r *http.Requ
 		contextUsed = append(contextUsed, fmt.Sprintf("Active Goal: %s [%s]", g.Title, g.Status))
 	}
 
-	// 3. Grounded response generation based on track and mentee context
-	reply, keyMoments, actionItems := generateCopilotFeedback(req.Track, req.Message, contextUsed)
+	// 3. Call configured LLM provider with per-track system prompt and user context
+	reply, err := callCopilotLLM(r.Context(), req.Track, req.Message, contextUsed)
+	if err != nil {
+		respond.JSON(w, http.StatusServiceUnavailable, map[string]string{
+			"error": "AI Career Coach is temporarily unavailable (" + err.Error() + "). Please try again later or book a live session with a mentor.",
+		})
+		return
+	}
 
 	respond.OK(w, CopilotChatResponse{
 		Reply:       reply,
 		Track:       req.Track,
-		KeyMoments:  keyMoments,
-		ActionItems: actionItems,
 		ContextUsed: contextUsed,
 	})
 }
 
-func generateCopilotFeedback(track, message string, contextUsed []string) (string, []string, []string) {
-	var sb strings.Builder
-	var moments []string
-	var actions []string
-
-	prefixContext := ""
-	if len(contextUsed) > 0 {
-		prefixContext = fmt.Sprintf("\n[Grounded Context: %s]\n\n", strings.Join(contextUsed, " | "))
-	}
-
+func buildCopilotSystemPrompt(track string, contextUsed []string) string {
+	var roleDesc string
 	switch strings.ToLower(track) {
 	case "roleplay":
-		sb.WriteString(prefixContext)
-		sb.WriteString("Let's roleplay this executive review scenario. You stated: \"" + message + "\".\n\n")
-		sb.WriteString("As the Senior Leadership reviewer, here is my direct pushback:\n")
-		sb.WriteString("1. Scope Clarity: How does this directly defend against organizational failure modes rather than just executing routine maintenance?\n")
-		sb.WriteString("2. Measurable ROI: What metric proves this transition was urgent this quarter?\n")
-		sb.WriteString("3. Successor Readiness: If you step into this higher band today, who maintains continuity on your current commitments?\n\n")
-		sb.WriteString("Refine your response focusing on operational autonomy and systemic leverage before your live mentor check-in.")
-		moments = []string{"Identified executive pushback on organizational leverage", "Challenged successor continuity"}
-		actions = []string{"Draft 3-bullet executive summary with measurable ROI", "Rehearse 'why now' answers for upcoming 1:1"}
-
+		roleDesc = "You are a skeptical Staff/VP Engineering promotion committee reviewer roleplaying an executive review. Give specific, pointed pushback tailored directly to what the user wrote—never generic checklists."
 	case "rfc":
-		sb.WriteString(prefixContext)
-		sb.WriteString("Engineering Architecture Audit for your proposal: \"" + message + "\".\n\n")
-		sb.WriteString("Key Technical Considerations:\n")
-		sb.WriteString("- Blast Radius: What is the degradation mode if secondary caches or replicas experience partitioning?\n")
-		sb.WriteString("- Invalidation Semantics: Ensure your TTL fallbacks and event-driven invalidation prevent split-brain state.\n")
-		sb.WriteString("- Observability: Verify that correlation IDs and W3C traceparents propagate through all async workers.\n\n")
-		sb.WriteString("Recommendation: Run a simulated chaos test in staging and document the P99 latency impact in your RFC.")
-		moments = []string{"Flagged cache partitioning degradation mode", "Verified distributed trace propagation"}
-		actions = []string{"Add failure domain section to RFC", "Benchmark P99 latency under simulated broker lag"}
-
+		roleDesc = "You are a Principal Systems Architect reviewing an engineering RFC or architecture proposal. Critique trade-offs, failure modes, and operational clarity specific to the user's message."
 	case "negotiation":
-		sb.WriteString(prefixContext)
-		sb.WriteString("Compensation & Band Positioning Analysis: \"" + message + "\".\n\n")
-		sb.WriteString("Strategic Framing:\n")
-		sb.WriteString("- Lead with impact data: Cross-functional deliverables, revenue unlocked, and teams unblocked.\n")
-		sb.WriteString("- Anchor high with verified band percentiles: Highlight target band ranges (P75-P90).\n")
-		sb.WriteString("- Bundle equity & flexibility: If base salary bands are rigid, negotiate sign-on refresher tranches or education stipends.")
-		moments = []string{"Structured impact anchoring", "Highlighted equity/stipend flexibility"}
-		actions = []string{"Consolidate annual impact metrics into 1-page bragsheet", "Align with mentor on target band positioning"}
-
+		roleDesc = "You are an executive career advisor coaching a senior engineer on compensation and level negotiation. Give concrete, tactical counter-arguments and framing based on their situation."
+	case "skiplevel":
+		roleDesc = "You are coaching an engineering leader for an upcoming skip-level 1:1 with a VP/CTO. Help them sharpen high-signal updates and strategic asks."
 	default:
-		sb.WriteString(prefixContext)
-		sb.WriteString("Mentorship Preparation & Strategic Guidance on: \"" + message + "\".\n\n")
-		sb.WriteString("To get the highest ROI from your mentorship:\n")
-		sb.WriteString("1. Arrive with clear decisions to resolve rather than status updates.\n")
-		sb.WriteString("2. Link your challenges back to your active goal tasks and recent assessment results.\n")
-		sb.WriteString("3. Ensure action items agreed upon are logged into your Kanban roadmap immediately post-call.")
-		moments = []string{"Structured meeting preparation framework"}
-		actions = []string{"Formulate top 2 blocker questions for mentor", "Review latest session notes prior to call"}
+		roleDesc = "You are a concise, practical engineering leadership career coach. Tailor your advice directly to the user's message and their active goals."
 	}
 
-	return sb.String(), moments, actions
+	ctxBlock := "No prior session notes or active goals recorded yet."
+	if len(contextUsed) > 0 {
+		ctxBlock = strings.Join(contextUsed, "\n- ")
+	}
+	return fmt.Sprintf("%s\n\nMentee context:\n- %s\n\nKeep responses focused, concrete, and directly responsive to the user's message.", roleDesc, ctxBlock)
+}
+
+func callCopilotLLM(ctx context.Context, track, message string, contextUsed []string) (string, error) {
+	systemPrompt := buildCopilotSystemPrompt(track, contextUsed)
+	client := &http.Client{Timeout: 25 * time.Second}
+
+	if openAIKey := strings.TrimSpace(os.Getenv("OPENAI_API_KEY")); openAIKey != "" {
+		model := strings.TrimSpace(os.Getenv("OPENAI_MODEL"))
+		if model == "" {
+			model = "gpt-4o-mini"
+		}
+		payload := map[string]interface{}{
+			"model": model,
+			"messages": []map[string]string{
+				{"role": "system", "content": systemPrompt},
+				{"role": "user", "content": message},
+			},
+			"temperature": 0.6,
+		}
+		bodyBytes, _ := json.Marshal(payload)
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.openai.com/v1/chat/completions", bytes.NewReader(bodyBytes))
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set("Authorization", "Bearer "+openAIKey)
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return "", fmt.Errorf("model returned status %d", resp.StatusCode)
+		}
+		var parsed struct {
+			Choices []struct {
+				Message struct {
+					Content string `json:"content"`
+				} `json:"message"`
+			} `json:"choices"`
+		}
+		if err := json.Unmarshal(raw, &parsed); err != nil || len(parsed.Choices) == 0 || strings.TrimSpace(parsed.Choices[0].Message.Content) == "" {
+			return "", errors.New("empty model response")
+		}
+		return strings.TrimSpace(parsed.Choices[0].Message.Content), nil
+	}
+
+	if geminiKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")); geminiKey != "" {
+		model := strings.TrimSpace(os.Getenv("GEMINI_MODEL"))
+		if model == "" {
+			model = "gemini-2.5-flash"
+		}
+		endpoint := fmt.Sprintf("https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent?key=%s", model, geminiKey)
+		payload := map[string]interface{}{
+			"systemInstruction": map[string]interface{}{
+				"parts": []map[string]string{{"text": systemPrompt}},
+			},
+			"contents": []map[string]interface{}{
+				{"role": "user", "parts": []map[string]string{{"text": message}}},
+			},
+		}
+		bodyBytes, _ := json.Marshal(payload)
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(bodyBytes))
+		if err != nil {
+			return "", err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		resp, err := client.Do(req)
+		if err != nil {
+			return "", err
+		}
+		defer resp.Body.Close()
+		raw, _ := io.ReadAll(resp.Body)
+		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+			return "", fmt.Errorf("model returned status %d", resp.StatusCode)
+		}
+		var parsed struct {
+			Candidates []struct {
+				Content struct {
+					Parts []struct {
+						Text string `json:"text"`
+					} `json:"parts"`
+				} `json:"content"`
+			} `json:"candidates"`
+		}
+		if err := json.Unmarshal(raw, &parsed); err != nil || len(parsed.Candidates) == 0 || len(parsed.Candidates[0].Content.Parts) == 0 {
+			return "", errors.New("empty model response")
+		}
+		return strings.TrimSpace(parsed.Candidates[0].Content.Parts[0].Text), nil
+	}
+
+	return "", errors.New("AI model provider not configured")
 }
 
 // ── Two-Way Calendar Sync Handlers ────────────────────────────────────────────

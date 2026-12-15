@@ -1,3 +1,12 @@
+@if (accessError()) {
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0f172a;color:#fff">
+    <div style="max-width:460px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:28px;text-align:center">
+      <h2 style="margin:0 0 10px;font-size:1.3rem">Session Room Unavailable</h2>
+      <p style="margin:0 0 20px;color:#cbd5e1;font-size:0.95rem">{{ accessError() }}</p>
+      <a routerLink="/mentee/sessions" class="btn btn-blue btn-sm">Back to My Sessions</a>
+    </div>
+  </div>
+} @else if (sessionVerified()) {
 <div class="studio-container">
   <!-- Studio Top Navigation Header -->
   <header class="studio-topbar">
@@ -37,7 +46,7 @@
           } @else {
             <span class="chip chip-telemetry">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-              HD 1080p · E2EE
+              HD 1080p · TLS
             </span>
           }
 
@@ -705,3 +714,4 @@
     </div>
   }
 </div>
+}

@@ -16,10 +16,29 @@
   </div>
 
   <div class="auth-form">
-    <div class="auth-card" style="max-width:520px">
-      <div class="mob-bar" id="mobBar">
-        @for (step of [1, 2, 3, 4, 5, 6, 7]; track step) {
-          <i [class.on]="currentStep >= step"></i>
+    <div class="auth-card" style="max-width:560px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <a [routerLink]="isLoggedIn() ? '/mentee/dashboard' : '/mentor/welcome'" class="btn btn-quiet btn-sm" style="padding:4px 8px">
+          &larr; Back to portal
+        </a>
+        <span style="font-size:12px;color:var(--muted)">Step {{ currentStep }} of {{ totalSteps }}</span>
+      </div>
+
+      <div class="mob-bar" id="mobBar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px">
+        @for (label of stepLabels; track label; let idx = $index) {
+          @let stepNum = idx + 1;
+          <button
+            type="button"
+            (click)="goToCompletedStep(stepNum)"
+            [disabled]="stepNum >= currentStep"
+            style="background:none;border:none;padding:0;text-align:left;cursor:pointer"
+            [style.cursor]="stepNum < currentStep ? 'pointer' : 'default'"
+          >
+            <div style="height:4px;border-radius:999px;margin-bottom:4px" [style.background]="currentStep >= stepNum ? 'var(--blue,#2563eb)' : '#e2e8f0'"></div>
+            <span style="display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" [style.color]="currentStep === stepNum ? 'var(--ink,#0f172a)' : 'var(--muted,#64748b)'" [style.font-weight]="currentStep === stepNum ? '700' : '500'">
+              {{ stepNum }}. {{ label }}
+            </span>
+          </button>
         }
       </div>
 
@@ -87,7 +106,7 @@
               </span>
               <input #fileInput type="file" (change)="onFileSelected($event)" accept=".pdf,.png,.jpg,.jpeg" style="display:none">
 
-              @if (!idFile()) {
+              @if (!idFile() && !kycDocId()) {
                 <div class="upload-dropzone" (click)="fileInput.click()" role="button" tabindex="0">
                   <span class="upload-icon">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -183,7 +202,7 @@
             <label class="field">
               <span>Target rate per 45-min session (USD)</span>
               <input class="input" type="number" [(ngModel)]="rate">
-              <span class="hint">Recommended for your tier: $120 - $180</span>
+              <span class="hint">Recommended platform range: {{ pricing.sessionPriceBand }}</span>
             </label>
             <label class="field">
               <span>Payout account</span>
@@ -231,9 +250,16 @@
               You are applying as <b>{{ legalName }}</b> ({{ role }}). Your profile will be reviewed by our operator team within 48 hours.
             </p>
             <div class="card card-pad quiet-card" style="margin-top:16px">
+              <div class="sum-r"><span>Legal Name</span><b>{{ legalName }}</b></div>
+              <div class="sum-r"><span>Role &amp; Company</span><b>{{ role }}{{ company ? ' · ' + company : '' }}</b></div>
+              <div class="sum-r"><span>LinkedIn</span><b>{{ linkedin }}</b></div>
+              <div class="sum-r"><span>Reference</span><b>{{ reference }}</b></div>
+              <div class="sum-r"><span>Areas &amp; Style</span><b>{{ areas.join(', ') }}{{ approach ? ' — ' + approach : '' }}</b></div>
               <div class="sum-r"><span>Rate</span><b>${{ rate }}/session</b></div>
+              <div class="sum-r"><span>Payout Account</span><b>{{ payoutAccount }}</b></div>
               <div class="sum-r"><span>Notice</span><b>{{ daysNotice }}</b></div>
-              <div class="sum-r"><span>Verification</span><b>{{ idFileName() || 'Credential document attached' }}</b></div>
+              <div class="sum-r"><span>Weekly Commitment</span><b>{{ weeklyHours }}</b></div>
+              <div class="sum-r"><span>Verification</span><b>{{ idFileName() || 'Credential attached' }} ({{ idFileSize() || 'verified' }})</b></div>
             </div>
           </div>
           <div class="ob-foot" style="margin-top:26px">

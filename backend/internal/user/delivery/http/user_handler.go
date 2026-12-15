@@ -2,7 +2,9 @@ package http
 
 import (
 	"context"
+	"crypto/hmac"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -11,11 +13,14 @@ import (
 	"log"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
 	"promentor/internal/user/domain"
+	"promentor/internal/user/usecase"
 	"promentor/pkg/auth"
 	"promentor/pkg/cache"
 	"promentor/pkg/config"
@@ -25,6 +30,7 @@ import (
 	"promentor/pkg/webauthn"
 
 	"github.com/go-chi/chi/v5"
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
 // UserHandler handles HTTP requests for the user domain.
@@ -77,14 +83,46 @@ func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
 	if !respond.DecodeJSON(w, r, &req) {
 		return
 	}
-	user, err := h.UUsecase.Register(r.Context(), &req)
+	_, err := h.UUsecase.Register(r.Context(), &req)
 	if err != nil {
 		respond.BadRequest(w, err.Error())
 		return
 	}
 	respond.Created(w, map[string]interface{}{
-		"message": "user created successfully, please check your email for verification",
-		"id":      user.ID,
+		"message": "Check your email to continue.",
+	})
+}
+
+const refreshCookieName = "pm_refresh_token"
+
+func isHTTPSRequest(r *http.Request) bool {
+	return r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
+}
+
+func setRefreshTokenCookie(w http.ResponseWriter, r *http.Request, refreshToken string) {
+	if refreshToken == "" {
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name:     refreshCookieName,
+		Value:    refreshToken,
+		Path:     "/api/v1/auth",
+		MaxAge:   7 * 24 * 3600,
+		HttpOnly: true,
+		Secure:   isHTTPSRequest(r),
+		SameSite: http.SameSiteLaxMode,
+	})
+}
+
+func clearRefreshTokenCookie(w http.ResponseWriter, r *http.Request) {
+	http.SetCookie(w, &http.Cookie{
+		Name:     refreshCookieName,
+		Value:    "",
+		Path:     "/api/v1/auth",
+		MaxAge:   -1,
+		HttpOnly: true,
+		Secure:   isHTTPSRequest(r),
+		SameSite: http.SameSiteLaxMode,
 	})
 }
 
@@ -108,6 +146,8 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 		respond.Unauthorized(w, err.Error())
 		return
 	}
+	setRefreshTokenCookie(w, r, response.RefreshToken)
+	response.RefreshToken = ""
 	respond.OK(w, response)
 }
 
@@ -123,14 +163,23 @@ func (h *UserHandler) Login(w http.ResponseWriter, r *http.Request) {
 // @Router       /auth/refresh [post]
 func (h *UserHandler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 	var req domain.RefreshTokenRequest
-	if !respond.DecodeJSON(w, r, &req) {
+	if c, err := r.Cookie(refreshCookieName); err == nil && c.Value != "" {
+		req.RefreshToken = c.Value
+	} else if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if req.RefreshToken == "" {
+		respond.Unauthorized(w, "refresh token required")
 		return
 	}
 	response, err := h.UUsecase.RefreshToken(r.Context(), &req)
 	if err != nil {
+		clearRefreshTokenCookie(w, r)
 		respond.Unauthorized(w, err.Error())
 		return
 	}
+	setRefreshTokenCookie(w, r, response.RefreshToken)
+	response.RefreshToken = ""
 	respond.OK(w, response)
 }
 
@@ -145,10 +194,16 @@ func (h *UserHandler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 func (h *UserHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	var req domain.LogoutRequest
 	_ = respond.DecodeJSON(w, r, &req)
+	if req.RefreshToken == "" {
+		if c, err := r.Cookie(refreshCookieName); err == nil {
+			req.RefreshToken = c.Value
+		}
+	}
 	_ = h.UUsecase.Logout(r.Context(), &req)
 	if authHeader := r.Header.Get("Authorization"); strings.HasPrefix(authHeader, "Bearer ") {
 		_ = auth.RevokeToken(r.Context(), strings.TrimPrefix(authHeader, "Bearer "))
 	}
+	clearRefreshTokenCookie(w, r)
 	respond.OK(w, map[string]string{"message": "logged out successfully"})
 }
 
@@ -180,6 +235,8 @@ func (h *UserHandler) SwitchRole(w http.ResponseWriter, r *http.Request) {
 		respond.BadRequest(w, err.Error())
 		return
 	}
+	setRefreshTokenCookie(w, r, res.RefreshToken)
+	res.RefreshToken = ""
 	respond.OK(w, res)
 }
 
@@ -366,9 +423,10 @@ func (h *UserHandler) ForgotPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	resp := map[string]interface{}{
-		"message": "if the email is registered, a password reset link has been dispatched",
+		"message": "If an account exists for this email, we've sent instructions.",
 	}
-	if token != "" {
+	isNonProd := os.Getenv("APP_ENV") != "production" && os.Getenv("GO_ENV") != "production"
+	if token != "" && isNonProd && os.Getenv("ENABLE_TEST_RESET") == "true" {
 		resp["reset_token"] = token
 	}
 	respond.OK(w, resp)
@@ -850,10 +908,175 @@ func (h *UserHandler) ApplyMentor(w http.ResponseWriter, r *http.Request) {
 	}
 	app, err := h.UUsecase.SubmitMentorApplication(r.Context(), userID, &req)
 	if err != nil {
-		respond.BadRequest(w, err.Error())
+		if errors.Is(err, usecase.ErrAppValidation) {
+			respond.BadRequest(w, strings.TrimPrefix(err.Error(), "validation_error: "))
+			return
+		}
+		reqID := chiMiddleware.GetReqID(r.Context())
+		if reqID == "" {
+			reqID = r.Header.Get("X-Request-ID")
+		}
+		log.Printf("[ApplyMentor] error user_id=%s req_id=%s err=%v", userID, reqID, err)
+		respond.JSON(w, http.StatusInternalServerError, map[string]string{
+			"error":      "We couldn't submit your application, please try again.",
+			"request_id": reqID,
+		})
 		return
 	}
 	respond.Created(w, app)
+}
+
+func kycSigningSecret() []byte {
+	s := os.Getenv("KYC_SIGNING_SECRET")
+	if s == "" {
+		s = config.Get("JWT_SECRET", "promentor-dev-kyc-secret")
+	}
+	return []byte(s)
+}
+
+func signKYCURL(docID string, expiresUnix int64) string {
+	mac := hmac.New(sha256.New, kycSigningSecret())
+	mac.Write([]byte(fmt.Sprintf("%s:%d", docID, expiresUnix)))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// UploadKYCDocument stores an applicant's identity/credential file in a private directory (never a public chat bucket).
+func (h *UserHandler) UploadKYCDocument(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok || userID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+
+	if err := r.ParseMultipartForm(10 << 20); err != nil {
+		respond.BadRequest(w, "file exceeds 10MB limit or invalid multipart upload")
+		return
+	}
+	file, header, err := r.FormFile("document")
+	if err != nil {
+		file, header, err = r.FormFile("file")
+		if err != nil {
+			respond.BadRequest(w, "missing document file")
+			return
+		}
+	}
+	defer file.Close()
+
+	ext := strings.ToLower(filepath.Ext(header.Filename))
+	allowedExts := map[string]string{
+		".pdf":  "application/pdf",
+		".png":  "image/png",
+		".jpg":  "image/jpeg",
+		".jpeg": "image/jpeg",
+		".webp": "image/webp",
+	}
+	mimeType, okExt := allowedExts[ext]
+	if !okExt {
+		respond.BadRequest(w, "unsupported file type: upload PDF, PNG, JPG, or WEBP")
+		return
+	}
+
+	data, err := io.ReadAll(io.LimitReader(file, (10<<20)+1))
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	if len(data) == 0 || len(data) > 10<<20 {
+		respond.BadRequest(w, "document must be between 1 byte and 10MB")
+		return
+	}
+
+	rnd := make([]byte, 16)
+	_, _ = rand.Read(rnd)
+	docID := "kyc_" + hex.EncodeToString(rnd) + ext
+
+	privateDir := filepath.Join("uploads", "kyc_private", userID)
+	if err := os.MkdirAll(privateDir, 0o700); err != nil {
+		respond.InternalError(w)
+		return
+	}
+	destPath := filepath.Join(privateDir, docID)
+	if err := os.WriteFile(destPath, data, 0o600); err != nil {
+		respond.InternalError(w)
+		return
+	}
+
+	log.Printf("[KYC_AUDIT] action=upload doc_id=%s owner_id=%s size_bytes=%d", docID, userID, len(data))
+
+	respond.Created(w, map[string]interface{}{
+		"doc_id":     docID,
+		"file_name":  filepath.Base(header.Filename),
+		"size_bytes": len(data),
+		"mime_type":  mimeType,
+	})
+}
+
+// GetKYCSignedURL issues a short-lived (5 minute) signed download URL for an authorized reviewer or the owner.
+func (h *UserHandler) GetKYCSignedURL(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok || callerID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	docID := filepath.Base(chi.URLParam(r, "docID"))
+	ownerID := r.URL.Query().Get("owner_id")
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "admin" && role != "super_admin" && callerID != ownerID {
+		respond.Forbidden(w, "not authorized to access this KYC document")
+		return
+	}
+
+	expires := time.Now().UTC().Add(5 * time.Minute).Unix()
+	sig := signKYCURL(docID, expires)
+	log.Printf("[KYC_AUDIT] action=issue_signed_url doc_id=%s viewer_id=%s role=%s expires=%d", docID, callerID, role, expires)
+
+	respond.OK(w, map[string]interface{}{
+		"signed_url": fmt.Sprintf("/api/v1/users/kyc-document/%s?owner_id=%s&expires=%d&sig=%s", docID, url.QueryEscape(ownerID), expires, sig),
+		"expires_at": expires,
+	})
+}
+
+// DownloadKYCDocument validates the short-lived HMAC signature and authorization before streaming a private KYC file.
+func (h *UserHandler) DownloadKYCDocument(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok || callerID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	docID := filepath.Base(chi.URLParam(r, "docID"))
+	ownerID := filepath.Base(r.URL.Query().Get("owner_id"))
+	expStr := r.URL.Query().Get("expires")
+	sig := r.URL.Query().Get("sig")
+
+	role, _ := middleware.RoleFromCtx(r)
+	if role != "admin" && role != "super_admin" && callerID != ownerID {
+		respond.Forbidden(w, "not authorized to view this KYC document")
+		return
+	}
+
+	expUnix, err := strconv.ParseInt(expStr, 10, 64)
+	if err != nil || time.Now().UTC().Unix() > expUnix {
+		respond.Unauthorized(w, "signed KYC URL expired")
+		return
+	}
+	expected := signKYCURL(docID, expUnix)
+	if !hmac.Equal([]byte(sig), []byte(expected)) {
+		respond.Unauthorized(w, "invalid KYC URL signature")
+		return
+	}
+
+	targetPath := filepath.Join("uploads", "kyc_private", ownerID, docID)
+	data, err := os.ReadFile(targetPath)
+	if err != nil {
+		respond.NotFound(w, "KYC document not found")
+		return
+	}
+
+	log.Printf("[KYC_AUDIT] action=read doc_id=%s owner_id=%s viewer_id=%s role=%s", docID, ownerID, callerID, role)
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Disposition", fmt.Sprintf("inline; filename=%q", docID))
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(data)
 }
 
 // GetMyApplication godoc

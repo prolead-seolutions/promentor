@@ -56,7 +56,7 @@ export class NavbarComponent implements OnInit {
   }
 
   readonly isAuthenticated = computed<boolean>(() => {
-    return !!this.store.currentUser();
+    return this.store.isAuthenticated();
   });
 
   readonly currentRole = computed<string>(() => {

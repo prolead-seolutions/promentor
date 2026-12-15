@@ -9,6 +9,7 @@ export class PwaService {
   private readonly document = inject(DOCUMENT);
 
   readonly canInstall = signal<boolean>(false);
+  readonly showInstallBanner = signal<boolean>(false);
   readonly isOnline = signal<boolean>(typeof navigator !== 'undefined' ? navigator.onLine : true);
   readonly updateAvailable = signal<boolean>(false);
   readonly isInstalled = signal<boolean>(false);
@@ -19,6 +20,14 @@ export class PwaService {
     this.initPwaListeners();
   }
 
+  private isDismissed(): boolean {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem('pm_pwa_dismissed') === 'true';
+    } catch {
+      return false;
+    }
+  }
+
   private initPwaListeners(): void {
     if (typeof window === 'undefined') return;
 
@@ -26,17 +35,20 @@ export class PwaService {
     window.addEventListener('online', () => this.isOnline.set(true));
     window.addEventListener('offline', () => this.isOnline.set(false));
 
-    // Listen for beforeinstallprompt event
+    // Listen for beforeinstallprompt event — never auto-open an intrusive banner.
     window.addEventListener('beforeinstallprompt', (e: Event) => {
       e.preventDefault();
       this.deferredPrompt = e;
-      this.canInstall.set(true);
+      if (!this.isDismissed()) {
+        this.canInstall.set(true);
+      }
     });
 
     // Listen for successful installation
     window.addEventListener('appinstalled', () => {
       this.isInstalled.set(true);
       this.canInstall.set(false);
+      this.showInstallBanner.set(false);
       this.deferredPrompt = null;
     });
 
@@ -79,6 +91,12 @@ export class PwaService {
     }
   }
 
+  openInstallBanner(): void {
+    if (this.canInstall() && !this.isDismissed()) {
+      this.showInstallBanner.set(true);
+    }
+  }
+
   async promptInstall(): Promise<boolean> {
     if (!this.deferredPrompt) {
       return false;
@@ -88,11 +106,18 @@ export class PwaService {
     const { outcome } = await this.deferredPrompt.userChoice;
     this.deferredPrompt = null;
     this.canInstall.set(false);
+    this.showInstallBanner.set(false);
     return outcome === 'accepted';
   }
 
   dismissInstall(): void {
+    this.showInstallBanner.set(false);
     this.canInstall.set(false);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('pm_pwa_dismissed', 'true');
+      }
+    } catch {}
   }
 
   applyUpdate(): void {

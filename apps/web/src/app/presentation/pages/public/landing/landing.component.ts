@@ -3,6 +3,10 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { CmsService } from '../../../../core/infrastructure/services/cms.service';
 import { PageSection } from '../../../../core/domain/models/cms.model';
+import { MentorRepository } from '../../../../core/domain/repositories/mentor.repository';
+import { Mentor } from '../../../../core/domain/models/mentor.model';
+import { PLATFORM_PRICING_CONFIG } from '../../../../core/config/platform-pricing.config';
+import { catchError, of } from 'rxjs';
 
 export interface FaqItem {
   question: string;
@@ -37,6 +41,11 @@ export interface TestimonialItem {
 })
 export class LandingComponent implements OnInit {
   private readonly cms = inject(CmsService);
+  private readonly mentorRepo = inject(MentorRepository);
+
+  readonly pricing = PLATFORM_PRICING_CONFIG;
+  readonly featuredMentors = signal<Mentor[]>([]);
+  readonly mentorsLoaded = signal<boolean>(false);
 
   readonly revealed = signal<boolean>(false);
   readonly sections = signal<Record<string, PageSection>>(this.cms.getDefaultSections('landing'));
@@ -129,19 +138,19 @@ export class LandingComponent implements OnInit {
   readonly statsList = computed<StatItem[]>(() => {
     const parsed = this.cms.parseJson<{ stats?: StatItem[] }>(this.sections()['stats']?.content_json, {
       stats: [
-        { number: '4.9/5', label: 'Average session rating' },
-        { number: '12,000+', label: 'Mentees growing' },
-        { number: '846', label: 'Verified mentors' },
-        { number: '94%', label: 'Sessions rated worth it' }
+        { number: '85%', label: 'Direct mentor payout' },
+        { number: '100%', label: 'Identity-vetted mentors' },
+        { number: '45 min', label: 'Structured 1:1 sessions' },
+        { number: '$0/mo', label: 'Platform subscription fee' }
       ]
     });
     return parsed?.stats && parsed.stats.length > 0
       ? parsed.stats
       : [
-          { number: '4.9/5', label: 'Average session rating' },
-          { number: '12,000+', label: 'Mentees growing' },
-          { number: '846', label: 'Verified mentors' },
-          { number: '94%', label: 'Sessions rated worth it' }
+          { number: '85%', label: 'Direct mentor payout' },
+          { number: '100%', label: 'Identity-vetted mentors' },
+          { number: '45 min', label: 'Structured 1:1 sessions' },
+          { number: '$0/mo', label: 'Platform subscription fee' }
         ];
   });
 
@@ -198,6 +207,17 @@ export class LandingComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCms();
+    this.mentorRepo.getFeaturedMentors().pipe(catchError(() => of([]))).subscribe(list => {
+      if (list && list.length > 0) {
+        this.featuredMentors.set(list.slice(0, 3));
+        this.mentorsLoaded.set(true);
+      } else {
+        this.mentorRepo.searchMentors().pipe(catchError(() => of([]))).subscribe(all => {
+          this.featuredMentors.set((all || []).slice(0, 3));
+          this.mentorsLoaded.set(true);
+        });
+      }
+    });
 
     // Entrance choreography
     setTimeout(() => {

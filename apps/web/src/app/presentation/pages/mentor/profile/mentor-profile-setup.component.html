@@ -87,12 +87,16 @@
   <div class="prof-id">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
       <h1 style="font-size:24px">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}</h1>
-      @if (isAcceptingMentees()) {
+      @if (isApproved() && isAcceptingMentees()) {
         <span class="pill pill-ok"><i></i>Accepting mentees</span>
-      } @else {
+      } @else if (isApproved()) {
         <span class="pill pill-warn"><i></i>Requests paused</span>
       }
-      <span class="pill pill-gold">Verified Mentor</span>
+      @if (isApproved()) {
+        <span class="pill pill-gold">Verified Mentor</span>
+      } @else {
+        <span class="pill">Unverified</span>
+      }
     </div>
     <p style="color:var(--muted);font-size:13px;margin-top:4px">
       {{ title() || 'Principal Engineer' }}{{ company() ? ', ' + company() : '' }} · ${{ hourlyRate() }} / 45 min

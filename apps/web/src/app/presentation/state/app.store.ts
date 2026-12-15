@@ -6,13 +6,14 @@ import { Masterclass } from '../../core/domain/models/masterclass.model';
 import { AppNotification } from '../../core/domain/models/goal.model';
 import { SwitchRoleUseCase, GetCurrentUserUseCase } from '../../core/usecases/auth/auth.usecases';
 import { NotificationRepository } from '../../core/domain/repositories/notification.repository';
+import { TokenSessionService } from '../../core/infrastructure/auth/token-session.service';
 
 export type AppDomain = 'public' | 'mentee' | 'mentor' | 'masterclasses';
 
 const INITIAL_USER: User = {
   id: '',
   name: 'Platform Mentee',
-  email: 'mentee@promentor.io',
+  email: '',
   role: 'mentee',
   title: 'Engineering Mentee',
   company: 'ProMentor',
@@ -22,17 +23,6 @@ const INITIAL_USER: User = {
 };
 
 const INITIAL_NOTIFICATIONS: AppNotification[] = [];
-
-function getStoredUser(): User {
-  try {
-    const raw = localStorage.getItem('pm_auth_user');
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && (parsed.name || parsed.email)) return parsed;
-    }
-  } catch {}
-  return INITIAL_USER;
-}
 
 export interface BookingIntent {
   mentorId: string;
@@ -50,9 +40,11 @@ export class AppStore {
   private readonly switchRoleUseCase = inject(SwitchRoleUseCase);
   private readonly getCurrentUserUseCase = inject(GetCurrentUserUseCase);
   private readonly notifRepo = inject(NotificationRepository);
+  private readonly tokenSession = inject(TokenSessionService);
 
   // Core Signals
-  readonly currentUser = signal<User>(getStoredUser());
+  readonly isAuthenticated = computed<boolean>(() => this.tokenSession.isAuthenticated());
+  readonly currentUser = signal<User>(this.tokenSession.user() || INITIAL_USER);
   readonly currentRole = computed<UserRole>(() => this.currentUser().role);
   readonly notifications = signal<AppNotification[]>(INITIAL_NOTIFICATIONS);
   readonly unreadCount = computed(() => this.notifications().filter(n => !n.read).length);
@@ -75,13 +67,7 @@ export class AppStore {
       }
     });
 
-    // Only fetch notifications for authenticated visitors; anonymous visitors on
-    // public pages (e.g. the landing page) would otherwise trigger a 401.
-    let hasToken = false;
-    try {
-      hasToken = !!localStorage.getItem('pm_auth_token');
-    } catch {}
-    if (!hasToken) {
+    if (!this.tokenSession.isAuthenticated()) {
       return;
     }
 

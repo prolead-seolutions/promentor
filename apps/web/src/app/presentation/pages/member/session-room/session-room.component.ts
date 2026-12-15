@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AppStore } from '@presentation/state/app.store';
+import { TokenSessionService } from '@core/infrastructure/auth/token-session.service';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
@@ -61,6 +62,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly tokenSession = inject(TokenSessionService);
   private readonly store = inject(AppStore);
   private readonly commRepo = inject(CommunicationRepository);
   private readonly sessionRepo = inject(SessionRepository);
@@ -86,6 +88,10 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     return this.loadedSession || this.store.activeSession() || this.store.confirmedSession();
   }
   readonly selectedMentor = this.store.selectedMentor();
+  readonly accessError = signal<string>('');
+  readonly videoError = signal<string>('');
+  readonly sessionVerified = signal<boolean>(false);
+  readonly consentError = signal<string>('');
   hasRecordedConsent = false;
 
   get sessionId(): string {
@@ -176,43 +182,51 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   newAgendaTitle = '';
 
   chatMessages: ChatMessage[] = [
-    { id: 1, sender: 'System', text: 'End-to-end encrypted session room connected.', isThem: true }
+    { id: 1, sender: 'System', text: 'Session room connected over TLS.', isThem: true }
   ];
   newChatMessage = '';
 
   ngOnInit(): void {
     const paramId = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('sessionId') || this.route.snapshot.queryParamMap.get('session_id');
-    if (paramId) {
-      this.routeSessionId = paramId;
-      this.sessionRepo.getSessionById(paramId).subscribe({
-        next: (sess) => {
-          if (sess) {
-            this.loadedSession = sess;
-            this.store.activeSession.set(sess);
-            this.loadSessionData();
-          }
-        },
-        error: () => {}
-      });
+    if (!paramId) {
+      this.accessError.set('No session ID provided. Please open a confirmed booking from your Sessions page.');
+      return;
     }
 
-    this.initMediaDevices();
-    this.initWebRTCSignaling();
-    this.loadSessionData();
-    this.loadVideoRoom();
+    this.routeSessionId = paramId;
+    this.sessionRepo.getSessionById(paramId).subscribe({
+      next: (sess) => {
+        if (!sess || sess.status === 'cancelled') {
+          this.accessError.set('This session is not available or has been cancelled.');
+          return;
+        }
+        this.loadedSession = sess;
+        this.sessionVerified.set(true);
+        this.store.activeSession.set(sess);
+        this.initMediaDevices();
+        this.initWebRTCSignaling();
+        this.loadSessionData();
+        this.loadVideoRoom();
 
-    this.metricsPollTimer = setInterval(() => {
-      this.refreshMetrics();
-    }, 6000);
+        this.metricsPollTimer = setInterval(() => {
+          this.refreshMetrics();
+        }, 6000);
 
-    this.timerInterval = setInterval(() => {
-      if (this.timerSeconds > 0) {
-        this.timerSeconds--;
-        const mins = Math.floor(this.timerSeconds / 60).toString().padStart(2, '0');
-        const secs = (this.timerSeconds % 60).toString().padStart(2, '0');
-        this.timerDisplay = `${mins}:${secs}`;
+        this.timerInterval = setInterval(() => {
+          if (this.timerSeconds > 0) {
+            this.timerSeconds--;
+            const mins = Math.floor(this.timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (this.timerSeconds % 60).toString().padStart(2, '0');
+            this.timerDisplay = `${mins}:${secs}`;
+          }
+        }, 1000);
+      },
+      error: (err) => {
+        this.accessError.set(
+          err?.error?.error || 'You do not have access to this session room, or the booking does not exist.'
+        );
       }
-    }, 1000);
+    });
   }
 
   ngOnDestroy(): void {
@@ -248,7 +262,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   private initWebRTCSignaling(): void {
     try {
-      const token = localStorage.getItem('pm_auth_token') || '';
+      const token = this.tokenSession.accessToken() || '';
       const wsUrl = `${environment.wsUrl}/sessions/${this.sessionId}/ws/signal?token=${encodeURIComponent(token)}`;
       this.signalWS = new WebSocket(wsUrl);
 
@@ -504,7 +518,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
   }
 
   copyCalendarFeed(): void {
-    const token = localStorage.getItem('pm_auth_token') || '';
+    const token = this.tokenSession.accessToken() || '';
     const feedUrl = `${environment.apiUrl}/sessions/calendar/feed.ics?token=${encodeURIComponent(token)}`;
     if (navigator?.clipboard) {
       navigator.clipboard.writeText(feedUrl);
@@ -636,12 +650,19 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
 
   toggleRecordingConsent(): void {
     const nextVal = !this.hasRecordedConsent;
+    this.consentError.set('');
     this.api.post(`/sessions/${this.sessionId}/recording-consent`, { consented: nextVal }).subscribe({
       next: () => {
         this.hasRecordedConsent = nextVal;
+        this.chatMessages.push({
+          id: Date.now(),
+          sender: 'System',
+          text: nextVal ? 'Recording consent enabled for this session.' : 'Recording consent disabled.',
+          isThem: true
+        });
       },
-      error: () => {
-        this.hasRecordedConsent = nextVal;
+      error: (err) => {
+        this.consentError.set(err?.error?.error || 'Could not update recording consent.');
       }
     });
   }
@@ -691,23 +712,16 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
           url = sanitizeMeetUrl(url);
           this.rawProleadMeetUrl.set(url);
           this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+          this.refreshMetrics();
+          this.launchExternalMeet();
         } else {
-          const fallbackUrl = `${meetBase}/room/pro-sess-${sessId}`;
-          this.rawProleadMeetUrl.set(fallbackUrl);
-          this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
+          this.videoError.set('Video room credentials were not issued by the server.');
         }
         this.videoLoading.set(false);
-        this.refreshMetrics();
-        this.launchExternalMeet();
       },
       error: (err) => {
-        console.warn('ProLead Meet room credentials note, using fallback URL:', err);
-        const fallbackUrl = `${meetBase}/room/pro-sess-${sessId}`;
-        this.rawProleadMeetUrl.set(fallbackUrl);
-        this.safeProleadMeetUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(fallbackUrl));
         this.videoLoading.set(false);
-        this.refreshMetrics();
-        this.launchExternalMeet();
+        this.videoError.set(err?.error?.error || 'Unable to issue a secure video room join token.');
       }
     });
   }

@@ -6,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { LoginUseCase } from '@core/usecases/auth/auth.usecases';
 import { AuthRepository } from '@core/domain/repositories/auth.repository';
 import { AppStore } from '@presentation/state/app.store';
+import { TokenSessionService } from '@core/infrastructure/auth/token-session.service';
 import { UserRole } from '@core/domain/models/user.model';
 import { environment } from '../../../../../../environments/environment';
 
@@ -23,9 +24,10 @@ export class LoginComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly http = inject(HttpClient);
+  private readonly tokenSession = inject(TokenSessionService);
 
-  email: string = 'jordan@northstar.com';
-  password: string = '••••••••••••';
+  email: string = '';
+  password: string = '';
   rememberMe: boolean = true;
   showPassword = signal<boolean>(false);
   selectedRole: UserRole = 'mentee';
@@ -39,10 +41,9 @@ export class LoginComponent implements OnInit {
     const q = this.route.snapshot.queryParams;
     const errParam = q['error'] || urlParams?.get('error');
     const codeParam = q['code'] || urlParams?.get('code');
-    const redirectParam = q['redirect'] || urlParams?.get('redirect') || undefined;
+    const redirectParam = q['next'] || q['returnUrl'] || q['redirect'] || urlParams?.get('next') || urlParams?.get('returnUrl') || urlParams?.get('redirect') || undefined;
     const oauthTokParam = q['oauth_token'] || urlParams?.get('oauth_token');
     const impTokParam = q['impersonate_token'] || urlParams?.get('impersonate_token');
-    const refTokParam = q['refresh_token'] || urlParams?.get('refresh_token');
 
     if (errParam) {
       const raw = decodeURIComponent(errParam);
@@ -59,11 +60,6 @@ export class LoginComponent implements OnInit {
           this.googleLoading.set(false);
           const resp = rawResp?.data ?? rawResp;
           if (resp && resp.token) {
-            localStorage.setItem('pm_auth_token', resp.token);
-            const refToken = resp.refresh_token || resp.refreshToken;
-            if (refToken) {
-              localStorage.setItem('pm_refresh_token', refToken);
-            }
             if (resp.user) {
               const u = resp.user;
               const prof = resp.profile;
@@ -93,9 +89,11 @@ export class LoginComponent implements OnInit {
                 hasMentorApplication: u?.has_mentor_application ?? false,
                 applicationStatus: u?.application_status || (prof?.is_mentor_approved ? 'approved' : 'none')
               };
-              localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
+              this.tokenSession.setSession(resp.token, userObj);
               this.store.currentUser.set(userObj);
               this.navigateToRolePortal(userObj, redirectParam);
+            } else {
+              this.tokenSession.setAccessToken(resp.token);
             }
           }
         },
@@ -106,10 +104,7 @@ export class LoginComponent implements OnInit {
       });
     } else if (oauthTokParam || impTokParam) {
       const tok = impTokParam || oauthTokParam;
-      localStorage.setItem('pm_auth_token', tok);
-      if (refTokParam) {
-        localStorage.setItem('pm_refresh_token', refTokParam);
-      }
+      this.tokenSession.setAccessToken(tok);
       this.http.get<any>(`${environment.apiUrl}/users/me`).subscribe({
         next: (rawUser) => {
           const u = rawUser?.data ?? rawUser;
@@ -129,7 +124,7 @@ export class LoginComponent implements OnInit {
               hasMentorApplication: u.has_mentor_application ?? false,
               applicationStatus: u.application_status || (u.is_mentor_approved ? 'approved' : 'none')
             };
-            localStorage.setItem('pm_auth_user', JSON.stringify(userObj));
+            this.tokenSession.setSession(tok, userObj);
             this.store.currentUser.set(userObj);
             this.navigateToRolePortal(userObj, redirectParam);
           }
@@ -250,7 +245,10 @@ export class LoginComponent implements OnInit {
       next: (session) => {
         this.isLoading.set(false);
         this.store.currentUser.set(session.user);
-        const returnUrl = this.route.snapshot.queryParams['returnUrl'] || this.route.snapshot.queryParams['redirect'];
+        const returnUrl =
+          this.route.snapshot.queryParams['next'] ||
+          this.route.snapshot.queryParams['returnUrl'] ||
+          this.route.snapshot.queryParams['redirect'];
         this.navigateToRolePortal(session.user, returnUrl);
       },
       error: (err) => {

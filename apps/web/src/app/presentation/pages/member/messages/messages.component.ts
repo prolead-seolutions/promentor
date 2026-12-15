@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { CommunicationRepository } from '@core/domain/repositories/communication.repository';
 import { AppStore } from '@presentation/state/app.store';
+import { TokenSessionService } from '@core/infrastructure/auth/token-session.service';
 import { environment } from '@env/environment';
 
 interface ThreadItem {
@@ -36,6 +37,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
   private readonly sessionRepo = inject(SessionRepository);
   private readonly commsRepo = inject(CommunicationRepository);
   readonly store = inject(AppStore);
+  private readonly tokenSession = inject(TokenSessionService);
 
   readonly selectedThreadId = signal<string>('');
   replyText = '';
@@ -99,7 +101,7 @@ export class MessagesComponent implements OnInit, OnDestroy {
 
   private initWebSocket(): void {
     try {
-      const token = localStorage.getItem('pm_auth_token') || '';
+      const token = this.tokenSession.accessToken() || '';
       const wsUrl = `${environment.wsUrl}/messages/ws?token=${encodeURIComponent(token)}`;
 
       this.socket = new WebSocket(wsUrl);

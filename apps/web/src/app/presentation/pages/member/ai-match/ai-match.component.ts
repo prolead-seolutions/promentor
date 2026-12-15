@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { Mentor } from '@core/domain/models/mentor.model';
@@ -9,7 +10,7 @@ import { ApiClient } from '@core/infrastructure/api/api-client.service';
 @Component({
   selector: 'app-ai-match',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './ai-match.component.html',
   styleUrl: './ai-match.component.scss'
 })
@@ -22,6 +23,11 @@ export class AiMatchComponent implements OnInit {
   readonly mentor = signal<Mentor | null>(null);
   readonly allMatches = signal<Mentor[]>([]);
   readonly loading = signal<boolean>(true);
+  readonly notifyDomain = signal<string>('');
+  readonly notifyEmail = signal<string>('');
+  readonly notifySubmitting = signal<boolean>(false);
+  readonly notifySubmitted = signal<boolean>(false);
+  readonly notifyError = signal<string>('');
 
   readonly overallScore = signal<number>(98);
   readonly goalScore = signal<number>(96);
@@ -41,6 +47,9 @@ export class AiMatchComponent implements OnInit {
 
   ngOnInit(): void {
     const qMentorId = this.route.snapshot.queryParamMap.get('mentorId');
+    const u = this.store.currentUser();
+    if (u?.email) this.notifyEmail.set(u.email);
+    if (u?.goals?.length) this.notifyDomain.set(u.goals.join(', '));
 
     this.loading.set(true);
     this.mentorRepo.searchMentors().subscribe({
@@ -108,6 +117,30 @@ export class AiMatchComponent implements OnInit {
   onImgError(event: Event): void {
     const img = event.target as HTMLImageElement;
     if (img) img.src = '/images/avatars/default.svg';
+  }
+
+  submitNotifyRequest(event: Event): void {
+    event.preventDefault();
+    const email = this.notifyEmail().trim();
+    if (!email || !email.includes('@')) {
+      this.notifyError.set('Please enter a valid email address.');
+      return;
+    }
+    this.notifySubmitting.set(true);
+    this.notifyError.set('');
+    this.api.post('/newsletter/subscribe', {
+      email,
+      source: `ai_match_waitlist:${this.notifyDomain().trim() || 'general'}`
+    }).subscribe({
+      next: () => {
+        this.notifySubmitting.set(false);
+        this.notifySubmitted.set(true);
+      },
+      error: () => {
+        this.notifySubmitting.set(false);
+        this.notifyError.set('Unable to save your notification request right now. Please try again.');
+      }
+    });
   }
 
   refreshMatches(): void {

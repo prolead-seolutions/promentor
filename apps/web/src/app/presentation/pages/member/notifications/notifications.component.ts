@@ -1,7 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { finalize, timeout } from 'rxjs/operators';
 import { AppStore } from '@presentation/state/app.store';
 import { NotificationRepository } from '@core/domain/repositories/notification.repository';
 import { NotificationPreferences } from '@core/domain/models/notification.model';
@@ -29,11 +30,12 @@ export class NotificationsComponent implements OnInit {
   private readonly store = inject(AppStore);
   private readonly notifRepo = inject(NotificationRepository);
 
-  activeTab: 'all' | 'sessions' | 'messages' | 'account' | 'preferences' = 'all';
-  notifications: NotificationItem[] = [];
-  loading = false;
-  prefsSaving = false;
-  saveMsg = '';
+  activeTab = signal<'all' | 'sessions' | 'messages' | 'account' | 'preferences'>('all');
+  notifications = signal<NotificationItem[]>([]);
+  loading = signal<boolean>(false);
+  loadError = signal<string>('');
+  prefsSaving = signal<boolean>(false);
+  saveMsg = signal<string>('');
 
   prefs: NotificationPreferences = {
     email_session_alert: true,
@@ -62,27 +64,30 @@ export class NotificationsComponent implements OnInit {
   }
 
   savePreferences(): void {
-    this.prefsSaving = true;
-    this.saveMsg = '';
+    this.prefsSaving.set(true);
+    this.saveMsg.set('');
     this.notifRepo.updatePreferences(this.prefs).subscribe({
       next: () => {
-        this.prefsSaving = false;
-        this.saveMsg = 'Preferences saved successfully!';
-        setTimeout(() => (this.saveMsg = ''), 3000);
+        this.prefsSaving.set(false);
+        this.saveMsg.set('Preferences saved successfully!');
+        setTimeout(() => this.saveMsg.set(''), 3000);
       },
       error: () => {
-        this.prefsSaving = false;
-        this.saveMsg = 'Failed to save preferences.';
+        this.prefsSaving.set(false);
+        this.saveMsg.set('Failed to save preferences.');
       }
     });
   }
 
   loadNotifications(): void {
-    this.loading = true;
-    this.notifRepo.getNotifications().subscribe({
+    this.loading.set(true);
+    this.loadError.set('');
+    this.notifRepo.getNotifications().pipe(
+      timeout(10000),
+      finalize(() => this.loading.set(false))
+    ).subscribe({
       next: (items) => {
-        this.loading = false;
-        this.notifications = (items || []).map(item => {
+        const mapped = (items || []).map(item => {
           let cat: 'sessions' | 'messages' | 'account' = 'account';
           let icon: 'q-blue' | 'q-gold' | 'q-navy' | 'q-ok' = 'q-navy';
           let route = '/mentee/dashboard';
@@ -114,32 +119,33 @@ export class NotificationsComponent implements OnInit {
             route: item.actionUrl || route
           };
         });
+        this.notifications.set(mapped);
       },
-      error: () => {
-        this.loading = false;
+      error: (err) => {
+        this.loadError.set(err?.error?.error || 'Could not load notifications. Please check your connection and try again.');
       }
     });
   }
 
-  get unreadCount(): number {
-    return this.notifications.filter(n => !n.read).length;
-  }
+  readonly unreadCount = computed(() => this.notifications().filter(n => !n.read).length);
 
-  get filteredNotifications(): NotificationItem[] {
-    if (this.activeTab === 'all') return this.notifications;
-    return this.notifications.filter(n => n.category === this.activeTab);
-  }
+  readonly filteredNotifications = computed(() => {
+    const tab = this.activeTab();
+    const list = this.notifications();
+    if (tab === 'all') return list;
+    return list.filter(n => n.category === tab);
+  });
 
   markAllRead(): void {
-    this.notifRepo.markAllAsRead().subscribe();
-    this.notifications.forEach(n => (n.read = true));
+    this.notifRepo.markAllAsRead().subscribe({ error: () => {} });
+    this.notifications.update(list => list.map(n => ({ ...n, read: true })));
     this.store.markAllNotificationsRead();
   }
 
   onItemClick(n: NotificationItem): void {
     if (!n.read) {
-      n.read = true;
-      this.notifRepo.markAsRead(n.id).subscribe();
+      this.notifications.update(list => list.map(item => (item.id === n.id ? { ...item, read: true } : item)));
+      this.notifRepo.markAsRead(n.id).subscribe({ error: () => {} });
     }
     if (n.route) {
       this.router.navigateByUrl(n.route);

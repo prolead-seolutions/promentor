@@ -93,6 +93,7 @@ func registerContentAndNotifRoutes(r chi.Router, h *handlers) {
 	})
 
 	// Notifications
+	r.With(middleware.AuthRequired).Get("/notifications", h.notif.GetNotifications)
 	r.Route("/notifications", func(r chi.Router) {
 		r.Use(middleware.AuthRequired)
 		r.Get("/", h.notif.GetNotifications)

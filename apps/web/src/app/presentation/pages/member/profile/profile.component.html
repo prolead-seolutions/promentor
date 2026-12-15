@@ -46,9 +46,9 @@
   </div>
   <div class="prof-strength">
     <div class="sk-h" style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px">
-      <b>Profile strength</b><span>86%</span>
+      <b>Profile strength</b><span>{{ profileStrength() }}%</span>
     </div>
-    <div class="bar gold" style="width:190px"><i style="width:86%"></i></div>
+    <div class="bar gold" style="width:190px"><i [style.width.%]="profileStrength()"></i></div>
   </div>
 </div>
 
@@ -82,15 +82,9 @@
         <label class="field">
           <span>Timezone</span>
           <select class="input" [ngModel]="formTimezone()" (ngModelChange)="formTimezone.set($event)" name="timezone">
-            <option value="UTC">UTC (Coordinated Universal Time)</option>
-            <option value="America/New_York">America/New_York (EST / EDT)</option>
-            <option value="America/Chicago">America/Chicago (CST / CDT)</option>
-            <option value="America/Los_Angeles">America/Los_Angeles (PST / PDT)</option>
-            <option value="Europe/London">Europe/London (GMT / BST)</option>
-            <option value="Europe/Berlin">Europe/Berlin (CET / CEST)</option>
-            <option value="Asia/Tokyo">Asia/Tokyo (JST)</option>
-            <option value="Asia/Singapore">Asia/Singapore (SGT)</option>
-            <option value="Australia/Sydney">Australia/Sydney (AEST)</option>
+            @for (tz of timezoneOptions; track tz) {
+              <option [value]="tz">{{ tz }}</option>
+            }
           </select>
         </label>
         <label class="field" style="grid-column: 1 / -1;">

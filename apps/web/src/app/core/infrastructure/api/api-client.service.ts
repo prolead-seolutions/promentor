@@ -28,33 +28,33 @@ export class ApiClient {
   get<T>(endpoint: string, options?: RequestOptions): Observable<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const headers = new HttpHeaders({ ...this.getDefaultHeaders(false), ...(options?.headers as any) });
-    return this.http.get(url, { ...options, headers } as any) as Observable<T>;
+    return this.http.get(url, { withCredentials: true, ...options, headers } as any) as Observable<T>;
   }
 
   post<T>(endpoint: string, body: any = {}, options?: RequestOptions): Observable<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers = new HttpHeaders({ ...this.getDefaultHeaders(isFormData), ...(options?.headers as any) });
-    return this.http.post(url, body, { ...options, headers } as any) as Observable<T>;
+    return this.http.post(url, body, { withCredentials: true, ...options, headers } as any) as Observable<T>;
   }
 
   put<T>(endpoint: string, body: any = {}, options?: RequestOptions): Observable<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers = new HttpHeaders({ ...this.getDefaultHeaders(isFormData), ...(options?.headers as any) });
-    return this.http.put(url, body, { ...options, headers } as any) as Observable<T>;
+    return this.http.put(url, body, { withCredentials: true, ...options, headers } as any) as Observable<T>;
   }
 
   patch<T>(endpoint: string, body: any = {}, options?: RequestOptions): Observable<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
     const headers = new HttpHeaders({ ...this.getDefaultHeaders(isFormData), ...(options?.headers as any) });
-    return this.http.patch(url, body, { ...options, headers } as any) as Observable<T>;
+    return this.http.patch(url, body, { withCredentials: true, ...options, headers } as any) as Observable<T>;
   }
 
   delete<T>(endpoint: string, options?: RequestOptions): Observable<T> {
     const url = endpoint.startsWith('http') ? endpoint : `${this.baseUrl}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
     const headers = new HttpHeaders({ ...this.getDefaultHeaders(false), ...(options?.headers as any) });
-    return this.http.delete(url, { ...options, headers } as any) as Observable<T>;
+    return this.http.delete(url, { withCredentials: true, ...options, headers } as any) as Observable<T>;
   }
 }

@@ -113,6 +113,16 @@ type MentorApplication struct {
 	ExperienceSummary string     `json:"experience_summary"`
 	LinkedInURL       string     `json:"linkedin_url"`
 	ResumeURL         string     `json:"resume_url"`
+	CurrentRole       string     `json:"current_role,omitempty"`
+	Company           string     `json:"company,omitempty"`
+	ReferenceContact  string     `json:"reference_contact,omitempty"`
+	HourlyRateCents   int64      `json:"hourly_rate_cents,omitempty"`
+	MinNotice         string     `json:"min_notice,omitempty"`
+	WeeklyCommitment  string     `json:"weekly_commitment,omitempty"`
+	PayoutAccount     string     `json:"payout_account,omitempty"`
+	MentoringAreas    string     `json:"mentoring_areas,omitempty"`
+	MentoringStyle    string     `json:"mentoring_style,omitempty"`
+	KYCDocumentID     string     `json:"kyc_document_id,omitempty"`
 	ReviewNote        string     `json:"review_note,omitempty"`
 	ReviewedBy        string     `json:"reviewed_by,omitempty"`
 	ReviewedAt        *time.Time `json:"reviewed_at,omitempty"`
@@ -125,6 +135,16 @@ type ApplyMentorRequest struct {
 	ExperienceSummary string `json:"experience_summary"`
 	LinkedInURL       string `json:"linkedin_url"`
 	ResumeURL         string `json:"resume_url"`
+	CurrentRole       string `json:"current_role"`
+	Company           string `json:"company"`
+	ReferenceContact  string `json:"reference_contact"`
+	HourlyRateCents   int64  `json:"hourly_rate_cents"`
+	MinNotice         string `json:"min_notice"`
+	WeeklyCommitment  string `json:"weekly_commitment"`
+	PayoutAccount     string `json:"payout_account"`
+	MentoringAreas    string `json:"mentoring_areas"`
+	MentoringStyle    string `json:"mentoring_style"`
+	KYCDocumentID     string `json:"kyc_document_id"`
 }
 
 type ReviewApplicationRequest struct {

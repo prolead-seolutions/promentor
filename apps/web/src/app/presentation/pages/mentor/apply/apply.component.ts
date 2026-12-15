@@ -5,7 +5,8 @@ import { FormsModule } from '@angular/forms';
 import { AppStore } from '@presentation/state/app.store';
 import { RegisterUseCase } from '@core/usecases/auth/auth.usecases';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
-import { switchMap, of, catchError } from 'rxjs';
+import { PLATFORM_PRICING_CONFIG } from '@core/config/platform-pricing.config';
+import { switchMap, of } from 'rxjs';
 
 @Component({
   selector: 'app-mentor-apply',
@@ -22,15 +23,27 @@ export class MentorApplyComponent implements OnInit {
 
   currentStep = 1;
   totalSteps = 7;
+  readonly pricing = PLATFORM_PRICING_CONFIG;
+  readonly stepLabels = [
+    'Eligibility',
+    'Identity',
+    'Expertise',
+    'Style',
+    'Rates',
+    'Availability',
+    'Review'
+  ];
 
   readonly isLoggedIn = signal<boolean>(false);
   readonly submitting = signal<boolean>(false);
+  readonly uploadingKyc = signal<boolean>(false);
   readonly errorMessage = signal<string | null>(null);
 
   // ID Credential upload state
   readonly idFile = signal<File | null>(null);
   readonly idFileName = signal<string | null>(null);
   readonly idFileSize = signal<string | null>(null);
+  readonly kycDocId = signal<string | null>(null);
   readonly uploadedIdUrl = signal<string | null>(null);
 
   // Form model
@@ -70,6 +83,86 @@ export class MentorApplyComponent implements OnInit {
     } else {
       this.role = '';
     }
+    this.restoreDraft();
+  }
+
+  saveDraft(): void {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(
+        'pm_mentor_apply_draft',
+        JSON.stringify({
+          currentStep: this.currentStep,
+          eligibility1: this.eligibility1,
+          eligibility2: this.eligibility2,
+          eligibility3: this.eligibility3,
+          legalName: this.legalName,
+          email: this.email,
+          role: this.role,
+          company: this.company,
+          linkedin: this.linkedin,
+          reference: this.reference,
+          areas: this.areas,
+          approach: this.approach,
+          rate: this.rate,
+          payoutAccount: this.payoutAccount,
+          daysNotice: this.daysNotice,
+          weeklyHours: this.weeklyHours,
+          idFileName: this.idFileName(),
+          idFileSize: this.idFileSize(),
+          kycDocId: this.kycDocId()
+        })
+      );
+    } catch {}
+  }
+
+  private restoreDraft(): void {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      const raw = localStorage.getItem('pm_mentor_apply_draft');
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d.currentStep && d.currentStep >= 1 && d.currentStep <= 7) this.currentStep = d.currentStep;
+      if (typeof d.eligibility1 === 'boolean') this.eligibility1 = d.eligibility1;
+      if (typeof d.eligibility2 === 'boolean') this.eligibility2 = d.eligibility2;
+      if (typeof d.eligibility3 === 'boolean') this.eligibility3 = d.eligibility3;
+      if (d.legalName) this.legalName = d.legalName;
+      if (d.email) this.email = d.email;
+      if (d.role) this.role = d.role;
+      if (d.company) this.company = d.company;
+      if (d.linkedin) this.linkedin = d.linkedin;
+      if (d.reference) this.reference = d.reference;
+      if (Array.isArray(d.areas)) this.areas = d.areas;
+      if (d.approach) this.approach = d.approach;
+      if (d.rate) this.rate = d.rate;
+      if (d.payoutAccount) this.payoutAccount = d.payoutAccount;
+      if (d.daysNotice) this.daysNotice = d.daysNotice;
+      if (d.weeklyHours) this.weeklyHours = d.weeklyHours;
+      if (d.idFileName) this.idFileName.set(d.idFileName);
+      if (d.idFileSize) this.idFileSize.set(d.idFileSize);
+      if (d.kycDocId) this.kycDocId.set(d.kycDocId);
+    } catch {}
+  }
+
+  private clearDraft(): void {
+    try {
+      if (typeof localStorage !== 'undefined') localStorage.removeItem('pm_mentor_apply_draft');
+    } catch {}
+  }
+
+  goToCompletedStep(step: number): void {
+    if (step < this.currentStep) {
+      this.errorMessage.set(null);
+      this.currentStep = step;
+      this.saveDraft();
+    }
+  }
+
+  private formatBytes(bytes: number): string {
+    if (!bytes || bytes <= 0) return '0 KB';
+    const kb = bytes / 1024;
+    if (kb >= 1024) return `${(kb / 1024).toFixed(1)} MB`;
+    return `${Math.max(1, Math.round(kb))} KB`;
   }
 
   onFileSelected(event: Event): void {
@@ -82,11 +175,28 @@ export class MentorApplyComponent implements OnInit {
       }
       this.idFile.set(file);
       this.idFileName.set(file.name);
-
-      const sizeKb = file.size / 1024;
-      const sizeStr = sizeKb >= 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${Math.round(sizeKb)} KB`;
-      this.idFileSize.set(sizeStr);
+      this.idFileSize.set(this.formatBytes(file.size));
       this.errorMessage.set(null);
+
+      if (this.isLoggedIn()) {
+        this.uploadingKyc.set(true);
+        const fd = new FormData();
+        fd.append('document', file);
+        this.api.post<any>('/users/me/kyc-document', fd).subscribe({
+          next: (res) => {
+            this.uploadingKyc.set(false);
+            if (res?.doc_id) this.kycDocId.set(res.doc_id);
+            if (res?.size_bytes) this.idFileSize.set(this.formatBytes(res.size_bytes));
+            this.saveDraft();
+          },
+          error: (err) => {
+            this.uploadingKyc.set(false);
+            this.errorMessage.set(err?.error?.error || 'Failed to upload identity document. Please try again.');
+          }
+        });
+      } else {
+        this.saveDraft();
+      }
     }
   }
 
@@ -97,7 +207,9 @@ export class MentorApplyComponent implements OnInit {
     this.idFile.set(null);
     this.idFileName.set(null);
     this.idFileSize.set(null);
+    this.kycDocId.set(null);
     this.uploadedIdUrl.set(null);
+    this.saveDraft();
   }
 
   nextStep(): void {
@@ -126,7 +238,7 @@ export class MentorApplyComponent implements OnInit {
           return;
         }
       }
-      if (!this.idFile()) {
+      if (!this.idFile() && !this.kycDocId()) {
         this.errorMessage.set('Please upload your Government ID or Professional Credential document.');
         return;
       }
@@ -137,10 +249,30 @@ export class MentorApplyComponent implements OnInit {
         this.errorMessage.set('Please provide your current role and company.');
         return;
       }
+      if (!this.linkedin.trim() || !/^https?:\/\/.+/i.test(this.linkedin.trim())) {
+        this.errorMessage.set('Please enter a valid LinkedIn profile URL (starting with https://).');
+        return;
+      }
+      if (!this.reference.trim()) {
+        this.errorMessage.set('Please provide a professional reference who can vouch for you.');
+        return;
+      }
+    }
+
+    if (this.currentStep === 5) {
+      if (!this.rate || this.rate <= 0) {
+        this.errorMessage.set('Please set a valid target session rate.');
+        return;
+      }
+      if (!this.payoutAccount.trim()) {
+        this.errorMessage.set('Please enter your payout account (Stripe email or bank routing/account).');
+        return;
+      }
     }
 
     if (this.currentStep < this.totalSteps) {
       this.currentStep++;
+      this.saveDraft();
     } else {
       this.submitApplication();
     }
@@ -150,6 +282,7 @@ export class MentorApplyComponent implements OnInit {
     this.errorMessage.set(null);
     if (this.currentStep > 1) {
       this.currentStep--;
+      this.saveDraft();
     } else {
       this.router.navigate(['/mentor/welcome']);
     }
@@ -164,15 +297,32 @@ export class MentorApplyComponent implements OnInit {
     const linkedinUrl = this.linkedin ? this.linkedin.trim() : '';
 
     const uploadFileIfNeeded = () => {
+      if (this.kycDocId()) {
+        return of({ doc_id: this.kycDocId(), size_bytes: 0 });
+      }
       const file = this.idFile();
-      if (!file) return of({ fileUrl: '' });
+      if (!file) return of({ doc_id: '' });
       const fd = new FormData();
-      fd.append('file', file);
-      fd.append('attachment', file);
-      return this.api.post<any>('/messages/attachment', fd).pipe(
-        catchError(() => of({ attachment_url: '', fileUrl: '' }))
-      );
+      fd.append('document', file);
+      return this.api.post<any>('/users/me/kyc-document', fd);
     };
+
+    const buildApplyPayload = (docId: string) => ({
+      motivation,
+      experience_summary: expSummary,
+      linkedin_url: linkedinUrl,
+      resume_url: docId,
+      kyc_document_id: docId,
+      current_role: this.role.trim(),
+      company: this.company.trim(),
+      reference_contact: this.reference.trim(),
+      hourly_rate_cents: Math.round((Number(this.rate) || 0) * 100),
+      min_notice: this.daysNotice.trim(),
+      weekly_commitment: this.weeklyHours.trim(),
+      payout_account: this.payoutAccount.trim(),
+      mentoring_areas: this.areas.join(', '),
+      mentoring_style: this.approach.trim()
+    });
 
     if (!this.isLoggedIn()) {
       // 1. Register mentor user account first
@@ -186,18 +336,15 @@ export class MentorApplyComponent implements OnInit {
         switchMap((session) => {
           this.store.currentUser.set(session.user);
           this.isLoggedIn.set(true);
-          // 2. Upload credential document
+          // 2. Upload credential document to private KYC store
           return uploadFileIfNeeded();
         }),
         switchMap((uploadRes) => {
-          const docUrl = uploadRes?.attachment_url || uploadRes?.fileUrl || this.idFileName() || this.reference.trim();
+          const docId = uploadRes?.doc_id || this.kycDocId() || '';
+          if (docId) this.kycDocId.set(docId);
+          if (uploadRes?.size_bytes) this.idFileSize.set(this.formatBytes(uploadRes.size_bytes));
           // 3. Submit mentor application to Go backend
-          return this.api.post('/users/me/apply-mentor', {
-            motivation,
-            experience_summary: expSummary,
-            linkedin_url: linkedinUrl,
-            resume_url: docUrl
-          });
+          return this.api.post('/users/me/apply-mentor', buildApplyPayload(docId));
         }),
         switchMap(() => {
           // 4. Update profile with custom rate & role
@@ -210,31 +357,31 @@ export class MentorApplyComponent implements OnInit {
       ).subscribe({
         next: () => {
           this.submitting.set(false);
+          this.clearDraft();
           this.store.switchRole('mentor');
-          this.store.currentUser.update(u => {
-            const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
-            try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
-            return next;
-          });
+          this.store.currentUser.update(u => ({
+            ...u,
+            role: 'mentor' as const,
+            hasMentorApplication: true,
+            applicationStatus: 'pending' as const
+          }));
           this.router.navigate(['/mentor/submitted']);
         },
         error: (err) => {
           this.submitting.set(false);
-          const msg = err?.error?.error || err?.error?.message || 'Failed to submit application. Please check your credentials.';
+          const ref = err?.error?.request_id ? ` (Ref: ${err.error.request_id})` : '';
+          const msg = (err?.error?.error || err?.error?.message || 'Failed to submit application. Please check your details.') + ref;
           this.errorMessage.set(msg);
         }
       });
     } else {
-      // Already authenticated: upload credential document first
+      // Already authenticated: upload credential document to private KYC store first
       uploadFileIfNeeded().pipe(
         switchMap((uploadRes) => {
-          const docUrl = uploadRes?.attachment_url || uploadRes?.fileUrl || this.idFileName() || this.reference.trim();
-          return this.api.post('/users/me/apply-mentor', {
-            motivation,
-            experience_summary: expSummary,
-            linkedin_url: linkedinUrl,
-            resume_url: docUrl
-          });
+          const docId = uploadRes?.doc_id || this.kycDocId() || '';
+          if (docId) this.kycDocId.set(docId);
+          if (uploadRes?.size_bytes) this.idFileSize.set(this.formatBytes(uploadRes.size_bytes));
+          return this.api.post('/users/me/apply-mentor', buildApplyPayload(docId));
         }),
         switchMap(() => {
           return this.api.put('/users/me/profile', {
@@ -246,27 +393,32 @@ export class MentorApplyComponent implements OnInit {
       ).subscribe({
         next: () => {
           this.submitting.set(false);
+          this.clearDraft();
           this.store.switchRole('mentor');
-          this.store.currentUser.update(u => {
-            const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
-            try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
-            return next;
-          });
+          this.store.currentUser.update(u => ({
+            ...u,
+            role: 'mentor' as const,
+            hasMentorApplication: true,
+            applicationStatus: 'pending' as const
+          }));
           this.router.navigate(['/mentor/submitted']);
         },
         error: (err) => {
           this.submitting.set(false);
+          const ref = err?.error?.request_id ? ` (Ref: ${err.error.request_id})` : '';
           const msg = err?.error?.error || err?.error?.message || '';
           if (msg.includes('already') || err.status === 200 || err.status === 201) {
+            this.clearDraft();
             this.store.switchRole('mentor');
-            this.store.currentUser.update(u => {
-              const next = { ...u, role: 'mentor' as const, hasMentorApplication: true, applicationStatus: 'pending' as const };
-              try { localStorage.setItem('pm_auth_user', JSON.stringify(next)); } catch {}
-              return next;
-            });
+            this.store.currentUser.update(u => ({
+              ...u,
+              role: 'mentor' as const,
+              hasMentorApplication: true,
+              applicationStatus: 'pending' as const
+            }));
             this.router.navigate(['/mentor/submitted']);
           } else {
-            this.errorMessage.set(msg || 'Unable to submit application at this time.');
+            this.errorMessage.set((msg || 'Unable to submit application at this time.') + ref);
           }
         }
       });

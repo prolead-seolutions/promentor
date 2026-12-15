@@ -290,6 +290,11 @@
     </div>
   }
 
+  @if (filteredPrograms().length === 0) {
+    <div class="card card-pad" style="text-align:center;padding:32px 20px;color:var(--muted,#64748b)">
+      <p style="margin:0;font-size:0.95rem">No live classes or certification programmes published yet.</p>
+    </div>
+  } @else {
   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
     @for (prog of filteredPrograms(); track prog.id) {
       @let enrollment = enrollmentMap().get(prog.id);
@@ -344,6 +349,7 @@
       </div>
     }
   </div>
+  }
 </section>
 
 <!-- Earned Verified Certificates -->

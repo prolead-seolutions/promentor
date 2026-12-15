@@ -39,12 +39,12 @@ export class OnboardingComponent {
     { id: 'raise', title: 'Raise or sell', subtitle: 'Fundraising, GTM, deals' },
     { id: 'exec', title: 'Executive presence', subtitle: 'Influence at the top table' }
   ];
-  selectedGoalIds: string[] = ['promote'];
+  selectedGoalIds: string[] = [];
 
   // Step 2 Context
-  currentRole = 'Product Lead';
-  company = 'Northstar';
-  challenge = 'Making the case for a step up to Director while my org is reorganising.';
+  currentRole = '';
+  company = '';
+  challenge = '';
 
   // Step 3 Preferences
   prefList: PrefOption[] = [
@@ -53,7 +53,7 @@ export class OnboardingComponent {
     { id: 'evenings', title: 'Evenings', subtitle: 'After 5pm works best' },
     { id: 'mornings', title: 'Mornings', subtitle: 'Before the day starts' }
   ];
-  selectedPrefIds: string[] = ['candid', 'evenings'];
+  selectedPrefIds: string[] = [];
 
   isGoalSelected(id: string): boolean {
     return this.selectedGoalIds.includes(id);
@@ -91,7 +91,7 @@ export class OnboardingComponent {
       ...u,
       roleTitle: this.currentRole,
       company: this.company,
-      goals: goals.length > 0 ? goals : ['Director Promotion']
+      goals: goals
     }));
     this.router.navigate(['/mentee/ai-match']);
   }

@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -7,6 +7,8 @@ import { AuthRepository } from '@core/domain/repositories/auth.repository';
 import { TrustRepository } from '@core/domain/repositories/trust.repository';
 import { IDVerificationStatus } from '@core/domain/models/trust.model';
 import { AppStore } from '@presentation/state/app.store';
+import { calculateProfileStrength } from '@core/config/profile-strength.util';
+import { detectBrowserTimezone, getAllIanaTimezones } from '@core/config/timezones.util';
 
 @Component({
   selector: 'app-profile',
@@ -65,7 +67,17 @@ export class ProfileComponent implements OnInit {
   readonly formCompany = signal('');
   readonly formChallenge = signal('');
   readonly formBio = signal('');
-  readonly formTimezone = signal('UTC');
+  readonly timezoneOptions = getAllIanaTimezones();
+  readonly formTimezone = signal(detectBrowserTimezone());
+  readonly loadedExpertise = signal<string[]>([]);
+  readonly profileStrength = computed(() =>
+    calculateProfileStrength({
+      name: this.formName(),
+      bio: this.formBio(),
+      avatarUrl: this.avatarUrl(),
+      expertise: this.loadedExpertise()
+    })
+  );
 
   ngOnInit(): void {
     const current = this.user();
@@ -85,7 +97,14 @@ export class ProfileComponent implements OnInit {
           if (prof.title) this.formRole.set(prof.title);
           if (prof.company) this.formCompany.set(prof.company);
           if (prof.bio) this.formBio.set(prof.bio);
-          if (prof.timezone) this.formTimezone.set(prof.timezone);
+          if (prof.timezone && prof.timezone !== 'UTC') {
+            this.formTimezone.set(prof.timezone);
+          } else {
+            this.formTimezone.set(detectBrowserTimezone());
+          }
+          if (Array.isArray(prof.expertise)) {
+            this.loadedExpertise.set(prof.expertise);
+          }
           if (prof.avatarUrl) {
             this.avatarUrl.set(prof.avatarUrl);
           }
@@ -146,9 +165,6 @@ export class ProfileComponent implements OnInit {
           this.avatarUrl.set(res.avatarUrl);
           this.store.currentUser.update(u => {
             const updated = { ...u, avatarUrl: res.avatarUrl };
-            try {
-              localStorage.setItem('pm_auth_user', JSON.stringify(updated));
-            } catch {}
             return updated;
           });
           this.showToast('Profile photo updated!');
@@ -185,9 +201,6 @@ export class ProfileComponent implements OnInit {
             title,
             company
           };
-          try {
-            localStorage.setItem('pm_auth_user', JSON.stringify(neu));
-          } catch {}
           return neu;
         });
         this.showToast('Saved successfully!');

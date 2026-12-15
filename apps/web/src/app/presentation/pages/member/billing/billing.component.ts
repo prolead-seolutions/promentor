@@ -532,19 +532,17 @@ export class BillingComponent implements OnInit {
   }
 
   openStripeCardSetup(): void {
+    this.showCardModal.set(true);
     this.stripeLoading.set(true);
     this.stripeError.set(null);
     this.paymentRepo.getStripeSetupIntent().subscribe({
       next: (res) => {
         this.stripeLoading.set(false);
         this.stripeSetupIntent.set(res);
-        this.showCardModal.set(true);
       },
       error: (err) => {
         this.stripeLoading.set(false);
-        this.stripeError.set(err?.error?.message || 'Failed to initialize Stripe payment setup.');
-        // Show modal with Stripe information
-        this.showCardModal.set(true);
+        this.stripeError.set(err?.error?.message || 'Stripe payment setup is not configured in this environment yet.');
       }
     });
   }

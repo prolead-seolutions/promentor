@@ -1,20 +1,18 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
 import { AppStore } from '@presentation/state/app.store';
+import { TokenSessionService } from './token-session.service';
 
 /**
  * Ensures the user has an active session token before accessing protected routes.
- * Redirects to /login preserving the return URL if unauthenticated.
+ * Redirects to /login preserving the next URL if unauthenticated.
  */
-export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+export const authGuard: CanActivateFn = (_route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
   const router = inject(Router);
-  let token: string | null = null;
-  try {
-    token = localStorage.getItem('pm_auth_token');
-  } catch {}
+  const tokenSession = inject(TokenSessionService);
 
-  if (!token) {
-    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  if (!tokenSession.accessToken()) {
+    return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
   }
   return true;
 };
@@ -23,16 +21,13 @@ export const authGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: R
  * Ensures the authenticated user possesses the required persona role (mentee, mentor, admin).
  */
 export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
-  return (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+  return (_route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
     const router = inject(Router);
     const store = inject(AppStore);
-    let token: string | null = null;
-    try {
-      token = localStorage.getItem('pm_auth_token');
-    } catch {}
+    const tokenSession = inject(TokenSessionService);
 
-    if (!token) {
-      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+    if (!tokenSession.accessToken()) {
+      return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
     }
 
     const currentRole = store.currentRole();
@@ -53,17 +48,13 @@ export const roleGuard = (allowedRoles: string[]): CanActivateFn => {
  *    redirect to the Under-Review status center (/mentor/submitted) with an informative notice.
  * Platform admins bypass this restriction.
  */
-export const mentorApprovalGuard: CanActivateFn = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+export const mentorApprovalGuard: CanActivateFn = (_route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
   const router = inject(Router);
   const store = inject(AppStore);
+  const tokenSession = inject(TokenSessionService);
 
-  let token: string | null = null;
-  try {
-    token = localStorage.getItem('pm_auth_token');
-  } catch {}
-
-  if (!token) {
-    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  if (!tokenSession.accessToken()) {
+    return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
   }
 
   const user = store.currentUser();

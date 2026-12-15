@@ -60,9 +60,15 @@
       <span class="st up">{{ quarterSessionsCount() }} with mentors this quarter</span>
     </div>
     <div class="card stat card-hover">
-      <span class="sv">{{ followThroughPercent() }}<em>%</em></span>
-      <span class="sk">Actions followed through</span>
-      <span class="st up">{{ doneTasksCount() }} of {{ totalTasksCount() }} committed actions done</span>
+      @if (followThroughPercent() !== null) {
+        <span class="sv">{{ followThroughPercent() }}<em>%</em></span>
+        <span class="sk">Actions followed through</span>
+        <span class="st up">{{ doneTasksCount() }} of {{ totalTasksCount() }} committed actions done</span>
+      } @else {
+        <span class="sv">&mdash;</span>
+        <span class="sk">Actions followed through</span>
+        <span class="st" style="color:var(--muted)">No commitments yet</span>
+      }
     </div>
     <div class="card stat card-hover">
       <span class="sv">{{ profileStrength() }}<em>%</em></span>

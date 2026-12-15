@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -68,7 +69,12 @@ func (u *userUsecase) Register(ctx context.Context, req *domain.RegisterRequest)
 
 	existing, _ := u.userRepo.GetUserByEmail(ctx, emailAddr)
 	if existing != nil {
-		return nil, errors.New("a user with this email already exists")
+		_ = u.mailer.SendEmail(
+			existing.Email,
+			"You already have a ProMentor account",
+			"Someone tried to register on ProMentor with this email address. You already have an account—please sign in or reset your password if needed.",
+		)
+		return existing, nil
 	}
 
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
@@ -119,8 +125,10 @@ func (u *userUsecase) Login(ctx context.Context, req *domain.LoginRequest) (*dom
 		return nil, errors.New("invalid email or password")
 	}
 
-	requireVerification := config.Get("REQUIRE_EMAIL_VERIFICATION", "false") == "true" ||
-		strings.ToLower(config.Get("APP_ENV", "development")) == "production"
+	appEnv := strings.ToLower(config.Get("APP_ENV", "development"))
+	isProdOrStaging := appEnv == "production" || appEnv == "prod" || appEnv == "staging" || appEnv == "stage"
+	requireVerification := (config.Get("REQUIRE_EMAIL_VERIFICATION", "false") == "true" || isProdOrStaging) &&
+		config.Get("ENABLE_TEST_RESET", "false") != "true"
 	if requireVerification && user.EmailVerifiedAt == nil && user.Role != "admin" {
 		return nil, errors.New("email address is not verified; please verify your email before logging in")
 	}
@@ -434,8 +442,35 @@ func (u *userUsecase) UpdateSettings(ctx context.Context, userID string, req *do
 	return u.userRepo.UpdateSettings(ctx, userID, req)
 }
 
+var (
+	resetRateMu       sync.Mutex
+	resetRateAttempts = make(map[string][]time.Time)
+)
+
+func allowResetForEmail(email string) bool {
+	resetRateMu.Lock()
+	defer resetRateMu.Unlock()
+	now := time.Now().UTC()
+	cutoff := now.Add(-15 * time.Minute)
+	var recent []time.Time
+	for _, t := range resetRateAttempts[email] {
+		if t.After(cutoff) {
+			recent = append(recent, t)
+		}
+	}
+	if len(recent) >= 3 {
+		resetRateAttempts[email] = recent
+		return false
+	}
+	resetRateAttempts[email] = append(recent, now)
+	return true
+}
+
 func (u *userUsecase) ForgotPassword(ctx context.Context, req *domain.ForgotPasswordRequest) (string, error) {
 	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
+	if emailAddr == "" || !allowResetForEmail(emailAddr) {
+		return "", nil
+	}
 	user, err := u.userRepo.GetUserByEmail(ctx, emailAddr)
 	if err != nil {
 		return "", nil
@@ -451,7 +486,7 @@ func (u *userUsecase) ForgotPassword(ctx context.Context, req *domain.ForgotPass
 	resetToken := &domain.PasswordResetToken{
 		UserID:    user.ID,
 		TokenHash: tokenHash,
-		ExpiresAt: time.Now().UTC().Add(1 * time.Hour),
+		ExpiresAt: time.Now().UTC().Add(30 * time.Minute),
 		CreatedAt: time.Now().UTC(),
 	}
 
@@ -485,6 +520,8 @@ func (u *userUsecase) ResetPassword(ctx context.Context, req *domain.ResetPasswo
 			return err
 		}
 		_ = txRepo.RevokeAllRefreshTokens(ctx, resetToken.UserID)
+		now := time.Now().UTC()
+		_ = tx.Model(&domain.PasswordResetToken{}).Where("user_id = ? AND used_at IS NULL", resetToken.UserID).Update("used_at", now).Error
 		return txRepo.MarkPasswordResetTokenUsed(ctx, resetToken.ID)
 	})
 }
@@ -513,6 +550,10 @@ func (u *userUsecase) ChangePassword(ctx context.Context, userID string, req *do
 	}
 
 	_ = u.userRepo.RevokeAllRefreshTokens(ctx, userID)
+	if u.db != nil {
+		now := time.Now().UTC()
+		_ = u.db.WithContext(ctx).Model(&domain.PasswordResetToken{}).Where("user_id = ? AND used_at IS NULL", userID).Update("used_at", now).Error
+	}
 	return nil
 }
 
@@ -634,16 +675,39 @@ func (u *userUsecase) EndorseSkill(ctx context.Context, mentorID, menteeID, skil
 	return u.userRepo.EndorseSkill(ctx, mentorID, menteeID, skill)
 }
 
+var (
+	ErrAppValidation = errors.New("validation_error")
+)
+
 func (u *userUsecase) SubmitMentorApplication(ctx context.Context, userID string, req *domain.ApplyMentorRequest) (*domain.MentorApplication, error) {
-	if req.Motivation == "" {
-		return nil, errors.New("motivation is required")
+	if strings.TrimSpace(req.Motivation) == "" {
+		return nil, fmt.Errorf("%w: motivation is required", ErrAppValidation)
+	}
+	if strings.TrimSpace(req.LinkedInURL) == "" {
+		return nil, fmt.Errorf("%w: linkedin_url is required", ErrAppValidation)
+	}
+	if strings.TrimSpace(req.ReferenceContact) == "" {
+		return nil, fmt.Errorf("%w: reference_contact is required", ErrAppValidation)
+	}
+	if strings.TrimSpace(req.PayoutAccount) == "" {
+		return nil, fmt.Errorf("%w: payout_account is required", ErrAppValidation)
 	}
 	app := &domain.MentorApplication{
 		UserID:            userID,
-		Motivation:        req.Motivation,
-		ExperienceSummary: req.ExperienceSummary,
-		LinkedInURL:       req.LinkedInURL,
-		ResumeURL:         req.ResumeURL,
+		Motivation:        strings.TrimSpace(req.Motivation),
+		ExperienceSummary: strings.TrimSpace(req.ExperienceSummary),
+		LinkedInURL:       strings.TrimSpace(req.LinkedInURL),
+		ResumeURL:         strings.TrimSpace(req.ResumeURL),
+		CurrentRole:       strings.TrimSpace(req.CurrentRole),
+		Company:           strings.TrimSpace(req.Company),
+		ReferenceContact:  strings.TrimSpace(req.ReferenceContact),
+		HourlyRateCents:   req.HourlyRateCents,
+		MinNotice:         strings.TrimSpace(req.MinNotice),
+		WeeklyCommitment:  strings.TrimSpace(req.WeeklyCommitment),
+		PayoutAccount:     strings.TrimSpace(req.PayoutAccount),
+		MentoringAreas:    strings.TrimSpace(req.MentoringAreas),
+		MentoringStyle:    strings.TrimSpace(req.MentoringStyle),
+		KYCDocumentID:     strings.TrimSpace(req.KYCDocumentID),
 		Status:            "pending",
 	}
 	if err := u.userRepo.CreateApplication(ctx, app); err != nil {

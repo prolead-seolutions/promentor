@@ -2,6 +2,8 @@ package usecase
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -123,7 +125,7 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 	}
 
 	client := proleadmeet.DefaultClient()
-	roomCode := fmt.Sprintf("pro-sess-%s", sessionID)
+	var roomCode string
 	if session != nil && session.MeetingLink != "" {
 		if idx := strings.Index(session.MeetingLink, "/room/"); idx != -1 {
 			sub := session.MeetingLink[idx+len("/room/"):]
@@ -134,8 +136,11 @@ func (u *communicationUsecase) GenerateVideoRoom(ctx context.Context, sessionID,
 				roomCode = sub
 			}
 		}
-	} else if len(roomCode) > 30 {
-		roomCode = roomCode[:30]
+	}
+	if roomCode == "" {
+		rnd := make([]byte, 12)
+		_, _ = rand.Read(rnd)
+		roomCode = "pm-rm-" + hex.EncodeToString(rnd)
 	}
 
 	// Create or ensure room exists on ProLead Meet via API

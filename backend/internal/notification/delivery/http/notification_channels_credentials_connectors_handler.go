@@ -1,8 +1,6 @@
 package http
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"net/http"
 	"strings"
@@ -156,24 +154,6 @@ func (h *NotificationHandler) GetUserCertificates(w http.ResponseWriter, r *http
 			Where("user_id = ?", userID).
 			Order("issued_at desc").
 			Find(&creds).Error
-	}
-
-	if len(creds) == 0 {
-		h := sha256.Sum256([]byte(fmt.Sprintf("%s-benchmark-cert", userID)))
-		mockHash := hex.EncodeToString(h[:16])
-		creds = []models.VerifiedCredential{
-			{
-				ID:               "cert-mock-01",
-				UserID:           userID,
-				Title:            "Staff Systems Architect Benchmark",
-				Category:         "assessment",
-				IssuerName:       "ProMentor Verified Credentials",
-				VerificationHash: mockHash,
-				ScorePercent:     96,
-				SkillTags:        "Distributed Systems, Go, Architecture",
-				IssuedAt:         time.Now().AddDate(0, -1, 0),
-			},
-		}
 	}
 
 	resp := make([]CertificateResponse, 0, len(creds))

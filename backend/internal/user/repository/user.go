@@ -471,6 +471,16 @@ func (r *postgresUserRepository) CreateApplication(ctx context.Context, app *dom
 		ExperienceSummary: app.ExperienceSummary,
 		LinkedInURL:       app.LinkedInURL,
 		ResumeURL:         app.ResumeURL,
+		CurrentRole:       app.CurrentRole,
+		Company:           app.Company,
+		ReferenceContact:  app.ReferenceContact,
+		HourlyRateCents:   app.HourlyRateCents,
+		MinNotice:         app.MinNotice,
+		WeeklyCommitment:  app.WeeklyCommitment,
+		PayoutAccount:     app.PayoutAccount,
+		MentoringAreas:    app.MentoringAreas,
+		MentoringStyle:    app.MentoringStyle,
+		KYCDocumentID:     app.KYCDocumentID,
 		Status:            "pending",
 	}
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
@@ -514,7 +524,12 @@ func (r *postgresUserRepository) UpdateApplication(ctx context.Context, id, stat
 		}
 		app.Status = status
 		app.ReviewNote = reviewNote
-		app.ReviewedBy = reviewedBy
+		if reviewedBy != "" {
+			rb := reviewedBy
+			app.ReviewedBy = &rb
+		} else {
+			app.ReviewedBy = nil
+		}
 		app.ReviewedAt = &now
 		app.UpdatedAt = now
 		if err := tx.Save(&app).Error; err != nil {
@@ -703,6 +718,10 @@ func modelToProfile(m *models.Profile) *domain.Profile {
 }
 
 func modelToApp(m *models.MentorApplication) *domain.MentorApplication {
+	reviewedBy := ""
+	if m.ReviewedBy != nil {
+		reviewedBy = *m.ReviewedBy
+	}
 	return &domain.MentorApplication{
 		ID:                m.ID,
 		UserID:            m.UserID,
@@ -711,8 +730,18 @@ func modelToApp(m *models.MentorApplication) *domain.MentorApplication {
 		ExperienceSummary: m.ExperienceSummary,
 		LinkedInURL:       m.LinkedInURL,
 		ResumeURL:         m.ResumeURL,
+		CurrentRole:       m.CurrentRole,
+		Company:           m.Company,
+		ReferenceContact:  m.ReferenceContact,
+		HourlyRateCents:   m.HourlyRateCents,
+		MinNotice:         m.MinNotice,
+		WeeklyCommitment:  m.WeeklyCommitment,
+		PayoutAccount:     m.PayoutAccount,
+		MentoringAreas:    m.MentoringAreas,
+		MentoringStyle:    m.MentoringStyle,
+		KYCDocumentID:     m.KYCDocumentID,
 		ReviewNote:        m.ReviewNote,
-		ReviewedBy:        m.ReviewedBy,
+		ReviewedBy:        reviewedBy,
 		ReviewedAt:        m.ReviewedAt,
 		CreatedAt:         m.CreatedAt,
 		UpdatedAt:         m.UpdatedAt,

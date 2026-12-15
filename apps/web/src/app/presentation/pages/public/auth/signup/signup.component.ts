@@ -25,6 +25,7 @@ export class SignupComponent implements OnInit {
   private readonly http = inject(HttpClient);
 
   accountType: UserRole = 'mentee';
+  readonly allowSkipVerification = !environment.production;
   name: string = '';
   email: string = '';
   password: string = '';
@@ -161,9 +162,8 @@ export class SignupComponent implements OnInit {
       role: this.accountType,
       title: this.accountType === 'mentor' ? 'Senior Technical Mentor' : 'Platform Mentee'
     }).subscribe({
-      next: (session) => {
+      next: () => {
         this.isLoading.set(false);
-        this.store.currentUser.set(session.user);
         this.registeredEmail.set(targetEmail);
         this.needsVerification.set(true);
       },
@@ -175,8 +175,6 @@ export class SignupComponent implements OnInit {
 
         if (err.status === 429) {
           this.errorMessage.set('Rate limit reached (too many attempts). Please wait 30 seconds and try again.');
-        } else if (backendError.includes('already exists') || err.status === 400 && backendError.includes('email')) {
-          this.errorMessage.set('An account with this email already exists. Please sign in or use another email.');
         } else if (backendError) {
           this.errorMessage.set(backendError);
         } else {

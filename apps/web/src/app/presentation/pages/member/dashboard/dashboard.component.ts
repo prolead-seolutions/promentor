@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AppStore } from '@presentation/state/app.store';
+import { calculateProfileStrength } from '@core/config/profile-strength.util';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { UserRepository } from '@core/domain/repositories/user.repository';
@@ -42,16 +43,6 @@ export class MemberDashboardComponent implements OnInit {
       const parts = u.name.trim().split(' ');
       if (parts[0]) return parts[0];
     }
-    try {
-      const stored = localStorage.getItem('pm_auth_user');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.name && !parsed.name.includes('@')) {
-          const parts = parsed.name.trim().split(' ');
-          if (parts[0]) return parts[0];
-        }
-      }
-    } catch { }
 
     if (u?.email) {
       const prefix = u.email.split('@')[0];
@@ -90,22 +81,13 @@ export class MemberDashboardComponent implements OnInit {
 
   readonly totalTasksCount = computed(() => this.tasks().length);
   readonly doneTasksCount = computed(() => this.tasks().filter(t => t.status === 'done').length);
-  readonly followThroughPercent = computed(() => {
+  readonly followThroughPercent = computed<number | null>(() => {
     const total = this.totalTasksCount();
-    if (total === 0) return 100;
+    if (total === 0) return null;
     return Math.round((this.doneTasksCount() / total) * 100);
   });
 
-  readonly profileStrength = computed(() => {
-    const prof = this.profile();
-    if (!prof) return 40;
-    let score = 25;
-    if (prof.name) score += 25;
-    if (prof.bio) score += 20;
-    if (prof.avatarUrl) score += 15;
-    if (prof.expertise && prof.expertise.length > 0) score += 15;
-    return Math.min(score, 100);
-  });
+  readonly profileStrength = computed(() => calculateProfileStrength(this.profile()));
 
   // Growth Map Skills from real profile expertise
   readonly growthSkills = computed(() => {

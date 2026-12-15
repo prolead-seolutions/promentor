@@ -151,18 +151,42 @@ func (SkillEndorsement) TableName() string { return "skill_endorsements" }
 
 // MentorApplication captures applications to become an approved mentor.
 type MentorApplication struct {
-	ID                string `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
-	UserID            string `gorm:"type:uuid;not null;index"`
-	Status            string `gorm:"size:32;not null;default:pending"` // 'pending', 'approved', 'rejected'
-	Motivation        string `gorm:"type:text;not null"`
-	ExperienceSummary string `gorm:"type:text"`
-	LinkedInURL       string `gorm:"size:255"`
-	ResumeURL         string `gorm:"size:512"`
-	ReviewNote        string `gorm:"type:text"`
-	ReviewedBy        string `gorm:"type:uuid"`
+	ID                string     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	UserID            string     `gorm:"type:uuid;not null;index"`
+	Status            string     `gorm:"size:32;not null;default:pending"` // 'pending', 'approved', 'rejected'
+	Motivation        string     `gorm:"type:text;not null"`
+	ExperienceSummary string     `gorm:"type:text"`
+	LinkedInURL       string     `gorm:"size:255"`
+	ResumeURL         string     `gorm:"size:512"`
+	CurrentRole       string     `gorm:"size:255;default:''"`
+	Company           string     `gorm:"size:255;default:''"`
+	ReferenceContact  string     `gorm:"size:255;default:''"`
+	HourlyRateCents   int64      `gorm:"default:0"`
+	MinNotice         string     `gorm:"size:64;default:''"`
+	WeeklyCommitment  string     `gorm:"size:128;default:''"`
+	PayoutAccount     string     `gorm:"size:255;default:''"`
+	MentoringAreas    string     `gorm:"type:text;default:''"`
+	MentoringStyle    string     `gorm:"type:text;default:''"`
+	KYCDocumentID     string     `gorm:"size:128;default:''"`
+	ReviewNote        string     `gorm:"type:text"`
+	ReviewedBy        *string    `gorm:"type:uuid"`
 	ReviewedAt        *time.Time
 	CreatedAt         time.Time
 	UpdatedAt         time.Time
+}
+
+func (a *MentorApplication) BeforeCreate(tx *gorm.DB) error {
+	if a.ReviewedBy != nil && *a.ReviewedBy == "" {
+		a.ReviewedBy = nil
+	}
+	return nil
+}
+
+func (a *MentorApplication) BeforeSave(tx *gorm.DB) error {
+	if a.ReviewedBy != nil && *a.ReviewedBy == "" {
+		a.ReviewedBy = nil
+	}
+	return nil
 }
 
 func (MentorApplication) TableName() string { return "mentor_applications" }

@@ -14,15 +14,12 @@ import {
   ChangePasswordRequest
 } from '../../domain/models/auth.model';
 import { ApiClient } from '../api/api-client.service';
-
-const AUTH_STORAGE_KEY = 'pm_auth_user';
-const TOKEN_STORAGE_KEY = 'pm_auth_token';
-const REFRESH_TOKEN_STORAGE_KEY = 'pm_refresh_token';
+import { TokenSessionService } from '../auth/token-session.service';
 
 const DEFAULT_USER: User = {
   id: '',
   name: 'Platform Mentee',
-  email: 'mentee@promentor.io',
+  email: '',
   role: 'mentee',
   title: 'Engineering Mentee',
   company: 'ProMentor',
@@ -34,7 +31,8 @@ const DEFAULT_USER: User = {
 @Injectable({ providedIn: 'root' })
 export class ApiAuthRepository extends AuthRepository {
   private readonly api = inject(ApiClient);
-  private currentUser: User = this.loadStoredUser() || DEFAULT_USER;
+  private readonly tokenSession = inject(TokenSessionService);
+  private currentUser: User | null = this.tokenSession.user();
 
   login(credentials: LoginCredentials): Observable<AuthSession> {
     return this.api.post<any>('/auth/login', {
@@ -87,46 +85,38 @@ export class ApiAuthRepository extends AuthRepository {
       first_name: firstName,
       last_name: lastName,
       email: payload.email,
-      password: payload.password || 'ProMentorPassword123!',
-      role: payload.role || 'mentee'
+      password: payload.password,
+      role: payload.role || 'mentee',
+      terms_version: '2026.12',
+      terms_accepted_at: new Date().toISOString()
     }).pipe(
-      switchMap(() => this.login({
-        email: payload.email,
-        password: payload.password || 'ProMentorPassword123!',
-        role: payload.role || 'mentee'
+      map(() => ({
+        user: {
+          ...DEFAULT_USER,
+          name: `${firstName} ${lastName}`.trim(),
+          email: payload.email,
+          role: payload.role || 'mentee'
+        },
+        token: ''
       }))
     );
   }
 
   getCurrentUser(): Observable<User | null> {
-    return of(this.currentUser);
+    return of(this.tokenSession.user());
   }
 
   logout(): Observable<void> {
-    try {
-      localStorage.removeItem(AUTH_STORAGE_KEY);
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-    } catch {
-      // ignore
-    }
-    this.currentUser = DEFAULT_USER;
+    this.tokenSession.clear();
+    this.currentUser = null;
     return this.api.post<void>('/auth/logout', {});
   }
 
-  refreshToken(refreshToken: string): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('/auth/refresh', { refresh_token: refreshToken }).pipe(
+  refreshToken(_refreshToken: string): Observable<AuthResponse> {
+    return this.api.post<AuthResponse>('/auth/refresh', {}).pipe(
       tap((res) => {
         if (res.token) {
-          try {
-            localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
-            const refToken = res.refreshToken || res.refresh_token;
-            if (refToken) {
-              localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, refToken);
-            }
-          } catch {
-            // ignore
-          }
+          this.tokenSession.setAccessToken(res.token);
         }
       })
     );
@@ -136,34 +126,24 @@ export class ApiAuthRepository extends AuthRepository {
     return this.api.post<any>('/auth/switch-role', { role }).pipe(
       map(res => {
         if (res?.token) {
-          try {
-            localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
-          } catch {}
+          this.tokenSession.setAccessToken(res.token);
         }
-        if (res?.refresh_token) {
-          try {
-            localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, res.refresh_token);
-          } catch {}
-        }
-        this.currentUser = {
-          ...this.currentUser,
+        const base = this.tokenSession.user() || this.currentUser || DEFAULT_USER;
+        const updated: User = {
+          ...base,
           ...res?.user,
           role: res?.user?.role || role
         };
-        try {
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
-        } catch {}
-        return this.currentUser!;
+        this.currentUser = updated;
+        this.tokenSession.setUser(updated);
+        return updated;
       }),
       catchError(() => {
-        this.currentUser = {
-          ...this.currentUser,
-          role
-        };
-        try {
-          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(this.currentUser));
-        } catch {}
-        return of(this.currentUser!);
+        const base = this.tokenSession.user() || this.currentUser || DEFAULT_USER;
+        const updated: User = { ...base, role };
+        this.currentUser = updated;
+        this.tokenSession.setUser(updated);
+        return of(updated);
       })
     );
   }
@@ -278,23 +258,8 @@ export class ApiAuthRepository extends AuthRepository {
     return hash;
   }
 
-  private saveAuth(user: User, token: string, refreshToken?: string): void {
+  private saveAuth(user: User, token: string, _refreshToken?: string): void {
     this.currentUser = user;
-    try {
-      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
-      if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
-      if (refreshToken) localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, refreshToken);
-    } catch {
-      // ignore
-    }
-  }
-
-  private loadStoredUser(): User | null {
-    try {
-      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
+    this.tokenSession.setSession(token, user);
   }
 }

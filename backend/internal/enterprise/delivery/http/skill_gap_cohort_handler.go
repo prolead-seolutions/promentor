@@ -221,51 +221,8 @@ func (h *EnterpriseHandler) ListCohortPrograms(w http.ResponseWriter, r *http.Re
 		}
 		_ = q.Order("start_date asc").Find(&cohorts).Error
 	}
-	if len(cohorts) == 0 && mentorID == "" {
-		defaults := []models.CohortProgram{
-			{
-				ID:               "cohort-default-1",
-				MentorName:       "ProMentor Faculty",
-				ProgramType:      "certification",
-				Title:            "Staff Engineer Leadership Certification",
-				Slug:             "staff-engineer-leadership",
-				Description:      "8-week guided certification programme focusing on system design, cross-org leverage, and staff packet defense.",
-				RoleTrack:        "Staff Engineer",
-				DurationWeeks:    8,
-				PriceCents:       99900,
-				BillingInterval:  "one_time",
-				MaxParticipants:  20,
-				StartDate:        time.Now().AddDate(0, 0, 14),
-				EndDate:          time.Now().AddDate(0, 2, 14),
-				Status:           "published",
-				CertificateTitle: "Certified Staff Engineering Leader",
-				IsCertified:      true,
-				CurriculumJSON:   `[{"week":1,"title":"Org-wide Technical Strategy"},{"week":2,"title":"Cross-Team Architecture Reviews"},{"week":3,"title":"Staff Promotion Packet Defense"}]`,
-			},
-			{
-				ID:               "cohort-default-2",
-				MentorName:       "ProMentor Faculty",
-				ProgramType:      "class",
-				Title:            "AI Systems & Production Architecture Live Class",
-				Slug:             "ai-systems-architect",
-				Description:      "Master RAG architectures, vector indexing, fine-tuning evaluations, and low-latency inference in weekly live sessions.",
-				RoleTrack:        "AI Architect",
-				DurationWeeks:    6,
-				PriceCents:       14900,
-				BillingInterval:  "monthly",
-				MaxParticipants:  15,
-				StartDate:        time.Now().AddDate(0, 0, 7),
-				EndDate:          time.Now().AddDate(0, 1, 21),
-				Status:           "published",
-				IsCertified:      false,
-				CurriculumJSON:   `[{"week":1,"title":"RAG & Vector Retrieval Foundations"},{"week":2,"title":"Evaluation Harnesses & Latency Optimization"}]`,
-			},
-		}
-		for _, d := range defaults {
-			if programType == "" || programType == "all" || d.ProgramType == programType {
-				cohorts = append(cohorts, d)
-			}
-		}
+	if cohorts == nil {
+		cohorts = []models.CohortProgram{}
 	}
 	respond.OK(w, cohorts)
 }

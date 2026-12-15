@@ -37,8 +37,8 @@ import { PwaService } from '../../../core/infrastructure/services/pwa.service';
       </div>
     }
 
-    <!-- 1-Click PWA Install Prompt Banner -->
-    @if (pwa.canInstall()) {
+    <!-- 1-Click PWA Install Prompt Banner (only on explicit user trigger) -->
+    @if (pwa.showInstallBanner()) {
       <div class="pwa-install-card" role="dialog" aria-label="Install ProMentor App">
         <img src="/icons/icon-192x192.png" alt="ProMentor App Icon" class="pwa-app-icon" />
         <div class="pwa-install-body">
@@ -159,13 +159,13 @@ import { PwaService } from '../../../core/infrastructure/services/pwa.service';
       }
     }
 
-    /* Install Card (Fixed Bottom-Left Floating Overlay) */
+    /* Install Card (Top-Right Docked Toast — never overlaps sidebar or form actions) */
     .pwa-install-card {
       position: fixed;
-      bottom: 24px;
-      left: 24px;
+      top: 72px;
+      right: 20px;
       z-index: 9999;
-      max-width: 380px;
+      max-width: 360px;
       background: rgba(14, 22, 48, 0.96);
       color: #fff;
       padding: 12px 16px;

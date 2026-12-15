@@ -117,16 +117,6 @@ export class CoachComponent implements OnInit {
       const parts = u.name.trim().split(' ');
       if (parts[0]) return parts[0];
     }
-    try {
-      const stored = localStorage.getItem('pm_auth_user');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed?.name && !parsed.name.includes('@')) {
-          const parts = parsed.name.trim().split(' ');
-          if (parts[0]) return parts[0];
-        }
-      }
-    } catch { }
 
     if (u?.email) {
       const prefix = u.email.split('@')[0];
@@ -303,7 +293,11 @@ export class CoachComponent implements OnInit {
     }).subscribe({
       next: (resp) => {
         this.isTyping.set(false);
-        const replyText = resp?.reply || this.generateCoachReply(userText, currentTrack);
+        const replyText = resp?.reply?.trim();
+        if (!replyText) {
+          this.appendCoachError('The AI Career Coach returned an empty response. Please try again.');
+          return;
+        }
         this.messages.update(list => {
           const updated = [
             ...list,
@@ -322,29 +316,29 @@ export class CoachComponent implements OnInit {
         });
         this.scrollLogToBottom();
       },
-      error: () => {
-        // Fallback to offline grounded synthesis if network is temporarily disconnected
-        const reply = this.generateCoachReply(userText, currentTrack);
+      error: (err) => {
         this.isTyping.set(false);
-        this.messages.update(list => {
-          const updated = [
-            ...list,
-            {
-              id: 'c_' + Date.now(),
-              sender: 'coach' as const,
-              text: reply,
-              time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              track: currentTrack
-            }
-          ];
-          try {
-            localStorage.setItem('pm_coach_messages', JSON.stringify(updated));
-          } catch {}
-          return updated;
-        });
-        this.scrollLogToBottom();
+        const errMsg =
+          err?.error?.error ||
+          err?.error?.message ||
+          'AI Career Coach is currently unavailable. Please try again later or book a live session with a verified mentor.';
+        this.appendCoachError(errMsg);
       }
     });
+  }
+
+  private appendCoachError(text: string): void {
+    this.messages.update(list => [
+      ...list,
+      {
+        id: 'err_' + Date.now(),
+        sender: 'coach' as const,
+        text: `Unable to respond: ${text}`,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        track: this.activeTrack()
+      }
+    ]);
+    this.scrollLogToBottom();
   }
 
   copyMessage(msg: ChatMessage): void {

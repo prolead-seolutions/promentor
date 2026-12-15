@@ -58,6 +58,9 @@ func registerAuthAndUserRoutes(r chi.Router, h *handlers, authLimiter *middlewar
 		r.Get("/me/activity", h.user.GetUserActivity)
 
 		r.Post("/me/apply-mentor", h.user.ApplyMentor)
+		r.Post("/me/kyc-document", h.user.UploadKYCDocument)
+		r.Get("/kyc-document/{docID}/signed-url", h.user.GetKYCSignedURL)
+		r.Get("/kyc-document/{docID}", h.user.DownloadKYCDocument)
 		r.Get("/me/application", h.user.GetMyApplication)
 
 		r.With(middleware.RequirePermission(middleware.Perm_Match_Endorse)).Post("/mentors/{mentorID}/endorse", h.user.EndorseSkill)

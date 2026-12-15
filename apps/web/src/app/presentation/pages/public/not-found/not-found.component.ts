@@ -1,0 +1,23 @@
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
+
+@Component({
+  selector: 'app-not-found',
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  template: `
+    <section class="wrap" style="padding:88px 20px;text-align:center;max-width:620px;margin:0 auto">
+      <div class="pill pill-navy" style="display:inline-block;margin-bottom:14px">404 · PAGE NOT FOUND</div>
+      <h1 style="margin:0 0 12px;font-size:2rem">We couldn't find that page.</h1>
+      <p style="margin:0 0 24px;color:var(--muted,#64748b);line-height:1.6">
+        The link may be outdated or the route does not exist.
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <a routerLink="/" class="btn btn-blue btn-sm">Back to Home</a>
+        <a routerLink="/mentors" class="btn btn-ghost btn-sm">Browse Mentors</a>
+      </div>
+    </section>
+  `
+})
+export class NotFoundComponent {}

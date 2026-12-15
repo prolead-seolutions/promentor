@@ -160,16 +160,28 @@
 
     @if (!isApproved() && !isAdmin()) {
       <div class="mentor-under-review-strip">
-        <div class="strip-left">
-          <span class="pulse-indicator"></span>
-          <div>
-            <b class="strip-title">Mentor Application Under Review</b>
-            <span class="strip-sub">Your accreditation is being vetted by administrators. Client booking, availability, and earnings are restricted until approved.</span>
+        @if (store.currentUser().hasMentorApplication || (store.currentUser().applicationStatus && store.currentUser().applicationStatus !== 'none')) {
+          <div class="strip-left">
+            <span class="pulse-indicator"></span>
+            <div>
+              <b class="strip-title">Mentor Application Under Review</b>
+              <span class="strip-sub">Your accreditation is being vetted by administrators. Client booking, availability, and earnings are restricted until approved.</span>
+            </div>
           </div>
-        </div>
-        <a routerLink="/mentor/submitted" class="btn-strip-review">
-          Review Status &rarr;
-        </a>
+          <a routerLink="/mentor/submitted" class="btn-strip-review">
+            Review Status &rarr;
+          </a>
+        } @else {
+          <div class="strip-left">
+            <div>
+              <b class="strip-title">Mentor Application Not Submitted</b>
+              <span class="strip-sub">Complete and submit your mentor application to unlock bookings, availability, and payouts.</span>
+            </div>
+          </div>
+          <a routerLink="/mentor/apply" class="btn-strip-review">
+            Complete Application &rarr;
+          </a>
+        }
       </div>
     }
 

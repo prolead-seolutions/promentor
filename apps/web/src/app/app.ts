@@ -68,10 +68,25 @@ export class App {
       description: 'Create your ProMentor account to connect with industry-leading mentors today.',
       canonicalUrl: 'https://getpromentor.com/signup'
     },
+    '/mentor/welcome': {
+      title: 'Become a Mentor — Share Your Expertise',
+      description: 'Host 1:1 sessions, subscription plans, live classes, and certification programmes on ProMentor.',
+      canonicalUrl: 'https://getpromentor.com/mentor/welcome'
+    },
     '/mentor/apply': {
       title: 'Apply to Become a Mentor',
       description: 'Share your hard-won expertise with ambitious builders. Join an elite collective of verified leaders.',
       canonicalUrl: 'https://getpromentor.com/mentor/apply'
+    },
+    '/forgot-password': {
+      title: 'Forgot Password',
+      description: 'Request a secure password reset link for your ProMentor account.',
+      canonicalUrl: 'https://getpromentor.com/forgot-password'
+    },
+    '/reset-password': {
+      title: 'Reset Password',
+      description: 'Choose a new password for your ProMentor account.',
+      canonicalUrl: 'https://getpromentor.com/reset-password'
     }
   };
 

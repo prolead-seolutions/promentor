@@ -92,6 +92,25 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,400;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="initial-shell" style="min-height:100vh;display:flex;flex-direction:column;background:#0e1733;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif">
+      <header style="padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;align-items:center;max-width:1180px;width:100%;margin:0 auto;box-sizing:border-box">
+        <a href="/" style="color:#fff;text-decoration:none;font-weight:700;font-size:1.1rem">ProMentor</a>
+        <nav aria-label="Primary" style="display:flex;gap:16px;font-size:0.9rem">
+          <a href="/mentors" style="color:#cbd5e1;text-decoration:none">Mentors</a>
+          <a href="/masterclasses" style="color:#cbd5e1;text-decoration:none">Masterclasses</a>
+          <a href="/pricing" style="color:#cbd5e1;text-decoration:none">Pricing</a>
+          <a href="/login" style="color:#fff;text-decoration:none;font-weight:600">Sign in</a>
+        </nav>
+      </header>
+      <main id="main-content" style="flex:1;max-width:960px;width:100%;margin:0 auto;padding:64px 24px;box-sizing:border-box">
+        <p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.78rem;color:#f8c040;margin:0 0 12px">Executive 1:1 Mentorship &amp; Masterclasses</p>
+        <h1 style="font-size:2.4rem;line-height:1.15;margin:0 0 16px">Guidance from leaders who have already made it.</h1>
+        <p style="font-size:1.05rem;line-height:1.6;color:#cbd5e1;max-width:640px;margin:0">
+          Connect with verified engineering, product, and design leaders for structured 1:1 mentorship, live classes, and certification programmes.
+        </p>
+      </main>
+    </div>
+  </app-root>
 </body>
 </html>
