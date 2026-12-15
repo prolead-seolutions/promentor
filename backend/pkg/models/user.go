@@ -18,6 +18,8 @@ type User struct {
 	MFASecret       string `gorm:"size:128"`
 	IsMFAEnabled    bool   `gorm:"default:false"`
 	EmailVerifiedAt *time.Time
+	TermsVersion    string     `gorm:"size:32;default:''"`
+	TermsAcceptedAt *time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
 	DeletedAt       gorm.DeletedAt `gorm:"index"`

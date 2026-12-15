@@ -79,13 +79,33 @@ func NewUserHandler(us domain.UserUsecase) *UserHandler {
 // @Failure      400   {object}  map[string]string
 // @Router       /auth/register [post]
 func (h *UserHandler) Register(w http.ResponseWriter, r *http.Request) {
+	reqID := chiMiddleware.GetReqID(r.Context())
+	if reqID == "" {
+		reqID = r.Header.Get("X-Request-ID")
+	}
+
 	var req domain.RegisterRequest
-	if !respond.DecodeJSON(w, r, &req) {
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		log.Printf("[Register] decode error req_id=%s err=%v", reqID, err)
+		respond.JSON(w, http.StatusBadRequest, map[string]string{
+			"error":      "We couldn't create your account. Please try again.",
+			"request_id": reqID,
+		})
 		return
 	}
 	_, err := h.UUsecase.Register(r.Context(), &req)
 	if err != nil {
-		respond.BadRequest(w, err.Error())
+		if errors.Is(err, usecase.ErrAppValidation) {
+			respond.BadRequest(w, strings.TrimPrefix(err.Error(), "validation_error: "))
+			return
+		}
+		log.Printf("[Register] usecase error req_id=%s err=%v", reqID, err)
+		respond.JSON(w, http.StatusBadRequest, map[string]string{
+			"error":      "We couldn't create your account. Please try again.",
+			"request_id": reqID,
+		})
 		return
 	}
 	respond.Created(w, map[string]interface{}{

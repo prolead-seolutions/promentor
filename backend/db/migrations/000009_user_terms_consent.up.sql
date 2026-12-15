@@ -1,0 +1,3 @@
+ALTER TABLE users
+    ADD COLUMN IF NOT EXISTS terms_version VARCHAR(32) DEFAULT '',
+    ADD COLUMN IF NOT EXISTS terms_accepted_at TIMESTAMPTZ;

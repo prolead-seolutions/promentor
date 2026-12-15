@@ -8,6 +8,7 @@ import { AuthRepository } from '@core/domain/repositories/auth.repository';
 import { AppStore } from '@presentation/state/app.store';
 import { UserRole } from '@core/domain/models/user.model';
 import { environment } from '../../../../../../environments/environment';
+import { LEGAL_TERMS_VERSION } from '@core/config/legal.config';
 
 @Component({
   selector: 'app-signup',
@@ -26,6 +27,7 @@ export class SignupComponent implements OnInit {
 
   accountType: UserRole = 'mentee';
   readonly allowSkipVerification = !environment.production;
+  readonly termsVersion = LEGAL_TERMS_VERSION;
   name: string = '';
   email: string = '';
   password: string = '';
@@ -171,14 +173,11 @@ export class SignupComponent implements OnInit {
         this.isLoading.set(false);
         console.warn('Registration error:', err);
 
-        const backendError = err.error?.error || err.error?.message || '';
-
+        const ref = err?.error?.request_id ? ` (Ref: ${err.error.request_id})` : '';
         if (err.status === 429) {
           this.errorMessage.set('Rate limit reached (too many attempts). Please wait 30 seconds and try again.');
-        } else if (backendError) {
-          this.errorMessage.set(backendError);
         } else {
-          this.errorMessage.set('Unable to create account. Please verify your details and try again.');
+          this.errorMessage.set(`We couldn't create your account. Please try again.${ref}`);
         }
       }
     });

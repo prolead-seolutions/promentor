@@ -23,10 +23,12 @@ func NewPostgresUserRepository(db *gorm.DB) domain.UserRepository {
 
 func (r *postgresUserRepository) CreateUser(ctx context.Context, u *domain.User) error {
 	m := &models.User{
-		Email:        u.Email,
-		PasswordHash: u.PasswordHash,
-		Role:         u.Role,
-		IsActive:     true,
+		Email:           u.Email,
+		PasswordHash:    u.PasswordHash,
+		Role:            u.Role,
+		IsActive:        true,
+		TermsVersion:    u.TermsVersion,
+		TermsAcceptedAt: u.TermsAcceptedAt,
 	}
 	if err := r.db.WithContext(ctx).Create(m).Error; err != nil {
 		return err

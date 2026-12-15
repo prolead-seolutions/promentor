@@ -67,6 +67,25 @@ func (u *userUsecase) Register(ctx context.Context, req *domain.RegisterRequest)
 
 	emailAddr := strings.ToLower(strings.TrimSpace(req.Email))
 
+	publishedTermsVersions := map[string]bool{
+		"2026.12": true,
+	}
+	termsVersion := strings.TrimSpace(req.TermsVersion)
+	if termsVersion != "" && !publishedTermsVersions[termsVersion] {
+		return nil, fmt.Errorf("%w: unsupported terms_version", ErrAppValidation)
+	}
+	var termsAcceptedAt *time.Time
+	if termsVersion != "" {
+		now := time.Now().UTC()
+		if req.TermsAcceptedAt != "" {
+			if parsed, pErr := time.Parse(time.RFC3339, req.TermsAcceptedAt); pErr == nil {
+				utc := parsed.UTC()
+				now = utc
+			}
+		}
+		termsAcceptedAt = &now
+	}
+
 	existing, _ := u.userRepo.GetUserByEmail(ctx, emailAddr)
 	if existing != nil {
 		_ = u.mailer.SendEmail(
@@ -83,9 +102,11 @@ func (u *userUsecase) Register(ctx context.Context, req *domain.RegisterRequest)
 	}
 
 	user := &domain.User{
-		Email:        emailAddr,
-		PasswordHash: string(hashedPassword),
-		Role:         role,
+		Email:           emailAddr,
+		PasswordHash:    string(hashedPassword),
+		Role:            role,
+		TermsVersion:    termsVersion,
+		TermsAcceptedAt: termsAcceptedAt,
 	}
 
 	profile := &domain.Profile{

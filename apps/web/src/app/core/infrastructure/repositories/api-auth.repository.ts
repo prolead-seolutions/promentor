@@ -15,6 +15,7 @@ import {
 } from '../../domain/models/auth.model';
 import { ApiClient } from '../api/api-client.service';
 import { TokenSessionService } from '../auth/token-session.service';
+import { LEGAL_TERMS_VERSION } from '../../config/legal.config';
 
 const DEFAULT_USER: User = {
   id: '',
@@ -87,7 +88,7 @@ export class ApiAuthRepository extends AuthRepository {
       email: payload.email,
       password: payload.password,
       role: payload.role || 'mentee',
-      terms_version: '2026.12',
+      terms_version: LEGAL_TERMS_VERSION,
       terms_accepted_at: new Date().toISOString()
     }).pipe(
       map(() => ({

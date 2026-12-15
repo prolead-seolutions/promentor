@@ -1,6 +1,7 @@
 import { Component, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { LEGAL_TERMS_VERSION } from '@core/config/legal.config';
 
 @Component({
   selector: 'app-legal',
@@ -9,7 +10,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
   template: `
     <section class="wrap" style="max-width:820px;margin:0 auto;padding:64px 20px;line-height:1.7">
       <div class="pill pill-navy" style="display:inline-block;margin-bottom:12px">
-        LEGAL · VERSION 2026.12 · EFFECTIVE DECEMBER 15, 2026
+        LEGAL · VERSION {{ termsVersion }} · EFFECTIVE DECEMBER 15, 2026
       </div>
       @if (docType() === 'privacy') {
         <h1 style="margin:0 0 16px;font-size:2rem">Privacy Policy</h1>
@@ -37,6 +38,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 })
 export class LegalComponent {
   private readonly route = inject(ActivatedRoute);
+  readonly termsVersion = LEGAL_TERMS_VERSION;
   readonly docType = computed<'terms' | 'privacy'>(() => {
     const path = this.route.snapshot.routeConfig?.path || '';
     return path.includes('privacy') ? 'privacy' : 'terms';

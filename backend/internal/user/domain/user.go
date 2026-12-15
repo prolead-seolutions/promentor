@@ -29,6 +29,8 @@ type User struct {
 	MFASecret            string     `json:"-"`
 	IsMFAEnabled         bool       `json:"is_mfa_enabled"`
 	EmailVerifiedAt      *time.Time `json:"email_verified_at,omitempty"`
+	TermsVersion         string     `json:"terms_version,omitempty"`
+	TermsAcceptedAt      *time.Time `json:"terms_accepted_at,omitempty"`
 	CreatedAt            time.Time  `json:"created_at"`
 	UpdatedAt            time.Time  `json:"updated_at"`
 	FirstName            string     `json:"first_name,omitempty"`
@@ -172,11 +174,13 @@ type PasswordResetToken struct {
 }
 
 type RegisterRequest struct {
-	Email     string `json:"email"`
-	Password  string `json:"password"`
-	Role      string `json:"role"` // default mentee
-	FirstName string `json:"first_name"`
-	LastName  string `json:"last_name"`
+	Email           string `json:"email"`
+	Password        string `json:"password"`
+	Role            string `json:"role"` // default mentee
+	FirstName       string `json:"first_name"`
+	LastName        string `json:"last_name"`
+	TermsVersion    string `json:"terms_version,omitempty"`
+	TermsAcceptedAt string `json:"terms_accepted_at,omitempty"`
 }
 
 type LoginRequest struct {
