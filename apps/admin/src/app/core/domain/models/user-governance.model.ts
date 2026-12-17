@@ -23,6 +23,30 @@ export interface AdminUserSummary {
   hourlyRateCents?: number;
   industry?: string;
   sessionsCount?: number;
+  emailVerifiedAt?: string | null;
+}
+
+/** Full admin view of a single user, returned by GET /admin/users/{id}. */
+export interface AdminUserDetail {
+  id: string;
+  email: string;
+  role: string;
+  isActive: boolean;
+  emailVerifiedAt: string | null;
+  isMfaEnabled: boolean;
+  oauthProvider?: string;
+  termsVersion?: string;
+  termsAcceptedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  profile: Record<string, any>;
+  application: Record<string, any> | null;
+  stats: {
+    sessionsAsMentee: number;
+    sessionsAsMentor: number;
+    completedSessions: number;
+    activeLoginSessions: number;
+  };
 }
 
 export interface UserStrike {

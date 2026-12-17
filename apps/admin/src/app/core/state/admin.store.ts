@@ -1,11 +1,13 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { environment } from '../../../environments/environment';
 import { AdminRepository } from '../domain/repositories/admin.repository';
 import {
   AdminStats,
   AdminUserSummary,
+  AdminUserDetail,
   AuditLogEntry,
   PlatformFinancialOverview,
   SystemHealthReport,
@@ -112,6 +114,7 @@ export class AdminStore {
   });
 
   readonly users = signal<AdminUserSummary[]>([]);
+  readonly usersTotal = signal<number>(0);
   readonly auditLogs = signal<AuditLogEntry[]>([]);
   readonly featureFlags = signal<FeatureFlag[]>([]);
   readonly fraudAlerts = signal<FraudAlert[]>([]);
@@ -434,11 +437,24 @@ export class AdminStore {
     });
   }
 
-  loadUsers(role?: string): void {
-    this.adminRepo.listUsers(role).subscribe({
-      next: res => this.users.set(res.users || []),
+  loadUsers(role?: string, page = 1, query = ''): void {
+    this.adminRepo.listUsers(role, page, query).subscribe({
+      next: res => {
+        this.users.set(res.users || []);
+        this.usersTotal.set(res.total || 0);
+      },
       error: () => {}
     });
+  }
+
+  getUserDetail(userId: string): Observable<AdminUserDetail> {
+    return this.adminRepo.getUserDetail(userId);
+  }
+
+  verifyUserEmail(userId: string): Observable<{ emailVerifiedAt: string }> {
+    return this.adminRepo.verifyUserEmail(userId).pipe(
+      tap(res => this.users.update(list => list.map(u => u.id === userId ? { ...u, emailVerifiedAt: res.emailVerifiedAt } : u)))
+    );
   }
 
   loadAuditLogs(): void {

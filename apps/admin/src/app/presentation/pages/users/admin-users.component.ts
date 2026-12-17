@@ -1,14 +1,14 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AdminStore } from '../../../core/state/admin.store';
-import { AdminUserSummary, MentorApplication, AdminRole, MentorReliabilityScorecard } from '../../../core/domain/models/admin.model';
-import { environment } from '@env/environment';
+import { AdminRole } from '../../../core/domain/models/admin.model';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-users.component.html',
   styleUrl: './admin-users.component.scss'
 })
@@ -18,11 +18,17 @@ export class AdminUsersComponent implements OnInit {
   readonly activeMainTab = signal<'mentees' | 'reliability' | 'rbac'>('mentees');
   readonly selectedRole = signal<string>('all');
   readonly searchQuery = signal<string>('');
-  readonly selectedUser = signal<AdminUserSummary | null>(null);
+  readonly page = signal<number>(1);
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  readonly totalPages = computed(() => Math.max(1, Math.ceil(this.store.usersTotal() / 20)));
+  readonly pageRangeLabel = computed(() => {
+    const total = this.store.usersTotal();
+    if (total === 0) return 'No users';
+    const from = (this.page() - 1) * 20 + 1;
+    const to = Math.min(total, this.page() * 20);
+    return `Showing ${from}–${to} of ${total}`;
+  });
   readonly actionToast = signal<string | null>(null);
-  readonly strikeReason = signal<string>('');
-  readonly commissionOverride = signal<number>(15);
-  readonly isProcessing = signal<boolean>(false);
 
   // RBAC Form State
   readonly adminRoles = computed(() => this.store.adminRoles());
@@ -35,6 +41,7 @@ export class AdminUsersComponent implements OnInit {
   readonly selectedPermissions = signal<string[]>([]);
 
   ngOnInit(): void {
+    this.reload();
     this.store.loadMentorApplications();
     this.store.loadRolesAndPermissions();
     this.store.loadMentorReliability();
@@ -88,178 +95,27 @@ export class AdminUsersComponent implements OnInit {
     });
   }
 
-  getUserApplication(userId: string): MentorApplication | undefined {
-    return this.store.mentorApplications().find(a => a.user_id === userId);
-  }
-
-  getCredentialUrl(url?: string): string | null {
-    if (!url) return null;
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    const baseUrl = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
-    if (url.startsWith('/uploads')) return `${baseUrl}${url}`;
-    return `${baseUrl}/uploads/${url}`;
-  }
-
-  toggleMentorApproval(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    const targetStatus = !user.isMentorApproved;
-    this.store.toggleMentorApproval(user.id, user.isMentorApproved);
-    setTimeout(() => {
-      user.isMentorApproved = targetStatus;
-      this.isProcessing.set(false);
-      this.actionToast.set(`Mentor accreditation ${targetStatus ? 'APPROVED & VERIFIED' : 'REVOKED'}`);
-    }, 400);
-  }
-
   onFilterRole(role: string): void {
     this.selectedRole.set(role);
-    this.store.loadUsers(role);
+    this.page.set(1);
+    this.reload();
   }
 
-  filteredUsers(): AdminUserSummary[] {
-    const list = this.store.users();
-    const q = this.searchQuery().toLowerCase().trim();
-    if (!q) return list;
-    return list.filter(u =>
-      u.email.toLowerCase().includes(q) ||
-      (u.firstName && u.firstName.toLowerCase().includes(q)) ||
-      (u.lastName && u.lastName.toLowerCase().includes(q)) ||
-      (u.industry && u.industry.toLowerCase().includes(q))
-    );
+  onSearch(value: string): void {
+    this.searchQuery.set(value);
+    if (this.searchTimer) clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => {
+      this.page.set(1);
+      this.reload();
+    }, 300);
   }
 
-  openUserDrawer(user: AdminUserSummary): void {
-    this.selectedUser.set(user);
-    this.actionToast.set(null);
-    this.strikeReason.set('');
-    this.commissionOverride.set(user.commissionRateOverride || 15);
-    if (user.role === 'mentor' || user.isMentorApproved) {
-      this.store.loadMentorQuality(user.id);
-    }
+  goToPage(page: number): void {
+    this.page.set(Math.min(Math.max(1, page), this.totalPages()));
+    this.reload();
   }
 
-  closeUserDrawer(): void {
-    this.selectedUser.set(null);
-  }
-
-  toggleActive(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    this.store.toggleUserActive(user.id, user.isActive);
-    setTimeout(() => {
-      user.isActive = !user.isActive;
-      this.actionToast.set(`Account status updated to ${user.isActive ? 'ACTIVE' : 'SUSPENDED'}`);
-      this.isProcessing.set(false);
-    }, 400);
-  }
-
-  impersonate(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    this.store.impersonateUser(user.id).subscribe({
-      next: res => {
-        this.isProcessing.set(false);
-        this.actionToast.set(`Impersonation session created for ${user.email}`);
-        try {
-          const targetUrl = `http://localhost:4200/login?impersonate_token=${encodeURIComponent(res.token)}&redirect=/mentee/dashboard`;
-          window.open(targetUrl, '_blank');
-        } catch {
-          this.actionToast.set(`Token generated: ${res.token.slice(0, 16)}...`);
-        }
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Impersonation token exchange failed');
-      }
-    });
-  }
-
-  revokeSessions(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    this.store.revokeSessions(user.id).subscribe({
-      next: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set(`All active sessions & tokens revoked for ${user.email}`);
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Failed to revoke sessions');
-      }
-    });
-  }
-
-  forcePasswordReset(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    this.store.forcePasswordReset(user.id).subscribe({
-      next: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set(`Secure password reset instructions dispatched to ${user.email}`);
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Password reset trigger failed');
-      }
-    });
-  }
-
-  toggleShadowban(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    const newStatus = !user.isShadowbanned;
-    this.store.shadowbanUser(user.id, newStatus).subscribe({
-      next: () => {
-        user.isShadowbanned = newStatus;
-        this.isProcessing.set(false);
-        this.actionToast.set(`Shadowban ${newStatus ? 'ENABLED' : 'DISABLED'} for ${user.email}`);
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Shadowban update failed');
-      }
-    });
-  }
-
-  issueStrike(user: AdminUserSummary): void {
-    const reason = this.strikeReason().trim() || 'Code of conduct violation';
-    this.isProcessing.set(true);
-    this.store.issueUserStrike(user.id, reason, 'warning').subscribe({
-      next: () => {
-        this.isProcessing.set(false);
-        this.strikeReason.set('');
-        this.actionToast.set(`Official strike recorded: "${reason}"`);
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Strike logging failed');
-      }
-    });
-  }
-
-  changeRole(user: AdminUserSummary, newRole: string): void {
-    this.isProcessing.set(true);
-    this.store.assignUserRole(user.id, newRole).subscribe({
-      next: () => {
-        user.role = newRole as any;
-        this.isProcessing.set(false);
-        this.actionToast.set(`Role reassigned to ${newRole.toUpperCase()}`);
-        this.store.loadUsers(this.selectedRole());
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Role assignment failed');
-      }
-    });
-  }
-
-  saveCommission(user: AdminUserSummary): void {
-    this.isProcessing.set(true);
-    this.store.updateMentorCommission(user.id, this.commissionOverride()).subscribe({
-      next: () => {
-        user.commissionRateOverride = this.commissionOverride();
-        this.isProcessing.set(false);
-        this.actionToast.set(`Platform commission set to ${this.commissionOverride()}%`);
-      },
-      error: () => {
-        this.isProcessing.set(false);
-        this.actionToast.set('Commission update failed');
-      }
-    });
+  private reload(): void {
+    this.store.loadUsers(this.selectedRole(), this.page(), this.searchQuery());
   }
 }

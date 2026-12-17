@@ -14,6 +14,7 @@ func registerAdminRoutes(r chi.Router, h *handlers) {
 		// Shared read-only dashboard & user lookup for all admin staff
 		r.Get("/stats", h.admin.GetStats)
 		r.Get("/users", h.admin.ListUsers)
+		r.Get("/users/{id}", h.admin.GetUserDetail)
 		r.Get("/users/{id}/timeline", h.admin.GetUserTimeline)
 		r.Get("/users/{id}/strikes", h.admin.ListUserStrikes)
 		r.Get("/mentors/{id}/quality-metrics", h.admin.GetMentorQualityMetrics)
@@ -55,6 +56,7 @@ func registerAdminRoutes(r chi.Router, h *handlers) {
 		r.Group(func(r chi.Router) {
 			r.Use(middleware.RequireAnyRole("admin", "super_admin", "support_agent", "compliance_officer"))
 			r.Patch("/users/{id}/status", h.admin.SetUserActive)
+			r.Post("/users/{id}/verify-email", h.admin.VerifyUserEmail)
 			r.Patch("/mentors/{id}/verify", h.admin.VerifyMentor)
 			r.Post("/mentors/{id}/badges", h.admin.AwardBadge)
 			r.Post("/users/{id}/revoke-sessions", h.admin.RevokeSessions)

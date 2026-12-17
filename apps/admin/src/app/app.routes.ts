@@ -26,6 +26,10 @@ export const routes: Routes = [
         loadComponent: () => import('./presentation/pages/users/admin-users.component').then(m => m.AdminUsersComponent)
       },
       {
+        path: 'users/:id',
+        loadComponent: () => import('./presentation/pages/users/user-detail/admin-user-detail.component').then(m => m.AdminUserDetailComponent)
+      },
+      {
         path: 'sessions-ops',
         loadComponent: () => import('./presentation/pages/sessions-ops/admin-sessions-ops.component').then(m => m.AdminSessionsOpsComponent)
       },

@@ -82,6 +82,15 @@ func (m *mockAdminRepo) SetUserActive(ctx context.Context, userID string, isActi
 	return nil
 }
 
+func (m *mockAdminRepo) GetUserDetail(ctx context.Context, userID string) (*domain.AdminUserDetail, error) {
+	return &domain.AdminUserDetail{ID: userID}, nil
+}
+
+func (m *mockAdminRepo) SetUserEmailVerified(ctx context.Context, userID string) (*time.Time, error) {
+	now := time.Now().UTC()
+	return &now, nil
+}
+
 func (m *mockAdminRepo) VerifyMentor(ctx context.Context, mentorID string, isApproved bool) error {
 	m.approvedMap[mentorID] = isApproved
 	return nil

@@ -1,0 +1,192 @@
+<div class="user-page">
+  <a routerLink="/users" class="back-link">&larr; All users</a>
+
+  @if (loading()) {
+    <div class="card card-pad state-msg">Loading user…</div>
+  } @else if (loadError()) {
+    <div class="card card-pad state-msg">
+      <p>{{ loadError() }}</p>
+      <a routerLink="/users" class="btn btn-ghost btn-sm">Back to users</a>
+    </div>
+  } @else if (detail(); as d) {
+    <!-- Header -->
+    <div class="card card-pad head-card">
+      <div class="head-id">
+        <div class="user-avatar-circle big" [class.avatar-mentor]="d.role === 'mentor'" [class.avatar-admin]="d.role === 'admin'">
+          {{ fullName()[0] | uppercase }}
+        </div>
+        <div>
+          <h1>{{ fullName() }}</h1>
+          <span class="muted">{{ d.email }}</span>
+          <div class="pills">
+            <span class="pill pill-navy"><i></i>{{ d.role | uppercase }}</span>
+            <span class="pill" [class.pill-ok]="d.isActive" [class.pill-bad]="!d.isActive"><i></i>{{ d.isActive ? 'ACTIVE' : 'SUSPENDED' }}</span>
+            <span class="pill" [class.pill-ok]="!!d.emailVerifiedAt" [class.pill-warn]="!d.emailVerifiedAt">
+              <i></i>{{ d.emailVerifiedAt ? 'EMAIL VERIFIED' : 'EMAIL NOT VERIFIED' }}
+            </span>
+            @if (d.profile['is_shadowbanned']) {
+              <span class="pill pill-bad"><i></i>SHADOWBANNED</span>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    @if (toast(); as t) {
+      <div class="pill toast" [class.pill-ok]="t.kind === 'ok'" [class.pill-bad]="t.kind === 'bad'"><i></i> {{ t.text }}</div>
+    }
+
+    <!-- Email verification -->
+    <div class="card card-pad">
+      <div class="mono-k section-label">EMAIL VERIFICATION</div>
+      <div class="row-between">
+        <div>
+          @if (d.emailVerifiedAt) {
+            <strong>Verified</strong>
+            <span class="muted block">Confirmed on {{ d.emailVerifiedAt | date:'medium' }}</span>
+          } @else {
+            <strong>Not verified</strong>
+            <span class="muted block">This user cannot sign in until the address is confirmed. Use this only after confirming the person owns the address.</span>
+          }
+        </div>
+        <button type="button" class="btn btn-navy btn-sm" [disabled]="processing() || !!d.emailVerifiedAt" (click)="verifyEmail()">
+          {{ d.emailVerifiedAt ? 'Already verified' : 'Mark email as verified' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Account -->
+      <div class="card card-pad">
+        <div class="mono-k section-label">ACCOUNT</div>
+        <dl class="kv">
+          @for (r of accountRows(); track r.label) {
+            <dt>{{ r.label }}</dt>
+            <dd>{{ r.value }}</dd>
+          }
+        </dl>
+      </div>
+
+      <!-- Activity -->
+      <div class="card card-pad">
+        <div class="mono-k section-label">ACTIVITY</div>
+        <div class="stat-grid">
+          <div><b>{{ d.stats.sessionsAsMentee }}</b><span>Sessions as mentee</span></div>
+          <div><b>{{ d.stats.sessionsAsMentor }}</b><span>Sessions as mentor</span></div>
+          <div><b>{{ d.stats.completedSessions }}</b><span>Completed</span></div>
+          <div><b>{{ d.stats.activeLoginSessions }}</b><span>Active sign-ins</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile -->
+    <div class="card card-pad">
+      <div class="mono-k section-label">PROFILE</div>
+      <dl class="kv wide">
+        @for (r of profileRows(); track r.label) {
+          <dt>{{ r.label }}</dt>
+          <dd>{{ r.value }}</dd>
+        }
+      </dl>
+    </div>
+
+    <!-- Mentor application -->
+    @if (d.application; as app) {
+      <div class="card card-pad">
+        <div class="row-between">
+          <div class="mono-k section-label">MENTOR APPLICATION</div>
+          <span class="pill" [class.pill-ok]="app['status'] === 'approved'" [class.pill-warn]="app['status'] === 'pending'" [class.pill-bad]="app['status'] === 'rejected'">
+            <i></i>{{ app['status'] | uppercase }}
+          </span>
+        </div>
+        <dl class="kv wide">
+          @for (r of applicationRows(); track r.label) {
+            <dt>{{ r.label }}</dt>
+            <dd>{{ r.value }}</dd>
+          }
+        </dl>
+        @if (app['kyc_document_id']) {
+          <button type="button" class="btn btn-navy btn-sm" [disabled]="processing()" (click)="openIdentityDocument()">
+            Open identity document (signed link, audited) &rarr;
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Mentor scorecard -->
+    @if (d.role === 'mentor' || d.profile['is_mentor_approved']) {
+      <div class="card card-pad">
+        <div class="mono-k section-label">MENTOR QUALITY SCORECARD</div>
+        @if (store.mentorQualityMetrics(); as q) {
+          <div class="stat-grid">
+            <div><b>{{ q.average_rating | number:'1.1-1' }}</b><span>Avg rating ({{ q.total_reviews }} reviews)</span></div>
+            <div><b>{{ q.completed_sessions }}</b><span>Completed sessions</span></div>
+            <div><b>{{ q.cancellation_rate }}%</b><span>Cancellation rate</span></div>
+            <div><b>{{ q.quality_score }}/100</b><span>Composite score</span></div>
+          </div>
+        } @else {
+          <span class="muted">Loading scorecard…</span>
+        }
+      </div>
+    }
+
+    <div class="grid-2">
+      <!-- Role & privileges -->
+      <div class="card card-pad">
+        <div class="mono-k section-label">ROLE &amp; PRIVILEGES</div>
+        <div class="chips">
+          @for (role of ['mentee', 'mentor', 'admin']; track role) {
+            <button type="button" class="fchip" [class.on]="d.role === role" [disabled]="processing()" (click)="changeRole(role)">
+              {{ role | titlecase }}
+            </button>
+          }
+        </div>
+        @if (d.role === 'mentor') {
+          <label class="field-label">Platform take rate (%)</label>
+          <div class="inline-form">
+            <input type="number" class="disc-inp num" [ngModel]="commissionOverride()" (ngModelChange)="commissionOverride.set($event)" />
+            <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="saveCommission()">Save</button>
+          </div>
+          <button type="button" class="btn btn-sm block-btn" [class.btn-navy]="!d.profile['is_mentor_approved']" [class.btn-ghost]="d.profile['is_mentor_approved']" [disabled]="processing()" (click)="toggleMentorApproval()">
+            {{ d.profile['is_mentor_approved'] ? 'Revoke mentor accreditation' : 'Approve & accredit mentor' }}
+          </button>
+        }
+      </div>
+
+      <!-- Security -->
+      <div class="card card-pad">
+        <div class="mono-k section-label">SECURITY &amp; ACCESS</div>
+        <div class="action-row">
+          <div><strong>Account status</strong><span class="muted block">{{ d.isActive ? 'Suspend to block sign-in' : 'Currently suspended' }}</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="toggleActive()">{{ d.isActive ? 'Suspend' : 'Reactivate' }}</button>
+        </div>
+        <div class="action-row">
+          <div><strong>Active sign-ins</strong><span class="muted block">Revoke all refresh tokens</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="revokeSessions()">Revoke all</button>
+        </div>
+        <div class="action-row">
+          <div><strong>Password reset</strong><span class="muted block">Email a reset link</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="forcePasswordReset()">Send reset</button>
+        </div>
+        <div class="action-row">
+          <div><strong>Shadowban</strong><span class="muted block">Hide from public search</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="toggleShadowban()">{{ d.profile['is_shadowbanned'] ? 'Remove' : 'Shadowban' }}</button>
+        </div>
+        <div class="action-row">
+          <div><strong>Impersonate</strong><span class="muted block">Create a sign-in token as this user</span></div>
+          <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing()" (click)="impersonate()">Impersonate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strikes -->
+    <div class="card card-pad">
+      <div class="mono-k section-label">DISCIPLINARY STRIKE</div>
+      <p class="muted">Three recorded strikes automatically trigger a 14-day booking suspension.</p>
+      <div class="inline-form">
+        <input type="text" class="disc-inp grow" placeholder="Strike reason (e.g. session ghosting)" [ngModel]="strikeReason()" (ngModelChange)="strikeReason.set($event)" />
+        <button type="button" class="btn btn-ghost btn-sm" [disabled]="processing() || !strikeReason().trim()" (click)="issueStrike()">Issue strike</button>
+      </div>
+    </div>
+  }
+</div>

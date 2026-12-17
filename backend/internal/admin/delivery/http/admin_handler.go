@@ -2,6 +2,7 @@ package http
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -83,6 +84,48 @@ func (h *AdminHandler) ListUsers(w http.ResponseWriter, r *http.Request) {
 		"total":  total,
 		"limit":  limit,
 		"offset": offset,
+	})
+}
+
+// GetUserDetail returns the full admin view of a single user.
+func (h *AdminHandler) GetUserDetail(w http.ResponseWriter, r *http.Request) {
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+	detail, err := h.AUsecase.GetUserDetail(r.Context(), userID)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserNotFound) {
+			respond.NotFound(w, "user not found")
+			return
+		}
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, detail)
+}
+
+// VerifyUserEmail lets an administrator manually mark a user's email address as verified.
+func (h *AdminHandler) VerifyUserEmail(w http.ResponseWriter, r *http.Request) {
+	adminID, _ := middleware.UserIDFromCtx(r)
+	userID := chi.URLParam(r, "id")
+	if userID == "" {
+		respond.BadRequest(w, "user id is required")
+		return
+	}
+	verifiedAt, err := h.AUsecase.VerifyUserEmail(r.Context(), adminID, userID, r.RemoteAddr)
+	if err != nil {
+		if errors.Is(err, domain.ErrUserNotFound) {
+			respond.NotFound(w, "user not found")
+			return
+		}
+		respond.InternalError(w)
+		return
+	}
+	respond.OK(w, map[string]interface{}{
+		"message":           "email verified",
+		"email_verified_at": verifiedAt,
 	})
 }
 

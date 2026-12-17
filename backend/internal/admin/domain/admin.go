@@ -2,10 +2,40 @@ package domain
 
 import (
 	"context"
+	"errors"
 	"time"
 
 	"promentor/pkg/models"
 )
+
+// ErrUserNotFound is returned when an admin looks up a user that does not exist.
+var ErrUserNotFound = errors.New("user not found")
+
+// AdminUserStats summarises a user's platform activity for the admin detail page.
+type AdminUserStats struct {
+	SessionsAsMentee    int64 `json:"sessions_as_mentee"`
+	SessionsAsMentor    int64 `json:"sessions_as_mentor"`
+	CompletedSessions   int64 `json:"completed_sessions"`
+	ActiveRefreshTokens int64 `json:"active_login_sessions"`
+}
+
+// AdminUserDetail is the full record shown on the admin user detail page.
+type AdminUserDetail struct {
+	ID              string                 `json:"id"`
+	Email           string                 `json:"email"`
+	Role            string                 `json:"role"`
+	IsActive        bool                   `json:"is_active"`
+	EmailVerifiedAt *time.Time             `json:"email_verified_at"`
+	IsMFAEnabled    bool                   `json:"is_mfa_enabled"`
+	OAuthProvider   string                 `json:"oauth_provider,omitempty"`
+	TermsVersion    string                 `json:"terms_version,omitempty"`
+	TermsAcceptedAt *time.Time             `json:"terms_accepted_at,omitempty"`
+	CreatedAt       time.Time              `json:"created_at"`
+	UpdatedAt       time.Time              `json:"updated_at"`
+	Profile         map[string]interface{} `json:"profile"`
+	Application     map[string]interface{} `json:"mentor_application,omitempty"`
+	Stats           AdminUserStats         `json:"stats"`
+}
 
 type PlatformStats struct {
 	TotalUsers           int   `json:"total_users"`
@@ -27,6 +57,7 @@ type AdminUserItem struct {
 	IsMentorApproved       bool      `json:"is_mentor_approved"`
 	IsShadowbanned         bool      `json:"is_shadowbanned"`
 	CommissionRateOverride *float64  `json:"commission_rate_override,omitempty"`
+	EmailVerifiedAt        *time.Time `json:"email_verified_at"`
 	CreatedAt              time.Time `json:"created_at"`
 }
 
@@ -452,6 +483,8 @@ type AdminRepository interface {
 	GetPlatformStats(ctx context.Context) (*PlatformStats, error)
 	ListUsers(ctx context.Context, query, role string, limit, offset int) ([]AdminUserItem, int64, error)
 	SetUserActive(ctx context.Context, userID string, isActive bool) error
+	GetUserDetail(ctx context.Context, userID string) (*AdminUserDetail, error)
+	SetUserEmailVerified(ctx context.Context, userID string) (*time.Time, error)
 	VerifyMentor(ctx context.Context, mentorID string, isApproved bool) error
 	GetAuditLogs(ctx context.Context, limit, offset int) ([]AuditLogItem, int64, error)
 	LogAction(ctx context.Context, log *AuditLogItem) error
@@ -569,6 +602,8 @@ type AdminUsecase interface {
 	GetPlatformStats(ctx context.Context) (*PlatformStats, error)
 	ListUsers(ctx context.Context, query, role string, limit, offset int) ([]AdminUserItem, int64, error)
 	SetUserActive(ctx context.Context, adminID, userID string, isActive bool, ip string) error
+	GetUserDetail(ctx context.Context, userID string) (*AdminUserDetail, error)
+	VerifyUserEmail(ctx context.Context, adminID, userID, ip string) (*time.Time, error)
 	VerifyMentor(ctx context.Context, adminID, mentorID string, isApproved bool, ip string) error
 	GetAuditLogs(ctx context.Context, limit, offset int) ([]AuditLogItem, int64, error)
 

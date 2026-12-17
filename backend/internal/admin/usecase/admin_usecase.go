@@ -54,6 +54,27 @@ func (u *adminUsecase) SetUserActive(ctx context.Context, adminID, userID string
 	return nil
 }
 
+func (u *adminUsecase) GetUserDetail(ctx context.Context, userID string) (*domain.AdminUserDetail, error) {
+	return u.repo.GetUserDetail(ctx, userID)
+}
+
+// VerifyUserEmail lets an administrator manually mark a user's email as verified, with an audit trail.
+func (u *adminUsecase) VerifyUserEmail(ctx context.Context, adminID, userID, ip string) (*time.Time, error) {
+	verifiedAt, err := u.repo.SetUserEmailVerified(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	_ = u.repo.LogAction(ctx, &domain.AuditLogItem{
+		ActorID:    adminID,
+		Action:     "user_email_verified_manually",
+		TargetType: "user",
+		TargetID:   userID,
+		Details:    "Admin manually verified the user's email address",
+		IPAddress:  ip,
+	})
+	return verifiedAt, nil
+}
+
 func (u *adminUsecase) VerifyMentor(ctx context.Context, adminID, mentorID string, isApproved bool, ip string) error {
 	if err := u.repo.VerifyMentor(ctx, mentorID, isApproved); err != nil {
 		return err

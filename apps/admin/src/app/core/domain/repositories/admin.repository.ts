@@ -2,6 +2,7 @@ import { Observable } from 'rxjs';
 import {
   AdminStats,
   AdminUserSummary,
+  AdminUserDetail,
   AuditLogEntry,
   PlatformFinancialOverview,
   SystemHealthReport,
@@ -87,7 +88,9 @@ export abstract class AdminRepository {
   abstract getSystemHealth(): Observable<SystemHealthReport>;
 
   // User Management
-  abstract listUsers(role?: string, page?: number): Observable<{ users: AdminUserSummary[]; total: number }>;
+  abstract listUsers(role?: string, page?: number, query?: string): Observable<{ users: AdminUserSummary[]; total: number }>;
+  abstract getUserDetail(userId: string): Observable<AdminUserDetail>;
+  abstract verifyUserEmail(userId: string): Observable<{ emailVerifiedAt: string }>;
   abstract toggleUserStatus(userId: string, isActive: boolean): Observable<{ success: boolean }>;
   abstract verifyMentor(mentorId: string, isApproved: boolean): Observable<{ success: boolean }>;
   abstract impersonateUser(userId: string): Observable<{ token: string }>;

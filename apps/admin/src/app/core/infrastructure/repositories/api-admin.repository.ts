@@ -4,6 +4,7 @@ import { AdminRepository } from '../../domain/repositories/admin.repository';
 import {
   AdminStats,
   AdminUserSummary,
+  AdminUserDetail,
   AuditLogEntry,
   PlatformFinancialOverview,
   SystemHealthReport,
@@ -106,13 +107,16 @@ export class ApiAdminRepository extends AdminRepository {
     );
   }
 
-  listUsers(role?: string, page?: number): Observable<{ users: AdminUserSummary[]; total: number }> {
+  listUsers(role?: string, page?: number, query?: string): Observable<{ users: AdminUserSummary[]; total: number }> {
     const params: Record<string, any> = {
       limit: 20,
       offset: ((page || 1) - 1) * 20
     };
     if (role && role !== 'all') {
       params['role'] = role;
+    }
+    if (query && query.trim()) {
+      params['q'] = query.trim();
     }
 
     return this.api.get<{ users: any[]; total: number }>('/admin/users', { params }).pipe(
@@ -130,9 +134,42 @@ export class ApiAdminRepository extends AdminRepository {
           isMentorApproved: u.is_mentor_approved,
           isShadowbanned: u.is_shadowbanned,
           commissionRateOverride: u.commission_rate_override,
+          emailVerifiedAt: u.email_verified_at ?? null,
           createdAt: u.created_at
         }))
       }))
+    );
+  }
+
+  getUserDetail(userId: string): Observable<AdminUserDetail> {
+    return this.api.get<any>(`/admin/users/${userId}`).pipe(
+      map(d => ({
+        id: d.id,
+        email: d.email,
+        role: d.role,
+        isActive: !!d.is_active,
+        emailVerifiedAt: d.email_verified_at ?? null,
+        isMfaEnabled: !!d.is_mfa_enabled,
+        oauthProvider: d.oauth_provider,
+        termsVersion: d.terms_version,
+        termsAcceptedAt: d.terms_accepted_at ?? null,
+        createdAt: d.created_at,
+        updatedAt: d.updated_at,
+        profile: d.profile || {},
+        application: d.mentor_application || null,
+        stats: {
+          sessionsAsMentee: d.stats?.sessions_as_mentee ?? 0,
+          sessionsAsMentor: d.stats?.sessions_as_mentor ?? 0,
+          completedSessions: d.stats?.completed_sessions ?? 0,
+          activeLoginSessions: d.stats?.active_login_sessions ?? 0
+        }
+      }))
+    );
+  }
+
+  verifyUserEmail(userId: string): Observable<{ emailVerifiedAt: string }> {
+    return this.api.post<any>(`/admin/users/${userId}/verify-email`, {}).pipe(
+      map(res => ({ emailVerifiedAt: res?.email_verified_at }))
     );
   }
 

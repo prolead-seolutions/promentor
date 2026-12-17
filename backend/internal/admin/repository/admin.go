@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -71,6 +72,7 @@ func (r *postgresAdminRepository) ListUsers(ctx context.Context, query, role str
 		IsMentorApproved       bool
 		IsShadowbanned         bool
 		CommissionRateOverride *float64
+		EmailVerifiedAt        *time.Time
 		CreatedAt              time.Time
 	}
 
@@ -78,8 +80,9 @@ func (r *postgresAdminRepository) ListUsers(ctx context.Context, query, role str
 	var total int64
 
 	q := r.db.WithContext(ctx).Table("users").
-		Select("users.id, users.email, users.role, users.is_active, profiles.first_name, profiles.last_name, profiles.industry, profiles.is_mentor_approved, profiles.is_shadowbanned, profiles.commission_rate_override, users.created_at").
-		Joins("LEFT JOIN profiles ON profiles.user_id = users.id")
+		Select("users.id, users.email, users.role, users.is_active, users.email_verified_at, profiles.first_name, profiles.last_name, profiles.industry, profiles.is_mentor_approved, profiles.is_shadowbanned, profiles.commission_rate_override, users.created_at").
+		Joins("LEFT JOIN profiles ON profiles.user_id = users.id").
+		Where("users.deleted_at IS NULL")
 
 	if role != "" {
 		q = q.Where("users.role = ?", role)
@@ -113,10 +116,130 @@ func (r *postgresAdminRepository) ListUsers(ctx context.Context, query, role str
 			IsMentorApproved:       row.IsMentorApproved,
 			IsShadowbanned:         row.IsShadowbanned,
 			CommissionRateOverride: row.CommissionRateOverride,
+			EmailVerifiedAt:        row.EmailVerifiedAt,
 			CreatedAt:              row.CreatedAt,
 		}
 	}
 	return res, total, nil
+}
+
+// GetUserDetail returns the full admin view of one user: account, profile, mentor application and activity counts.
+func (r *postgresAdminRepository) GetUserDetail(ctx context.Context, userID string) (*domain.AdminUserDetail, error) {
+	var u models.User
+	if err := r.db.WithContext(ctx).Where("id = ?", userID).First(&u).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, domain.ErrUserNotFound
+		}
+		return nil, err
+	}
+
+	d := &domain.AdminUserDetail{
+		ID:              u.ID,
+		Email:           u.Email,
+		Role:            u.Role,
+		IsActive:        u.IsActive,
+		EmailVerifiedAt: u.EmailVerifiedAt,
+		IsMFAEnabled:    u.IsMFAEnabled,
+		OAuthProvider:   u.OAuthProvider,
+		TermsVersion:    u.TermsVersion,
+		TermsAcceptedAt: u.TermsAcceptedAt,
+		CreatedAt:       u.CreatedAt,
+		UpdatedAt:       u.UpdatedAt,
+		Profile:         map[string]interface{}{},
+	}
+
+	var p models.Profile
+	if err := r.db.WithContext(ctx).Where("user_id = ?", userID).First(&p).Error; err == nil {
+		d.Profile = map[string]interface{}{
+			"first_name":            p.FirstName,
+			"last_name":             p.LastName,
+			"bio":                   p.Bio,
+			"avatar_url":            p.AvatarURL,
+			"industry":              p.Industry,
+			"experience_level":      p.ExperienceLevel,
+			"skills":                p.Skills,
+			"hourly_rate_cents":     p.HourlyRateCents,
+			"timezone":              p.Timezone,
+			"languages":             p.Languages,
+			"linkedin_url":          p.LinkedInURL,
+			"github_url":            p.GitHubURL,
+			"average_rating":        p.AverageRating,
+			"review_count":          p.ReviewCount,
+			"is_mentor_approved":    p.IsMentorApproved,
+			"is_accepting_mentees":  p.IsAcceptingMentees,
+			"profile_completeness":  p.ProfileCompleteness,
+			"is_shadowbanned":       p.IsShadowbanned,
+			"commission_override":   p.CommissionRateOverride,
+			"stripe_customer_id":    p.StripeCustomerID,
+			"stripe_connect_id":     p.StripeConnectAccountID,
+			"payouts_enabled":       p.StripeConnectPayoutsEnabled,
+			"stripe_onboarded":      p.StripeConnectOnboarded,
+		}
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, err
+	}
+
+	var app models.MentorApplication
+	if err := r.db.WithContext(ctx).Where("user_id = ?", userID).Order("created_at DESC").First(&app).Error; err == nil {
+		d.Application = map[string]interface{}{
+			"id":                 app.ID,
+			"status":             app.Status,
+			"motivation":         app.Motivation,
+			"experience_summary": app.ExperienceSummary,
+			"linkedin_url":       app.LinkedInURL,
+			"current_role":       app.CurrentRole,
+			"company":            app.Company,
+			"reference_contact":  app.ReferenceContact,
+			"hourly_rate_cents":  app.HourlyRateCents,
+			"min_notice":         app.MinNotice,
+			"weekly_commitment":  app.WeeklyCommitment,
+			"mentoring_areas":    app.MentoringAreas,
+			"mentoring_style":    app.MentoringStyle,
+			"kyc_document_id":    app.KYCDocumentID,
+			"review_note":        app.ReviewNote,
+			"reviewed_at":        app.ReviewedAt,
+			"submitted_at":       app.CreatedAt,
+		}
+	}
+
+	db := r.db.WithContext(ctx)
+	db.Model(&models.Session{}).Where("mentee_id = ?", userID).Count(&d.Stats.SessionsAsMentee)
+	db.Model(&models.Session{}).Where("mentor_id = ?", userID).Count(&d.Stats.SessionsAsMentor)
+	db.Model(&models.Session{}).
+		Where("(mentee_id = ? OR mentor_id = ?) AND status = 'completed'", userID, userID).
+		Count(&d.Stats.CompletedSessions)
+	db.Model(&models.RefreshToken{}).
+		Where("user_id = ? AND is_revoked = false AND expires_at > ?", userID, time.Now().UTC()).
+		Count(&d.Stats.ActiveRefreshTokens)
+
+	return d, nil
+}
+
+// SetUserEmailVerified marks a user's email as verified (idempotent) and clears any pending verification tokens.
+func (r *postgresAdminRepository) SetUserEmailVerified(ctx context.Context, userID string) (*time.Time, error) {
+	var verifiedAt time.Time
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var u models.User
+		if err := tx.Where("id = ?", userID).First(&u).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return domain.ErrUserNotFound
+			}
+			return err
+		}
+		if u.EmailVerifiedAt != nil {
+			verifiedAt = *u.EmailVerifiedAt
+			return nil
+		}
+		verifiedAt = time.Now().UTC()
+		if err := tx.Model(&models.User{}).Where("id = ?", userID).Update("email_verified_at", verifiedAt).Error; err != nil {
+			return err
+		}
+		return tx.Where("user_id = ?", userID).Delete(&models.EmailVerificationToken{}).Error
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &verifiedAt, nil
 }
 
 func (r *postgresAdminRepository) SetUserActive(ctx context.Context, userID string, isActive bool) error {
