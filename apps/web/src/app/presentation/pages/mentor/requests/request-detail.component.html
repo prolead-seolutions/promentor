@@ -60,6 +60,12 @@
       </div>
 
       <aside style="display:flex;flex-direction:column;gap:22px;min-width:0">
+        @if (acceptedNotice()) {
+          <div class="card card-pad" style="border-color:var(--ok);background:#ecfdf5;">
+            <span class="pill pill-ok"><i></i>Session Accepted</span>
+            <p style="font-size:13.5px;color:#065f46;margin-top:8px;">Request confirmed and added to your schedule. The mentee has been notified.</p>
+          </div>
+        }
         @if (suggestedNotice()) {
           <div class="card card-pad" style="border-color:var(--blue);background:var(--blue-tint2);">
             <span class="pill pill-blue"><i></i>Proposal Sent</span>

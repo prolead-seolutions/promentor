@@ -216,7 +216,7 @@ export class MasterclassCatalogComponent implements OnInit {
             reviewCount,
             price: parsed?.price || 129,
             bgClass: `ph${(idx % 6) + 1}`,
-            description: parsed?.transformation || s.description || '',
+            description: parsed?.description || parsed?.transformation || (parsed ? s.title : s.description) || '',
             duration: totalMins ? `${totalMins}m` : '45m',
             level: parsed?.level || 'Intermediate',
             lessonsCount: lessons.length || 1,

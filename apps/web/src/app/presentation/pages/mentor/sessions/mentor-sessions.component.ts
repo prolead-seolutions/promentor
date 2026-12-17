@@ -164,7 +164,9 @@ export class MentorSessionsComponent implements OnInit {
       const dayNum = String(d.getDate()).padStart(2, '0');
       const dateString = `${year}-${month}-${dayNum}`;
 
-      const daySessions = allSessions.filter(s => s.date === dateString || s.scheduledAt?.startsWith(dateString));
+      const daySessions = allSessions.filter(
+        s => s.date === dateString || (s.scheduledAt && s.scheduledAt.slice(0, 10) === dateString)
+      );
       const daySlots = slots.filter(sl => sl.dayOfWeek === i);
 
       days.push({
@@ -315,12 +317,38 @@ export class MentorSessionsComponent implements OnInit {
       }
     });
 
-    this.sessionRepo.getAvailability().subscribe({
-      next: (slots) => {
-        this.availabilitySlots.set(slots || []);
+    this.sessionRepo.getFullAvailability().subscribe({
+      next: (full: any) => {
+        const tz = full?.settings?.timezone || 'UTC';
+        const slots: MentorAvailabilitySlot[] = [];
+        if (Array.isArray(full?.schedule)) {
+          for (const day of full.schedule) {
+            if (day?.active && Array.isArray(day.slots)) {
+              for (const sl of day.slots) {
+                slots.push({
+                  dayOfWeek: Number(day.day_of_week),
+                  startTime: sl.start_time || sl.startTime || '09:00',
+                  endTime: sl.end_time || sl.endTime || '17:00',
+                  timezone: tz
+                });
+              }
+            }
+          }
+        }
+        if (slots.length > 0) {
+          this.availabilitySlots.set(slots);
+          return;
+        }
+        this.sessionRepo.getAvailability().subscribe({
+          next: (raw) => this.availabilitySlots.set(raw || []),
+          error: () => this.availabilitySlots.set([])
+        });
       },
       error: () => {
-        this.availabilitySlots.set([]);
+        this.sessionRepo.getAvailability().subscribe({
+          next: (raw) => this.availabilitySlots.set(raw || []),
+          error: () => this.availabilitySlots.set([])
+        });
       }
     });
 

@@ -48,6 +48,9 @@
           <div class="mc-tags" style="margin-top:8px">
             <span class="m-tag2">{{ req.topic }}</span>
             <span class="m-tag2">{{ req.fitScore }}% fit</span>
+            <span class="pill" [class.pill-ok]="req.status === 'accepted'" [class.pill-warn]="req.status === 'pending'" [class.pill-bad]="req.status === 'declined'">
+              <i></i>{{ req.status | titlecase }}
+            </span>
           </div>
         </div>
         <div class="rf-side">

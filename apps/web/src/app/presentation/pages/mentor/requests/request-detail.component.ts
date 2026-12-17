@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
+import { MentorRepository } from '@core/domain/repositories/mentor.repository';
+import { AppStore } from '@presentation/state/app.store';
 import { SessionStatus } from '@core/domain/models/session.model';
 import { environment } from '@env/environment';
 
@@ -17,6 +19,8 @@ export class MentorRequestDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly sessionRepo = inject(SessionRepository);
+  private readonly mentorRepo = inject(MentorRepository);
+  private readonly store = inject(AppStore);
 
   requestId = '';
   menteeName = signal<string>('Mentee');
@@ -29,10 +33,11 @@ export class MentorRequestDetailComponent implements OnInit {
   sessionNotes = signal<string>('');
   requestedTime = signal<string>('Upcoming Session');
   earnings = signal<string>('$76');
-  fitScore = signal<number>(96);
+  fitScore = signal<number>(0);
   status = signal<'pending' | 'accepted' | 'declined'>('pending');
   sessionMeetingLink = signal<string>('');
   suggestedNotice = signal<boolean>(false);
+  acceptedNotice = signal<boolean>(false);
   isSubmitting = signal<boolean>(false);
 
   // Reschedule / Suggest Time Modal State
@@ -84,6 +89,15 @@ export class MentorRequestDetailComponent implements OnInit {
               if (sess.roomUrl || sess.meetingLink) {
                 this.sessionMeetingLink.set((sess.roomUrl || sess.meetingLink || '').replace('localhost:4201', 'localhost:45731'));
               }
+              const mentorId = sess.mentorId || this.store.currentUser()?.id;
+              if (mentorId) {
+                this.mentorRepo.getMentorById(mentorId).subscribe({
+                  next: (m) => {
+                    if (m?.matchScore !== undefined) this.fitScore.set(m.matchScore);
+                  },
+                  error: () => {}
+                });
+              }
               if (sess.status === 'pending' || sess.bookingStatus === 'pending_approval') {
                 this.status.set('pending');
               } else if (sess.status === 'scheduled' || sess.status === 'confirmed' || sess.status === 'completed' || sess.bookingStatus === 'confirmed') {
@@ -104,6 +118,7 @@ export class MentorRequestDetailComponent implements OnInit {
     this.sessionRepo.updateSessionStatus(this.requestId, 'scheduled' as SessionStatus).subscribe({
       next: (sess) => {
         this.status.set('accepted');
+        this.acceptedNotice.set(true);
         if (sess?.roomUrl || sess?.meetingLink) {
           this.sessionMeetingLink.set((sess.roomUrl || sess.meetingLink || '').replace('localhost:4201', 'localhost:45731'));
         }
