@@ -31,6 +31,11 @@ export class App {
   private readonly seo = inject(SeoService);
 
   readonly currentUrl = signal<string>(this.router.url);
+  readonly routeActivated = signal<boolean>(false);
+
+  onRouteActivate(): void {
+    this.routeActivated.set(true);
+  }
 
   private readonly seoMap: Record<string, SeoConfig> = {
     '/': {

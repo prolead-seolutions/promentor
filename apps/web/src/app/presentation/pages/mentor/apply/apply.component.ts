@@ -107,9 +107,7 @@ export class MentorApplyComponent implements OnInit {
   saveDraft(): void {
     try {
       if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(
-        this.draftKey(),
-        JSON.stringify({
+      const payload = JSON.stringify({
           currentStep: this.currentStep,
           eligibility1: this.eligibility1,
           eligibility2: this.eligibility2,
@@ -129,15 +127,16 @@ export class MentorApplyComponent implements OnInit {
           idFileName: this.idFileName(),
           idFileSize: this.idFileSize(),
           kycDocId: this.kycDocId()
-        })
-      );
+      });
+      localStorage.setItem(this.draftKey(), payload);
+      localStorage.setItem('pm_mentor_apply_draft', payload);
     } catch {}
   }
 
   private restoreDraft(): void {
     try {
       if (typeof localStorage === 'undefined') return;
-      const raw = localStorage.getItem(this.draftKey());
+      const raw = localStorage.getItem(this.draftKey()) || localStorage.getItem('pm_mentor_apply_draft');
       if (!raw) return;
       const d = JSON.parse(raw);
       if (d.currentStep && d.currentStep >= 1 && d.currentStep <= 7) this.currentStep = d.currentStep;
@@ -164,7 +163,12 @@ export class MentorApplyComponent implements OnInit {
 
   private clearDraft(): void {
     try {
-      if (typeof localStorage !== 'undefined') localStorage.removeItem(this.draftKey());
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(this.draftKey());
+        localStorage.removeItem('pm_mentor_apply_draft');
+      }
+    } catch {}
     } catch {}
   }
 

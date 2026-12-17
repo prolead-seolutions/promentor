@@ -7,7 +7,16 @@
       <app-navbar></app-navbar>
     }
     <main id="main-content" tabindex="-1" class="public-main" [class.auth-main]="isAuthOrOnboarding()">
-      <router-outlet></router-outlet>
+      @if (!routeActivated()) {
+        <section class="initial-skeleton" style="max-width:960px;margin:0 auto;padding:64px 24px">
+          <p style="text-transform:uppercase;letter-spacing:0.08em;font-size:0.78rem;color:#b45309;margin:0 0 12px">ProMentor · Executive 1:1 Mentorship &amp; Masterclasses</p>
+          <h1 style="font-size:2.1rem;line-height:1.2;margin:0 0 14px">Guidance from leaders who have already made it.</h1>
+          <p style="font-size:1rem;line-height:1.6;color:#475569;max-width:640px;margin:0">
+            Connect with verified engineering, product, and design leaders for structured 1:1 mentorship, live classes, and certification programmes.
+          </p>
+        </section>
+      }
+      <router-outlet (activate)="onRouteActivate()"></router-outlet>
     </main>
     @if (!isAuthOrOnboarding()) {
       <app-footer></app-footer>

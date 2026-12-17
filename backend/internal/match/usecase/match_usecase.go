@@ -101,6 +101,24 @@ func (u *matchUsecase) GetMatchingMentors(ctx context.Context, criteria domain.S
 			score += 1
 		}
 
+		// Baseline compatibility score when no search filters or reviews exist yet
+		if score == 0 {
+			base := 70
+			if mentors[i].Bio != "" {
+				base += 8
+			}
+			if mentors[i].Skills != "" {
+				base += 8
+			}
+			if mentors[i].Industry != "" {
+				base += 5
+			}
+			if mentors[i].HourlyRateCents > 0 {
+				base += 4
+			}
+			score = base
+		}
+
 		mentors[i].MatchScore = score
 	}
 

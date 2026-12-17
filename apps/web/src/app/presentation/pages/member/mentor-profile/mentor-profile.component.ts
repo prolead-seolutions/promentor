@@ -141,13 +141,45 @@ export class MentorProfileComponent implements OnInit {
   }
 
   private loadAvailability(mentorId: string): void {
-    this.sessionRepo.getAvailability(mentorId).subscribe({
-      next: (slots) => {
-        this.mentorAvailability.set(slots || []);
-        this.populateAvailableDaysAndTimes(slots || []);
+    this.sessionRepo.getFullAvailability(mentorId).subscribe({
+      next: (full: any) => {
+        const tz = full?.settings?.timezone || 'UTC';
+        const slots: MentorAvailabilitySlot[] = [];
+        if (Array.isArray(full?.schedule)) {
+          for (const day of full.schedule) {
+            if (day?.active && Array.isArray(day.slots)) {
+              for (const sl of day.slots) {
+                slots.push({
+                  dayOfWeek: Number(day.day_of_week),
+                  startTime: sl.start_time || sl.startTime || '09:00',
+                  endTime: sl.end_time || sl.endTime || '17:00',
+                  timezone: tz
+                });
+              }
+            }
+          }
+        }
+        if (slots.length > 0) {
+          this.mentorAvailability.set(slots);
+          this.populateAvailableDaysAndTimes(slots);
+          return;
+        }
+        this.sessionRepo.getAvailability(mentorId).subscribe({
+          next: (raw) => {
+            this.mentorAvailability.set(raw || []);
+            this.populateAvailableDaysAndTimes(raw || []);
+          },
+          error: () => this.populateAvailableDaysAndTimes([])
+        });
       },
       error: () => {
-        this.populateAvailableDaysAndTimes([]);
+        this.sessionRepo.getAvailability(mentorId).subscribe({
+          next: (raw) => {
+            this.mentorAvailability.set(raw || []);
+            this.populateAvailableDaysAndTimes(raw || []);
+          },
+          error: () => this.populateAvailableDaysAndTimes([])
+        });
       }
     });
   }
@@ -345,7 +377,9 @@ export class MentorProfileComponent implements OnInit {
       },
       error: (err) => {
         this.isBooking.set(false);
-        this.bookingError.set(err?.error?.error || 'Failed to complete booking. Please try again.');
+        this.bookingError.set(
+          err?.error?.error || err?.error?.message || err?.message || 'Failed to complete booking. Please try again.'
+        );
       }
     });
   }

@@ -346,6 +346,23 @@ export class ApiSessionRepository extends SessionRepository {
     const url = mentorId ? `/sessions/availability?mentor_id=${mentorId}` : '/mentor/availability';
     return this.api.get<any>(url).pipe(
       map(res => {
+        if (Array.isArray(res?.schedule)) {
+          const tz = res?.settings?.timezone || 'UTC';
+          const out: MentorAvailabilitySlot[] = [];
+          for (const day of res.schedule) {
+            if (day?.active && Array.isArray(day.slots)) {
+              for (const sl of day.slots) {
+                out.push({
+                  dayOfWeek: Number(day.day_of_week),
+                  startTime: sl.start_time || sl.startTime || '09:00',
+                  endTime: sl.end_time || sl.endTime || '17:00',
+                  timezone: tz
+                });
+              }
+            }
+          }
+          return out;
+        }
         const list = Array.isArray(res)
           ? res
           : (Array.isArray(res?.data)
@@ -353,12 +370,14 @@ export class ApiSessionRepository extends SessionRepository {
             : (Array.isArray(res?.availabilities)
               ? res.availabilities
               : (Array.isArray(res?.slots) ? res.slots : [])));
-        return list.map((s: any) => ({
-          dayOfWeek: s.day_of_week !== undefined ? s.day_of_week : (s.dayOfWeek !== undefined ? s.dayOfWeek : 0),
-          startTime: s.start_time || s.startTime || '09:00',
-          endTime: s.end_time || s.endTime || '17:00',
-          timezone: s.timezone || 'UTC'
-        }));
+        return list
+          .filter((s: any) => s && (s.day_of_week !== undefined || s.dayOfWeek !== undefined))
+          .map((s: any) => ({
+            dayOfWeek: Number(s.day_of_week !== undefined ? s.day_of_week : s.dayOfWeek),
+            startTime: s.start_time || s.startTime || '09:00',
+            endTime: s.end_time || s.endTime || '17:00',
+            timezone: s.timezone || 'UTC'
+          }));
       })
     );
   }
