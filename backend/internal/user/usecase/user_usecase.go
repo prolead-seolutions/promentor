@@ -250,7 +250,7 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 	// Only accept server-verified OAuth assertions; never trust client-supplied OAuthID/Email.
 	switch provider {
 	case "google":
-		var gInfo *googleUserInfo
+		var gInfo *googleTokenInfo
 		var err error
 		if req.IDToken != "" {
 			gInfo, err = verifyGoogleIDToken(ctx, req.IDToken)
@@ -262,7 +262,7 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 		if err != nil || gInfo == nil || gInfo.Sub == "" {
 			return nil, errors.New("google authentication failed")
 		}
-		if !gInfo.EmailVerified {
+		if strings.EqualFold(gInfo.EmailVerified, "false") || gInfo.Email == "" {
 			return nil, errors.New("google account email must be verified")
 		}
 		req.OAuthID = gInfo.Sub

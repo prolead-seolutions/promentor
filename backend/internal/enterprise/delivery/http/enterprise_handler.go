@@ -75,7 +75,7 @@ func (h *EnterpriseHandler) GetOrganisation(w http.ResponseWriter, r *http.Reque
 		respond.Error(w, http.StatusNotFound, "organisation not found")
 		return
 	}
-	if role != "admin" && role != "super_admin" && org.AdminUserID != requesterID {
+	if role != "admin" && role != "super_admin" && org.OwnerID != requesterID {
 		respond.Forbidden(w, "not authorized to access this organisation")
 		return
 	}
