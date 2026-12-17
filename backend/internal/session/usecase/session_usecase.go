@@ -817,6 +817,9 @@ func (u *sessionUsecase) GetSessionRecording(ctx context.Context, sessionID, req
 }
 
 func (u *sessionUsecase) SavePrework(ctx context.Context, sessionID, userID string, req *domain.SavePreworkRequest) (*domain.SessionPrework, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	p := &domain.SessionPrework{
 		SessionID:  sessionID,
 		AgendaJSON: req.AgendaJSON,
@@ -830,10 +833,16 @@ func (u *sessionUsecase) SavePrework(ctx context.Context, sessionID, userID stri
 }
 
 func (u *sessionUsecase) GetPrework(ctx context.Context, sessionID, userID string) (*domain.SessionPrework, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	return u.repo.GetPrework(ctx, sessionID)
 }
 
 func (u *sessionUsecase) SetGoals(ctx context.Context, sessionID, userID string, req *domain.SetGoalsRequest) ([]domain.SessionGoal, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	var created []domain.SessionGoal
 	for _, g := range req.Goals {
 		goal := &domain.SessionGoal{
@@ -848,15 +857,24 @@ func (u *sessionUsecase) SetGoals(ctx context.Context, sessionID, userID string,
 }
 
 func (u *sessionUsecase) GetGoals(ctx context.Context, sessionID, userID string) ([]domain.SessionGoal, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	return u.repo.GetGoals(ctx, sessionID)
 }
 
 func (u *sessionUsecase) ScoreGoal(ctx context.Context, sessionID, goalID, userID, role string, req *domain.ScoreGoalRequest) error {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, role); err != nil {
+		return err
+	}
 	isMentor := (role == "mentor")
 	return u.repo.UpdateGoalScore(ctx, goalID, isMentor, req.Score)
 }
 
 func (u *sessionUsecase) SaveNote(ctx context.Context, sessionID, userID string, req *domain.SaveNoteRequest) (*domain.SessionNote, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	note := &domain.SessionNote{
 		SessionID: sessionID,
 		AuthorID:  userID,
@@ -869,10 +887,16 @@ func (u *sessionUsecase) SaveNote(ctx context.Context, sessionID, userID string,
 }
 
 func (u *sessionUsecase) GetNotes(ctx context.Context, sessionID, userID string) ([]domain.SessionNote, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	return u.repo.GetNotes(ctx, sessionID)
 }
 
 func (u *sessionUsecase) GetSessionKeyMoments(ctx context.Context, sessionID, userID string) ([]string, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	notes, err := u.repo.GetNotes(ctx, sessionID)
 	if err != nil {
 		return nil, err
@@ -890,6 +914,9 @@ func (u *sessionUsecase) GetSessionKeyMoments(ctx context.Context, sessionID, us
 }
 
 func (u *sessionUsecase) SearchSessionNotes(ctx context.Context, sessionID, userID, query string) ([]string, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	qVec := vector.SimpleEmbedder(query, vector.DefaultVectorDim)
 	return u.repo.SearchVectors(ctx, sessionID, qVec, 5)
 }
@@ -911,6 +938,9 @@ func (u *sessionUsecase) GetCancellationPolicy(ctx context.Context, mentorID str
 }
 
 func (u *sessionUsecase) SubmitQuickFeedback(ctx context.Context, sessionID, userID string, req *domain.QuickFeedbackRequest) error {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return err
+	}
 	if req.Score < 1 || req.Score > 3 {
 		return errors.New("score must be between 1 (negative), 2 (neutral), and 3 (positive)")
 	}
@@ -918,6 +948,9 @@ func (u *sessionUsecase) SubmitQuickFeedback(ctx context.Context, sessionID, use
 }
 
 func (u *sessionUsecase) GetQuickFeedback(ctx context.Context, sessionID, userID string) ([]models.QuickFeedback, error) {
+	if _, err := u.GetSessionByID(ctx, sessionID, userID, ""); err != nil {
+		return nil, err
+	}
 	return u.repo.GetQuickFeedback(ctx, sessionID)
 }
 

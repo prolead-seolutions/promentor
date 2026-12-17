@@ -211,8 +211,8 @@ export class AdminSessionsOpsComponent implements OnInit {
       ? origin.replace('44697', '4700')
       : origin.includes('4201')
         ? origin.replace('4201', '4200')
-        : `${window.location.protocol}//${window.location.hostname}:4200`;
-    window.open(`${frontendBase}/mentee/session-room/${room.id}?observer=true`, '_blank');
+        : origin.replace('//admin-staging.', '//staging.').replace('//admin.', '//');
+    window.open(`${frontendBase}/mentee/session-room/${room.id}?observer=true`, '_blank', 'noopener');
     this.showToast(`Joined Room ${room.id} in silent supervisor observer mode.`);
   }
 
@@ -259,7 +259,15 @@ export class AdminSessionsOpsComponent implements OnInit {
 
   penalizeGhosting(room: LiveSessionRoom): void {
     this.store.refundEscrow(room.id);
-    this.showToast(`Ghosting strike issued against host of Room ${room.id}. Mentee auto-refunded.`);
+    const mentorId = (room as any).mentorId || (room as any).mentor_id;
+    if (mentorId) {
+      this.store.issueUserStrike(mentorId, `Session ghosting in room ${room.id}`, 'warning').subscribe({
+        next: () => this.showToast(`Ghosting strike issued against host of Room ${room.id}. Mentee auto-refunded.`),
+        error: () => this.showToast(`Escrow refunded for Room ${room.id}, but strike logging failed.`)
+      });
+    } else {
+      this.showToast(`Escrow refunded for Room ${room.id}.`);
+    }
   }
 
   generateRecordingUrl(roomId: string): void {

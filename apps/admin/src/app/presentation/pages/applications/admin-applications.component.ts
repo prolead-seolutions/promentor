@@ -1,6 +1,7 @@
 import { Component, inject, signal, computed, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { HttpClient } from '@angular/common/http';
 import { AdminStore } from '../../../core/state/admin.store';
 import { MentorApplication } from '../../../core/domain/models/admin.model';
 import { environment } from '@env/environment';
@@ -14,6 +15,7 @@ import { environment } from '@env/environment';
 })
 export class AdminApplicationsComponent implements OnInit {
   readonly store = inject(AdminStore);
+  private readonly http = inject(HttpClient);
 
   readonly selectedStatus = signal<string>('pending');
   readonly searchQuery = signal<string>('');
@@ -52,12 +54,32 @@ export class AdminApplicationsComponent implements OnInit {
   readonly checkExpertise = signal<boolean>(false);
   readonly checkReferences = signal<boolean>(false);
 
-  getCredentialUrl(url?: string): string | null {
-    if (!url) return null;
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    const baseUrl = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
-    if (url.startsWith('/uploads')) return `${baseUrl}${url}`;
-    return `${baseUrl}/uploads/${url}`;
+  openCredentialDocument(app: MentorApplication): void {
+    const docId = (app as any).kyc_document_id || app.resume_url;
+    if (!docId) return;
+    if (docId.startsWith('http://') || docId.startsWith('https://')) {
+      window.open(docId, '_blank', 'noopener');
+      return;
+    }
+    const origin = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
+    this.http
+      .get<any>(`${environment.apiUrl}/users/kyc-document/${encodeURIComponent(docId)}/signed-url`, {
+        params: { owner_id: app.user_id }
+      })
+      .subscribe({
+        next: (res) => {
+          const signed = (res?.data ?? res)?.signed_url as string | undefined;
+          if (!signed) {
+            this.actionSuccessMsg.set('Could not generate a signed link for this document.');
+            return;
+          }
+          this.http.get(`${origin}${signed}`, { responseType: 'blob' }).subscribe({
+            next: (blob) => window.open(URL.createObjectURL(blob), '_blank', 'noopener'),
+            error: () => this.actionSuccessMsg.set('Failed to load identity document (link expired or file missing).')
+          });
+        },
+        error: () => this.actionSuccessMsg.set('Not authorized to access this KYC document.')
+      });
   }
 
   openReviewModal(app: MentorApplication): void {
@@ -76,11 +98,14 @@ export class AdminApplicationsComponent implements OnInit {
   requestMoreInfo(app: MentorApplication): void {
     this.isReviewing.set(true);
     const note = this.reviewNote().trim() || 'Please submit secondary professional credentials and additional portfolio references.';
-    this.actionSuccessMsg.set(`Information request dispatched to ${app.applicant_email || 'candidate'}. Status updated.`);
-    this.isReviewing.set(false);
-    setTimeout(() => {
-      this.closeReviewModal();
-    }, 1500);
+    this.store.reviewMentorApplication(app.id, 'pending', note, () => {
+      this.isReviewing.set(false);
+      this.actionSuccessMsg.set(`Information request saved for ${app.applicant_email || 'candidate'}.`);
+      setTimeout(() => this.closeReviewModal(), 1200);
+    }, () => {
+      this.isReviewing.set(false);
+      this.actionSuccessMsg.set('Failed to save information request. Please try again.');
+    });
   }
 
   approveApplication(app: MentorApplication): void {
@@ -90,28 +115,32 @@ export class AdminApplicationsComponent implements OnInit {
     }
     this.isReviewing.set(true);
     const note = this.reviewNote().trim() || 'Verified credentials, domain track record, and identity.';
-    this.store.approveMentorApplication(app.id, note);
-    setTimeout(() => {
+    this.store.approveMentorApplication(app.id, note, () => {
       this.isReviewing.set(false);
       this.actionSuccessMsg.set(`Mentor application for ${app.applicant_name || app.applicant_email || 'candidate'} approved! Practice activated.`);
       setTimeout(() => {
         this.closeReviewModal();
         this.store.loadMentorApplications();
       }, 1200);
-    }, 400);
+    }, () => {
+      this.isReviewing.set(false);
+      this.actionSuccessMsg.set('Approval failed. Please try again.');
+    });
   }
 
   rejectApplication(app: MentorApplication): void {
     this.isReviewing.set(true);
     const note = this.reviewNote().trim() || 'Experience does not meet current platform requirements.';
-    this.store.rejectMentorApplication(app.id, note);
-    setTimeout(() => {
+    this.store.rejectMentorApplication(app.id, note, () => {
       this.isReviewing.set(false);
-      this.actionSuccessMsg.set(`Application declined. Feedback logged.`);
+      this.actionSuccessMsg.set('Application declined. Feedback logged.');
       setTimeout(() => {
         this.closeReviewModal();
         this.store.loadMentorApplications();
       }, 1200);
-    }, 400);
+    }, () => {
+      this.isReviewing.set(false);
+      this.actionSuccessMsg.set('Rejection failed. Please try again.');
+    });
   }
 }

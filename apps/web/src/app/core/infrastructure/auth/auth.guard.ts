@@ -1,7 +1,10 @@
 import { inject } from '@angular/core';
 import { Router, CanActivateFn, ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
+import { of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
 import { AppStore } from '@presentation/state/app.store';
 import { TokenSessionService } from './token-session.service';
+import { UserRepository } from '@core/domain/repositories/user.repository';
 
 /**
  * Ensures the user has an active session token before accessing protected routes.
@@ -52,51 +55,44 @@ export const mentorApprovalGuard: CanActivateFn = (_route: ActivatedRouteSnapsho
   const router = inject(Router);
   const store = inject(AppStore);
   const tokenSession = inject(TokenSessionService);
+  const userRepo = inject(UserRepository);
 
   if (!tokenSession.accessToken()) {
     return router.createUrlTree(['/login'], { queryParams: { next: state.url } });
   }
 
-  const user = store.currentUser();
-  // Admins bypass mentor approval requirements
-  if (user.role === 'admin' || user.role === 'super_admin' || user.role === 'enterprise_admin') {
-    return true;
-  }
-
-  // Only enforces for mentors
-  if (user.role !== 'mentor') {
-    return true;
-  }
-
-  // 1. Check if profile dossier is set up (name, title, bio/industry)
-  const isProfileComplete = user.profileComplete || (
-    user.name &&
-    user.name !== 'Platform Member' &&
-    user.name !== 'Platform Mentee' &&
-    user.title &&
-    user.title !== 'Engineering Member' &&
-    user.title !== 'Engineering Mentee'
-  );
-
-  if (!isProfileComplete) {
-    return router.createUrlTree(['/mentor/profile'], {
-      queryParams: { setup: 'required', returnUrl: state.url }
-    });
-  }
-
-  // 2. Check if mentor accreditation is approved by an administrator
-  if (!user.isMentorApproved) {
-    // If they haven't applied yet, guide to application
+  const evaluateUser = (user: ReturnType<typeof store.currentUser>) => {
+    if (user.role === 'admin' || user.role === 'super_admin' || user.role === 'enterprise_admin') {
+      return true;
+    }
+    if (user.role !== 'mentor') {
+      return true;
+    }
+    if (user.isMentorApproved || user.applicationStatus === 'approved') {
+      return true;
+    }
     if (user.applicationStatus === 'none' && !user.hasMentorApplication) {
       return router.createUrlTree(['/mentor/apply'], {
         queryParams: { onboarding: 'apply' }
       });
     }
-    // Application submitted / pending review: strictly limit activity to under-review screen
     return router.createUrlTree(['/mentor/submitted'], {
       queryParams: { notice: 'pending_approval' }
     });
+  };
+
+  const cached = store.currentUser();
+  if (cached.role !== 'mentor' || cached.isMentorApproved || cached.applicationStatus === 'approved') {
+    return evaluateUser(cached);
   }
 
-  return true;
+  // Always check live backend status before gating a mentor out of their workspace
+  return userRepo.getMe().pipe(
+    map((liveUser) => {
+      store.currentUser.set(liveUser);
+      tokenSession.setUser(liveUser);
+      return evaluateUser(liveUser);
+    }),
+    catchError(() => of(evaluateUser(cached)))
+  );
 };

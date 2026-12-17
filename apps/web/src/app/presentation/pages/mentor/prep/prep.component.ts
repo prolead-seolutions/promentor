@@ -150,9 +150,15 @@ export class MentorPrepComponent implements OnInit {
   }
 
   onStartSession(): void {
-    if (this.session()) {
-      this.store.activeSession.set(this.session());
+    const sess = this.session();
+    if (sess) {
+      this.store.activeSession.set(sess);
     }
-    this.router.navigate(['/mentee/session-room']);
+    const sid = sess?.id || this.sessionId();
+    if (sid) {
+      this.router.navigate(['/mentor/session-room', sid]);
+    } else {
+      this.router.navigate(['/mentor/sessions']);
+    }
   }
 }

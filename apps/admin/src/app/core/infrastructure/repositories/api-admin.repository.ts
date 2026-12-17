@@ -225,7 +225,7 @@ export class ApiAdminRepository extends AdminRepository {
         targetId: a.target_id || a.targetId || '',
         targetResource: a.target_resource || a.targetResource || a.target_type || a.targetType || 'system',
         details: a.details,
-        ipAddress: a.ip_address || a.ipAddress || '127.0.0.1',
+        ipAddress: a.ip_address || a.ipAddress || '',
         timestamp: a.timestamp || a.created_at || new Date().toISOString(),
         createdAt: a.created_at || a.timestamp || new Date().toISOString()
       })))
@@ -235,16 +235,21 @@ export class ApiAdminRepository extends AdminRepository {
   getSecurityPolicy(): Observable<SecurityPolicy> {
     return this.api.get<any>('/admin/security/policy').pipe(
       map(p => ({
-        mfaEnforcedForAdmins: p.mfa_enforced_for_admins ?? true,
-        sessionTimeoutMinutes: p.session_timeout_minutes || 60,
-        maxFailedLoginAttempts: p.max_failed_login_attempts || 5,
-        passwordMinLength: p.password_min_length || 12
+        mfaEnforcedForAdmins: p.enforce_mfa_for_mentors ?? p.mfa_enforced_for_admins ?? true,
+        sessionTimeoutMinutes: p.session_timeout_mins ?? p.session_timeout_minutes ?? 60,
+        maxFailedLoginAttempts: p.max_login_attempts ?? p.max_failed_login_attempts ?? 5,
+        passwordMinLength: p.password_min_length ?? 12
       }))
     );
   }
 
   updateSecurityPolicy(policy: SecurityPolicy): Observable<{ success: boolean }> {
-    return this.api.put<{ success: boolean }>('/admin/security/policy', policy);
+    const pAny = policy as any;
+    return this.api.put<{ success: boolean }>('/admin/security/policy', {
+      enforce_mfa_for_mentors: pAny.enforce_mfa_for_mentors ?? policy.mfaEnforcedForAdmins,
+      session_timeout_mins: pAny.session_timeout_mins ?? policy.sessionTimeoutMinutes,
+      max_login_attempts: pAny.max_login_attempts ?? policy.maxFailedLoginAttempts
+    });
   }
 
   getFraudAlerts(): Observable<FraudAlert[]> {
@@ -297,27 +302,31 @@ export class ApiAdminRepository extends AdminRepository {
   }
 
   getContentModerationQueue(): Observable<ContentModerationItem[]> {
-    return this.api.get<any[]>('/admin/reports').pipe(
-      map(list => (Array.isArray(list) ? list : []).map(c => ({
-        id: c.ID || c.id,
-        title: `Report #${(c.ID || c.id).slice(0, 8)}`,
-        type: c.EntityType || c.type || 'session',
-        contentType: c.EntityType || c.type || 'session',
-        authorName: 'Jordan Miles',
-        authorEmail: 'jordan.miles@example.com',
-        flagReason: c.Reason || c.reason || 'Under Review',
-        reason: c.Reason || c.reason,
-        snippet: c.Details || c.details || 'Pending compliance review',
-        contentSnippet: c.Details || c.details || 'Pending compliance review',
-        reportedCount: 1,
-        status: (c.Status || c.status || 'pending') as any,
-        createdAt: c.CreatedAt || c.created_at
-      })))
+    return this.api.get<any>('/admin/moderation/content').pipe(
+      map(res => {
+        const list = Array.isArray(res) ? res : (Array.isArray(res?.items) ? res.items : (Array.isArray(res?.data) ? res.data : []));
+        return list.map((c: any) => ({
+          id: c.id || c.ID,
+          title: c.title || `Content #${String(c.id || c.ID || '').slice(0, 8)}`,
+          type: c.type || c.entity_type || c.EntityType || 'content',
+          contentType: c.type || c.entity_type || c.EntityType || 'content',
+          authorName: c.author_name || 'Member',
+          authorEmail: c.author_email || '',
+          flagReason: c.flag_reason || c.reason || c.Reason || 'Under Review',
+          reason: c.flag_reason || c.reason || c.Reason,
+          snippet: c.body || c.snippet || c.details || c.Details || 'Pending compliance review',
+          contentSnippet: c.body || c.snippet || c.details || c.Details || 'Pending compliance review',
+          reportedCount: c.reported_count || 1,
+          status: (c.status || c.Status || 'pending') as any,
+          createdAt: c.created_at || c.CreatedAt
+        }));
+      })
     );
   }
 
   moderateContent(contentId: string, action: 'approve' | 'remove'): Observable<{ success: boolean }> {
-    return this.api.patch<{ success: boolean }>(`/admin/moderation/content/${contentId}`, { action });
+    const backendAction = action === 'remove' ? 'delete' : 'clear';
+    return this.api.patch<{ success: boolean }>(`/admin/moderation/content/${contentId}`, { action: backendAction });
   }
 
   getPricingRules(): Observable<PricingRule[]> {
@@ -333,7 +342,14 @@ export class ApiAdminRepository extends AdminRepository {
   }
 
   createPricingRule(rule: Partial<PricingRule>): Observable<PricingRule> {
-    return this.api.post<PricingRule>('/admin/pricing-rules', rule);
+    const rAny = rule as any;
+    return this.api.post<PricingRule>('/admin/pricing-rules', {
+      category: rAny.category,
+      platform_fee_percent: rAny.platform_fee_percent ?? 15,
+      min_hourly_rate_cents: rAny.min_hourly_rate_cents ?? rule.minHourlyRateCents ?? 5000,
+      max_hourly_rate_cents: rAny.max_hourly_rate_cents ?? rule.maxHourlyRateCents ?? 50000,
+      is_active: rAny.is_active ?? true
+    });
   }
 
   deletePricingRule(id: string): Observable<{ success: boolean }> {
@@ -356,7 +372,15 @@ export class ApiAdminRepository extends AdminRepository {
   }
 
   createCampaign(campaign: Partial<MarketingCampaign>): Observable<MarketingCampaign> {
-    return this.api.post<MarketingCampaign>('/admin/campaigns', campaign);
+    const cAny = campaign as any;
+    return this.api.post<MarketingCampaign>('/admin/campaigns', {
+      name: cAny.name,
+      discount_code: cAny.discount_code ?? campaign.discountCode,
+      discount_percent: cAny.discount_percent ?? campaign.discountPercent,
+      max_uses: cAny.max_uses ?? campaign.maxUses,
+      expires_at: cAny.expires_at ?? campaign.expiresAt,
+      is_active: cAny.is_active ?? campaign.isActive ?? true
+    });
   }
 
   broadcastAnnouncement(title: string, message: string, targetRole?: string): Observable<{ success: boolean }> {
@@ -381,7 +405,7 @@ export class ApiAdminRepository extends AdminRepository {
     );
   }
 
-  reviewMentorApplication(id: string, action: 'approved' | 'rejected', reviewNote?: string): Observable<{ message: string }> {
+  reviewMentorApplication(id: string, action: 'approved' | 'rejected' | 'pending', reviewNote?: string): Observable<{ message: string }> {
     return this.api.patch<{ message: string }>(`/admin/mentor-applications/${id}`, {
       status: action,
       review_note: reviewNote || ''
@@ -658,6 +682,10 @@ export class ApiAdminRepository extends AdminRepository {
 
   createCoupon(coupon: any): Observable<any> {
     return this.api.post<any>('/admin/coupons', coupon);
+  }
+
+  updateCoupon(id: string, payload: any): Observable<any> {
+    return this.api.put<any>(`/admin/coupons/${id}`, payload);
   }
 
   getDisputes(status?: string): Observable<any[]> {

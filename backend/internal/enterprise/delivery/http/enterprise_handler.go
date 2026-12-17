@@ -63,10 +63,20 @@ func (h *EnterpriseHandler) CreateOrganisation(w http.ResponseWriter, r *http.Re
 // @Failure      404 {object} respond.StandardResponse
 // @Router       /organisations/{id} [get]
 func (h *EnterpriseHandler) GetOrganisation(w http.ResponseWriter, r *http.Request) {
+	requesterID, ok := middleware.UserIDFromCtx(r)
+	if !ok || requesterID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
 	org, err := h.uc.GetOrganisation(r.Context(), id)
 	if err != nil {
 		respond.Error(w, http.StatusNotFound, "organisation not found")
+		return
+	}
+	if role != "admin" && role != "super_admin" && org.AdminUserID != requesterID {
+		respond.Forbidden(w, "not authorized to access this organisation")
 		return
 	}
 	respond.JSON(w, http.StatusOK, org)

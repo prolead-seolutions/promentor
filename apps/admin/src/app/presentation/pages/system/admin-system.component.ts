@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminStore } from '../../../core/state/admin.store';
 import { AdminRepository } from '../../../core/domain/repositories/admin.repository';
 import { OutboxEvent, SystemBackup, WebhookSubscription } from '../../../core/domain/models/admin.model';
+import { environment } from '@env/environment';
 
 @Component({
   selector: 'app-admin-system',
@@ -133,7 +134,7 @@ export class AdminSystemComponent implements OnInit {
   }
 
   replayDeadLetterWebhook(event: OutboxEvent): void {
-    this.store.replayDeadLetterWebhook(event.id, 'http://localhost:8085/api/v1/webhooks/dlq/replay', (res) => {
+    this.store.replayDeadLetterWebhook(event.id, `${environment.apiUrl}/webhooks/dlq/replay`, (res) => {
       this.showToast(res?.message || `Dead-letter event ${event.id.slice(0, 8)} replayed.`);
       this.store.loadOutboxEvents();
     });
@@ -152,8 +153,7 @@ export class AdminSystemComponent implements OnInit {
         this.showToast(nextState ? 'Platform maintenance window activated.' : 'Platform restored to active production mode.');
       },
       error: () => {
-        this.maintenanceMode.set(nextState);
-        this.showToast(nextState ? 'Platform maintenance window activated.' : 'Platform restored to active production mode.');
+        this.showToast('Failed to update maintenance mode.');
       }
     });
   }
@@ -171,7 +171,7 @@ export class AdminSystemComponent implements OnInit {
         this.showToast(`Global announcement "${title}" pushed to all connected clients.`);
       },
       error: () => {
-        this.showToast(`Announcement broadcast submitted for "${title}".`);
+        this.showToast(`Failed to send announcement "${title}".`);
       }
     });
   }
@@ -191,8 +191,7 @@ export class AdminSystemComponent implements OnInit {
         this.gdprUserId.set('');
       },
       error: () => {
-        this.showToast(`GDPR PII archive export queued for user ${uid.slice(0, 8)}.`);
-        this.gdprUserId.set('');
+        this.showToast(`Failed to export GDPR PII archive for user ${uid.slice(0, 8)}.`);
       }
     });
   }

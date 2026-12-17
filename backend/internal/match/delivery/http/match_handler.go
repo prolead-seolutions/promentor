@@ -314,6 +314,19 @@ func (h *MatchHandler) AwardBadge(w http.ResponseWriter, r *http.Request) {
 	}
 	mentorID := chi.URLParam(r, "mentorID")
 	badgeID := chi.URLParam(r, "badgeID")
+	if badgeID == "" {
+		var body struct {
+			BadgeID      string `json:"badge_id"`
+			BadgeIDCamel string `json:"badgeId"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&body); err == nil {
+			if body.BadgeID != "" {
+				badgeID = body.BadgeID
+			} else {
+				badgeID = body.BadgeIDCamel
+			}
+		}
+	}
 	if mentorID == "" || badgeID == "" {
 		respond.BadRequest(w, "mentorID and badgeID are required")
 		return

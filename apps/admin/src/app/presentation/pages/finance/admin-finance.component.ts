@@ -153,7 +153,7 @@ export class AdminFinanceComponent implements OnInit {
   confirmBatchPayout(): void {
     this.store.processBatchPayouts();
     this.showPayoutModal.set(false);
-    this.showToast('Batch payout successfully dispatched: $84,200.00 transferred across 247 mentors.');
+    this.showToast('Batch payout run submitted.');
   }
 
   onTaxYearChange(year: number): void {

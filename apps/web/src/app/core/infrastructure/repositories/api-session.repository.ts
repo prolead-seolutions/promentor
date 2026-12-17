@@ -246,15 +246,18 @@ export class ApiSessionRepository extends SessionRepository {
     return this.api.get<any>(`/sessions/${sessionId}/workspace`).pipe(
       map(res => ({
         sessionId,
-        content: res?.content || '// Collaborative scratchpad\nconsole.log("Ready");',
-        language: res?.language || 'typescript',
+        content: res?.source_code ?? res?.content ?? '// Collaborative scratchpad\nconsole.log("Ready");',
+        language: res?.code_language ?? res?.language ?? 'typescript',
         updatedAt: res?.updated_at || new Date().toISOString()
       }))
     );
   }
 
   saveWorkspace(sessionId: string, content: string, language: string): Observable<SessionWorkspace> {
-    return this.api.put<any>(`/sessions/${sessionId}/workspace`, { content, language }).pipe(
+    return this.api.put<any>(`/sessions/${sessionId}/workspace`, {
+      source_code: content,
+      code_language: language
+    }).pipe(
       map(res => ({
         sessionId,
         content,

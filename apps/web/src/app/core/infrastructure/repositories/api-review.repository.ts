@@ -9,7 +9,13 @@ export class ApiReviewRepository extends ReviewRepository {
   private readonly api = inject(ApiClient);
 
   submitReview(request: SubmitReviewRequest): Observable<SessionReview> {
-    return this.api.post<SessionReview>('/reviews', request);
+    const reqAny = request as any;
+    return this.api.post<SessionReview>('/reviews', {
+      session_id: reqAny.session_id ?? reqAny.sessionId ?? '',
+      reviewee_id: reqAny.reviewee_id ?? reqAny.revieweeId ?? reqAny.mentorId ?? '',
+      rating: reqAny.rating ?? 5,
+      comment: reqAny.comment ?? reqAny.publicReview ?? reqAny.feedback ?? ''
+    });
   }
 
   getUserReviews(userId: string): Observable<SessionReview[]> {

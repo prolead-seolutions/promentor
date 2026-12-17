@@ -348,7 +348,8 @@ export class AdminMarketingComponent implements OnInit {
 
     const payload = {
       code,
-      discount_percent: this.newDiscount(),
+      discount_type: 'percentage',
+      discount_value: this.newDiscount(),
       max_uses: this.newMaxUses(),
       expires_at: new Date(Date.now() + 60 * 24 * 3600 * 1000).toISOString()
     };
@@ -368,26 +369,23 @@ export class AdminMarketingComponent implements OnInit {
         this.showToast(`Coupon code ${code} activated (${this.newDiscount()}% off).`);
         this.newCode.set('');
       },
-      error: () => {
-        const newCoupon: CouponItem = {
-          id: `c-${Date.now()}`,
-          code,
-          discountPercent: this.newDiscount(),
-          maxUses: this.newMaxUses(),
-          usedCount: 0,
-          expiresAt: payload.expires_at,
-          isActive: true
-        };
-        this.coupons.update(list => [newCoupon, ...list]);
-        this.showToast(`Coupon code ${code} activated.`);
-        this.newCode.set('');
+      error: (err) => {
+        this.showToast(err?.error?.error || `Failed to create coupon ${code}.`);
       }
     });
   }
 
   toggleCoupon(coupon: CouponItem): void {
-    this.coupons.update(list => list.map(c => c.id === coupon.id ? { ...c, isActive: !c.isActive } : c));
-    this.showToast(`Coupon ${coupon.code} ${coupon.isActive ? 'deactivated' : 'reactivated'}.`);
+    const nextActive = !coupon.isActive;
+    this.adminRepo.updateCoupon(coupon.id, { is_active: nextActive } as any).subscribe({
+      next: () => {
+        this.coupons.update(list => list.map(c => c.id === coupon.id ? { ...c, isActive: nextActive } : c));
+        this.showToast(`Coupon ${coupon.code} ${nextActive ? 'reactivated' : 'deactivated'}.`);
+      },
+      error: () => {
+        this.showToast(`Failed to update coupon ${coupon.code}.`);
+      }
+    });
   }
 
   updateFloor(rule: CategoryPricingRule, delta: number): void {

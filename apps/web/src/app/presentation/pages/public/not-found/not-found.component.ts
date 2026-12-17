@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Meta } from '@angular/platform-browser';
+import { Meta, Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -23,8 +23,14 @@ import { RouterLink } from '@angular/router';
 })
 export class NotFoundComponent implements OnInit, OnDestroy {
   private readonly meta = inject(Meta);
+  private readonly title = inject(Title);
 
   ngOnInit(): void {
+    this.title.setTitle('Page Not Found (404) | ProMentor');
+    this.meta.updateTag({
+      name: 'description',
+      content: 'The requested page could not be found on ProMentor.'
+    });
     this.meta.updateTag({ name: 'robots', content: 'noindex' });
   }
 

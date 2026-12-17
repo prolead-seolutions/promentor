@@ -181,9 +181,10 @@ export class PaymentComponent implements OnInit {
             itemId: sess.id,
             itemType: 'session',
             priceCents: amountCents,
+            mentorId,
             successUrl: window.location.origin + '/mentee/confirmed?session_id=' + sess.id,
             cancelUrl: window.location.origin + '/mentee/payment?cancelled=true'
-          }).subscribe({
+          } as any).subscribe({
             next: (checkoutRes) => {
               this.processing = false;
               if (checkoutRes?.checkoutUrl) {

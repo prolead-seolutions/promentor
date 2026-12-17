@@ -92,17 +92,23 @@ export class MentorProfileComponent implements OnInit {
           this.loading.set(false);
         } else {
           // Fallback search across list
-          this.mentorRepo.searchMentors().subscribe(list => {
-            const found = list.find(item => item.id === id || item.id.includes(id));
-            if (found) {
-              this.mentor.set(found);
-              this.initBookingFields(found);
-              this.loadAvailability(found.id);
-              this.loadMentorOffers(found.id);
-            } else {
+          this.mentorRepo.searchMentors().subscribe({
+            next: (list) => {
+              const found = list.find(item => item.id === id || item.id.includes(id));
+              if (found) {
+                this.mentor.set(found);
+                this.initBookingFields(found);
+                this.loadAvailability(found.id);
+                this.loadMentorOffers(found.id);
+              } else {
+                this.populateAvailableDaysAndTimes([]);
+              }
+              this.loading.set(false);
+            },
+            error: () => {
               this.populateAvailableDaysAndTimes([]);
+              this.loading.set(false);
             }
-            this.loading.set(false);
           });
         }
       },

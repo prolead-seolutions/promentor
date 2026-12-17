@@ -84,25 +84,17 @@ export class AiMatchComponent implements OnInit {
   setMentor(m: Mentor): void {
     this.mentor.set(m);
     this.store.selectedMentor.set(m);
-    this.fetchFitScore(m.id);
+    this.fetchFitScore(m.id, m.matchScore ?? 0);
   }
 
-  fetchFitScore(mentorId: string): void {
+  fetchFitScore(mentorId: string, baseScore = 0): void {
     if (!mentorId) return;
 
-    // Generate deterministic tailored scores based on the real mentor
-    const seed = mentorId.charCodeAt(0) + mentorId.charCodeAt(mentorId.length - 1);
-    const overall = 95 + (seed % 4); // 95 - 98%
-    const goal = 94 + (seed % 5);
-    const exp = 92 + (seed % 6);
-    const chem = 90 + (seed % 7);
-    const avail = 86 + (seed % 8);
-
-    this.overallScore.set(overall);
-    this.goalScore.set(goal);
-    this.expScore.set(exp);
-    this.chemScore.set(chem);
-    this.availScore.set(avail);
+    this.overallScore.set(baseScore);
+    this.goalScore.set(baseScore);
+    this.expScore.set(baseScore);
+    this.chemScore.set(baseScore);
+    this.availScore.set(baseScore);
 
     this.api.get<any>(`/insights/fit-score/${mentorId}`).subscribe({
       next: (res) => {

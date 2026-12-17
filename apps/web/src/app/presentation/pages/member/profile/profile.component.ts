@@ -92,7 +92,10 @@ export class ProfileComponent implements OnInit {
     this.userRepo.getProfile().subscribe({
       next: (prof) => {
         if (prof) {
-          if (prof.name) this.formName.set(prof.name);
+          if (prof.name) {
+            this.formName.set(prof.name);
+            this.store.currentUser.update(u => ({ ...u, name: prof.name }));
+          }
           if (prof.email) this.formEmail.set(prof.email);
           if (prof.title) this.formRole.set(prof.title);
           if (prof.company) this.formCompany.set(prof.company);
@@ -375,7 +378,7 @@ export class ProfileComponent implements OnInit {
         this.deletingAccount.set(false);
         this.closeDeleteModal();
         this.authRepo.logout().subscribe(() => {
-          this.router.navigate(['/auth/login']);
+          this.router.navigate(['/login']);
         });
       },
       error: (err) => {

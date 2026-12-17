@@ -96,9 +96,31 @@ func (h *PaymentHandler) ProcessSessionPayment(w http.ResponseWriter, r *http.Re
 	var req domain.CreatePaymentRequest
 	_ = respond.DecodeJSON(w, r, &req)
 	req.SessionID = sessionID
+	role, _ := middleware.RoleFromCtx(r)
+
+	if db.DB != nil && sessionID != "" {
+		var sess models.Session
+		if err := db.DB.WithContext(r.Context()).Select("id, mentee_id, mentor_id, is_intro, intro_rate_cents").Where("id = ?", sessionID).First(&sess).Error; err != nil {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && sess.MenteeID != menteeID {
+			respond.Forbidden(w, "not authorized to pay for this session")
+			return
+		}
+		req.MentorID = sess.MentorID
+		if sess.IsIntro && sess.IntroRateCents > 0 {
+			req.AmountCents = sess.IntroRateCents
+		} else {
+			var prof models.Profile
+			if err := db.DB.WithContext(r.Context()).Select("hourly_rate_cents").Where("user_id = ?", sess.MentorID).First(&prof).Error; err == nil && prof.HourlyRateCents > 0 {
+				req.AmountCents = prof.HourlyRateCents
+			}
+		}
+	}
 
 	if req.AmountCents <= 0 {
-		req.AmountCents = 7500 // default $75 session rate
+		req.AmountCents = 7500 // fallback session rate
 	}
 	if req.MentorID == "" {
 		req.MentorID = "session-mentor"
@@ -1090,10 +1112,20 @@ func (h *PaymentHandler) GetSurgeRules(w http.ResponseWriter, r *http.Request) {
 // @Success      200 {string} string "PDF bytes"
 // @Router       /payments/{id}/invoice.pdf [get]
 func (h *PaymentHandler) DownloadInvoicePDF(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
 	payment, err := h.PUsecase.GetPayment(r.Context(), id)
 	if err != nil {
 		respond.NotFound(w, "payment not found")
+		return
+	}
+	if role != "admin" && role != "super_admin" && payment.MenteeID != callerID && payment.MentorID != callerID {
+		respond.Forbidden(w, "not authorized to download this invoice")
 		return
 	}
 
@@ -1161,10 +1193,20 @@ type ReimbursementPacketRequest struct {
 // @Success      200  {string} string "PDF bytes"
 // @Router       /payments/{id}/reimbursement-packet [post]
 func (h *PaymentHandler) GenerateEmployerReimbursementPacket(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
 	payment, err := h.PUsecase.GetPayment(r.Context(), id)
 	if err != nil {
 		respond.NotFound(w, "payment not found")
+		return
+	}
+	if role != "admin" && role != "super_admin" && payment.MenteeID != callerID && payment.MentorID != callerID {
+		respond.Forbidden(w, "not authorized to generate reimbursement packet for this payment")
 		return
 	}
 
@@ -1270,10 +1312,20 @@ func (h *PaymentHandler) CreateContract(w http.ResponseWriter, r *http.Request) 
 // @Success      200 {object} respond.StandardResponse{data=domain.MilestoneContractDTO}
 // @Router       /contracts/{id} [get]
 func (h *PaymentHandler) GetContract(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
 	contract, err := h.PUsecase.GetContract(r.Context(), id)
 	if err != nil {
 		respond.NotFound(w, "contract not found")
+		return
+	}
+	if role != "admin" && role != "super_admin" && contract.MentorID != callerID && contract.MenteeID != callerID {
+		respond.Forbidden(w, "not authorized to view this contract")
 		return
 	}
 	respond.OK(w, contract)
@@ -1314,10 +1366,32 @@ func (h *PaymentHandler) ListContracts(w http.ResponseWriter, r *http.Request) {
 // @Success      200         {object} respond.StandardResponse
 // @Router       /contracts/milestones/{id}/submit [post]
 func (h *PaymentHandler) SubmitMilestoneProof(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
 	var req domain.SubmitMilestoneProofRequest
 	if !respond.DecodeJSON(w, r, &req) {
 		return
+	}
+	if db.DB != nil {
+		var ms models.ContractMilestone
+		if err := db.DB.WithContext(r.Context()).Where("id = ?", id).First(&ms).Error; err != nil {
+			respond.NotFound(w, "milestone not found")
+			return
+		}
+		var contract models.MilestoneContract
+		if err := db.DB.WithContext(r.Context()).Where("id = ?", ms.ContractID).First(&contract).Error; err != nil {
+			respond.NotFound(w, "contract not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && contract.MentorID != callerID {
+			respond.Forbidden(w, "only the contract mentor can submit milestone proof")
+			return
+		}
 	}
 	if err := h.PUsecase.SubmitMilestone(r.Context(), id, &req); err != nil {
 		respond.BadRequest(w, err.Error())
@@ -1341,7 +1415,28 @@ func (h *PaymentHandler) ReleaseMilestone(w http.ResponseWriter, r *http.Request
 		respond.Unauthorized(w, "authentication required")
 		return
 	}
+	role, _ := middleware.RoleFromCtx(r)
 	id := chi.URLParam(r, "id")
+	if db.DB != nil {
+		var ms models.ContractMilestone
+		if err := db.DB.WithContext(r.Context()).Where("id = ?", id).First(&ms).Error; err != nil {
+			respond.NotFound(w, "milestone not found")
+			return
+		}
+		var contract models.MilestoneContract
+		if err := db.DB.WithContext(r.Context()).Where("id = ?", ms.ContractID).First(&contract).Error; err != nil {
+			respond.NotFound(w, "contract not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && contract.MenteeID != menteeID {
+			respond.Forbidden(w, "only the contract mentee can release milestone funds")
+			return
+		}
+		if ms.Status != "submitted" {
+			respond.BadRequest(w, "milestone must be submitted before funds can be released")
+			return
+		}
+	}
 	if err := h.PUsecase.ReleaseMilestone(r.Context(), menteeID, id); err != nil {
 		respond.BadRequest(w, err.Error())
 		return

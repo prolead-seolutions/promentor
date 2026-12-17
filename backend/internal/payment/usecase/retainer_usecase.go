@@ -24,6 +24,9 @@ func (u *retainerUsecase) SubscribeRetainer(ctx context.Context, menteeID string
 	if req.MentorID == "" {
 		return nil, errors.New("mentor_id is required")
 	}
+	if req.MentorID == menteeID {
+		return nil, errors.New("cannot subscribe to a retainer with yourself")
+	}
 	if req.MonthlyFeeCents <= 0 {
 		return nil, errors.New("monthly_fee_cents must be greater than zero")
 	}
@@ -47,7 +50,7 @@ func (u *retainerUsecase) SubscribeRetainer(ctx context.Context, menteeID string
 		WeeklyMinutesAllocated: allocatedMins,
 		WeeklyMinutesUsed:      0,
 		SLAResponseHours:       slaHours,
-		Status:                 "active",
+		Status:                 "pending_payment",
 		CurrentPeriodStart:     now,
 		CurrentPeriodEnd:       periodEnd,
 		CreatedAt:              now,

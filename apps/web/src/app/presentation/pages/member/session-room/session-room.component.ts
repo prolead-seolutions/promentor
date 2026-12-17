@@ -233,6 +233,7 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
     if (this.timerInterval) clearInterval(this.timerInterval);
     if (this.metricsPollTimer) clearInterval(this.metricsPollTimer);
     if (this.notesDebounceTimer) clearTimeout(this.notesDebounceTimer);
+    if (this.codeDebounceTimer) clearTimeout(this.codeDebounceTimer);
 
     if (this.localMediaStream) {
       this.localMediaStream.getTracks().forEach(t => t.stop());
@@ -304,8 +305,9 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       // 2. Load Notes
       this.api.get<any>(`/sessions/${this.session.id}/notes`).subscribe({
         next: (res) => {
-          if (res?.notes && res.notes.length > 0) {
-            this.notes = res.notes.map((n: any) => n.content).join('\n\n');
+          const list = Array.isArray(res) ? res : (Array.isArray(res?.notes) ? res.notes : []);
+          if (list.length > 0) {
+            this.notes = list.map((n: any) => n.content).join('\n\n');
           }
         },
         error: () => {}
@@ -314,9 +316,10 @@ export class SessionRoomComponent implements OnInit, OnDestroy {
       // 3. Load Workspace
       this.api.get<any>(`/sessions/${this.session.id}/workspace`).subscribe({
         next: (ws) => {
-          if (ws?.code) {
-            this.codeContent = ws.code;
-            this.codeLanguage = ws.language || 'python';
+          const code = ws?.source_code ?? ws?.code ?? ws?.content;
+          if (code) {
+            this.codeContent = code;
+            this.codeLanguage = ws?.code_language ?? ws?.language ?? 'python';
           }
         },
         error: () => {}

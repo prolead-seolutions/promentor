@@ -63,6 +63,7 @@ export class AdminShellComponent {
   }
 
   logout(): void {
+    this.store.logout();
     try {
       localStorage.removeItem('pm_admin_token');
       localStorage.removeItem('pm_admin_email');

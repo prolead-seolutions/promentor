@@ -128,10 +128,9 @@
                   </a>
                 }
                 @if (app.resume_url) {
-                  <a [href]="app.resume_url" target="_blank" class="ext-link" rel="noopener">
+                  <button type="button" class="ext-link" style="background:none;border:none;padding:0;cursor:pointer" (click)="openCredentialDocument(app)">
                     Credentials
-                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left:3px; vertical-align:-1px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                  </a>
+                  </button>
                 }
               </div>
             </td>
@@ -203,9 +202,9 @@
                   <span class="font-mono text-muted" style="font-size:11.5px;">{{ app.resume_url }}</span>
                 </div>
               </div>
-              <a [href]="getCredentialUrl(app.resume_url)" target="_blank" rel="noopener" class="btn btn-navy btn-sm">
+              <button type="button" class="btn btn-navy btn-sm" (click)="openCredentialDocument(app)">
                 Inspect Document &rarr;
-              </a>
+              </button>
             </div>
           } @else {
             <div style="padding:12px 14px; background:rgba(248,113,113,0.06); border:1px solid rgba(248,113,113,0.25); color:var(--bad); font-size:12.5px; margin-bottom:12px; display:flex; align-items:center; gap:8px;">

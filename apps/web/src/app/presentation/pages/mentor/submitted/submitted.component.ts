@@ -43,6 +43,14 @@ export class MentorSubmittedComponent implements OnInit {
     if (q['notice'] === 'pending_approval') {
       this.notice.set('pending_approval');
     }
+    this.userRepo.getMe().subscribe({
+      next: (user) => {
+        if (user && user.id) {
+          this.store.currentUser.set(user);
+        }
+      },
+      error: () => {}
+    });
   }
 
   refreshStatus(): void {

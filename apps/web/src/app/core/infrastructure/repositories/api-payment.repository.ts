@@ -26,11 +26,36 @@ export class ApiPaymentRepository extends PaymentRepository {
   private readonly api = inject(ApiClient);
 
   processPayment(paymentData: any): Observable<Payment> {
-    return this.api.post<Payment>('/payments', paymentData);
+    const body = {
+      session_id: paymentData.session_id ?? paymentData.sessionId ?? '',
+      mentor_id: paymentData.mentor_id ?? paymentData.mentorId ?? '',
+      amount_cents: paymentData.amount_cents ?? paymentData.amountCents ?? 0,
+      currency: paymentData.currency || 'USD',
+      coupon_code: paymentData.coupon_code ?? paymentData.couponCode ?? undefined
+    };
+    return this.api.post<Payment>('/payments', body);
   }
 
   createCheckoutSession(request: CheckoutSessionRequest): Observable<CheckoutSessionResponse> {
-    return this.api.post<CheckoutSessionResponse>('/payments/checkout-session', request);
+    const reqAny = request as any;
+    const body = {
+      session_id: reqAny.session_id ?? reqAny.sessionId ?? reqAny.itemId ?? '',
+      mentor_id: reqAny.mentor_id ?? reqAny.mentorId ?? '',
+      amount_cents: reqAny.amount_cents ?? reqAny.amountCents ?? reqAny.priceCents ?? 0,
+      currency: reqAny.currency || 'USD',
+      success_url: reqAny.success_url ?? reqAny.successUrl ?? '',
+      cancel_url: reqAny.cancel_url ?? reqAny.cancelUrl ?? ''
+    };
+    return this.api.post<any>('/payments/checkout-session', body).pipe(
+      map(res => {
+        const d = res?.data ?? res ?? {};
+        return {
+          ...d,
+          checkoutUrl: d.checkout_url ?? d.checkoutUrl ?? '',
+          sessionId: d.session_id ?? d.sessionId ?? ''
+        } as CheckoutSessionResponse;
+      })
+    );
   }
 
   getUserPayments(): Observable<Payment[]> {
@@ -71,7 +96,19 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   convertCurrency(amount: number, fromCurrency: string, toCurrency: string): Observable<{ convertedAmount: number; rate: number }> {
-    return this.api.post<{ convertedAmount: number; rate: number }>('/payments/convert', { amount, fromCurrency, toCurrency });
+    return this.api.post<any>('/payments/convert', {
+      amount_cents: amount,
+      from_currency: fromCurrency,
+      to_currency: toCurrency
+    }).pipe(
+      map(res => {
+        const d = res?.data ?? res ?? {};
+        return {
+          convertedAmount: d.converted_amount_cents ?? d.convertedAmount ?? amount,
+          rate: d.exchange_rate ?? d.rate ?? 1
+        };
+      })
+    );
   }
 
   getMenteeExpenditure(): Observable<MenteeExpenditure> {
@@ -105,7 +142,10 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   requestPayout(amountCents: number): Observable<{ payoutId: string; status: string }> {
-    return this.api.post<any>('/payments/mentor/payout', { amountCents }).pipe(
+    return this.api.post<any>('/payments/mentor/payout', {
+      amount_cents: amountCents,
+      payout_method: 'stripe_connect'
+    }).pipe(
       map(res => res?.data ?? res)
     );
   }
@@ -229,7 +269,7 @@ export class ApiPaymentRepository extends PaymentRepository {
   }
 
   submitMilestoneProof(milestoneId: string, proofUrl: string): Observable<{ success: boolean }> {
-    return this.api.post<{ success: boolean }>(`/contracts/milestones/${milestoneId}/submit`, { proofUrl });
+    return this.api.post<{ success: boolean }>(`/contracts/milestones/${milestoneId}/submit`, { proof_of_work_url: proofUrl });
   }
 
   releaseMilestone(milestoneId: string): Observable<{ success: boolean }> {

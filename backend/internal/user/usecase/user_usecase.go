@@ -224,10 +224,14 @@ func (u *userUsecase) RefreshToken(ctx context.Context, req *domain.RefreshToken
 		return nil, err
 	}
 
+	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+	u.enrichUserWithProfile(ctx, user, profile)
+
 	return &domain.AuthResponse{
 		Token:        newToken,
 		RefreshToken: newRefreshToken,
 		User:         user,
+		Profile:      profile,
 	}, nil
 }
 
@@ -243,35 +247,34 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 	provider := strings.ToLower(strings.TrimSpace(req.Provider))
 	req.Provider = provider
 
-	// Handle Google OAuth with code or ID token if provided
-	if provider == "google" {
+	// Only accept server-verified OAuth assertions; never trust client-supplied OAuthID/Email.
+	switch provider {
+	case "google":
+		var gInfo *googleUserInfo
+		var err error
 		if req.IDToken != "" {
-			if gInfo, err := verifyGoogleIDToken(ctx, req.IDToken); err == nil && gInfo != nil {
-				req.OAuthID = gInfo.Sub
-				if gInfo.Email != "" {
-					req.Email = gInfo.Email
-				}
-				if gInfo.GivenName != "" {
-					req.FirstName = gInfo.GivenName
-				}
-				if gInfo.FamilyName != "" {
-					req.LastName = gInfo.FamilyName
-				}
-			}
+			gInfo, err = verifyGoogleIDToken(ctx, req.IDToken)
 		} else if req.Code != "" {
-			if gInfo, err := exchangeGoogleAuthCode(ctx, req.Code); err == nil && gInfo != nil {
-				req.OAuthID = gInfo.Sub
-				if gInfo.Email != "" {
-					req.Email = gInfo.Email
-				}
-				if gInfo.GivenName != "" {
-					req.FirstName = gInfo.GivenName
-				}
-				if gInfo.FamilyName != "" {
-					req.LastName = gInfo.FamilyName
-				}
-			}
+			gInfo, err = exchangeGoogleAuthCode(ctx, req.Code)
+		} else {
+			return nil, errors.New("google id_token or code is required")
 		}
+		if err != nil || gInfo == nil || gInfo.Sub == "" {
+			return nil, errors.New("google authentication failed")
+		}
+		if !gInfo.EmailVerified {
+			return nil, errors.New("google account email must be verified")
+		}
+		req.OAuthID = gInfo.Sub
+		req.Email = gInfo.Email
+		if gInfo.GivenName != "" {
+			req.FirstName = gInfo.GivenName
+		}
+		if gInfo.FamilyName != "" {
+			req.LastName = gInfo.FamilyName
+		}
+	default:
+		return nil, errors.New("unsupported or unconfigured OAuth provider")
 	}
 
 	if req.Provider == "" || req.OAuthID == "" {
@@ -291,6 +294,11 @@ func (u *userUsecase) OAuthLogin(ctx context.Context, req *domain.OAuthLoginRequ
 
 		existing, _ := u.userRepo.GetUserByEmail(ctx, emailAddr)
 		if existing != nil {
+			// Do not silently hijack an unverified or privileged account; only link verified non-admin accounts
+			// when the OAuth provider itself has verified the email.
+			if existing.Role == "admin" || existing.Role == "super_admin" {
+				return nil, errors.New("admin accounts cannot be linked via OAuth")
+			}
 			user = existing
 			now := time.Now().UTC()
 			_ = u.db.WithContext(ctx).Model(&models.User{}).Where("id = ?", user.ID).Updates(map[string]interface{}{
@@ -366,10 +374,14 @@ func (u *userUsecase) PasskeyLogin(ctx context.Context, email string) (*domain.A
 		logger.Log.Warn("failed to issue refresh token for passkey login", zap.Error(err))
 	}
 
+	profile, _ := u.userRepo.GetProfileByUserID(ctx, user.ID)
+	u.enrichUserWithProfile(ctx, user, profile)
+
 	return &domain.AuthResponse{
 		Token:        token,
 		RefreshToken: refreshToken,
 		User:         user,
+		Profile:      profile,
 	}, nil
 }
 

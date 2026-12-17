@@ -6,6 +6,7 @@ import { Masterclass } from '../../core/domain/models/masterclass.model';
 import { AppNotification } from '../../core/domain/models/goal.model';
 import { SwitchRoleUseCase, GetCurrentUserUseCase } from '../../core/usecases/auth/auth.usecases';
 import { NotificationRepository } from '../../core/domain/repositories/notification.repository';
+import { UserRepository } from '../../core/domain/repositories/user.repository';
 import { TokenSessionService } from '../../core/infrastructure/auth/token-session.service';
 
 export type AppDomain = 'public' | 'mentee' | 'mentor' | 'masterclasses';
@@ -40,6 +41,7 @@ export class AppStore {
   private readonly switchRoleUseCase = inject(SwitchRoleUseCase);
   private readonly getCurrentUserUseCase = inject(GetCurrentUserUseCase);
   private readonly notifRepo = inject(NotificationRepository);
+  private readonly userRepo = inject(UserRepository);
   private readonly tokenSession = inject(TokenSessionService);
 
   // Core Signals
@@ -70,6 +72,16 @@ export class AppStore {
     if (!this.tokenSession.isAuthenticated()) {
       return;
     }
+
+    this.userRepo.getMe().subscribe({
+      next: (liveUser) => {
+        if (liveUser && liveUser.id) {
+          this.currentUser.set(liveUser);
+          this.tokenSession.setUser(liveUser);
+        }
+      },
+      error: () => {}
+    });
 
     this.notifRepo.getNotifications().subscribe({
       next: (items) => {

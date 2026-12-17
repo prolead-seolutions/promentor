@@ -32,7 +32,11 @@ export class MentorShellComponent implements OnInit {
   readonly upcomingSessionsCount = signal<number>(0);
   readonly unreadMessagesCount = signal<number>(0);
 
-  readonly isApproved = computed(() => !!this.store.currentUser().isMentorApproved);
+  readonly isApproved = computed(() => !!this.store.currentUser().isMentorApproved || this.store.currentUser().applicationStatus === 'approved');
+  readonly hasSubmittedApplication = computed(() => {
+    const u = this.store.currentUser();
+    return !!u.hasMentorApplication || (!!u.applicationStatus && u.applicationStatus !== 'none');
+  });
   readonly isAdmin = computed(() => {
     const role = this.store.currentUser().role;
     return role === 'admin' || role === 'super_admin' || role === 'enterprise_admin';
@@ -163,7 +167,7 @@ export class MentorShellComponent implements OnInit {
     if (role === 'mentor') {
       this.router.navigate(['/mentor/dashboard']);
     } else if (role === 'admin') {
-      this.router.navigate(['/admin/dashboard']);
+      this.router.navigate(['/mentee/dashboard']);
     } else {
       this.router.navigate(['/mentee/dashboard']);
     }

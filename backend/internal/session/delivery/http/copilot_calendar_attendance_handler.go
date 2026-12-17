@@ -385,6 +385,15 @@ func (h *SessionHandler) RecordSessionAttendance(w http.ResponseWriter, r *http.
 	now := time.Now().UTC()
 	var att models.SessionAttendance
 	if db.DB != nil {
+		var sess models.Session
+		if err := db.DB.WithContext(r.Context()).Select("id, mentor_id, mentee_id").Where("id = ?", sessionID).First(&sess).Error; err != nil {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && sess.MentorID != userID && sess.MenteeID != userID {
+			respond.Forbidden(w, "not authorized to record attendance for this session")
+			return
+		}
 		err := db.DB.WithContext(r.Context()).Where("session_id = ?", sessionID).First(&att).Error
 		if err != nil {
 			att = models.SessionAttendance{
@@ -441,6 +450,15 @@ func (h *SessionHandler) ResolveNoShow(w http.ResponseWriter, r *http.Request) {
 
 	now := time.Now().UTC()
 	if db.DB != nil {
+		var sess models.Session
+		if err := db.DB.WithContext(r.Context()).Select("id, mentor_id, mentee_id").Where("id = ?", sessionID).First(&sess).Error; err != nil {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && sess.MentorID != userID && sess.MenteeID != userID {
+			respond.Forbidden(w, "not authorized to resolve no-show for this session")
+			return
+		}
 		if err := db.DB.WithContext(r.Context()).Where("session_id = ?", sessionID).First(&att).Error; err == nil {
 			if att.MentorJoinedAt == nil && att.MenteeJoinedAt != nil {
 				resolutionStatus = "mentor_no_show"

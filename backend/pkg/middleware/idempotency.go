@@ -88,7 +88,12 @@ func Idempotency(next http.Handler) http.Handler {
 			return
 		}
 
-		redisKey := "idemp:" + key
+		callerScope, ok := UserIDFromCtx(r)
+		if !ok || callerScope == "" {
+			callerScope = r.RemoteAddr
+		}
+		scopedKey := fmt.Sprintf("%s:%s:%s:%s", callerScope, r.Method, r.URL.Path, key)
+		redisKey := "idemp:" + scopedKey
 		cacheStore := cache.Default()
 
 		// Distributed Redis path
@@ -144,7 +149,7 @@ func Idempotency(next http.Handler) http.Handler {
 		store := defaultIdempotencyStore
 
 		store.mu.Lock()
-		cached, exists := store.entries[key]
+		cached, exists := store.entries[scopedKey]
 		if exists {
 			if cached.inProgress {
 				store.mu.Unlock()
@@ -165,7 +170,7 @@ func Idempotency(next http.Handler) http.Handler {
 
 		// Mark as in-progress
 		entry := &cachedResponse{inProgress: true}
-		store.entries[key] = entry
+		store.entries[scopedKey] = entry
 		store.mu.Unlock()
 
 		rec := &responseRecorder{

@@ -110,8 +110,8 @@ export class MentorRequestDetailComponent implements OnInit {
         this.isSubmitting.set(false);
       },
       error: () => {
-        this.status.set('accepted');
         this.isSubmitting.set(false);
+        this.rescheduleError.set('Could not accept this session request. Please try again.');
       }
     });
   }
@@ -155,12 +155,9 @@ export class MentorRequestDetailComponent implements OnInit {
         this.suggestedNotice.set(true);
         setTimeout(() => this.suggestedNotice.set(false), 6000);
       },
-      error: () => {
+      error: (err) => {
         this.rescheduleSubmitting.set(false);
-        this.requestedTime.set(`${this.rescheduleDate} · ${this.rescheduleTime} (Proposed)`);
-        this.closeRescheduleModal();
-        this.suggestedNotice.set(true);
-        setTimeout(() => this.suggestedNotice.set(false), 6000);
+        this.rescheduleError.set(err?.error?.error || 'Could not propose a new time. Please try again.');
       }
     });
   }
@@ -173,8 +170,8 @@ export class MentorRequestDetailComponent implements OnInit {
         this.isSubmitting.set(false);
       },
       error: () => {
-        this.status.set('declined');
         this.isSubmitting.set(false);
+        this.rescheduleError.set('Could not decline this session request. Please try again.');
       }
     });
   }

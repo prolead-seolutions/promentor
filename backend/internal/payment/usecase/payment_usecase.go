@@ -346,8 +346,12 @@ func (u *paymentUsecase) GetInvoiceDetails(ctx context.Context, paymentID string
 	if err != nil {
 		return nil, err
 	}
+	invNum := p.ID
+	if len(invNum) > 8 {
+		invNum = invNum[:8]
+	}
 	return &domain.InvoiceDetails{
-		InvoiceNumber: fmt.Sprintf("INV-%s", p.ID[:8]),
+		InvoiceNumber: fmt.Sprintf("INV-%s", invNum),
 		PaymentID:     p.ID,
 		Date:          p.CreatedAt,
 		MenteeID:      p.MenteeID,
@@ -693,11 +697,16 @@ func (u *paymentUsecase) SubscribeToTier(ctx context.Context, menteeID, tierID s
 	case "yearly":
 		duration = 365 * 24 * time.Hour
 	}
+	status := "active"
+	if tier.PriceCents > 0 {
+		// Paid tiers remain pending until payment/checkout completes.
+		status = "pending_payment"
+	}
 	sub := &models.TierSubscription{
 		TierID:       tier.ID,
 		MentorID:     tier.MentorID,
 		SubscriberID: menteeID,
-		Status:       "active",
+		Status:       status,
 		CurrentEnd:   time.Now().UTC().Add(duration),
 	}
 	if err := u.repo.SaveTierSubscription(ctx, sub); err != nil {
@@ -1072,8 +1081,26 @@ func (u *paymentUsecase) ListPaymentMethods(ctx context.Context, userID string) 
 	return result, nil
 }
 
-// DeletePaymentMethod detaches a payment method in Stripe.
+// DeletePaymentMethod detaches a payment method in Stripe after verifying customer ownership.
 func (u *paymentUsecase) DeletePaymentMethod(ctx context.Context, userID, pmID string) error {
+	profile, err := u.repo.GetProfileByUserID(ctx, userID)
+	if err != nil || profile == nil || profile.StripeCustomerID == "" {
+		return errors.New("no Stripe customer profile found")
+	}
+	pms, err := stripe.ListCustomerPaymentMethods(ctx, profile.StripeCustomerID)
+	if err != nil {
+		return fmt.Errorf("failed to verify payment method ownership: %w", err)
+	}
+	owned := false
+	for _, pm := range pms {
+		if pm.ID == pmID {
+			owned = true
+			break
+		}
+	}
+	if !owned {
+		return errors.New("not authorized to remove this payment method")
+	}
 	return stripe.DetachPaymentMethod(ctx, pmID)
 }
 

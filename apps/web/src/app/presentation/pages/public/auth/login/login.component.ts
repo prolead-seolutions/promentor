@@ -307,7 +307,7 @@ export class LoginComponent implements OnInit {
         this.router.navigate(['/mentor/dashboard']);
       }
     } else if (role === 'admin' || role === 'super_admin' || role === 'enterprise_admin') {
-      this.router.navigate(['/admin/dashboard']);
+      this.router.navigate(['/mentee/dashboard']);
     } else {
       this.router.navigate(['/mentee/dashboard']);
     }

@@ -16,7 +16,7 @@
           <span class="pulse-indicator-small"></span>
         </span>
         <span style="font-weight:700;color:var(--gold,#F8C040)">Review Status</span>
-        <span class="sn-badge" style="background:var(--gold,#F8C040);color:var(--navy,#16224A);font-weight:800">Pending</span>
+        <span class="sn-badge" style="background:var(--gold,#F8C040);color:var(--navy,#16224A);font-weight:800">{{ hasSubmittedApplication() ? 'Pending' : 'Not Submitted' }}</span>
       </a>
     }
 
@@ -160,7 +160,7 @@
 
     @if (!isApproved() && !isAdmin()) {
       <div class="mentor-under-review-strip">
-        @if (store.currentUser().hasMentorApplication || (store.currentUser().applicationStatus && store.currentUser().applicationStatus !== 'none')) {
+        @if (hasSubmittedApplication()) {
           <div class="strip-left">
             <span class="pulse-indicator"></span>
             <div>

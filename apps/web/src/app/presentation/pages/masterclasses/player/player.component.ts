@@ -169,13 +169,15 @@ export class MasterclassPlayerComponent implements OnInit, OnDestroy {
 
   togglePlay(): void {
     this.isPlaying.update(v => !v);
+    if (this.timerInterval) {
+      clearInterval(this.timerInterval);
+      this.timerInterval = null;
+    }
     if (this.isPlaying()) {
       this.timerInterval = setInterval(() => {
         this.currentTimeSec.update(s => s + 1);
         this.progressPct.update(p => Math.min(100, p + 0.2));
       }, 1000);
-    } else {
-      if (this.timerInterval) clearInterval(this.timerInterval);
     }
   }
 

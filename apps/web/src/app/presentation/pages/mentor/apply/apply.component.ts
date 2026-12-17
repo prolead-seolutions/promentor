@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AppStore } from '@presentation/state/app.store';
 import { RegisterUseCase } from '@core/usecases/auth/auth.usecases';
+import { UserRepository } from '@core/domain/repositories/user.repository';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
 import { PLATFORM_PRICING_CONFIG } from '@core/config/platform-pricing.config';
 import { switchMap, of } from 'rxjs';
@@ -19,6 +20,7 @@ export class MentorApplyComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly store = inject(AppStore);
   private readonly registerUseCase = inject(RegisterUseCase);
+  private readonly userRepo = inject(UserRepository);
   private readonly api = inject(ApiClient);
 
   currentStep = 1;
@@ -76,21 +78,37 @@ export class MentorApplyComponent implements OnInit {
     this.isLoggedIn.set(logged);
 
     if (logged) {
-      this.legalName = user.name || '';
+      const emailPrefix = (user.email || '').split('@')[0];
+      this.legalName = user.name && user.name !== emailPrefix ? user.name : '';
       this.email = user.email || '';
       this.role = user.title && user.title !== 'Engineering Member' && user.title !== 'Engineering Mentee' ? user.title : '';
       this.company = user.company && user.company !== 'ProMentor' ? user.company : '';
+      this.userRepo.getProfile().subscribe({
+        next: (prof) => {
+          if (prof?.name && prof.name !== emailPrefix && !this.legalName) {
+            this.legalName = prof.name;
+          }
+          if (prof?.title && !this.role) this.role = prof.title;
+          if (prof?.company && !this.company) this.company = prof.company;
+        },
+        error: () => {}
+      });
     } else {
       this.role = '';
     }
     this.restoreDraft();
   }
 
+  private draftKey(): string {
+    const uid = this.store.currentUser()?.id;
+    return uid ? `pm_mentor_apply_draft_${uid}` : 'pm_mentor_apply_draft';
+  }
+
   saveDraft(): void {
     try {
       if (typeof localStorage === 'undefined') return;
       localStorage.setItem(
-        'pm_mentor_apply_draft',
+        this.draftKey(),
         JSON.stringify({
           currentStep: this.currentStep,
           eligibility1: this.eligibility1,
@@ -119,7 +137,7 @@ export class MentorApplyComponent implements OnInit {
   private restoreDraft(): void {
     try {
       if (typeof localStorage === 'undefined') return;
-      const raw = localStorage.getItem('pm_mentor_apply_draft');
+      const raw = localStorage.getItem(this.draftKey());
       if (!raw) return;
       const d = JSON.parse(raw);
       if (d.currentStep && d.currentStep >= 1 && d.currentStep <= 7) this.currentStep = d.currentStep;
@@ -146,7 +164,7 @@ export class MentorApplyComponent implements OnInit {
 
   private clearDraft(): void {
     try {
-      if (typeof localStorage !== 'undefined') localStorage.removeItem('pm_mentor_apply_draft');
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(this.draftKey());
     } catch {}
   }
 
@@ -185,8 +203,10 @@ export class MentorApplyComponent implements OnInit {
         this.api.post<any>('/users/me/kyc-document', fd).subscribe({
           next: (res) => {
             this.uploadingKyc.set(false);
-            if (res?.doc_id) this.kycDocId.set(res.doc_id);
-            if (res?.size_bytes) this.idFileSize.set(this.formatBytes(res.size_bytes));
+            const payload = res?.data ?? res;
+            if (payload?.doc_id) this.kycDocId.set(payload.doc_id);
+            const sizeBytes = Number(payload?.size_bytes) || file.size;
+            if (sizeBytes > 0) this.idFileSize.set(this.formatBytes(sizeBytes));
             this.saveDraft();
           },
           error: (err) => {
@@ -253,8 +273,9 @@ export class MentorApplyComponent implements OnInit {
         this.errorMessage.set('Please enter a valid LinkedIn profile URL (starting with https://).');
         return;
       }
-      if (!this.reference.trim()) {
-        this.errorMessage.set('Please provide a professional reference who can vouch for you.');
+      const ref = this.reference.trim();
+      if (!ref || ref.length < 5 || !(/\S+@\S+\.\S+|https?:\/\/.+|\S+\s+\S+/.test(ref))) {
+        this.errorMessage.set('Please provide a valid professional reference (full name with title, email, or LinkedIn URL).');
         return;
       }
     }

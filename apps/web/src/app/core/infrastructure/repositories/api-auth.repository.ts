@@ -235,7 +235,10 @@ export class ApiAuthRepository extends AuthRepository {
   }
 
   changePassword(req: ChangePasswordRequest): Observable<{ message: string }> {
-    return this.api.post<{ message: string }>('/auth/change-password', req);
+    return this.api.post<{ message: string }>('/auth/change-password', {
+      current_password: req.currentPassword,
+      new_password: req.newPassword
+    });
   }
 
   verifyEmail(token: string): Observable<{ message: string }> {

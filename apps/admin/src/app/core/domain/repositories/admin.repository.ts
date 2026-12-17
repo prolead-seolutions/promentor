@@ -132,6 +132,7 @@ export abstract class AdminRepository {
   abstract createCampaign(campaign: Partial<MarketingCampaign>): Observable<MarketingCampaign>;
   abstract getCoupons(): Observable<any[]>;
   abstract createCoupon(coupon: any): Observable<any>;
+  abstract updateCoupon(id: string, payload: any): Observable<any>;
 
   // Broadcast & Maintenance
   abstract broadcastAnnouncement(title: string, message: string, targetRole?: string): Observable<{ success: boolean }>;
@@ -139,7 +140,7 @@ export abstract class AdminRepository {
 
   // Mentor Applications Queue & Approval
   abstract getMentorApplications(status?: string): Observable<MentorApplication[]>;
-  abstract reviewMentorApplication(id: string, action: 'approved' | 'rejected', reviewNote?: string): Observable<{ message: string }>;
+  abstract reviewMentorApplication(id: string, action: 'approved' | 'rejected' | 'pending', reviewNote?: string): Observable<{ message: string }>;
 
   // System Operations & Outbox
   abstract getOutboxEvents(): Observable<OutboxEvent[]>;

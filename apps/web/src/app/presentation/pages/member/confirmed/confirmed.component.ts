@@ -52,7 +52,12 @@ export class ConfirmedComponent implements OnInit {
   }
 
   onPrep(): void {
-    this.router.navigate(['/mentee/session-room']);
+    const sid = this.session()?.id;
+    if (sid) {
+      this.router.navigate(['/mentee/session-room', sid]);
+    } else {
+      this.router.navigate(['/mentee/sessions']);
+    }
   }
 
   onAddToCalendar(): void {

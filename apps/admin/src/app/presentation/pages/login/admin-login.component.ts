@@ -46,7 +46,6 @@ export class AdminLoginComponent {
           const allowedAdminRoles = [
             'admin',
             'super_admin',
-            'enterprise_admin',
             'finance_manager',
             'content_moderator',
             'support_agent',

@@ -37,14 +37,19 @@ export class ReviewComponent {
     this.submitting = true;
 
     const currentSession = this.store.activeSession() || this.store.confirmedSession();
-    const sessionId = currentSession?.id || 'sess-active-01';
+    const sessionId = currentSession?.id;
+    if (!sessionId) {
+      this.submitting = false;
+      return;
+    }
 
     const req: SubmitReviewRequest = {
       sessionId,
+      revieweeId: (currentSession as any)?.mentorId || (this.mentor as any)?.id || '',
       rating: this.rating,
       feedback: this.shiftText || 'Transformational mentorship session.',
       publicReview: this.sharePublicly
-    };
+    } as any;
 
     this.reviewRepo.submitReview(req).subscribe({
       next: () => {
@@ -52,9 +57,7 @@ export class ReviewComponent {
         this.router.navigate(['/mentee/progress']);
       },
       error: () => {
-        // Fallback navigation in case offline/dummy session ID
         this.submitting = false;
-        this.router.navigate(['/mentee/progress']);
       }
     });
   }

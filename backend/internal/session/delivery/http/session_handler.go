@@ -555,7 +555,14 @@ func (h *SessionHandler) GetUserSessions(w http.ResponseWriter, r *http.Request)
 	}
 	role, _ := middleware.RoleFromCtx(r)
 	if qRole := r.URL.Query().Get("role"); qRole != "" {
-		role = qRole
+		switch qRole {
+		case "mentor", "mentee":
+			role = qRole
+		case "admin":
+			if role == "admin" || role == "super_admin" {
+				role = "admin"
+			}
+		}
 	}
 
 	limit := 20
@@ -1816,6 +1823,12 @@ func (h *SessionHandler) CompleteSession(w http.ResponseWriter, r *http.Request)
 // @Param        id   path     string true "Session ID"
 // @Router       /sessions/{id}/recording [post]
 func (h *SessionHandler) AttachRecording(w http.ResponseWriter, r *http.Request) {
+	callerID, ok := middleware.UserIDFromCtx(r)
+	if !ok || callerID == "" {
+		respond.Unauthorized(w, "authentication required")
+		return
+	}
+	role, _ := middleware.RoleFromCtx(r)
 	sessionID := chi.URLParam(r, "id")
 	if sessionID == "" {
 		respond.BadRequest(w, "session ID is required")
@@ -1834,6 +1847,15 @@ func (h *SessionHandler) AttachRecording(w http.ResponseWriter, r *http.Request)
 	}
 
 	if db.DB != nil {
+		var sess models.Session
+		if err := db.DB.WithContext(r.Context()).Select("id, mentor_id, mentee_id").Where("id = ?", sessionID).First(&sess).Error; err != nil {
+			respond.NotFound(w, "session not found")
+			return
+		}
+		if role != "admin" && role != "super_admin" && sess.MentorID != callerID {
+			respond.Forbidden(w, "only the session mentor can attach a recording")
+			return
+		}
 		if err := db.DB.WithContext(r.Context()).
 			Model(&models.Session{}).
 			Where("id = ?", sessionID).

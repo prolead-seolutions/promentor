@@ -478,21 +478,29 @@ export class AdminStore {
     });
   }
 
-  approveMentorApplication(id: string, note?: string): void {
-    this.adminRepo.reviewMentorApplication(id, 'approved', note).subscribe({
+  reviewMentorApplication(
+    id: string,
+    status: 'approved' | 'rejected' | 'pending',
+    note?: string,
+    onSuccess?: () => void,
+    onError?: () => void
+  ): void {
+    this.adminRepo.reviewMentorApplication(id, status, note).subscribe({
       next: () => {
-        this.mentorApplications.update(list => list.map(a => a.id === id ? { ...a, status: 'approved', review_note: note } : a));
-        this.loadUsers();
-      }
+        this.mentorApplications.update(list => list.map(a => a.id === id ? { ...a, status, review_note: note } : a));
+        if (status === 'approved') this.loadUsers();
+        onSuccess?.();
+      },
+      error: () => onError?.()
     });
   }
 
-  rejectMentorApplication(id: string, note?: string): void {
-    this.adminRepo.reviewMentorApplication(id, 'rejected', note).subscribe({
-      next: () => {
-        this.mentorApplications.update(list => list.map(a => a.id === id ? { ...a, status: 'rejected', review_note: note } : a));
-      }
-    });
+  approveMentorApplication(id: string, note?: string, onSuccess?: () => void, onError?: () => void): void {
+    this.reviewMentorApplication(id, 'approved', note, onSuccess, onError);
+  }
+
+  rejectMentorApplication(id: string, note?: string, onSuccess?: () => void, onError?: () => void): void {
+    this.reviewMentorApplication(id, 'rejected', note, onSuccess, onError);
   }
 
   loadFeatureFlags(): void {

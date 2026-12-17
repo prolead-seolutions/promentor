@@ -579,7 +579,11 @@ func (r *postgresPaymentRepository) GetOrCreateReferralCode(ctx context.Context,
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			tokenBytes := make([]byte, 4)
 			_, _ = rand.Read(tokenBytes)
-			code := fmt.Sprintf("REF-%s-%s", userID[:4], hex.EncodeToString(tokenBytes))
+			prefix := userID
+			if len(prefix) > 4 {
+				prefix = prefix[:4]
+			}
+			code := fmt.Sprintf("REF-%s-%s", prefix, hex.EncodeToString(tokenBytes))
 			rc = models.ReferralCode{
 				UserID:      userID,
 				Code:        code,
@@ -606,6 +610,13 @@ func (r *postgresPaymentRepository) ApplyReferral(ctx context.Context, referrerC
 	var rc models.ReferralCode
 	if err := r.db.WithContext(ctx).Where("code = ?", referrerCode).First(&rc).Error; err != nil {
 		return errors.New("invalid referral code")
+	}
+	if rc.UserID == newUserID {
+		return errors.New("cannot apply your own referral code")
+	}
+	var existing int64
+	if err := r.db.WithContext(ctx).Model(&models.Referral{}).Where("referred_user_id = ?", newUserID).Count(&existing).Error; err == nil && existing > 0 {
+		return errors.New("referral code has already been applied to this account")
 	}
 	ref := &models.Referral{
 		ReferrerID:     rc.UserID,

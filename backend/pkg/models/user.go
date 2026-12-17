@@ -10,12 +10,12 @@ import (
 type User struct {
 	ID              string `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
 	Email           string `gorm:"uniqueIndex;not null"`
-	PasswordHash    string `gorm:"column:password_hash"`
+	PasswordHash    string `gorm:"column:password_hash" json:"-"`
 	Role            string `gorm:"not null;default:mentee"` // 'mentee', 'mentor', 'admin'
 	IsActive        bool   `gorm:"not null;default:true"`
 	OAuthProvider   string `gorm:"column:oauth_provider;size:32"` // 'google', 'github', 'linkedin'
 	OAuthID         string `gorm:"column:oauth_id;size:128;index"`
-	MFASecret       string `gorm:"size:128"`
+	MFASecret       string `gorm:"size:128" json:"-"`
 	IsMFAEnabled    bool   `gorm:"default:false"`
 	EmailVerifiedAt *time.Time
 	TermsVersion    string     `gorm:"size:32;default:''"`

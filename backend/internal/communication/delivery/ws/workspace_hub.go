@@ -162,18 +162,17 @@ func (h *WorkspaceHub) run() {
 				zap.String("userID", client.userID))
 
 		case msg := <-h.broadcast:
+			var slow []*WorkspaceClient
 			h.mu.RLock()
 			clients, ok := h.rooms[msg.SessionID]
 			if ok {
 				data, err := json.Marshal(msg)
 				if err == nil {
 					for c := range clients {
-						// Don't echo cursor presence back to sender if desired, or broadcast to all
 						select {
 						case c.send <- data:
 						default:
-							close(c.send)
-							delete(clients, c)
+							slow = append(slow, c)
 						}
 					}
 
@@ -186,6 +185,18 @@ func (h *WorkspaceHub) run() {
 				}
 			}
 			h.mu.RUnlock()
+			if len(slow) > 0 {
+				h.mu.Lock()
+				if roomClients, exists := h.rooms[msg.SessionID]; exists {
+					for _, c := range slow {
+						if _, present := roomClients[c]; present {
+							close(c.send)
+							delete(roomClients, c)
+						}
+					}
+				}
+				h.mu.Unlock()
+			}
 		}
 	}
 }
