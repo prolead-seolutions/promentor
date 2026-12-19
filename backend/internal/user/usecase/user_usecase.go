@@ -1028,6 +1028,13 @@ func (u *userUsecase) SubmitPurpleBadge(ctx context.Context, userID string, req 
 	return u.GetMyPurpleBadge(ctx, userID)
 }
 
+func (u *userUsecase) WithdrawPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	if err := u.userRepo.WithdrawPurpleBadge(ctx, userID); err != nil {
+		return nil, err
+	}
+	return u.GetMyPurpleBadge(ctx, userID)
+}
+
 func (u *userUsecase) PayPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
 	prof, err := u.userRepo.GetProfileByUserID(ctx, userID)
 	if err != nil {

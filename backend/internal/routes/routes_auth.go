@@ -64,6 +64,7 @@ func registerAuthAndUserRoutes(r chi.Router, h *handlers, authLimiter *middlewar
 		r.Get("/me/application", h.user.GetMyApplication)
 		r.Get("/me/purple-badge", h.user.GetMyPurpleBadge)
 		r.Post("/me/purple-badge/submit", h.user.SubmitPurpleBadge)
+		r.Delete("/me/purple-badge", h.user.WithdrawPurpleBadge)
 		r.Post("/me/purple-badge/pay", h.user.PayPurpleBadge)
 
 		r.With(middleware.RequirePermission(middleware.Perm_Match_Endorse)).Post("/mentors/{mentorID}/endorse", h.user.EndorseSkill)

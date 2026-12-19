@@ -111,7 +111,7 @@
           @for (mentor of filteredMentors(); track mentor.id) {
             <article class="mentor-card card card-hover">
               <div class="mc-top-bar">
-                <span class="pill pill-ok"><i></i>Verified Mentor</span>
+                <span class="pill pill-ok"><i></i>Application Approved</span>
                 <span class="pill pill-gold"><i></i>{{ mentor.experienceYears || 10 }}+ yrs leadership</span>
               </div>
 
@@ -174,7 +174,7 @@
 
                 <!-- Card Footer Actions -->
                 <div class="mc-footer">
-                  <button type="button" class="btn btn-ghost btn-sm" style="flex:1" (click)="openMentorModal(mentor)">Preview</button>
+                  <a class="btn btn-ghost btn-sm" style="flex:1" [routerLink]="['/mentors', mentor.id]" target="_blank" rel="noopener noreferrer">Preview</a>
                   <button type="button" class="btn btn-blue btn-sm" style="flex:1.3" (click)="bookMentor(mentor)">Book 1:1 &rarr;</button>
                 </div>
               </div>
@@ -201,7 +201,7 @@
           />
           <div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-              <span class="pill pill-ok"><i></i>Verified Mentor</span>
+              <span class="pill pill-ok"><i></i>Application Approved</span>
               <span class="pill pill-gold"><i></i>{{ m.experienceYears || 10 }}+ yrs leadership</span>
             </div>
             <h2 class="mod-name">{{ m.name }}<app-purple-verified-tick [active]="!!m.purpleBadgeActive" [size]="18" /></h2>

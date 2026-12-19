@@ -310,7 +310,7 @@ export class MentorProfileSetupComponent implements OnInit {
       this.errorMessage.set('Save your profile first before previewing your public page.');
       return;
     }
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/mentee/mentor', id]));
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/mentors', id]));
     window.open(url, '_blank', 'noopener,noreferrer');
   }
 
@@ -345,6 +345,25 @@ export class MentorProfileSetupComponent implements OnInit {
       error: (err) => {
         this.submittingPurpleBadge.set(false);
         this.purpleBadgeErr.set(err?.error?.error || 'Unable to submit certification.');
+      }
+    });
+  }
+
+  withdrawPurpleBadge(): void {
+    this.submittingPurpleBadge.set(true);
+    this.purpleBadgeErr.set('');
+    this.purpleBadgeMsg.set('');
+    this.api.delete<any>('/users/me/purple-badge').subscribe({
+      next: (res) => {
+        this.submittingPurpleBadge.set(false);
+        this.purpleBadge.set(res);
+        this.purpleCertUrl.set('');
+        this.purpleNotes.set('');
+        this.purpleBadgeMsg.set('Pending certification request withdrawn.');
+      },
+      error: (err) => {
+        this.submittingPurpleBadge.set(false);
+        this.purpleBadgeErr.set(err?.error?.error || 'Unable to withdraw request.');
       }
     });
   }

@@ -16,6 +16,10 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/public/mentors/mentors.component').then(m => m.PublicMentorsComponent)
   },
   {
+    path: 'mentors/:id',
+    loadComponent: () => import('./presentation/pages/member/mentor-profile/mentor-profile.component').then(m => m.MentorProfileComponent)
+  },
+  {
     path: 'pricing',
     loadComponent: () => import('./presentation/pages/public/pricing/pricing.component').then(m => m.PricingComponent)
   },

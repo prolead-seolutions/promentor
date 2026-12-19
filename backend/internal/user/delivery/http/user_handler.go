@@ -1533,6 +1533,21 @@ func (h *UserHandler) SubmitPurpleBadge(w http.ResponseWriter, r *http.Request) 
 	respond.OK(w, res)
 }
 
+// WithdrawPurpleBadge withdraws a pending purple verification badge request.
+func (h *UserHandler) WithdrawPurpleBadge(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "unauthorized")
+		return
+	}
+	res, err := h.UUsecase.WithdrawPurpleBadge(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
 // PayPurpleBadge pays the admin-configured fee to activate and keep the mentor's purple verification badge.
 func (h *UserHandler) PayPurpleBadge(w http.ResponseWriter, r *http.Request) {
 	userID, ok := middleware.UserIDFromCtx(r)

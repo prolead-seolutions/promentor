@@ -941,6 +941,16 @@ func (r *postgresUserRepository) SubmitPurpleBadge(ctx context.Context, userID, 
 		}).Error
 }
 
+func (r *postgresUserRepository) WithdrawPurpleBadge(ctx context.Context, userID string) error {
+	return r.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("user_id = ? AND purple_badge_status = ?", userID, "pending_review").
+		Updates(map[string]interface{}{
+			"purple_badge_status":   "none",
+			"purple_badge_cert_url": "",
+			"purple_badge_notes":    "",
+		}).Error
+}
+
 func (r *postgresUserRepository) PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error {
 	now := time.Now().UTC()
 	expires := now.Add(30 * 24 * time.Hour)

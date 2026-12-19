@@ -168,9 +168,14 @@
       <div style="font-size:13px;color:var(--muted)">
         Your certification is pending admin approval. Payment of <b>${{ ((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2' }}</b> is due <b>only after approval</b>.
       </div>
-      <button type="button" class="btn btn-gold btn-sm" disabled>
-        Pay ${{ ((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2' }} (Unlocks on approval)
-      </button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-gold btn-sm" disabled>
+          Pay ${{ ((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2' }} (Unlocks on approval)
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" [disabled]="submittingPurpleBadge()" (click)="withdrawPurpleBadge()">
+          {{ submittingPurpleBadge() ? 'Withdrawing…' : 'Withdraw Request' }}
+        </button>
+      </div>
     </div>
   } @else if (!purpleBadge()?.active) {
     <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end" class="pf-grid">

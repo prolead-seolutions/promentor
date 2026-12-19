@@ -236,6 +236,9 @@ func (m *mockUserUsecase) GetMyPurpleBadge(ctx context.Context, userID string) (
 func (m *mockUserUsecase) SubmitPurpleBadge(ctx context.Context, userID string, req *domain.SubmitPurpleBadgeRequest) (*domain.PurpleBadgeStatusDTO, error) {
 	return &domain.PurpleBadgeStatusDTO{Status: "pending_review", FeeCents: 4900}, nil
 }
+func (m *mockUserUsecase) WithdrawPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	return &domain.PurpleBadgeStatusDTO{Status: "none", FeeCents: 4900}, nil
+}
 func (m *mockUserUsecase) PayPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
 	return &domain.PurpleBadgeStatusDTO{Status: "active", Active: true, FeeCents: 4900}, nil
 }

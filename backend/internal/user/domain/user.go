@@ -346,6 +346,7 @@ type UserRepository interface {
 	GetPurpleBadgeFeeCents(ctx context.Context) (int64, error)
 	SetPurpleBadgeFeeCents(ctx context.Context, feeCents int64) error
 	SubmitPurpleBadge(ctx context.Context, userID, certURL, notes string) error
+	WithdrawPurpleBadge(ctx context.Context, userID string) error
 	PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error
 	ListPurpleBadgeRequests(ctx context.Context, status string) ([]PurpleBadgeRequestItem, error)
 	ReviewPurpleBadge(ctx context.Context, adminID, mentorID, status, notes string) error
@@ -463,6 +464,7 @@ type UserUsecase interface {
 	// Purple Verification Badge
 	GetMyPurpleBadge(ctx context.Context, userID string) (*PurpleBadgeStatusDTO, error)
 	SubmitPurpleBadge(ctx context.Context, userID string, req *SubmitPurpleBadgeRequest) (*PurpleBadgeStatusDTO, error)
+	WithdrawPurpleBadge(ctx context.Context, userID string) (*PurpleBadgeStatusDTO, error)
 	PayPurpleBadge(ctx context.Context, userID string) (*PurpleBadgeStatusDTO, error)
 	ListPurpleBadgeRequests(ctx context.Context, status string) ([]PurpleBadgeRequestItem, error)
 	ReviewPurpleBadge(ctx context.Context, adminID, mentorID string, req *ReviewPurpleBadgeRequest) error

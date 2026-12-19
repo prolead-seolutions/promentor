@@ -55,6 +55,11 @@
     flex-wrap: wrap;
   }
 
+  button,
+  a.btn {
+    border-radius: 0 !important;
+  }
+
   .btn-exit {
     min-height: 44px;
     border-radius: 0 !important;

@@ -206,6 +206,7 @@ func (m *mockUserRepo) ExportUserArchive(ctx context.Context, userID string) (*d
 func (m *mockUserRepo) GetPurpleBadgeFeeCents(ctx context.Context) (int64, error) { return 4900, nil }
 func (m *mockUserRepo) SetPurpleBadgeFeeCents(ctx context.Context, feeCents int64) error { return nil }
 func (m *mockUserRepo) SubmitPurpleBadge(ctx context.Context, userID, certURL, notes string) error { return nil }
+func (m *mockUserRepo) WithdrawPurpleBadge(ctx context.Context, userID string) error { return nil }
 func (m *mockUserRepo) PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error { return nil }
 func (m *mockUserRepo) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) { return nil, nil }
 func (m *mockUserRepo) ReviewPurpleBadge(ctx context.Context, adminID, mentorID, status, notes string) error { return nil }
