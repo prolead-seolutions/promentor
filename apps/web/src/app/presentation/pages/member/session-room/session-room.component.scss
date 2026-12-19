@@ -25,6 +25,8 @@
    ========================================================================== */
 .studio-topbar {
   height: 58px;
+  max-width: 100%;
+  overflow-x: auto;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -35,13 +37,24 @@
   backdrop-filter: blur(12px);
   z-index: 40;
 
+  @media (max-width: 640px) {
+    height: auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .topbar-left {
     display: flex;
     align-items: center;
     gap: 16px;
+    min-width: 0;
+    flex-wrap: wrap;
   }
 
   .btn-exit {
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -88,7 +101,7 @@
       }
 
       .session-heading {
-        font-size: 24px;
+        font-size: 26px !important;
         font-weight: 700;
         color: #f8fafc;
         letter-spacing: -0.01em;

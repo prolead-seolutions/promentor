@@ -39,6 +39,7 @@ type User struct {
 	Industry             string     `json:"industry,omitempty"`
 	ExperienceLevel      string     `json:"experience_level,omitempty"`
 	IsMentorApproved     bool       `json:"is_mentor_approved"`
+	PurpleBadgeActive    bool       `json:"purple_badge_active"`
 	ProfileComplete      bool       `json:"profile_complete"`
 	HasMentorApplication bool       `json:"has_mentor_application"`
 	ApplicationStatus    string     `json:"application_status,omitempty"`
@@ -84,6 +85,10 @@ type Profile struct {
 	NotificationAnnouncements   bool      `json:"notification_announcements"`
 	IsMentorApproved            bool      `json:"is_mentor_approved"`
 	IsAcceptingMentees          bool      `json:"is_accepting_mentees"`
+	PurpleBadgeStatus           string    `json:"purple_badge_status"`
+	PurpleBadgeActive           bool      `json:"purple_badge_active"`
+	PurpleBadgeCertURL          string    `json:"purple_badge_cert_url,omitempty"`
+	PurpleBadgeNotes            string    `json:"purple_badge_notes,omitempty"`
 	ProfileCompleteness         int       `json:"profile_completeness"`
 	UITheme                     string    `json:"ui_theme,omitempty"`
 	Locale                      string    `json:"locale,omitempty"`
@@ -334,6 +339,53 @@ type UserRepository interface {
 	GetAchievements(ctx context.Context, userID string) ([]AchievementDTO, error)
 	UnlockAchievement(ctx context.Context, userID, slug, title, desc, emoji string) error
 	ExportUserArchive(ctx context.Context, userID string) (*UserArchiveExport, error)
+
+	// Purple Verification Badge
+	GetPurpleBadgeFeeCents(ctx context.Context) (int64, error)
+	SetPurpleBadgeFeeCents(ctx context.Context, feeCents int64) error
+	SubmitPurpleBadge(ctx context.Context, userID, certURL, notes string) error
+	PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error
+	ListPurpleBadgeRequests(ctx context.Context, status string) ([]PurpleBadgeRequestItem, error)
+	ReviewPurpleBadge(ctx context.Context, adminID, mentorID, status, notes string) error
+}
+
+type PurpleBadgeStatusDTO struct {
+	Status     string     `json:"status"`
+	Active     bool       `json:"active"`
+	CertURL    string     `json:"cert_url,omitempty"`
+	Notes      string     `json:"notes,omitempty"`
+	FeeCents   int64      `json:"fee_cents"`
+	PaidCents  int64      `json:"paid_cents"`
+	PaidAt     *time.Time `json:"paid_at,omitempty"`
+	ReviewedAt *time.Time `json:"reviewed_at,omitempty"`
+}
+
+type SubmitPurpleBadgeRequest struct {
+	CertURL string `json:"cert_url"`
+	Notes   string `json:"notes,omitempty"`
+}
+
+type ReviewPurpleBadgeRequest struct {
+	Action string `json:"action"` // "approve" or "reject"
+	Notes  string `json:"notes,omitempty"`
+}
+
+type SetPurpleBadgeFeeRequest struct {
+	FeeCents int64 `json:"fee_cents"`
+}
+
+type PurpleBadgeRequestItem struct {
+	UserID     string     `json:"user_id"`
+	Email      string     `json:"email"`
+	FirstName  string     `json:"first_name"`
+	LastName   string     `json:"last_name"`
+	Status     string     `json:"status"`
+	CertURL    string     `json:"cert_url"`
+	Notes      string     `json:"notes"`
+	FeeCents   int64      `json:"fee_cents"`
+	PaidCents  int64      `json:"paid_cents"`
+	PaidAt     *time.Time `json:"paid_at,omitempty"`
+	ReviewedAt *time.Time `json:"reviewed_at,omitempty"`
 }
 
 type StreakDTO struct {
@@ -403,4 +455,13 @@ type UserUsecase interface {
 	RecordDailyCheckIn(ctx context.Context, userID string) (*StreakDTO, error)
 	GetAchievements(ctx context.Context, userID string) ([]AchievementDTO, error)
 	ExportUserArchive(ctx context.Context, userID string) (*UserArchiveExport, error)
+
+	// Purple Verification Badge
+	GetMyPurpleBadge(ctx context.Context, userID string) (*PurpleBadgeStatusDTO, error)
+	SubmitPurpleBadge(ctx context.Context, userID string, req *SubmitPurpleBadgeRequest) (*PurpleBadgeStatusDTO, error)
+	PayPurpleBadge(ctx context.Context, userID string) (*PurpleBadgeStatusDTO, error)
+	ListPurpleBadgeRequests(ctx context.Context, status string) ([]PurpleBadgeRequestItem, error)
+	ReviewPurpleBadge(ctx context.Context, adminID, mentorID string, req *ReviewPurpleBadgeRequest) error
+	GetPurpleBadgeFee(ctx context.Context) (int64, error)
+	SetPurpleBadgeFee(ctx context.Context, feeCents int64) error
 }

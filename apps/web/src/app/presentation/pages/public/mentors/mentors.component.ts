@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PurpleVerifiedTickComponent } from '@presentation/components/purple-verified-tick.component';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
@@ -9,7 +10,7 @@ import { PLATFORM_PRICING_CONFIG } from '@core/config/platform-pricing.config';
 @Component({
   selector: 'app-public-mentors',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PurpleVerifiedTickComponent],
   templateUrl: './mentors.component.html',
   styleUrl: './mentors.component.scss'
 })

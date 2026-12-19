@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorshipSession } from '@core/domain/models/session.model';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
+import { formatSessionDate } from '@core/utils/formatters';
 
 export interface MenteeItem {
   id: string;
@@ -42,7 +43,7 @@ export class MentorMenteesComponent implements OnInit {
                 id: s.menteeId || `mentee-${idx}`,
                 name: s.menteeName || 'Platform Mentee',
                 goal: s.topic || 'Mentorship & Growth',
-                nextMilestone: s.date ? `Session on ${s.date}` : (s.topic || 'Action Plan Review'),
+                nextMilestone: s.date ? `Session on ${formatSessionDate(s.date)}` : (s.topic || 'Action Plan Review'),
                 followThrough: s.status === 'completed' ? 100 : 80,
                 isOnTrack: s.status !== 'cancelled',
                 avatarClass: 'ph' + ((idx % 8) + 1)

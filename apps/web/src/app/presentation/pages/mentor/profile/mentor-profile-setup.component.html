@@ -86,7 +86,7 @@
 
   <div class="prof-id">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <h2 style="font-size:22px;margin:0">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}</h2>
+      <h2 style="font-size:22px;margin:0;display:inline-flex;align-items:center">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}<app-purple-verified-tick [active]="!!purpleBadge()?.active" [size]="18" /></h2>
       @if (isApproved() && isAcceptingMentees()) {
         <span class="pill pill-ok"><i></i>Accepting mentees</span>
       } @else if (isApproved()) {
@@ -112,6 +112,63 @@
     </div>
     <div class="bar gold" style="width:190px"><i [style.width.%]="profileCompleteness()"></i></div>
   </div>
+</div>
+
+<!-- Purple Verification Badge -->
+<div class="card card-pad" style="margin-bottom:24px;border-left:4px solid #7C3AED">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+    <div>
+      <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#7C3AED">
+        <app-purple-verified-tick [active]="true" [size]="15" />
+        <span>Purple Verification Badge</span>
+      </div>
+      <h3 style="margin:6px 0 4px;font-size:20px">Certification Verification Tick</h3>
+      <p style="margin:0;font-size:13px;color:var(--muted)">
+        Submit your professional certifications for admin approval, then pay the verification fee (${{ ((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2' }}) to activate and keep your purple verification tick.
+      </p>
+    </div>
+    @if (purpleBadge()?.active) {
+      <span class="pill" style="background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe">Purple Verified Active ✓</span>
+    } @else if (purpleBadge()?.status === 'approved_unpaid') {
+      <span class="pill pill-gold">Approved · Payment Required</span>
+    } @else if (purpleBadge()?.status === 'pending_review') {
+      <span class="pill pill-blue">Pending Admin Approval</span>
+    } @else if (purpleBadge()?.status === 'rejected') {
+      <span class="pill pill-bad">Needs Resubmission</span>
+    }
+  </div>
+
+  @if (purpleBadgeMsg()) {
+    <div style="margin-top:12px;padding:10px 14px;background:#f5f3ff;border:1px solid #ddd6fe;color:#5b21b6;font-size:13px">{{ purpleBadgeMsg() }}</div>
+  }
+  @if (purpleBadgeErr()) {
+    <div style="margin-top:12px;padding:10px 14px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;font-size:13px">{{ purpleBadgeErr() }}</div>
+  }
+
+  @if (purpleBadge()?.status === 'approved_unpaid') {
+    <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;background:#faf5ff;border:1px solid #e9d5ff">
+      <div style="font-size:13.5px">
+        Your certification is approved! Pay <b>${{ ((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2' }}</b> to activate and keep your purple verification tick on your profile and marketplace cards.
+      </div>
+      <button type="button" class="btn btn-gold btn-sm" [disabled]="payingPurpleBadge()" (click)="payPurpleBadge()">
+        {{ payingPurpleBadge() ? 'Processing…' : ('Pay $' + (((purpleBadge()?.fee_cents ?? 4900) / 100) | number:'1.2-2') + ' & Activate Badge') }}
+      </button>
+    </div>
+  } @else if (!purpleBadge()?.active && purpleBadge()?.status !== 'pending_review') {
+    <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end" class="pf-grid">
+      <label class="field" style="margin:0">
+        <span>Certification Document / Credential URL</span>
+        <input type="url" class="input" [(ngModel)]="purpleCertUrl" placeholder="https://..." />
+      </label>
+      <label class="field" style="margin:0">
+        <span>Notes (Optional)</span>
+        <input type="text" class="input" [(ngModel)]="purpleNotes" placeholder="e.g. AWS Solutions Architect Pro" />
+      </label>
+      <button type="button" class="btn btn-gold btn-sm" [disabled]="submittingPurpleBadge()" (click)="submitPurpleBadge()">
+        {{ submittingPurpleBadge() ? 'Submitting…' : 'Submit for Approval' }}
+      </button>
+    </div>
+  }
 </div>
 
 <!-- 2-Column Dashboard Grid -->

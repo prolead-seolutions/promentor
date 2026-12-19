@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { AdminStore } from '../../../core/state/admin.store';
+import { ApiAdminRepository } from '../../../core/infrastructure/repositories/api-admin.repository';
 import { MentorApplication } from '../../../core/domain/models/admin.model';
 import { environment } from '@env/environment';
 
@@ -15,7 +16,13 @@ import { environment } from '@env/environment';
 })
 export class AdminApplicationsComponent implements OnInit {
   readonly store = inject(AdminStore);
+  private readonly adminRepo = inject(ApiAdminRepository);
   private readonly http = inject(HttpClient);
+
+  readonly purpleBadgeRequests = signal<any[]>([]);
+  readonly purpleBadgeFeeUsd = signal<number>(49);
+  readonly savingBadgeFee = signal<boolean>(false);
+  readonly badgeActionMsg = signal<string>('');
 
   readonly selectedStatus = signal<string>('pending');
   readonly searchQuery = signal<string>('');
@@ -44,6 +51,48 @@ export class AdminApplicationsComponent implements OnInit {
 
   ngOnInit(): void {
     this.store.loadMentorApplications();
+    this.loadPurpleBadges();
+  }
+
+  loadPurpleBadges(): void {
+    this.adminRepo.getPurpleBadgeRequests('all').subscribe({
+      next: (res) => {
+        this.purpleBadgeRequests.set(res?.requests || []);
+        this.purpleBadgeFeeUsd.set(Math.round(((res?.fee_cents ?? 4900) / 100) * 100) / 100);
+      },
+      error: () => {}
+    });
+  }
+
+  savePurpleBadgeFee(): void {
+    const feeCents = Math.max(0, Math.round((this.purpleBadgeFeeUsd() || 0) * 100));
+    this.savingBadgeFee.set(true);
+    this.badgeActionMsg.set('');
+    this.adminRepo.setPurpleBadgeFee(feeCents).subscribe({
+      next: () => {
+        this.savingBadgeFee.set(false);
+        this.badgeActionMsg.set(`Purple badge fee updated to $${(feeCents / 100).toFixed(2)}.`);
+        this.loadPurpleBadges();
+      },
+      error: () => {
+        this.savingBadgeFee.set(false);
+        this.badgeActionMsg.set('Failed to update purple badge fee.');
+      }
+    });
+  }
+
+  reviewPurpleBadgeItem(userId: string, action: 'approve' | 'reject'): void {
+    this.adminRepo.reviewPurpleBadge(userId, action).subscribe({
+      next: () => {
+        this.badgeActionMsg.set(action === 'approve'
+          ? 'Certification approved. Mentor can now pay the badge fee to activate the purple tick.'
+          : 'Certification submission rejected.');
+        this.loadPurpleBadges();
+      },
+      error: () => {
+        this.badgeActionMsg.set('Failed to update purple badge status.');
+      }
+    });
   }
 
   filterStatus(status: string): void {

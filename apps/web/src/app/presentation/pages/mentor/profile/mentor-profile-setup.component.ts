@@ -3,21 +3,32 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, ActivatedRoute } from '@angular/router';
 import { UserRepository } from '@core/domain/repositories/user.repository';
+import { ApiClient } from '@core/infrastructure/api/api-client.service';
+import { PurpleVerifiedTickComponent } from '@presentation/components/purple-verified-tick.component';
 import { AppStore } from '@presentation/state/app.store';
 import { UserProfile } from '@core/domain/models/user.model';
 
 @Component({
   selector: 'app-mentor-profile-setup',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PurpleVerifiedTickComponent],
   templateUrl: './mentor-profile-setup.component.html',
   styleUrl: './mentor-profile-setup.component.scss'
 })
 export class MentorProfileSetupComponent implements OnInit {
   private readonly userRepo = inject(UserRepository);
+  private readonly api = inject(ApiClient);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   readonly store = inject(AppStore);
+
+  readonly purpleBadge = signal<{ status: string; active: boolean; cert_url?: string; notes?: string; fee_cents: number } | null>(null);
+  readonly purpleCertUrl = signal<string>('');
+  readonly purpleNotes = signal<string>('');
+  readonly submittingPurpleBadge = signal<boolean>(false);
+  readonly payingPurpleBadge = signal<boolean>(false);
+  readonly purpleBadgeMsg = signal<string>('');
+  readonly purpleBadgeErr = signal<string>('');
 
   readonly isApproved = computed(() => !!this.store.currentUser().isMentorApproved);
   readonly notice = signal<string | null>(null);
@@ -110,6 +121,8 @@ export class MentorProfileSetupComponent implements OnInit {
         this.lastName.set(parts.slice(1).join(' ') || '');
       }
     }
+
+    this.loadPurpleBadge();
 
     this.userRepo.getProfile().subscribe({
       next: (prof: UserProfile) => {
@@ -298,5 +311,57 @@ export class MentorProfileSetupComponent implements OnInit {
     } else {
       this.router.navigate(['/mentee/mentor/default']);
     }
+  }
+
+  loadPurpleBadge(): void {
+    this.api.get<any>('/users/me/purple-badge').subscribe({
+      next: (res) => {
+        this.purpleBadge.set(res);
+        if (res?.cert_url) this.purpleCertUrl.set(res.cert_url);
+        if (res?.notes) this.purpleNotes.set(res.notes);
+      },
+      error: () => {}
+    });
+  }
+
+  submitPurpleBadge(): void {
+    if (!this.purpleCertUrl().trim()) {
+      this.purpleBadgeErr.set('Please provide a link to your certification or credential.');
+      return;
+    }
+    this.submittingPurpleBadge.set(true);
+    this.purpleBadgeErr.set('');
+    this.purpleBadgeMsg.set('');
+    this.api.post<any>('/users/me/purple-badge/submit', {
+      cert_url: this.purpleCertUrl().trim(),
+      notes: this.purpleNotes().trim()
+    }).subscribe({
+      next: (res) => {
+        this.submittingPurpleBadge.set(false);
+        this.purpleBadge.set(res);
+        this.purpleBadgeMsg.set('Certification submitted for admin approval.');
+      },
+      error: (err) => {
+        this.submittingPurpleBadge.set(false);
+        this.purpleBadgeErr.set(err?.error?.error || 'Unable to submit certification.');
+      }
+    });
+  }
+
+  payPurpleBadge(): void {
+    this.payingPurpleBadge.set(true);
+    this.purpleBadgeErr.set('');
+    this.purpleBadgeMsg.set('');
+    this.api.post<any>('/users/me/purple-badge/pay', {}).subscribe({
+      next: (res) => {
+        this.payingPurpleBadge.set(false);
+        this.purpleBadge.set(res);
+        this.purpleBadgeMsg.set('Payment confirmed! Your purple verification badge is now active.');
+      },
+      error: (err) => {
+        this.payingPurpleBadge.set(false);
+        this.purpleBadgeErr.set(err?.error?.error || 'Payment failed. Please try again.');
+      }
+    });
   }
 }

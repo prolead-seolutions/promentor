@@ -21,9 +21,10 @@ type Mentor struct {
 	Languages       string  `json:"languages"`
 	AverageRating   float64 `json:"average_rating"`
 	ReviewCount     int     `json:"review_count"`
-	MatchScore      int     `json:"match_score,omitempty"`
-	IsFavorite      bool    `json:"is_favorite,omitempty"`
-	Badges          []Badge `json:"badges,omitempty"`
+	MatchScore        int     `json:"match_score,omitempty"`
+	IsFavorite        bool    `json:"is_favorite,omitempty"`
+	PurpleBadgeActive bool    `json:"purple_badge_active"`
+	Badges            []Badge `json:"badges,omitempty"`
 }
 
 type Badge struct {

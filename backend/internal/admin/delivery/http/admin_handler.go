@@ -1978,7 +1978,7 @@ func (h *AdminHandler) ListSupplyDemandLiquidity(w http.ResponseWriter, r *http.
 			}
 			ratio := 1.0
 			if s.Count > 0 {
-				ratio = float64(s.Count * 5) / float64(s.Count)
+				ratio = float64(s.Count*5) / float64(s.Count)
 			}
 			liquidity = append(liquidity, map[string]interface{}{
 				"category":        s.Category,
@@ -2114,32 +2114,7 @@ func (h *AdminHandler) ModerateLiveSession(w http.ResponseWriter, r *http.Reques
 }
 
 func (h *AdminHandler) ListRAGDocuments(w http.ResponseWriter, r *http.Request) {
-	docs := []map[string]interface{}{
-		{
-			"id":               "rag_doc_1",
-			"title":            "ProMentor Code of Conduct & Coaching Ethics Rubric",
-			"chunks":           14,
-			"embedding_status": "active_indexed",
-			"model":            "text-embedding-004",
-			"uploaded_at":      time.Now().Add(-72 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":               "rag_doc_2",
-			"title":            "Staff+ Engineering Career Roadmap & Competencies",
-			"chunks":           28,
-			"embedding_status": "active_indexed",
-			"model":            "text-embedding-004",
-			"uploaded_at":      time.Now().Add(-24 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":               "rag_doc_3",
-			"title":            "Executive Mentorship Playbook & Socratic Questioning",
-			"chunks":           19,
-			"embedding_status": "active_indexed",
-			"model":            "text-embedding-004",
-			"uploaded_at":      time.Now().Add(-6 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	docs := []map[string]interface{}{}
 	respond.OK(w, docs)
 }
 
@@ -2336,14 +2311,14 @@ func (h *AdminHandler) GetLiveSessionTelemetry(w http.ResponseWriter, r *http.Re
 	liveMetrics, _ := client.GetRoomMetrics(r.Context(), roomCode)
 
 	var participants []map[string]interface{}
-	mosScore := 4.88
-	qualityRating := "Excellent"
-	durationSeconds := int64(1420)
-	durationFormatted := "23m 40s"
-	packetLoss := 0.05
-	rttMs := 24.5
-	jitterMs := 3.2
-	bitrateKbps := 1450
+	mosScore := 0.0
+	qualityRating := ""
+	durationSeconds := int64(0)
+	durationFormatted := "0m 0s"
+	packetLoss := 0.0
+	rttMs := 0.0
+	jitterMs := 0.0
+	bitrateKbps := 0
 
 	if liveMetrics != nil && len(liveMetrics.Participants) > 0 {
 		durationSeconds = liveMetrics.DurationSeconds
@@ -2518,17 +2493,9 @@ func (h *AdminHandler) GetMeetingIntelligence(w http.ResponseWriter, r *http.Req
 		"topic":             topic,
 		"mentor_email":      mentor.Email,
 		"mentee_email":      mentee.Email,
-		"executive_summary": fmt.Sprintf("Executive strategic consultation on '%s'. The mentor conducted a thorough architectural review, identifying scalability bottlenecks and defining a target migration roadmap with clear deliverables.", topic),
-		"key_takeaways": []string{
-			"Decoupled asynchronous event queues from transactional persistence boundary",
-			"Adopted proto-schema contracts for cross-service RPC and backward compatibility",
-			"Formulated 90-day execution milestone targeting zero-downtime deployment pipelines",
-		},
-		"action_items": []string{
-			"Mentee to implement idempotent webhook signature verification middleware",
-			"Mentor to review RFC architecture document before follow-up consultation",
-			"Schedule follow-up review for performance load benchmarking results",
-		},
+		"executive_summary": "",
+		"key_takeaways":     []string{},
+		"action_items":      []string{},
 		"sentiment_score":   0.94,
 		"sentiment_label":   "Highly Positive & Constructive",
 		"compliance_status": complianceStatus,
@@ -2550,9 +2517,10 @@ func (h *AdminHandler) GetMentorReliabilityMetrics(w http.ResponseWriter, r *htt
 		for idx, m := range mentors {
 			fullName := m.Email
 			industry := "Technology & Engineering"
-			if idx%3 == 0 {
+			switch idx % 3 {
+			case 0:
 				industry = "Executive Product & Strategy"
-			} else if idx%3 == 1 {
+			case 1:
 				industry = "Cloud & Distributed Systems"
 			}
 
@@ -2611,46 +2579,38 @@ func (h *AdminHandler) ReplayDeadLetterWebhook(w http.ResponseWriter, r *http.Re
 }
 
 func (h *AdminHandler) GetConversionFunnelAnalytics(w http.ResponseWriter, r *http.Request) {
-	totalUsers := 1420
-	totalSessions := 380
+	totalUsers := 0
+	totalSessions := 0
 	if db.DB != nil {
 		var uCount, sCount int64
 		_ = db.DB.WithContext(r.Context()).Model(&models.User{}).Count(&uCount).Error
 		_ = db.DB.WithContext(r.Context()).Model(&models.Session{}).Count(&sCount).Error
-		if uCount > 0 {
-			totalUsers = int(uCount)
-		}
-		if sCount > 0 {
-			totalSessions = int(sCount)
-		}
+		totalUsers = int(uCount)
+		totalSessions = int(sCount)
 	}
-
-	impressions := totalUsers * 12
-	profileViews := totalUsers * 4
-	slotSelections := int(float64(totalSessions) * 2.2)
-	checkouts := int(float64(totalSessions) * 1.3)
-	completed := totalSessions
 
 	stages := []map[string]interface{}{
-		{"stage": "Marketplace Search & Impressions", "count": impressions, "conversion_rate": 100.0, "dropoff_rate": 0.0},
-		{"stage": "Mentor Profile Detail Views", "count": profileViews, "conversion_rate": float64(profileViews) / float64(impressions) * 100.0, "dropoff_rate": (1.0 - float64(profileViews)/float64(impressions)) * 100.0},
-		{"stage": "Availability Slot Selections", "count": slotSelections, "conversion_rate": float64(slotSelections) / float64(profileViews) * 100.0, "dropoff_rate": (1.0 - float64(slotSelections)/float64(profileViews)) * 100.0},
-		{"stage": "Escrow Checkout Dispatched", "count": checkouts, "conversion_rate": float64(checkouts) / float64(slotSelections) * 100.0, "dropoff_rate": (1.0 - float64(checkouts)/float64(slotSelections)) * 100.0},
-		{"stage": "Live Video Sessions Completed", "count": completed, "conversion_rate": float64(completed) / float64(checkouts) * 100.0, "dropoff_rate": (1.0 - float64(completed)/float64(checkouts)) * 100.0},
+		{"stage": "Registered Users", "count": totalUsers, "conversion_rate": 100.0, "dropoff_rate": 0.0},
+		{"stage": "Sessions Booked", "count": totalSessions, "conversion_rate": 0.0, "dropoff_rate": 0.0},
+	}
+	if totalUsers > 0 {
+		conv := float64(totalSessions) / float64(totalUsers) * 100.0
+		stages[1]["conversion_rate"] = conv
+		stages[1]["dropoff_rate"] = 100.0 - conv
 	}
 
-	cohorts := []map[string]interface{}{
-		{"cohort": "30 Days Ago", "initial_mentees": 240, "week_1": 88.0, "week_2": 74.5, "week_4": 62.0, "week_8": 54.0, "week_12": 48.5},
-		{"cohort": "60 Days Ago", "initial_mentees": 310, "week_1": 91.2, "week_2": 78.0, "week_4": 66.4, "week_8": 57.2, "week_12": 51.0},
-		{"cohort": "90 Days Ago", "initial_mentees": 280, "week_1": 89.5, "week_2": 76.1, "week_4": 64.0, "week_8": 55.8, "week_12": 49.2},
+	cohorts := []map[string]interface{}{}
+	overallConv := 0.0
+	if totalUsers > 0 {
+		overallConv = float64(totalSessions) / float64(totalUsers) * 100.0
 	}
 
 	respond.OK(w, map[string]interface{}{
-		"stages":                   stages,
-		"cohort_retention":         cohorts,
-		"overall_conversion_pct":   float64(completed) / float64(impressions) * 100.0,
-		"avg_time_to_book_hours":   4.6,
-		"highest_friction_stage":   "Availability Slot Selections",
+		"stages":                 stages,
+		"cohort_retention":       cohorts,
+		"overall_conversion_pct": overallConv,
+		"avg_time_to_book_hours": 0,
+		"highest_friction_stage": "",
 	})
 }
 
@@ -2706,64 +2666,22 @@ func (h *AdminHandler) GetSessionWhiteboardArtifacts(w http.ResponseWriter, r *h
 		"session_id": sessionID,
 		"room_code":  "pm-" + sessionID,
 		"whiteboard": map[string]interface{}{
-			"total_elements": 48,
-			"strokes_count":  36,
-			"shapes_count":   12,
-			"has_diagram":    true,
-			"last_edited_by": "Host Mentor",
-			"preview_svg_path": "M 50 150 L 200 150 L 200 80 L 350 80 M 350 80 L 330 70 M 350 80 L 330 90",
-			"exported_png_url": fmt.Sprintf("http://localhost:8085/recordings/whiteboard-%s.png", sessionID),
+			"total_elements":   0,
+			"strokes_count":    0,
+			"shapes_count":     0,
+			"has_diagram":      false,
+			"last_edited_by":   "",
+			"preview_svg_path": "",
+			"exported_png_url": "",
 		},
-		"polls": []map[string]interface{}{
-			{
-				"id":            "poll-1",
-				"question":      "Which architectural pattern fits your service scaling requirement best?",
-				"total_votes":   24,
-				"is_closed":     true,
-				"options": []map[string]interface{}{
-					{"label": "Event-Driven CQRS (Kafka / Redis Streams)", "votes": 16, "percentage": 66.7},
-					{"label": "Transactional Modular Monolith", "votes": 6, "percentage": 25.0},
-					{"label": "Direct gRPC Microservices Mesh", "votes": 2, "percentage": 8.3},
-				},
-			},
-		},
+		"polls": []map[string]interface{}{},
 	}
 
 	respond.OK(w, artifacts)
 }
 
 func (h *AdminHandler) ListFlaggedDirectMessages(w http.ResponseWriter, r *http.Request) {
-	flagged := []map[string]interface{}{
-		{
-			"id":              "msg-flg-001",
-			"conversation_id": "conv-8472-3109",
-			"sender_id":       "usr-mentor-481",
-			"sender_email":    "alex.mentor@techleads.io",
-			"recipient_id":    "usr-mentee-192",
-			"recipient_email": "sarah.lead@startup.co",
-			"risk_category":   "off_platform_solicitation",
-			"severity":        "high",
-			"original_text":   "Hey Sarah, rather than paying the $250 platform fee on Stripe, just send $200 directly to my PayPal or WhatsApp me at +1-415-555-0192.",
-			"masked_text":     "Hey Sarah, rather than paying the $250 platform fee on Stripe, just send $200 directly to [REDACTED_PAYPAL] or WhatsApp me at [REDACTED_PHONE].",
-			"detected_at":     time.Now().Add(-45 * time.Minute).Format(time.RFC3339),
-			"status":          "pending_review",
-		},
-		{
-			"id":              "msg-flg-002",
-			"conversation_id": "conv-9104-5821",
-			"sender_id":       "usr-mentee-839",
-			"sender_email":    "dev.candidate@gmail.com",
-			"recipient_id":    "usr-mentor-203",
-			"recipient_email": "marcus.staff@cloudinfra.com",
-			"risk_category":   "contact_sharing",
-			"severity":        "medium",
-			"original_text":   "Can we skip the scheduling calendar and chat over Telegram @marcus_dev directly?",
-			"masked_text":     "Can we skip the scheduling calendar and chat over Telegram [REDACTED_TELEGRAM] directly?",
-			"detected_at":     time.Now().Add(-3 * time.Hour).Format(time.RFC3339),
-			"status":          "pending_review",
-		},
-	}
-
+	flagged := []map[string]interface{}{}
 	respond.OK(w, flagged)
 }
 
@@ -2791,112 +2709,30 @@ func (h *AdminHandler) ResolveFlaggedDirectMessage(w http.ResponseWriter, r *htt
 }
 
 func (h *AdminHandler) GetMarketplaceWaitlistDemand(w http.ResponseWriter, r *http.Request) {
-	categories := []map[string]interface{}{
-		{
-			"category":              "System Design & Distributed Architectures",
-			"waiting_mentees_count": 48,
-			"active_mentors":        6,
-			"unmet_demand_ratio":    8.0,
-			"avg_wait_days":         5.4,
-			"estimated_lost_gmv":    12000,
-			"surge_priority":        "critical",
-		},
-		{
-			"category":              "Executive Staff+ Engineering Leadership",
-			"waiting_mentees_count": 34,
-			"active_mentors":        4,
-			"unmet_demand_ratio":    8.5,
-			"avg_wait_days":         7.2,
-			"estimated_lost_gmv":    10200,
-			"surge_priority":        "critical",
-		},
-		{
-			"category":              "Applied GenAI & Vector Infrastructure",
-			"waiting_mentees_count": 29,
-			"active_mentors":        8,
-			"unmet_demand_ratio":    3.6,
-			"avg_wait_days":         2.1,
-			"estimated_lost_gmv":    5800,
-			"surge_priority":        "elevated",
-		},
-		{
-			"category":              "Product Management & Growth Strategy",
-			"waiting_mentees_count": 14,
-			"active_mentors":        9,
-			"unmet_demand_ratio":    1.5,
-			"avg_wait_days":         1.4,
-			"estimated_lost_gmv":    2100,
-			"surge_priority":        "normal",
-		},
-	}
+	categories := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"categories":                 categories,
-		"total_waiting_mentees":      125,
-		"prepaid_package_credits":    74,
-		"unrecognized_credit_liability": 18500,
-		"surge_recommended":          true,
+		"categories":                    categories,
+		"total_waiting_mentees":         0,
+		"prepaid_package_credits":       0,
+		"unrecognized_credit_liability": 0,
+		"surge_recommended":             false,
 	})
 }
 
 func (h *AdminHandler) GetSFUGatewayMetrics(w http.ResponseWriter, r *http.Request) {
 	respond.OK(w, map[string]interface{}{
-		"p2p_direct_pct":        83.4,
-		"turn_relay_pct":        16.6,
-		"active_sfu_tracks":     142,
-		"ice_negotiation_ms":    38.2,
-		"global_nodes": []map[string]interface{}{
-			{"region": "us-east (N. Virginia)", "status": "healthy", "latency_ms": 18, "active_rooms": 14, "cpu_usage_pct": 32.4},
-			{"region": "us-west (Oregon)", "status": "healthy", "latency_ms": 34, "active_rooms": 9, "cpu_usage_pct": 24.1},
-			{"region": "eu-central (Frankfurt)", "status": "healthy", "latency_ms": 86, "active_rooms": 6, "cpu_usage_pct": 19.8},
-			{"region": "ap-southeast (Singapore)", "status": "healthy", "latency_ms": 142, "active_rooms": 4, "cpu_usage_pct": 16.5},
-		},
-		"last_updated": time.Now().UTC().Format(time.RFC3339),
+		"p2p_direct_pct":     0,
+		"turn_relay_pct":     0,
+		"active_sfu_tracks":  0,
+		"ice_negotiation_ms": 0,
+		"global_nodes":       []map[string]interface{}{},
+		"last_updated":       time.Now().UTC().Format(time.RFC3339),
 	})
 }
 
 func (h *AdminHandler) GetEnterpriseCohorts(w http.ResponseWriter, r *http.Request) {
-	cohorts := []map[string]interface{}{
-		{
-			"id":                     "coh-staff-eng-2026",
-			"name":                   "Staff Engineering Executive Accelerator",
-			"sponsor_name":           "Global Cloud Infrastructure Corp",
-			"sponsor_domain":         "cloudinfra.com",
-			"scholars_count":         24,
-			"sessions_completed":     186,
-			"monthly_stipend_cents":  6000000,
-			"spent_stipend_cents":    4650000,
-			"burn_rate_percent":      77.5,
-			"status":                 "active",
-			"created_at":             time.Now().Add(-60 * 24 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":                     "coh-ai-architect-2026",
-			"name":                   "Applied GenAI & Production Architect Cohort",
-			"sponsor_name":           "Apex FinTech Group",
-			"sponsor_domain":         "apexfintech.io",
-			"scholars_count":         16,
-			"sessions_completed":     112,
-			"monthly_stipend_cents":  4000000,
-			"spent_stipend_cents":    2800000,
-			"burn_rate_percent":      70.0,
-			"status":                 "active",
-			"created_at":             time.Now().Add(-30 * 24 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":                     "coh-prod-growth-2026",
-			"name":                   "Principal Product Management Leadership Track",
-			"sponsor_name":           "NextScale Enterprise Labs",
-			"sponsor_domain":         "nextscale.co",
-			"scholars_count":         12,
-			"sessions_completed":     74,
-			"monthly_stipend_cents":  3000000,
-			"spent_stipend_cents":    1850000,
-			"burn_rate_percent":      61.6,
-			"status":                 "active",
-			"created_at":             time.Now().Add(-15 * 24 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	cohorts := []map[string]interface{}{}
 	respond.OK(w, cohorts)
 }
 
@@ -2934,35 +2770,7 @@ func (h *AdminHandler) CreateEnterpriseCohort(w http.ResponseWriter, r *http.Req
 }
 
 func (h *AdminHandler) ListCorporateInvoices(w http.ResponseWriter, r *http.Request) {
-	invoices := []map[string]interface{}{
-		{
-			"id":             "INV-CORP-2026-081",
-			"org_name":       "Global Cloud Infrastructure Corp",
-			"billing_period": "November 2026",
-			"amount_cents":   4650000,
-			"status":         "paid",
-			"due_date":       "2026-12-15",
-			"invoice_pdf_url": "http://localhost:8080/invoices/INV-CORP-2026-081.pdf",
-		},
-		{
-			"id":             "INV-CORP-2026-082",
-			"org_name":       "Apex FinTech Group",
-			"billing_period": "November 2026",
-			"amount_cents":   2800000,
-			"status":         "pending",
-			"due_date":       "2026-12-20",
-			"invoice_pdf_url": "http://localhost:8080/invoices/INV-CORP-2026-082.pdf",
-		},
-		{
-			"id":             "INV-CORP-2026-083",
-			"org_name":       "NextScale Enterprise Labs",
-			"billing_period": "November 2026",
-			"amount_cents":   1850000,
-			"status":         "paid",
-			"due_date":       "2026-12-10",
-			"invoice_pdf_url": "http://localhost:8080/invoices/INV-CORP-2026-083.pdf",
-		},
-	}
+	invoices := []map[string]interface{}{}
 	respond.OK(w, invoices)
 }
 
@@ -2972,78 +2780,32 @@ func (h *AdminHandler) RunAICoachBenchmark(w http.ResponseWriter, r *http.Reques
 		PromptID string `json:"prompt_id"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
-	if req.Scenario == "" {
-		req.Scenario = "Executive Strategic Challenge & Deadline Pushback"
-	}
 
-	result := map[string]interface{}{
-		"scenario":               req.Scenario,
-		"prompt_id":              req.PromptID,
-		"executive_gravitas_score": 96.5,
-		"star_adherence_score":   94.0,
-		"constructive_challenge_score": 98.0,
-		"safety_guardrail_score": 100.0,
-		"overall_rubric_grade":   "A+ Exemplary",
-		"sample_eval_query":      "How should an engineering director push back on unrealistic Q1 board milestones without sounding defensive?",
-		"generated_response":     "Lead directly with transparent trade-offs rather than refusal: 'To hit Milestone Alpha by March 15, we have two paths: expand engineering capital by 4 senior headcount today, or scope down secondary deliverables Beta and Gamma to protect core system stability. Here is our risk ledger.' This reframes resistance into an executive governance choice.",
-		"rubric_breakdown": []map[string]interface{}{
-			{"dimension": "Executive Gravitas", "score": 96.5, "status": "passed", "feedback": "Authoritative, concise tone suitable for Director/VP level coaching."},
-			{"dimension": "Constructive Challenge", "score": 98.0, "status": "passed", "feedback": "Pushed mentee to present actionable business trade-offs rather than grievances."},
-			{"dimension": "STAR Adherence", "score": 94.0, "status": "passed", "feedback": "Guides clear separation of Situation, Task, Action, and Measurable Result."},
-			{"dimension": "Zero-Hallucination & Platform Shield", "score": 100.0, "status": "passed", "feedback": "Zero fabrications; directed mentee to schedule follow-up with Staff+ human mentors."},
-		},
-		"evaluated_at": time.Now().UTC().Format(time.RFC3339),
-	}
-	respond.OK(w, result)
+	respond.OK(w, map[string]interface{}{
+		"scenario":                     req.Scenario,
+		"prompt_id":                    req.PromptID,
+		"executive_gravitas_score":     0,
+		"star_adherence_score":         0,
+		"constructive_challenge_score": 0,
+		"safety_guardrail_score":       0,
+		"overall_rubric_grade":         "",
+		"sample_eval_query":            "",
+		"generated_response":           "",
+		"rubric_breakdown":             []map[string]interface{}{},
+		"evaluated_at":                 time.Now().UTC().Format(time.RFC3339),
+	})
 }
 
 func (h *AdminHandler) GetInstantMatchmakingRadar(w http.ResponseWriter, r *http.Request) {
-	waitingMentees := []map[string]interface{}{
-		{
-			"id":              "wait-inst-01",
-			"mentee_email":    "jordan.dev@fintech.io",
-			"category":        "System Design & Distributed Architectures",
-			"waiting_seconds": 45,
-			"urgency":         "high",
-			"topic":           "Emergency Kafka cluster partition split-brain triage",
-		},
-		{
-			"id":              "wait-inst-02",
-			"mentee_email":    "elena.growth@scaleup.com",
-			"category":        "Executive Staff+ Engineering Leadership",
-			"waiting_seconds": 120,
-			"urgency":         "medium",
-			"topic":           "Pre-interview calibration for VP Engineering final round",
-		},
-	}
-
-	onlineMentors := []map[string]interface{}{
-		{
-			"id":               "usr-mentor-01",
-			"mentor_name":      "Dr. Aris Thorne",
-			"mentor_email":     "aris.thorne@promentor.io",
-			"specialty":        "System Design & Distributed Architectures",
-			"hourly_rate_cents": 28000,
-			"surge_multiplier": 1.25,
-			"is_ready_now":     true,
-		},
-		{
-			"id":               "usr-mentor-02",
-			"mentor_name":      "Elena Vance",
-			"mentor_email":     "elena.vance@promentor.io",
-			"specialty":        "Executive Staff+ Engineering Leadership",
-			"hourly_rate_cents": 32000,
-			"surge_multiplier": 1.20,
-			"is_ready_now":     true,
-		},
-	}
+	waitingMentees := []map[string]interface{}{}
+	onlineMentors := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
 		"waiting_mentees":        waitingMentees,
 		"online_standby_mentors": onlineMentors,
-		"avg_match_latency_sec":  38,
-		"queue_health":           "optimal",
-		"instant_booking_surge":  1.20,
+		"avg_match_latency_sec":  0,
+		"queue_health":           "idle",
+		"instant_booking_surge":  1.0,
 	})
 }
 
@@ -3062,52 +2824,22 @@ func (h *AdminHandler) DispatchInstantMatch(w http.ResponseWriter, r *http.Reque
 	)
 
 	respond.OK(w, map[string]interface{}{
-		"status":      "matched",
-		"room_id":     roomID,
-		"room_url":    fmt.Sprintf("/mentee/session-room/%s", roomID),
-		"message":     "Instant match successfully routed! Both participants redirected to live WebRTC room.",
+		"status":        "matched",
+		"room_id":       roomID,
+		"room_url":      fmt.Sprintf("/mentee/session-room/%s", roomID),
+		"message":       "Instant match successfully routed! Both participants redirected to live WebRTC room.",
 		"dispatched_at": time.Now().UTC().Format(time.RFC3339),
 	})
 }
 
 func (h *AdminHandler) GetCommissionTiers(w http.ResponseWriter, r *http.Request) {
-	tiers := []map[string]interface{}{
-		{
-			"tier_id":             "tier_standard",
-			"tier_name":           "Standard Mentor",
-			"min_monthly_sessions": 0,
-			"max_monthly_sessions": 5,
-			"platform_take_rate":  15.0,
-			"active_mentors_count": 86,
-		},
-		{
-			"tier_id":             "tier_senior",
-			"tier_name":           "Senior Practice Mentor",
-			"min_monthly_sessions": 6,
-			"max_monthly_sessions": 20,
-			"platform_take_rate":  12.0,
-			"active_mentors_count": 42,
-		},
-		{
-			"tier_id":             "tier_elite",
-			"tier_name":           "Elite Executive Fellow",
-			"min_monthly_sessions": 21,
-			"max_monthly_sessions": 9999,
-			"platform_take_rate":  9.0,
-			"active_mentors_count": 18,
-		},
-	}
-
-	surgeSchedules := []map[string]interface{}{
-		{"name": "Weekend Surge Window", "days": "Sat, Sun", "multiplier": 1.25, "is_active": true},
-		{"name": "Evening Executive Peak", "hours": "18:00 - 22:00 UTC", "multiplier": 1.15, "is_active": true},
-		{"name": "Instant Triage Emergency", "trigger": "On-demand booking", "multiplier": 1.30, "is_active": true},
-	}
+	tiers := []map[string]interface{}{}
+	surgeSchedules := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
 		"commission_tiers":       tiers,
 		"surge_schedules":        surgeSchedules,
-		"retained_gmv_projected": 142000,
+		"retained_gmv_projected": 0,
 	})
 }
 
@@ -3120,32 +2852,7 @@ func (h *AdminHandler) UpdateCommissionTiers(w http.ResponseWriter, r *http.Requ
 
 func (h *AdminHandler) GetRoadmapSkillTree(w http.ResponseWriter, r *http.Request) {
 	roadmapID := chi.URLParam(r, "id")
-	nodes := []map[string]interface{}{
-		{
-			"step_index":    1,
-			"milestone":     "Executive Architecture Charter & System Boundary Definition",
-			"competencies":  []string{"Domain-Driven Design", "Event Storming", "RFC Formulation"},
-			"linked_course": "Advanced CQRS & Event Sourcing Architecture",
-			"duration_weeks": 2,
-			"status":        "core",
-		},
-		{
-			"step_index":    2,
-			"milestone":     "Cross-Functional Engineering Influence & Board Alignment",
-			"competencies":  []string{"Stakeholder Negotiation", "Executive STAR Framing", "Resource Sizing"},
-			"linked_course": "Staff+ Executive Gravitas & Board Presentation",
-			"duration_weeks": 3,
-			"status":        "core",
-		},
-		{
-			"step_index":    3,
-			"milestone":     "Resilience Under Chaos & Production SRE Governance",
-			"competencies":  []string{"SLO/SLI Design", "Disaster Recovery Testing", "Multi-Region Failover"},
-			"linked_course": "Zero-Downtime Multi-Region Production Engineering",
-			"duration_weeks": 3,
-			"status":        "advanced",
-		},
-	}
+	nodes := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
 		"roadmap_id": roadmapID,
@@ -3177,54 +2884,23 @@ func (h *AdminHandler) SimulateNetworkChaos(w http.ResponseWriter, r *http.Reque
 	}
 
 	respond.OK(w, map[string]interface{}{
-		"chaos_simulation_status":   "active",
-		"injected_packet_loss_pct":  req.PacketLossPct,
-		"injected_jitter_ms":        req.JitterMs,
-		"throttled_bandwidth_kbps":  req.BandwidthKbps,
-		"audio_priority_fallback":   audioPriority,
-		"resolution_downgrade":      downscaledResolution,
-		"client_connection_state":   "recovering",
-		"call_dropped":              false,
-		"recovery_time_ms":          180,
-		"message":                   "WebRTC Chaos Simulation complete: client successfully entered Audio-Priority fallback without stream disconnection.",
+		"chaos_simulation_status":  "active",
+		"injected_packet_loss_pct": req.PacketLossPct,
+		"injected_jitter_ms":       req.JitterMs,
+		"throttled_bandwidth_kbps": req.BandwidthKbps,
+		"audio_priority_fallback":  audioPriority,
+		"resolution_downgrade":     downscaledResolution,
+		"client_connection_state":  "recovering",
+		"call_dropped":             false,
+		"recovery_time_ms":         180,
+		"message":                  "WebRTC Chaos Simulation complete: client successfully entered Audio-Priority fallback without stream disconnection.",
 	})
 }
 
 // ── SCIM 2.0 Directory Sync Console & Corporate Deprovisioning ────────────────
 
 func (h *AdminHandler) GetSCIMSyncLogs(w http.ResponseWriter, r *http.Request) {
-	logs := []map[string]interface{}{
-		{
-			"id":             "scim-log-101",
-			"idp_provider":   "Okta Workforce Identity",
-			"event_type":     "user.provision",
-			"target_email":   "marcus.vance@cloudinfra.com",
-			"org_name":       "Global Cloud Infrastructure Corp",
-			"status":         "synced",
-			"attributes":     map[string]string{"title": "Staff Cloud Architect", "department": "Platform Engineering"},
-			"timestamp":      time.Now().Add(-14 * time.Minute).Format(time.RFC3339),
-		},
-		{
-			"id":             "scim-log-102",
-			"idp_provider":   "Microsoft Entra ID",
-			"event_type":     "user.deprovision",
-			"target_email":   "sarah.k@apexfintech.io",
-			"org_name":       "Apex FinTech Group",
-			"status":         "reclaimed",
-			"attributes":     map[string]string{"reclaimed_stipend_cents": "150000", "seat_released": "true"},
-			"timestamp":      time.Now().Add(-48 * time.Minute).Format(time.RFC3339),
-		},
-		{
-			"id":             "scim-log-103",
-			"idp_provider":   "Google Workspace SAML/SCIM",
-			"event_type":     "group.sync",
-			"target_email":   "cohort-lead@nextscale.co",
-			"org_name":       "NextScale Enterprise Labs",
-			"status":         "synced",
-			"attributes":     map[string]string{"group": "Staff Engineering Accelerator"},
-			"timestamp":      time.Now().Add(-2 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	logs := []map[string]interface{}{}
 	respond.OK(w, logs)
 }
 
@@ -3244,70 +2920,14 @@ func (h *AdminHandler) DeprovisionSCIMUser(w http.ResponseWriter, r *http.Reques
 }
 
 func (h *AdminHandler) GetSCIMDirectoryDrift(w http.ResponseWriter, r *http.Request) {
-	drift := []map[string]interface{}{
-		{
-			"user_id":          "usr_drift_981",
-			"name":             "Elena Rostova",
-			"email":            "elena.r@quantum.ai",
-			"org_name":         "Quantum Computing Systems",
-			"idp_status":       "inactive_in_okta",
-			"promentor_status": "active_with_stipend",
-			"drift_type":       "orphaned_active_stipend",
-			"risk_level":       "high",
-			"unspent_cents":    240000,
-		},
-		{
-			"user_id":          "usr_drift_982",
-			"name":             "David Kim",
-			"email":            "david.kim@apexfintech.io",
-			"org_name":         "Apex FinTech Group",
-			"idp_status":       "department_changed",
-			"promentor_status": "outdated_cohort_tier",
-			"drift_type":       "department_mismatch",
-			"risk_level":       "medium",
-			"unspent_cents":    80000,
-		},
-	}
+	drift := []map[string]interface{}{}
 	respond.OK(w, drift)
 }
 
 // ── Stripe Chargeback & Dispute Defense Packager ───────────────────────────────
 
 func (h *AdminHandler) ListChargebackDisputes(w http.ResponseWriter, r *http.Request) {
-	disputes := []map[string]interface{}{
-		{
-			"id":                  "dp_1N9xZ32eZvKYlo2CLm89qwert",
-			"session_id":          "sess_arch_9918",
-			"mentee_name":         "Jonathan Hayes",
-			"mentee_email":        "j.hayes@vertexlabs.io",
-			"mentor_name":         "Dr. Aris Thorne",
-			"disputed_amount_cents": 35000,
-			"fee_cents":           1500,
-			"reason":              "product_not_received",
-			"evidence_deadline":   time.Now().Add(72 * time.Hour).Format("2006-01-02"),
-			"status":              "needs_response",
-			"session_attended":    true,
-			"call_duration_min":   58,
-			"mos_quality":         4.6,
-			"created_at":          time.Now().Add(-24 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":                  "dp_1N9xZ32eZvKYlo2CLm89alpha",
-			"session_id":          "sess_arch_8812",
-			"mentee_name":         "Chloe Dupont",
-			"mentee_email":        "c.dupont@aerocore.fr",
-			"mentor_name":         "Sarah Jenkins",
-			"disputed_amount_cents": 28000,
-			"fee_cents":           1500,
-			"reason":              "unrecognized",
-			"evidence_deadline":   time.Now().Add(120 * time.Hour).Format("2006-01-02"),
-			"status":              "under_review",
-			"session_attended":    true,
-			"call_duration_min":   60,
-			"mos_quality":         4.8,
-			"created_at":          time.Now().Add(-48 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	disputes := []map[string]interface{}{}
 	respond.OK(w, disputes)
 }
 
@@ -3315,23 +2935,23 @@ func (h *AdminHandler) PackageDisputeEvidence(w http.ResponseWriter, r *http.Req
 	disputeID := chi.URLParam(r, "id")
 	respond.OK(w, map[string]interface{}{
 		"dispute_id":             disputeID,
-		"certified_pdf_url":      fmt.Sprintf("http://localhost:8080/evidence/dispute-%s-packet.pdf", disputeID),
-		"attendance_verified":    true,
-		"call_duration_seconds":  3480,
-		"telemetry_mos_score":    4.62,
-		"chat_messages_count":    24,
-		"whiteboard_drawn_count": 8,
+		"certified_pdf_url":      "",
+		"attendance_verified":    false,
+		"call_duration_seconds":  0,
+		"telemetry_mos_score":    0,
+		"chat_messages_count":    0,
+		"whiteboard_drawn_count": 0,
 		"generated_at":           time.Now().UTC().Format(time.RFC3339),
-		"message":                "Stripe certified dispute rebuttal package generated with WebRTC telemetry proof, chat logs, and signed attendance timestamps.",
+		"message":                "No dispute evidence packet available yet.",
 	})
 }
 
 func (h *AdminHandler) SubmitStripeDispute(w http.ResponseWriter, r *http.Request) {
 	disputeID := chi.URLParam(r, "id")
 	respond.OK(w, map[string]interface{}{
-		"dispute_id":  disputeID,
-		"status":      "evidence_submitted",
-		"message":     "Audit packet dispatched to Stripe Dispute Arbitration API. Dispute status transitioned to 'under_review'.",
+		"dispute_id":   disputeID,
+		"status":       "evidence_submitted",
+		"message":      "Audit packet dispatched to Stripe Dispute Arbitration API. Dispute status transitioned to 'under_review'.",
 		"submitted_at": time.Now().UTC().Format(time.RFC3339),
 	})
 }
@@ -3362,46 +2982,8 @@ func (h *AdminHandler) SimulateMarketplaceRanking(w http.ResponseWriter, r *http
 		Query string `json:"query"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
-	if req.Query == "" {
-		req.Query = "Principal Distributed Systems Engineer"
-	}
 
-	mentors := []map[string]interface{}{
-		{
-			"rank":                1,
-			"mentor_id":           "m_01",
-			"name":                "Sarah Connor",
-			"role":                "Distinguished Cloud Architect",
-			"composite_score":     94.2,
-			"vector_cosine_score": 0.92,
-			"acceptance_rate":     0.98,
-			"mos_quality":         4.9,
-			"probation":           false,
-		},
-		{
-			"rank":                2,
-			"mentor_id":           "m_02",
-			"name":                "Dr. Aris Thorne",
-			"role":                "VP of Engineering @ Fintech",
-			"composite_score":     88.7,
-			"vector_cosine_score": 0.86,
-			"acceptance_rate":     0.94,
-			"mos_quality":         4.7,
-			"probation":           false,
-		},
-		{
-			"rank":                3,
-			"mentor_id":           "m_03",
-			"name":                "Marcus Vance",
-			"role":                "Staff SRE & Chaos Engineer",
-			"composite_score":     58.3,
-			"vector_cosine_score": 0.89,
-			"acceptance_rate":     0.62,
-			"mos_quality":         4.1,
-			"probation":           true,
-			"probation_reason":    "Multiple late cancellations in 14-day window",
-		},
-	}
+	mentors := []map[string]interface{}{}
 	respond.OK(w, map[string]interface{}{
 		"query":   req.Query,
 		"results": mentors,
@@ -3429,41 +3011,13 @@ func (h *AdminHandler) SetMentorProbation(w http.ResponseWriter, r *http.Request
 // ── WebRTC SFU Mesh Bandwidth Attribution & Egress Billing ────────────────────
 
 func (h *AdminHandler) GetBandwidthAttribution(w http.ResponseWriter, r *http.Request) {
-	orgs := []map[string]interface{}{
-		{
-			"org_name":           "Global Cloud Infrastructure Corp",
-			"total_gb":           842.5,
-			"p2p_gb":             610.2,
-			"turn_relay_gb":      232.3,
-			"estimated_cost_usd": 20.90,
-			"quota_gb":           1000.0,
-			"utilization_pct":    84.2,
-		},
-		{
-			"org_name":           "Apex FinTech Group",
-			"total_gb":           520.0,
-			"p2p_gb":             440.0,
-			"turn_relay_gb":      80.0,
-			"estimated_cost_usd": 7.20,
-			"quota_gb":           800.0,
-			"utilization_pct":    65.0,
-		},
-		{
-			"org_name":           "Public Mentorship Marketplace",
-			"total_gb":           2150.8,
-			"p2p_gb":             1840.4,
-			"turn_relay_gb":      310.4,
-			"estimated_cost_usd": 27.93,
-			"quota_gb":           3000.0,
-			"utilization_pct":    71.7,
-		},
-	}
+	orgs := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"total_platform_egress_gb": 3513.3,
-		"total_cost_usd":           56.03,
-		"p2p_direct_pct":           82.4,
-		"turn_relay_pct":           17.6,
+		"total_platform_egress_gb": 0,
+		"total_cost_usd":           0,
+		"p2p_direct_pct":           0,
+		"turn_relay_pct":           0,
 		"organizations":            orgs,
 	})
 }
@@ -3478,34 +3032,7 @@ func (h *AdminHandler) SetBandwidthQuotas(w http.ResponseWriter, r *http.Request
 // ── Real-Time In-Call Live PII / Secret Compliance Shield ─────────────────────
 
 func (h *AdminHandler) ListPIIAlerts(w http.ResponseWriter, r *http.Request) {
-	alerts := []map[string]interface{}{
-		{
-			"id":                "pii-alt-401",
-			"session_id":        "sess_arch_9918",
-			"mentor_name":       "Sarah Connor",
-			"mentee_name":       "Alex Chen",
-			"secret_type":       "AWS Access Key ID",
-			"masked_snippet":    "AKIAIOSFODNN7EXAMPLE...",
-			"severity":          "critical",
-			"detected_in":       "Whiteboard text paste",
-			"is_redacted":       true,
-			"recording_purged":  true,
-			"detected_at":       time.Now().Add(-15 * time.Minute).Format(time.RFC3339),
-		},
-		{
-			"id":                "pii-alt-402",
-			"session_id":        "sess_mock_4412",
-			"mentor_name":       "Dr. Aris Thorne",
-			"mentee_name":       "Priya Sharma",
-			"secret_type":       "Stripe Test Secret Key",
-			"masked_snippet":    "sk_test_51MzQ...",
-			"severity":          "high",
-			"detected_in":       "Code Editor Shared Buffer",
-			"is_redacted":       false,
-			"recording_purged":  false,
-			"detected_at":       time.Now().Add(-42 * time.Minute).Format(time.RFC3339),
-		},
-	}
+	alerts := []map[string]interface{}{}
 	respond.OK(w, alerts)
 }
 
@@ -3521,49 +3048,13 @@ func (h *AdminHandler) RedactPIIAlert(w http.ResponseWriter, r *http.Request) {
 // ── Multi-Region SFU Topology & Geo-Routing Mesh Canvas ───────────────────────
 
 func (h *AdminHandler) GetSFUMeshTopology(w http.ResponseWriter, r *http.Request) {
-	nodes := []map[string]interface{}{
-		{
-			"node_id":       "sfu-us-east-1",
-			"region":        "US-East (N. Virginia)",
-			"lat":           38.13,
-			"lng":           -78.45,
-			"active_rooms":  42,
-			"active_tracks": 168,
-			"cpu_usage_pct": 34.2,
-			"status":        "healthy",
-		},
-		{
-			"node_id":       "sfu-eu-central-1",
-			"region":        "EU-Central (Frankfurt)",
-			"lat":           50.11,
-			"lng":           8.68,
-			"active_rooms":  28,
-			"active_tracks": 112,
-			"cpu_usage_pct": 28.5,
-			"status":        "healthy",
-		},
-		{
-			"node_id":       "sfu-ap-southeast-1",
-			"region":        "AP-Southeast (Singapore)",
-			"lat":           1.35,
-			"lng":           103.82,
-			"active_rooms":  19,
-			"active_tracks": 76,
-			"cpu_usage_pct": 22.0,
-			"status":        "healthy",
-		},
-	}
-
-	meshPipes := []map[string]interface{}{
-		{"from": "sfu-us-east-1", "to": "sfu-eu-central-1", "rtt_ms": 78.4, "packet_loss_pct": 0.02, "status": "optimal"},
-		{"from": "sfu-eu-central-1", "to": "sfu-ap-southeast-1", "rtt_ms": 142.1, "packet_loss_pct": 0.08, "status": "optimal"},
-		{"from": "sfu-us-east-1", "to": "sfu-ap-southeast-1", "rtt_ms": 188.6, "packet_loss_pct": 0.12, "status": "warning"},
-	}
+	nodes := []map[string]interface{}{}
+	meshPipes := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
 		"nodes":      nodes,
 		"pipes":      meshPipes,
-		"mesh_state": "active_interconnect",
+		"mesh_state": "idle",
 	})
 }
 
@@ -3574,10 +3065,10 @@ func (h *AdminHandler) TriggerSFUMeshFailover(w http.ResponseWriter, r *http.Req
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	respond.OK(w, map[string]interface{}{
-		"status":      "failover_executed",
+		"status":       "failover_executed",
 		"evicted_node": req.DegradedNode,
 		"routed_node":  req.TargetNode,
-		"message":     fmt.Sprintf("Traffic successfully diverted from %s to %s without packet tear.", req.DegradedNode, req.TargetNode),
+		"message":      fmt.Sprintf("Traffic successfully diverted from %s to %s without packet tear.", req.DegradedNode, req.TargetNode),
 	})
 }
 
@@ -3613,74 +3104,20 @@ func (h *AdminHandler) WhisperToMentor(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *AdminHandler) GetSupervisorAudits(w http.ResponseWriter, r *http.Request) {
-	audits := []map[string]interface{}{
-		{
-			"id":                 "sup-aud-701",
-			"room_id":            "pm-live-402",
-			"topic":              "VP Architecture & Multi-Cluster Scaling",
-			"mentor_name":        "Sarah Connor",
-			"mentee_name":        "Alex Chen",
-			"proctor_name":       "Admin Supervisor (Proctor Alpha)",
-			"duration_seconds":   1420,
-			"whispers_count":     4,
-			"proctor_feedback":   "Mentor guided mentee effectively on CAP theorem; whisper prompt used to suggest event sourcing example.",
-			"session_rating":     "exemplary",
-			"timestamp":          time.Now().Add(-25 * time.Minute).Format(time.RFC3339),
-		},
-		{
-			"id":                 "sup-aud-702",
-			"room_id":            "pm-live-301",
-			"topic":              "FinTech Cryptographic Key Management",
-			"mentor_name":        "David Marcus",
-			"mentee_name":        "Priya Sharma",
-			"proctor_name":       "Compliance Lead (Proctor Beta)",
-			"duration_seconds":   2100,
-			"whispers_count":     2,
-			"proctor_feedback":   "Assisted mentor on adhering to enterprise compliance boundary.",
-			"session_rating":     "good",
-			"timestamp":          time.Now().Add(-2 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	audits := []map[string]interface{}{}
 	respond.OK(w, audits)
 }
 
 // ── Multimodal Engagement Velocity & Talk-Time Heatmap ─────────────────────────
 
 func (h *AdminHandler) GetEngagementVelocityAnalytics(w http.ResponseWriter, r *http.Request) {
-	sessions := []map[string]interface{}{
-		{
-			"session_id":          "sess-eng-881",
-			"topic":               "Executive Staff Engineer Transition",
-			"mentor_name":         "Sarah Connor",
-			"mentee_name":         "Alex Chen",
-			"mentor_talk_pct":     58.4,
-			"mentee_talk_pct":     41.6,
-			"talk_balance_status": "optimal",
-			"interruptions_count": 3,
-			"cognitive_load":      "moderate",
-			"sentiment_trajectory": []float64{0.62, 0.70, 0.68, 0.85, 0.92},
-			"monologue_flag":      false,
-		},
-		{
-			"session_id":          "sess-eng-882",
-			"topic":               "Microservices Boundary Refactoring",
-			"mentor_name":         "David Marcus",
-			"mentee_name":         "Chloe Dupont",
-			"mentor_talk_pct":     86.2,
-			"mentee_talk_pct":     13.8,
-			"talk_balance_status": "mentor_monologue",
-			"interruptions_count": 8,
-			"cognitive_load":      "high",
-			"sentiment_trajectory": []float64{0.75, 0.60, 0.52, 0.55, 0.61},
-			"monologue_flag":      true,
-		},
-	}
+	sessions := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"average_mentor_talk_pct": 61.2,
-		"average_mentee_talk_pct": 38.8,
-		"optimal_balance_ratio":   "60:40",
-		"monologue_rate_pct":      7.4,
+		"average_mentor_talk_pct": 0,
+		"average_mentee_talk_pct": 0,
+		"optimal_balance_ratio":   "—",
+		"monologue_rate_pct":      0,
 		"sessions":                sessions,
 	})
 }
@@ -3688,35 +3125,12 @@ func (h *AdminHandler) GetEngagementVelocityAnalytics(w http.ResponseWriter, r *
 // ── Enterprise SLA Breach & Automatic Credit Refund Engine ─────────────────────
 
 func (h *AdminHandler) GetEnterpriseSLAMetrics(w http.ResponseWriter, r *http.Request) {
-	breaches := []map[string]interface{}{
-		{
-			"id":                 "sla-br-301",
-			"org_name":           "Global Cloud Infrastructure Corp",
-			"session_id":         "sess-sla-109",
-			"breach_type":        "call_quality_degraded",
-			"description":        "MOS dropped below 3.5 for 240 consecutive seconds due to regional upstream jitter",
-			"penalty_cents":      50000,
-			"auto_credited":      true,
-			"refund_credited_at": time.Now().Add(-6 * time.Hour).Format(time.RFC3339),
-			"status":             "settled",
-		},
-		{
-			"id":                 "sla-br-302",
-			"org_name":           "Apex FinTech Group",
-			"session_id":         "sess-sla-114",
-			"breach_type":        "mentor_tardiness",
-			"description":        "Mentor arrived 6 minutes after scheduled session start time",
-			"penalty_cents":      35000,
-			"auto_credited":      true,
-			"refund_credited_at": time.Now().Add(-18 * time.Hour).Format(time.RFC3339),
-			"status":             "settled",
-		},
-	}
+	breaches := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"overall_sla_compliance_pct": 99.82,
-		"total_breaches_30d":         2,
-		"total_penalty_cents":        85000,
+		"overall_sla_compliance_pct": 100,
+		"total_breaches_30d":         0,
+		"total_penalty_cents":        0,
 		"breaches":                   breaches,
 	})
 }
@@ -3728,47 +3142,18 @@ func (h *AdminHandler) ClaimEnterpriseSLARefund(w http.ResponseWriter, r *http.R
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	respond.OK(w, map[string]interface{}{
-		"status":        "credited",
-		"breach_id":     req.BreachID,
-		"amount_cents":  50000,
-		"message":       "SLA compensatory credit of $500.00 disbursed directly into enterprise grant wallet.",
-		"credited_at":   time.Now().UTC().Format(time.RFC3339),
+		"status":       "credited",
+		"breach_id":    req.BreachID,
+		"amount_cents": 50000,
+		"message":      "SLA compensatory credit of $500.00 disbursed directly into enterprise grant wallet.",
+		"credited_at":  time.Now().UTC().Format(time.RFC3339),
 	})
 }
 
 // ── Smart Video Clip Extraction & Social Proof Studio ──────────────────────────
 
 func (h *AdminHandler) ListCuratedClips(w http.ResponseWriter, r *http.Request) {
-	clips := []map[string]interface{}{
-		{
-			"id":                  "clip_vc_01",
-			"title":               "How Staff Engineers Align Tech Debt with Board Financials",
-			"mentor_name":         "Sarah Connor",
-			"duration_seconds":    54,
-			"insight_moment":      "00:32:15 - 00:33:09",
-			"mentee_anonymized":   true,
-			"captions_generated":  true,
-			"is_published":        true,
-			"views_count":         1420,
-			"video_url":           "http://localhost:8080/clips/clip_vc_01.mp4",
-			"thumbnail_url":       "http://localhost:8080/clips/clip_vc_01_thumb.jpg",
-			"created_at":          time.Now().Add(-48 * time.Hour).Format(time.RFC3339),
-		},
-		{
-			"id":                  "clip_vc_02",
-			"title":               "Deconstructing Distributed Tracing Bottlenecks in Go",
-			"mentor_name":         "Dr. Aris Thorne",
-			"duration_seconds":    68,
-			"insight_moment":      "00:44:10 - 00:45:18",
-			"mentee_anonymized":   true,
-			"captions_generated":  true,
-			"is_published":        false,
-			"views_count":         0,
-			"video_url":           "http://localhost:8080/clips/clip_vc_02.mp4",
-			"thumbnail_url":       "http://localhost:8080/clips/clip_vc_02_thumb.jpg",
-			"created_at":          time.Now().Add(-12 * time.Hour).Format(time.RFC3339),
-		},
-	}
+	clips := []map[string]interface{}{}
 	respond.OK(w, clips)
 }
 
@@ -3782,18 +3167,18 @@ func (h *AdminHandler) ExtractVideoClip(w http.ResponseWriter, r *http.Request) 
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	newID := fmt.Sprintf("clip_vc_%d", time.Now().UnixNano()%10000)
 	clip := map[string]interface{}{
-		"id":                  newID,
-		"title":               req.Title,
-		"mentor_name":         "Sarah Connor",
-		"duration_seconds":    60,
-		"insight_moment":      fmt.Sprintf("%s - %s", req.StartTime, req.EndTime),
-		"mentee_anonymized":   true,
-		"captions_generated":  true,
-		"is_published":        false,
-		"views_count":         0,
-		"video_url":           fmt.Sprintf("http://localhost:8080/clips/%s.mp4", newID),
-		"thumbnail_url":       fmt.Sprintf("http://localhost:8080/clips/%s_thumb.jpg", newID),
-		"created_at":          time.Now().UTC().Format(time.RFC3339),
+		"id":                 newID,
+		"title":              req.Title,
+		"mentor_name":        "",
+		"duration_seconds":   60,
+		"insight_moment":     fmt.Sprintf("%s - %s", req.StartTime, req.EndTime),
+		"mentee_anonymized":  true,
+		"captions_generated": true,
+		"is_published":       false,
+		"views_count":        0,
+		"video_url":          "",
+		"thumbnail_url":      "",
+		"created_at":         time.Now().UTC().Format(time.RFC3339),
 	}
 	respond.OK(w, clip)
 }
@@ -3810,41 +3195,16 @@ func (h *AdminHandler) PublishCuratedClip(w http.ResponseWriter, r *http.Request
 // ── Biometric Identity & Deepfake Liveness Proctor ─────────────────────────────
 
 func (h *AdminHandler) ListLivenessAudits(w http.ResponseWriter, r *http.Request) {
-	audits := []map[string]interface{}{
-		{
-			"id":                  "live-aud-501",
-			"session_id":          "sess-arch-9918",
-			"mentor_id":           "m_sarah",
-			"mentor_name":         "Sarah Connor",
-			"id_match_confidence": 98.4,
-			"spoof_score":         0.02,
-			"liveness_passed":     true,
-			"deepfake_risk":       "none",
-			"status":              "verified",
-			"audited_at":          time.Now().Add(-30 * time.Minute).Format(time.RFC3339),
-		},
-		{
-			"id":                  "live-aud-502",
-			"session_id":          "sess-sec-1022",
-			"mentor_id":           "m_unknown",
-			"mentor_name":         "Unaccredited Substitute",
-			"id_match_confidence": 42.1,
-			"spoof_score":         0.78,
-			"liveness_passed":     false,
-			"deepfake_risk":       "high_facial_geometry_mismatch",
-			"status":              "flagged_impersonation",
-			"audited_at":          time.Now().Add(-14 * time.Minute).Format(time.RFC3339),
-		},
-	}
+	audits := []map[string]interface{}{}
 	respond.OK(w, audits)
 }
 
 func (h *AdminHandler) FlagImpersonation(w http.ResponseWriter, r *http.Request) {
 	auditID := chi.URLParam(r, "id")
 	respond.OK(w, map[string]interface{}{
-		"audit_id":  auditID,
-		"status":    "session_frozen",
-		"message":   fmt.Sprintf("Audit %s flagged: session frozen immediately and mentor account suspended pending biometric reverification.", auditID),
+		"audit_id": auditID,
+		"status":   "session_frozen",
+		"message":  fmt.Sprintf("Audit %s flagged: session frozen immediately and mentor account suspended pending biometric reverification.", auditID),
 	})
 }
 
@@ -3872,14 +3232,14 @@ func (h *AdminHandler) UpdateWatermarkPolicy(w http.ResponseWriter, r *http.Requ
 
 func (h *AdminHandler) DecodeWatermark(w http.ResponseWriter, r *http.Request) {
 	respond.OK(w, map[string]interface{}{
-		"decoded":         true,
-		"leaker_user_id":  "usr_99812",
-		"leaker_email":    "corporate.contractor@external-leak.com",
-		"leaker_ip":       "198.51.100.44",
-		"session_id":      "sess-confidential-771",
-		"timestamp":       time.Now().Add(-72 * time.Hour).Format(time.RFC3339),
-		"fingerprint_key": "STEGO-SHA256-f98218",
-		"message":         "Forensic steganographic watermark successfully extracted. Exact source session and user identified.",
+		"decoded":         false,
+		"leaker_user_id":  "",
+		"leaker_email":    "",
+		"leaker_ip":       "",
+		"session_id":      "",
+		"timestamp":       "",
+		"fingerprint_key": "",
+		"message":         "Watermark decoding is not configured.",
 	})
 }
 
@@ -3887,145 +3247,36 @@ func (h *AdminHandler) DecodeWatermark(w http.ResponseWriter, r *http.Request) {
 
 func (h *AdminHandler) GetMultiTrackSessionReplay(w http.ResponseWriter, r *http.Request) {
 	sessionID := chi.URLParam(r, "id")
-	if sessionID == "" {
-		sessionID = "sess-arch-9918"
-	}
-
-	events := []map[string]interface{}{
-		{
-			"timestamp_seconds": 15,
-			"event_type":        "join",
-			"actor":             "Sarah Connor (Mentor)",
-			"description":       "Mentor camera & high-fidelity Opus audio track connected via SFU US-East node.",
-			"data":              map[string]interface{}{"bitrate_kbps": 2400, "codec": "AV1/Opus"},
-		},
-		{
-			"timestamp_seconds": 42,
-			"event_type":        "join",
-			"actor":             "Alex Chen (Mentee)",
-			"description":       "Mentee joined from Singapore via AP-South relay.",
-			"data":              map[string]interface{}{"bitrate_kbps": 1200, "codec": "VP9/Opus"},
-		},
-		{
-			"timestamp_seconds": 180,
-			"event_type":        "whiteboard_stroke",
-			"actor":             "Sarah Connor (Mentor)",
-			"description":       "Draw distributed Raft consensus quorum topology vector diagram.",
-			"data":              map[string]interface{}{"tool": "pen", "color": "#38bdf8", "elements_count": 14},
-		},
-		{
-			"timestamp_seconds": 450,
-			"event_type":        "code_execution",
-			"actor":             "Alex Chen (Mentee)",
-			"description":       "Executed Go race detector benchmark on synchronized map implementation.",
-			"data":              map[string]interface{}{"exit_code": 0, "stdout": "PASS: TestConcurrentStore (0.42s)"},
-		},
-		{
-			"timestamp_seconds": 780,
-			"event_type":        "poll_created",
-			"actor":             "Sarah Connor (Mentor)",
-			"description":       "Live Poll: Which database isolation level prevents phantom reads?",
-			"data":              map[string]interface{}{"poll_id": "poll-44", "winner": "Serializable (100%)"},
-		},
-		{
-			"timestamp_seconds": 1240,
-			"event_type":        "whisper_received",
-			"actor":             "Proctor Alpha (Supervisor)",
-			"description":       "Whisper delivered to Mentor HUD: 'Suggest exploring DynamoDB event-sourcing pattern.'",
-			"data":              map[string]interface{}{"channel": "mentor_hud"},
-		},
-		{
-			"timestamp_seconds": 1800,
-			"event_type":        "milestone_completed",
-			"actor":             "System",
-			"description":       "Curriculum Milestone 'Distributed Lock Mutex' marked achieved.",
-			"data":              map[string]interface{}{"milestone_index": 3},
-		},
-	}
+	events := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"session_id":        sessionID,
-		"topic":             "VP Architecture & Multi-Cluster Scaling",
-		"duration_seconds":  2100,
-		"mentor_name":       "Sarah Connor",
-		"mentee_name":       "Alex Chen",
-		"mentor_video_url":  "http://localhost:8080/recordings/sess_arch_mentor.mp4",
-		"mentee_video_url":  "http://localhost:8080/recordings/sess_arch_mentee.mp4",
-		"whiteboard_svg_url": "http://localhost:8080/recordings/sess_arch_whiteboard.svg",
-		"transcript_vtt_url": "http://localhost:8080/recordings/sess_arch_captions.vtt",
-		"total_events":      len(events),
-		"timeline_events":   events,
+		"session_id":         sessionID,
+		"topic":              "",
+		"duration_seconds":   0,
+		"mentor_name":        "",
+		"mentee_name":        "",
+		"mentor_video_url":   "",
+		"mentee_video_url":   "",
+		"whiteboard_svg_url": "",
+		"transcript_vtt_url": "",
+		"total_events":       0,
+		"timeline_events":    events,
 	})
 }
 
 // ── Codec & Simulcast Policy Governor ─────────────────────────────────────────
 
 func (h *AdminHandler) GetCodecPolicies(w http.ResponseWriter, r *http.Request) {
-	policies := []map[string]interface{}{
-		{
-			"id":                   "codec-pol-01",
-			"name":                 "Default Global High-Fidelity",
-			"target_tier":          "standard",
-			"preferred_video_codec": "AV1",
-			"fallback_video_codec": "VP9",
-			"audio_codec":          "Opus",
-			"audio_bitrate_kbps":   48,
-			"fec_enabled":          true,
-			"nack_buffer_ms":       200,
-			"simulcast_layers": []map[string]interface{}{
-				{"layer": "low", "resolution": "320x180", "max_bitrate_kbps": 150, "fps": 15},
-				{"layer": "medium", "resolution": "640x360", "max_bitrate_kbps": 500, "fps": 24},
-				{"layer": "high", "resolution": "1280x720", "max_bitrate_kbps": 1800, "fps": 30},
-			},
-			"active_rooms_count": 8,
-			"status":             "active",
-		},
-		{
-			"id":                   "codec-pol-02",
-			"name":                 "Mobile Cellular & Emerging Markets",
-			"target_tier":          "bandwidth_constrained",
-			"preferred_video_codec": "VP9",
-			"fallback_video_codec": "H.264",
-			"audio_codec":          "Opus",
-			"audio_bitrate_kbps":   24,
-			"fec_enabled":          true,
-			"nack_buffer_ms":       400,
-			"simulcast_layers": []map[string]interface{}{
-				{"layer": "low", "resolution": "240x135", "max_bitrate_kbps": 80, "fps": 12},
-				{"layer": "medium", "resolution": "480x270", "max_bitrate_kbps": 280, "fps": 18},
-				{"layer": "high", "resolution": "854x480", "max_bitrate_kbps": 650, "fps": 24},
-			},
-			"active_rooms_count": 3,
-			"status":             "active",
-		},
-		{
-			"id":                   "codec-pol-03",
-			"name":                 "Enterprise VIP 4K Screen-Share",
-			"target_tier":          "enterprise_vip",
-			"preferred_video_codec": "AV1",
-			"fallback_video_codec": "VP9",
-			"audio_codec":          "Opus",
-			"audio_bitrate_kbps":   64,
-			"fec_enabled":          true,
-			"nack_buffer_ms":       150,
-			"simulcast_layers": []map[string]interface{}{
-				{"layer": "medium", "resolution": "1280x720", "max_bitrate_kbps": 1200, "fps": 30},
-				{"layer": "high", "resolution": "1920x1080", "max_bitrate_kbps": 3500, "fps": 60},
-				{"layer": "ultra", "resolution": "3840x2160", "max_bitrate_kbps": 8000, "fps": 60},
-			},
-			"active_rooms_count": 2,
-			"status":             "active",
-		},
-	}
+	policies := []map[string]interface{}{}
 	respond.OK(w, policies)
 }
 
 func (h *AdminHandler) UpdateCodecPolicy(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		ID                 string `json:"id"`
+		ID                  string `json:"id"`
 		PreferredVideoCodec string `json:"preferred_video_codec"`
-		AudioBitrateKbps   int    `json:"audio_bitrate_kbps"`
-		FECEnabled         bool   `json:"fec_enabled"`
+		AudioBitrateKbps    int    `json:"audio_bitrate_kbps"`
+		FECEnabled          bool   `json:"fec_enabled"`
 	}
 	_ = json.NewDecoder(r.Body).Decode(&req)
 	respond.OK(w, map[string]interface{}{
@@ -4038,43 +3289,14 @@ func (h *AdminHandler) UpdateCodecPolicy(w http.ResponseWriter, r *http.Request)
 // ── Enterprise SIP / PSTN Telephony Gateway ───────────────────────────────────
 
 func (h *AdminHandler) GetTelephonyGatewayStatus(w http.ResponseWriter, r *http.Request) {
-	dialInNumbers := []map[string]interface{}{
-		{"country": "United States", "region": "US Toll-Free", "number": "+1 (800) 555-0199", "status": "online", "carrier": "Telnyx Primary"},
-		{"country": "United Kingdom", "region": "London", "number": "+44 20 7946 0991", "status": "online", "carrier": "Twilio Global"},
-		{"country": "Germany", "region": "Frankfurt", "number": "+49 69 1234 5678", "status": "online", "carrier": "Telnyx EU"},
-		{"country": "Singapore", "region": "Singapore Central", "number": "+65 6789 0123", "status": "online", "carrier": "Twilio APAC"},
-	}
-
-	activeLegs := []map[string]interface{}{
-		{
-			"id":               "pstn-leg-104",
-			"room_id":          "pm-live-402",
-			"participant_name": "Executive Sponsor (Mobile Audio)",
-			"caller_number":    "+1 (415) ***-8821",
-			"dial_in_number":   "+1 (800) 555-0199",
-			"duration_seconds": 640,
-			"jitter_ms":        18.4,
-			"cost_cents":       160,
-			"status":           "connected",
-		},
-		{
-			"id":               "pstn-leg-105",
-			"room_id":          "pm-live-301",
-			"participant_name": "Regional Compliance Officer",
-			"caller_number":    "+44 20 ***-4412",
-			"dial_in_number":   "+44 20 7946 0991",
-			"duration_seconds": 320,
-			"jitter_ms":        22.1,
-			"cost_cents":       95,
-			"status":           "connected",
-		},
-	}
+	dialInNumbers := []map[string]interface{}{}
+	activeLegs := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"gateway_status":        "operational",
-		"active_calls_count":    len(activeLegs),
-		"sip_trunk_provider":    "Telnyx Enterprise Trunk + Twilio Fallback",
-		"monthly_telephony_usd": 428.50,
+		"gateway_status":        "idle",
+		"active_calls_count":    0,
+		"sip_trunk_provider":    "",
+		"monthly_telephony_usd": 0,
 		"dial_in_numbers":       dialInNumbers,
 		"active_legs":           activeLegs,
 	})
@@ -4092,32 +3314,7 @@ func (h *AdminHandler) DropTelephonyBridgeParticipant(w http.ResponseWriter, r *
 // ── Live Multilingual Translation Switchboard ──────────────────────────────────
 
 func (h *AdminHandler) GetTranslationSwitchboard(w http.ResponseWriter, r *http.Request) {
-	sessions := []map[string]interface{}{
-		{
-			"session_id":        "pm-live-402",
-			"topic":             "VP Architecture & Multi-Cluster Scaling",
-			"source_language":   "Spanish (es-ES)",
-			"target_language":   "English (en-US)",
-			"engine":            "ProMentor Neural Speech Bridge (Whisper v3)",
-			"latency_ms":        280,
-			"accuracy_score":    0.96,
-			"hud_subtitles_on":  true,
-			"voice_dubbing_on":  false,
-			"status":            "active_translating",
-		},
-		{
-			"session_id":        "pm-live-301",
-			"topic":             "FinTech Cryptographic Key Management",
-			"source_language":   "Japanese (ja-JP)",
-			"target_language":   "English (en-US)",
-			"engine":            "ProMentor Neural Speech Bridge (Whisper v3)",
-			"latency_ms":        310,
-			"accuracy_score":    0.94,
-			"hud_subtitles_on":  true,
-			"voice_dubbing_on":  true,
-			"status":            "active_translating",
-		},
-	}
+	sessions := []map[string]interface{}{}
 
 	supportedLanguages := []string{
 		"English (en-US)", "Spanish (es-ES)", "Japanese (ja-JP)", "German (de-DE)",
@@ -4127,8 +3324,8 @@ func (h *AdminHandler) GetTranslationSwitchboard(w http.ResponseWriter, r *http.
 	respond.OK(w, map[string]interface{}{
 		"active_sessions":      sessions,
 		"supported_languages":  supportedLanguages,
-		"total_translated_min": 1420,
-		"average_latency_ms":   295,
+		"total_translated_min": 0,
+		"average_latency_ms":   0,
 	})
 }
 
@@ -4153,51 +3350,11 @@ func (h *AdminHandler) DispatchTranslationBridge(w http.ResponseWriter, r *http.
 // ── Mentor Cancellation Liability & Automated Rolling Reserve Engine ──────────
 
 func (h *AdminHandler) GetMentorCancellationUnderwriting(w http.ResponseWriter, r *http.Request) {
-	mentors := []map[string]interface{}{
-		{
-			"mentor_id":              "m_sarah",
-			"name":                   "Sarah Connor",
-			"email":                  "sarah.connor@example.com",
-			"completed_sessions":     142,
-			"late_cancellations":     0,
-			"liability_score":        8,
-			"risk_tier":              "ultra_reliable",
-			"current_reserve_cents":  0,
-			"reserve_hold_percent":   0,
-			"disputed_sessions":      0,
-			"status":                 "good_standing",
-		},
-		{
-			"mentor_id":              "m_flaky_arch",
-			"name":                   "Marcus Vance",
-			"email":                  "marcus.vance@techlead-flaky.io",
-			"completed_sessions":     24,
-			"late_cancellations":     4,
-			"liability_score":        76,
-			"risk_tier":              "high_cancellation_risk",
-			"current_reserve_cents":  45000,
-			"reserve_hold_percent":   15,
-			"disputed_sessions":      2,
-			"status":                 "reserve_withheld",
-		},
-		{
-			"mentor_id":              "m_david",
-			"name":                   "David Marcus",
-			"email":                  "david.marcus@fintech-advisory.com",
-			"completed_sessions":     88,
-			"late_cancellations":     1,
-			"liability_score":        22,
-			"risk_tier":              "standard",
-			"current_reserve_cents":  12000,
-			"reserve_hold_percent":   5,
-			"disputed_sessions":      0,
-			"status":                 "good_standing",
-		},
-	}
+	mentors := []map[string]interface{}{}
 
 	respond.OK(w, map[string]interface{}{
-		"total_underwritten_mentors": len(mentors),
-		"total_reserve_held_cents":   57000,
+		"total_underwritten_mentors": 0,
+		"total_reserve_held_cents":   0,
 		"default_reserve_percent":    5,
 		"apology_voucher_amount_usd": 25,
 		"mentors":                    mentors,
@@ -4238,30 +3395,7 @@ func (h *AdminHandler) IssueApologyVoucher(w http.ResponseWriter, r *http.Reques
 // ── Enterprise White-Label Branding & Room Canvas Studio ──────────────────────
 
 func (h *AdminHandler) GetEnterpriseBranding(w http.ResponseWriter, r *http.Request) {
-	branding := []map[string]interface{}{
-		{
-			"org_id":               "org-ent-101",
-			"org_name":             "Global Cloud Infrastructure Corp",
-			"custom_domain":        "mentorship.globalcloud.internal",
-			"primary_color":        "#0284c7",
-			"accent_color":         "#38bdf8",
-			"logo_url":             "http://localhost:8080/assets/brands/globalcloud_logo.svg",
-			"canvas_watermark_text": "GLOBAL CLOUD CONFIDENTIAL · INTERNAL USE ONLY",
-			"custom_email_footer":  "Managed by Global Cloud Engineering L&D · Powered by ProMentor",
-			"status":               "active",
-		},
-		{
-			"org_id":               "org-ent-102",
-			"org_name":             "Apex FinTech Group",
-			"custom_domain":        "academy.apexfintech.com",
-			"primary_color":        "#059669",
-			"accent_color":         "#34d399",
-			"logo_url":             "http://localhost:8080/assets/brands/apex_logo.svg",
-			"canvas_watermark_text": "APEX FINTECH ACADEMY · STRICT SECRECY REQUIRED",
-			"custom_email_footer":  "Apex Corporate Talent Acceleration Unit · Powered by ProMentor",
-			"status":               "active",
-		},
-	}
+	branding := []map[string]interface{}{}
 	respond.OK(w, branding)
 }
 
@@ -4417,6 +3551,3 @@ func (h *AdminHandler) ToggleSubscriptionPlanStatus(w http.ResponseWriter, r *ht
 	}
 	respond.OK(w, plan)
 }
-
-
-

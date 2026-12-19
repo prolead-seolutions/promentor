@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -706,6 +707,10 @@ func modelToProfile(m *models.Profile) *domain.Profile {
 		NotificationAnnouncements:   m.NotificationAnnouncements,
 		IsMentorApproved:            m.IsMentorApproved,
 		IsAcceptingMentees:          m.IsAcceptingMentees,
+		PurpleBadgeStatus:           m.PurpleBadgeStatus,
+		PurpleBadgeActive:           m.PurpleBadgeStatus == "active",
+		PurpleBadgeCertURL:          m.PurpleBadgeCertURL,
+		PurpleBadgeNotes:            m.PurpleBadgeNotes,
 		ProfileCompleteness:         m.ProfileCompleteness,
 		UITheme:                     m.UITheme,
 		Locale:                      m.Locale,
@@ -892,4 +897,116 @@ func (r *postgresUserRepository) ExportUserArchive(ctx context.Context, userID s
 		Achievements: achievements,
 		Activities:   activity,
 	}, nil
+}
+
+const purpleBadgeFeeSettingKey = "purple_badge_fee_cents"
+
+func (r *postgresUserRepository) GetPurpleBadgeFeeCents(ctx context.Context) (int64, error) {
+	var setting models.SystemSetting
+	if err := r.db.WithContext(ctx).Where("key = ?", purpleBadgeFeeSettingKey).First(&setting).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return 4900, nil
+		}
+		return 0, err
+	}
+	v, err := strconv.ParseInt(strings.TrimSpace(setting.Value), 10, 64)
+	if err != nil || v < 0 {
+		return 4900, nil
+	}
+	return v, nil
+}
+
+func (r *postgresUserRepository) SetPurpleBadgeFeeCents(ctx context.Context, feeCents int64) error {
+	if feeCents < 0 {
+		return errors.New("fee_cents cannot be negative")
+	}
+	setting := models.SystemSetting{
+		Key:         purpleBadgeFeeSettingKey,
+		Value:       fmt.Sprintf("%d", feeCents),
+		Description: "Fee in cents required from approved mentors to activate/keep their purple verification badge",
+		UpdatedAt:   time.Now().UTC(),
+	}
+	return r.db.WithContext(ctx).Save(&setting).Error
+}
+
+func (r *postgresUserRepository) SubmitPurpleBadge(ctx context.Context, userID, certURL, notes string) error {
+	return r.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("user_id = ?", userID).
+		Updates(map[string]interface{}{
+			"purple_badge_status":   "pending_review",
+			"purple_badge_cert_url": certURL,
+			"purple_badge_notes":    notes,
+		}).Error
+}
+
+func (r *postgresUserRepository) PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error {
+	now := time.Now().UTC()
+	return r.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("user_id = ? AND purple_badge_status = ?", userID, "approved_unpaid").
+		Updates(map[string]interface{}{
+			"purple_badge_status":         "active",
+			"purple_badge_paid_at":        &now,
+			"purple_badge_fee_paid_cents": feeCents,
+		}).Error
+}
+
+func (r *postgresUserRepository) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) {
+	feeCents, _ := r.GetPurpleBadgeFeeCents(ctx)
+	type row struct {
+		UserID     string
+		Email      string
+		FirstName  string
+		LastName   string
+		Status     string
+		CertURL    string
+		Notes      string
+		PaidCents  int64
+		PaidAt     *time.Time
+		ReviewedAt *time.Time
+	}
+	q := r.db.WithContext(ctx).
+		Table("profiles").
+		Select("profiles.user_id, users.email, profiles.first_name, profiles.last_name, profiles.purple_badge_status AS status, profiles.purple_badge_cert_url AS cert_url, profiles.purple_badge_notes AS notes, profiles.purple_badge_fee_paid_cents AS paid_cents, profiles.purple_badge_paid_at AS paid_at, profiles.purple_badge_reviewed_at AS reviewed_at").
+		Joins("JOIN users ON users.id = profiles.user_id")
+	if status != "" && status != "all" {
+		q = q.Where("profiles.purple_badge_status = ?", status)
+	} else {
+		q = q.Where("profiles.purple_badge_status <> ?", "none")
+	}
+	var rows []row
+	if err := q.Order("profiles.updated_at DESC").Scan(&rows).Error; err != nil {
+		return nil, err
+	}
+	items := make([]domain.PurpleBadgeRequestItem, len(rows))
+	for i, rw := range rows {
+		items[i] = domain.PurpleBadgeRequestItem{
+			UserID:     rw.UserID,
+			Email:      rw.Email,
+			FirstName:  rw.FirstName,
+			LastName:   rw.LastName,
+			Status:     rw.Status,
+			CertURL:    rw.CertURL,
+			Notes:      rw.Notes,
+			FeeCents:   feeCents,
+			PaidCents:  rw.PaidCents,
+			PaidAt:     rw.PaidAt,
+			ReviewedAt: rw.ReviewedAt,
+		}
+	}
+	return items, nil
+}
+
+func (r *postgresUserRepository) ReviewPurpleBadge(ctx context.Context, adminID, mentorID, status, notes string) error {
+	now := time.Now().UTC()
+	updates := map[string]interface{}{
+		"purple_badge_status":      status,
+		"purple_badge_reviewed_by": adminID,
+		"purple_badge_reviewed_at": &now,
+	}
+	if notes != "" {
+		updates["purple_badge_notes"] = notes
+	}
+	return r.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("user_id = ?", mentorID).
+		Updates(updates).Error
 }

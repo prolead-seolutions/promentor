@@ -230,6 +230,24 @@ func (m *mockUserUsecase) SwitchRole(ctx context.Context, userID, targetRole str
 	return args.Get(0).(*domain.AuthResponse), args.Error(1)
 }
 
+func (m *mockUserUsecase) GetMyPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	return &domain.PurpleBadgeStatusDTO{Status: "none", FeeCents: 4900}, nil
+}
+func (m *mockUserUsecase) SubmitPurpleBadge(ctx context.Context, userID string, req *domain.SubmitPurpleBadgeRequest) (*domain.PurpleBadgeStatusDTO, error) {
+	return &domain.PurpleBadgeStatusDTO{Status: "pending_review", FeeCents: 4900}, nil
+}
+func (m *mockUserUsecase) PayPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	return &domain.PurpleBadgeStatusDTO{Status: "active", Active: true, FeeCents: 4900}, nil
+}
+func (m *mockUserUsecase) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) {
+	return nil, nil
+}
+func (m *mockUserUsecase) ReviewPurpleBadge(ctx context.Context, adminID, mentorID string, req *domain.ReviewPurpleBadgeRequest) error {
+	return nil
+}
+func (m *mockUserUsecase) GetPurpleBadgeFee(ctx context.Context) (int64, error) { return 4900, nil }
+func (m *mockUserUsecase) SetPurpleBadgeFee(ctx context.Context, feeCents int64) error { return nil }
+
 func TestExchangeOAuthCode(t *testing.T) {
 	mockUC := new(mockUserUsecase)
 	handler := NewUserHandler(mockUC)

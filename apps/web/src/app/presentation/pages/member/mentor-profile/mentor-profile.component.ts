@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PurpleVerifiedTickComponent } from '@presentation/components/purple-verified-tick.component';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
@@ -19,7 +20,7 @@ import { AppStore } from '@presentation/state/app.store';
 @Component({
   selector: 'app-mentor-profile',
   standalone: true,
-  imports: [CommonModule, RouterLink, FormsModule],
+  imports: [CommonModule, RouterLink, FormsModule, PurpleVerifiedTickComponent],
   templateUrl: './mentor-profile.component.html',
   styleUrl: './mentor-profile.component.scss'
 })

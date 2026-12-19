@@ -26,7 +26,7 @@
             <span class="pill pill-gold"><i></i>{{ m.badge || 'Verified Mentor' }}</span>
             <span class="pill pill-blue"><i></i>{{ m.matchScore ?? 0 }}% fit</span>
           </div>
-          <h1 class="mp-name">{{ m.name }}</h1>
+          <h1 class="mp-name">{{ m.name }}<app-purple-verified-tick [active]="!!m.purpleBadgeActive" [size]="20" /></h1>
           <p class="mp-role">
             {{ m.title }}{{ m.company ? ', ' + m.company : '' }} · {{ m.experienceYears || 10 }}+ years leadership
           </p>

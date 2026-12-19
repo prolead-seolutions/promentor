@@ -1,5 +1,6 @@
 import { Component, computed, signal, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PurpleVerifiedTickComponent } from '@presentation/components/purple-verified-tick.component';
 import { RouterLink } from '@angular/router';
 import { SearchMentorsUseCase } from '@core/usecases/mentors/mentor.usecases';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
@@ -8,7 +9,7 @@ import { Mentor } from '@core/domain/models/mentor.model';
 @Component({
   selector: 'app-discovery',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PurpleVerifiedTickComponent],
   templateUrl: './discovery.component.html',
   styleUrl: './discovery.component.scss'
 })

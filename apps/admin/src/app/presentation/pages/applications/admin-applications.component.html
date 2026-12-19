@@ -328,3 +328,66 @@
     </div>
   </div>
 }
+
+<!-- Purple Verification Badge Fee & Certification Approvals -->
+<section class="card card-pad" style="margin-top:24px; padding:24px;">
+  <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:18px;">
+    <div>
+      <div style="display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:#7C3AED;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="#7C3AED"><path d="M12 2l2.4 3.6L18.7 4l-.2 4.3L22 10.6l-2.6 3.4L20.4 18l-4.2.9L14.5 23 12 20.5 9.5 23l-1.7-4.1L3.6 18l1-4L2 10.6l3.5-2.3L5.3 4l4.3 1.6L12 2z"/><path d="M9.5 12.5l1.8 1.8 3.7-4.3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Purple Verification Badge
+      </div>
+      <h2 style="margin:6px 0 4px; font-size:20px;">Certification Approvals &amp; Badge Fee</h2>
+      <p style="margin:0; font-size:13px; color:var(--text-muted);">Set the fee mentors must pay after certification approval to activate and keep their purple verification tick.</p>
+    </div>
+    <div style="display:flex; align-items:flex-end; gap:10px;">
+      <label style="display:flex; flex-direction:column; gap:4px; font-size:12px; font-weight:600;">
+        <span>Badge Fee (USD)</span>
+        <input type="number" min="0" step="1" [(ngModel)]="purpleBadgeFeeUsd" style="padding:8px 10px; border:1px solid #cbd5e1; width:120px;" />
+      </label>
+      <button type="button" class="btn btn-primary btn-sm" [disabled]="savingBadgeFee()" (click)="savePurpleBadgeFee()">
+        {{ savingBadgeFee() ? 'Saving...' : 'Save Fee' }}
+      </button>
+    </div>
+  </div>
+
+  @if (badgeActionMsg()) {
+    <div style="padding:10px 14px; margin-bottom:14px; background:#f5f3ff; border:1px solid #ddd6fe; color:#5b21b6; font-size:13px;">
+      {{ badgeActionMsg() }}
+    </div>
+  }
+
+  @if (purpleBadgeRequests().length === 0) {
+    <p style="margin:0; font-size:13px; color:var(--text-muted);">No certification badge submissions yet.</p>
+  } @else {
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      @for (req of purpleBadgeRequests(); track req.user_id) {
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border:1px solid #e2e8f0; flex-wrap:wrap;">
+          <div>
+            <strong>{{ (req.first_name + ' ' + req.last_name).trim() || req.email }}</strong>
+            <span style="margin-left:8px; font-size:12px; color:var(--text-muted);">{{ req.email }}</span>
+            <div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">
+              Status: <b>{{ req.status }}</b>
+              @if (req.cert_url) {
+                · <a [href]="req.cert_url" target="_blank" rel="noopener" style="color:#7C3AED;">View Certification ↗</a>
+              }
+              @if (req.notes) {
+                · {{ req.notes }}
+              }
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            @if (req.status === 'pending_review') {
+              <button type="button" class="btn btn-primary btn-sm" (click)="reviewPurpleBadgeItem(req.user_id, 'approve')">Approve</button>
+              <button type="button" class="btn btn-ghost btn-sm" style="color:var(--bad);" (click)="reviewPurpleBadgeItem(req.user_id, 'reject')">Reject</button>
+            } @else if (req.status === 'approved_unpaid') {
+              <span style="font-size:12px; color:#b45309; font-weight:600;">Awaiting Mentor Payment (${{ (req.fee_cents / 100) | number:'1.2-2' }})</span>
+            } @else if (req.status === 'active') {
+              <span style="font-size:12px; color:#7C3AED; font-weight:700;">Active Purple Badge ✓</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

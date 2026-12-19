@@ -559,25 +559,26 @@ export class MentorSessionsComponent implements OnInit {
     }
 
     if (!session.id) {
-      const fallback = `${meetBase}/room/pro-pm-${Date.now() % 100000}`;
-      window.open(fallback, '_blank', 'noopener,noreferrer');
-      this.statusFeedback.set('ProLead Meet launched in external tab.');
+      this.statusFeedback.set('Unable to launch room: missing session identifier.');
       setTimeout(() => this.statusFeedback.set(''), 4000);
       return;
     }
 
     this.commRepo.getVideoRoomCredentials(session.id).subscribe({
       next: (creds) => {
-        let url = creds.roomUrl || creds.room_url || `${meetBase}/room/pro-sess-${session.id}`;
-        url = sanitizeMeetUrl(url);
+        const rawUrl = creds.roomUrl || creds.room_url;
+        if (!rawUrl) {
+          this.statusFeedback.set('Video room link is not available yet.');
+          setTimeout(() => this.statusFeedback.set(''), 4000);
+          return;
+        }
+        const url = sanitizeMeetUrl(rawUrl);
         window.open(url, '_blank', 'noopener,noreferrer');
-        this.statusFeedback.set('ProLead Meet launched in external tab.');
+        this.statusFeedback.set('Video room launched in external tab.');
         setTimeout(() => this.statusFeedback.set(''), 4000);
       },
       error: () => {
-        const fallback = `${meetBase}/room/pro-sess-${session.id}`;
-        window.open(fallback, '_blank', 'noopener,noreferrer');
-        this.statusFeedback.set('ProLead Meet launched in external tab.');
+        this.statusFeedback.set('Unable to fetch video room credentials. Please try again.');
         setTimeout(() => this.statusFeedback.set(''), 4000);
       }
     });

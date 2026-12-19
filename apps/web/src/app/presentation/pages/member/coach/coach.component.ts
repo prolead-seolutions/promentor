@@ -401,36 +401,6 @@ export class CoachComponent implements OnInit {
     return 'Execute executive coaching action item with mentor';
   }
 
-  private generateCoachReply(query: string, track: CoachingTrack): string {
-    const q = query.toLowerCase();
-
-    if (track === 'rfc' || q.includes('rfc') || q.includes('cache') || q.includes('architecture')) {
-      return 'For your Architecture RFC on Distributed Cache Invalidation: Frame the proposal around business failure risk rather than Redis commands. Point 1: Quantify p99 latency spikes during cache stampedes and their revenue cost. Point 2: Define strict circuit breakers with local in-memory fallbacks. Point 3: Propose a canary shadow-traffic test before touching production clusters.';
-    }
-
-    if (track === 'negotiation' || q.includes('band') || q.includes('compensation') || q.includes('negotiat')) {
-      return 'Anchor on scope before compensation: "I want to ensure we agree on the 12-month platform deliverables for this role first. Once we lock the organizational charter, aligning the band is straightforward." If they claim you are at the top of the Staff band, use that as explicit justification for the Director title transition.';
-    }
-
-    if (track === 'skiplevel' || q.includes('skip-level') || q.includes('vp') || q.includes('1:1')) {
-      return 'For your skip-level 1:1: Don\'t treat it as a status report. Treat it as strategic horizon scanning. Ask: "What is the biggest operational risk keeping you up about our engineering org over the next 12 months, and how can my team de-risk it?" This immediately signals Director-level organizational awareness.';
-    }
-
-    if (q.includes('why now') || q.includes('timing')) {
-      return 'Try this framing: "The organization is reorganizing its core infrastructure now — waiting an extra cycle risks an external hire inheriting this scope. I’ve owned cross-system reliability and team alignment for two quarters; the Director title eliminates the authority mismatch." Practice delivering that in under 30 seconds.';
-    }
-
-    if (q.includes('no') || q.includes('not this cycle') || q.includes('pushback')) {
-      return `When leadership says "not this cycle", never accept it passively. Ask: "What specific operational outcome or leadership proof-point is needed to make this an unequivocal yes next cycle? Let's write that down today." Then bring those exact criteria to ${this.mentorName()} in your upcoming session to build your evidence dossier.`;
-    }
-
-    if (q.includes('changed') || q.includes('summar') || q.includes('status')) {
-      return `Summary of your progress: Roadmap is at ${this.milestoneProgress()}% completion. You have completed the Competency Mapping milestone and have "${this.milestoneTitle()}" in flight. Your next session is ${this.nextSessionInfo()}.`;
-    }
-
-    return `Lead directly with the friction point: "Here is the exact dilemma I'm facing: [describe 1 sentence]. Here is my proposal. What blind spots am I overlooking?" Notice where you feel resistance — that is where the growth leverage sits.`;
-  }
-
   private scrollLogToBottom(): void {
     setTimeout(() => {
       const el = document.getElementById('coachLog');

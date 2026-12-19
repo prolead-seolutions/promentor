@@ -1007,3 +1007,22 @@
     background: #B91C1C !important;
   }
 }
+
+:host {
+  display: block;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+  .dgrid,
+  .sub-perks-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tx-table-wrap,
+  .billing-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}

@@ -1499,5 +1499,101 @@ func (h *UserHandler) VerifyPasskeyLogin(w http.ResponseWriter, r *http.Request)
 	respond.OK(w, resp)
 }
 
+// GetMyPurpleBadge returns the authenticated mentor's purple verification badge status and current fee.
+func (h *UserHandler) GetMyPurpleBadge(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "unauthorized")
+		return
+	}
+	res, err := h.UUsecase.GetMyPurpleBadge(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
+// SubmitPurpleBadge submits certification evidence for admin purple verification badge approval.
+func (h *UserHandler) SubmitPurpleBadge(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "unauthorized")
+		return
+	}
+	var req domain.SubmitPurpleBadgeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	res, err := h.UUsecase.SubmitPurpleBadge(r.Context(), userID, &req)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
+// PayPurpleBadge pays the admin-configured fee to activate and keep the mentor's purple verification badge.
+func (h *UserHandler) PayPurpleBadge(w http.ResponseWriter, r *http.Request) {
+	userID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "unauthorized")
+		return
+	}
+	res, err := h.UUsecase.PayPurpleBadge(r.Context(), userID)
+	if err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, res)
+}
+
+// ListPurpleBadgeRequests lists mentor purple verification badge submissions and current fee for admin review.
+func (h *UserHandler) ListPurpleBadgeRequests(w http.ResponseWriter, r *http.Request) {
+	status := r.URL.Query().Get("status")
+	items, err := h.UUsecase.ListPurpleBadgeRequests(r.Context(), status)
+	if err != nil {
+		respond.InternalError(w)
+		return
+	}
+	feeCents, _ := h.UUsecase.GetPurpleBadgeFee(r.Context())
+	respond.OK(w, map[string]interface{}{
+		"requests":  items,
+		"fee_cents": feeCents,
+	})
+}
+
+// ReviewPurpleBadge approves or rejects a mentor's certification submission for the purple verification badge.
+func (h *UserHandler) ReviewPurpleBadge(w http.ResponseWriter, r *http.Request) {
+	adminID, ok := middleware.UserIDFromCtx(r)
+	if !ok {
+		respond.Unauthorized(w, "unauthorized")
+		return
+	}
+	mentorID := chi.URLParam(r, "id")
+	var req domain.ReviewPurpleBadgeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if err := h.UUsecase.ReviewPurpleBadge(r.Context(), adminID, mentorID, &req); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]string{"message": "purple badge status updated"})
+}
+
+// SetPurpleBadgeFee updates the admin-configured fee required to activate/keep the purple verification badge.
+func (h *UserHandler) SetPurpleBadgeFee(w http.ResponseWriter, r *http.Request) {
+	var req domain.SetPurpleBadgeFeeRequest
+	if !respond.DecodeJSON(w, r, &req) {
+		return
+	}
+	if err := h.UUsecase.SetPurpleBadgeFee(r.Context(), req.FeeCents); err != nil {
+		respond.BadRequest(w, err.Error())
+		return
+	}
+	respond.OK(w, map[string]interface{}{"fee_cents": req.FeeCents})
+}
+
 
 

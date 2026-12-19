@@ -412,6 +412,18 @@ export class ApiAdminRepository extends AdminRepository {
     });
   }
 
+  getPurpleBadgeRequests(status = 'all'): Observable<{ requests: any[]; fee_cents: number }> {
+    return this.api.get<{ requests: any[]; fee_cents: number }>('/admin/purple-badges', { params: { status } });
+  }
+
+  reviewPurpleBadge(mentorId: string, action: 'approve' | 'reject', notes = ''): Observable<{ message: string }> {
+    return this.api.patch<{ message: string }>(`/admin/purple-badges/${mentorId}`, { action, notes });
+  }
+
+  setPurpleBadgeFee(feeCents: number): Observable<{ fee_cents: number }> {
+    return this.api.put<{ fee_cents: number }>('/admin/purple-badges/fee', { fee_cents: feeCents });
+  }
+
   // System Operations & Outbox
   getOutboxEvents(): Observable<import('../../domain/models/admin.model').OutboxEvent[]> {
     return this.api.get<any[]>('/admin/outbox').pipe(

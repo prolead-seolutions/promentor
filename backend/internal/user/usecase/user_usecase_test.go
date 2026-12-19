@@ -203,6 +203,12 @@ func (m *mockUserRepo) UnlockAchievement(ctx context.Context, userID, slug, titl
 func (m *mockUserRepo) ExportUserArchive(ctx context.Context, userID string) (*domain.UserArchiveExport, error) {
 	return &domain.UserArchiveExport{User: domain.User{ID: userID}}, nil
 }
+func (m *mockUserRepo) GetPurpleBadgeFeeCents(ctx context.Context) (int64, error) { return 4900, nil }
+func (m *mockUserRepo) SetPurpleBadgeFeeCents(ctx context.Context, feeCents int64) error { return nil }
+func (m *mockUserRepo) SubmitPurpleBadge(ctx context.Context, userID, certURL, notes string) error { return nil }
+func (m *mockUserRepo) PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error { return nil }
+func (m *mockUserRepo) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) { return nil, nil }
+func (m *mockUserRepo) ReviewPurpleBadge(ctx context.Context, adminID, mentorID, status, notes string) error { return nil }
 
 
 type mockMailer struct{}

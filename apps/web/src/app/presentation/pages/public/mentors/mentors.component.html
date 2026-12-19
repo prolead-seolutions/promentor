@@ -126,7 +126,7 @@
                     class="ava ava-52 mc-avatar"
                   />
                   <div class="mc-info">
-                    <h3 class="mc-name">{{ mentor.name }}</h3>
+                    <h3 class="mc-name">{{ mentor.name }}<app-purple-verified-tick [active]="!!mentor.purpleBadgeActive" [size]="15" /></h3>
                     <div class="mc-title">{{ mentor.title }}</div>
                     @if (mentor.company) {
                       <div class="mc-company">
@@ -204,7 +204,7 @@
               <span class="pill pill-ok"><i></i>Verified Mentor</span>
               <span class="pill pill-gold"><i></i>{{ m.experienceYears || 10 }}+ yrs leadership</span>
             </div>
-            <h2 class="mod-name">{{ m.name }}</h2>
+            <h2 class="mod-name">{{ m.name }}<app-purple-verified-tick [active]="!!m.purpleBadgeActive" [size]="18" /></h2>
             <div class="mod-title">{{ m.title }}</div>
             <div class="mod-company">{{ m.company }}{{ m.industry ? ' · ' + m.industry : '' }}</div>
           </div>

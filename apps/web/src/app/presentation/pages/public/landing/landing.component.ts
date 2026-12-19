@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PurpleVerifiedTickComponent } from '@presentation/components/purple-verified-tick.component';
 import { RouterLink } from '@angular/router';
 import { CmsService } from '../../../../core/infrastructure/services/cms.service';
 import { PageSection } from '../../../../core/domain/models/cms.model';
@@ -35,7 +36,7 @@ export interface TestimonialItem {
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, PurpleVerifiedTickComponent],
   templateUrl: './landing.component.html',
   styleUrl: './landing.component.scss'
 })

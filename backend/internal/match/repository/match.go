@@ -45,9 +45,10 @@ func (r *postgresMatchRepository) SearchMentors(ctx context.Context, criteria do
 		HourlyRateCents int64
 		Timezone        string
 		Languages       string
-		AverageRating   float64
-		ReviewCount     int
-		FavMentorID     *string // NULL when not a favorite
+		AverageRating     float64
+		ReviewCount       int
+		PurpleBadgeStatus string
+		FavMentorID       *string // NULL when not a favorite
 	}
 
 	q := r.db.WithContext(ctx).
@@ -58,7 +59,7 @@ func (r *postgresMatchRepository) SearchMentors(ctx context.Context, criteria do
 	selectCols := `profiles.id, profiles.user_id, profiles.first_name, profiles.last_name,
 			profiles.bio, profiles.avatar_url, profiles.industry, profiles.experience_level,
 			profiles.skills, profiles.hourly_rate_cents, profiles.timezone, profiles.languages,
-			profiles.average_rating, profiles.review_count`
+			profiles.average_rating, profiles.review_count, profiles.purple_badge_status`
 
 	if criteria.MenteeID != "" {
 		q = q.Select(selectCols + `, fav.mentor_id AS fav_mentor_id`).
@@ -146,10 +147,11 @@ func (r *postgresMatchRepository) SearchMentors(ctx context.Context, criteria do
 			HourlyRateCents: p.HourlyRateCents,
 			Timezone:        p.Timezone,
 			Languages:       p.Languages,
-			AverageRating:   p.AverageRating,
-			ReviewCount:     p.ReviewCount,
-			IsFavorite:      p.FavMentorID != nil,
-			Badges:          badgeMap[p.UserID],
+			AverageRating:     p.AverageRating,
+			ReviewCount:       p.ReviewCount,
+			IsFavorite:        p.FavMentorID != nil,
+			PurpleBadgeActive: p.PurpleBadgeStatus == "active",
+			Badges:            badgeMap[p.UserID],
 		})
 	}
 	return mentors, nil

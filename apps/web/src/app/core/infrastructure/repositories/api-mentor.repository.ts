@@ -49,6 +49,7 @@ export class ApiMentorRepository extends MentorRepository {
       matchScore: calibratedMatchScore,
       badge: topBadge,
       verified: true,
+      purpleBadgeActive: Boolean(m.purple_badge_active),
       industry: m.industry || 'Engineering',
       experienceYears: 10,
       topics: topics.length > 0 ? topics : ['Engineering', 'Architecture', 'Leadership'],

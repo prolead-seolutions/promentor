@@ -446,6 +446,7 @@ func (u *userUsecase) enrichUserWithProfile(ctx context.Context, user *domain.Us
 		user.Industry = profile.Industry
 		user.ExperienceLevel = profile.ExperienceLevel
 		user.IsMentorApproved = profile.IsMentorApproved
+		user.PurpleBadgeActive = profile.PurpleBadgeActive
 		user.ProfileComplete = profile.ProfileCompleteness >= 50 || (profile.FirstName != "" && (profile.Bio != "" || profile.Industry != ""))
 	}
 	if app, err := u.userRepo.GetApplicationByUserID(ctx, user.ID); err == nil && app != nil {
@@ -990,5 +991,77 @@ func exchangeGoogleAuthCode(ctx context.Context, code string) (*googleTokenInfo,
 		return verifyGoogleIDToken(ctx, tokenResp.IDToken)
 	}
 	return nil, errors.New("failed to retrieve id_token from google oauth response")
+}
+
+func (u *userUsecase) GetMyPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	prof, err := u.userRepo.GetProfileByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	feeCents, err := u.userRepo.GetPurpleBadgeFeeCents(ctx)
+	if err != nil {
+		feeCents = 4900
+	}
+	status := prof.PurpleBadgeStatus
+	if status == "" {
+		status = "none"
+	}
+	return &domain.PurpleBadgeStatusDTO{
+		Status:   status,
+		Active:   status == "active",
+		CertURL:  prof.PurpleBadgeCertURL,
+		Notes:    prof.PurpleBadgeNotes,
+		FeeCents: feeCents,
+	}, nil
+}
+
+func (u *userUsecase) SubmitPurpleBadge(ctx context.Context, userID string, req *domain.SubmitPurpleBadgeRequest) (*domain.PurpleBadgeStatusDTO, error) {
+	if strings.TrimSpace(req.CertURL) == "" {
+		return nil, errors.New("certification document or URL is required")
+	}
+	if err := u.userRepo.SubmitPurpleBadge(ctx, userID, strings.TrimSpace(req.CertURL), strings.TrimSpace(req.Notes)); err != nil {
+		return nil, err
+	}
+	return u.GetMyPurpleBadge(ctx, userID)
+}
+
+func (u *userUsecase) PayPurpleBadge(ctx context.Context, userID string) (*domain.PurpleBadgeStatusDTO, error) {
+	prof, err := u.userRepo.GetProfileByUserID(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	if prof.PurpleBadgeStatus != "approved_unpaid" {
+		return nil, errors.New("purple verification badge must be approved by admin before payment")
+	}
+	feeCents, err := u.userRepo.GetPurpleBadgeFeeCents(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := u.userRepo.PayPurpleBadge(ctx, userID, feeCents); err != nil {
+		return nil, err
+	}
+	return u.GetMyPurpleBadge(ctx, userID)
+}
+
+func (u *userUsecase) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) {
+	return u.userRepo.ListPurpleBadgeRequests(ctx, status)
+}
+
+func (u *userUsecase) ReviewPurpleBadge(ctx context.Context, adminID, mentorID string, req *domain.ReviewPurpleBadgeRequest) error {
+	status := "rejected"
+	if strings.ToLower(strings.TrimSpace(req.Action)) == "approve" {
+		status = "approved_unpaid"
+	} else if strings.ToLower(strings.TrimSpace(req.Action)) != "reject" {
+		return errors.New("action must be approve or reject")
+	}
+	return u.userRepo.ReviewPurpleBadge(ctx, adminID, mentorID, status, strings.TrimSpace(req.Notes))
+}
+
+func (u *userUsecase) GetPurpleBadgeFee(ctx context.Context) (int64, error) {
+	return u.userRepo.GetPurpleBadgeFeeCents(ctx)
+}
+
+func (u *userUsecase) SetPurpleBadgeFee(ctx context.Context, feeCents int64) error {
+	return u.userRepo.SetPurpleBadgeFeeCents(ctx, feeCents)
 }
 

@@ -74,44 +74,6 @@ export class AdminFinanceComponent implements OnInit {
     this.store.loadChargebackDisputes();
     this.store.loadCancellationUnderwriting();
     this.store.loadSubscriptionPlans();
-    if (this.holds().length === 0) {
-      this.holds.set([
-        {
-          id: 'esc_9f82a1',
-          mentee: 'Alex Chen',
-          menteeEmail: 'alex.chen@techcorp.io',
-          mentor: 'Sarah Connor',
-          mentorEmail: 'sarah.c@cloudscale.net',
-          amount: 250.00,
-          date: 'Nov 27, 2026',
-          status: 'disputed',
-          disputeReason: 'Mentor arrived 20 minutes late and audio was severely distorted.',
-          sessionNotes: 'WebRTC telemetry indicated mentor experienced 8.2% packet loss and high jitter on home ISP.'
-        },
-        {
-          id: 'esc_3b71c4',
-          mentee: 'Priya Sharma',
-          menteeEmail: 'priya.s@fintech.co',
-          mentor: 'David Marcus',
-          mentorEmail: 'david.m@payments.org',
-          amount: 320.00,
-          date: 'Nov 27, 2026',
-          status: 'held',
-          sessionNotes: 'Session completed successfully. Automatic 24-hour escrow hold active before release.'
-        },
-        {
-          id: 'esc_1a49e8',
-          mentee: 'Marcus Vance',
-          menteeEmail: 'marcus.v@enterpriseco.com',
-          mentor: 'Elena Rostova',
-          mentorEmail: 'elena.r@quantum.ai',
-          amount: 450.00,
-          date: 'Nov 26, 2026',
-          status: 'released',
-          sessionNotes: 'Session verified, 60 minutes duration, both parties submitted 5-star quick feedback.'
-        }
-      ]);
-    }
   }
 
   filteredHolds = () => {

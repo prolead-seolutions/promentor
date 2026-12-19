@@ -12,6 +12,7 @@ export interface Mentor {
   matchReason?: string;
   badge?: string;
   verified: boolean;
+  purpleBadgeActive?: boolean;
   industry: string;
   experienceYears: number;
   topics: string[];

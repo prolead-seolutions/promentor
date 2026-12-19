@@ -61,8 +61,15 @@ type Profile struct {
 	NotificationReminders       bool     `gorm:"default:true"`
 	NotificationMessages        bool     `gorm:"default:true"`
 	NotificationAnnouncements   bool     `gorm:"default:true"`
-	IsMentorApproved            bool     `gorm:"default:false"`
-	IsAcceptingMentees          bool     `gorm:"default:true"`
+	IsMentorApproved            bool       `gorm:"default:false"`
+	IsAcceptingMentees          bool       `gorm:"default:true"`
+	PurpleBadgeStatus           string     `gorm:"size:32;not null;default:'none'"`
+	PurpleBadgeCertURL          string     `gorm:"type:text;not null;default:''"`
+	PurpleBadgeNotes            string     `gorm:"type:text;not null;default:''"`
+	PurpleBadgeReviewedBy       *string    `gorm:"type:uuid"`
+	PurpleBadgeReviewedAt       *time.Time
+	PurpleBadgePaidAt           *time.Time
+	PurpleBadgeFeePaidCents     int64      `gorm:"not null;default:0"`
 	ProfileCompleteness         int      `gorm:"default:0"`
 	SkillVector                 string   `gorm:"type:text"` // Serialized dense vector/pgvector representation
 	GoalVector                  string   `gorm:"type:text"` // Serialized dense goal vector

@@ -145,7 +145,7 @@
               loading="lazy"
             />
             <div class="mc-header">
-              <b class="mc-name">{{ m.name }}</b>
+              <b class="mc-name">{{ m.name }}<app-purple-verified-tick [active]="!!m.purpleBadgeActive" [size]="15" /></b>
               <span class="mc-role">{{ m.title }}{{ m.company ? ' · ' + m.company : '' }}</span>
             </div>
           </div>
