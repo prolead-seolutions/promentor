@@ -87,6 +87,11 @@
       <span>Profile Setup</span>
     </a>
 
+    <a routerLink="/mentor/profile" fragment="verification-badge" (click)="closeMobileNav()">
+      <span class="sn-ic ic-spark"><i></i><i></i><i></i></span>
+      <span>Verification Badge</span>
+    </a>
+
     <a routerLink="/mentor/availability" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic m-avail"><i></i><i></i></span>
       <span>Availability</span>
@@ -116,6 +121,13 @@
       <span class="sn-ic ic-user"><i></i><i></i></span>
       <span>Trust &amp; Safety</span>
     </a>
+
+    @if (isAdmin()) {
+      <a href="https://admin-staging.getpromentor.com" target="_blank" rel="noopener noreferrer" (click)="closeMobileNav()">
+        <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
+        <span>Admin Console ↗</span>
+      </a>
+    }
 
     <!-- Foot User & Role Switch -->
     <div class="sn-foot">

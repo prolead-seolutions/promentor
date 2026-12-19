@@ -85,10 +85,12 @@ type Profile struct {
 	NotificationAnnouncements   bool      `json:"notification_announcements"`
 	IsMentorApproved            bool      `json:"is_mentor_approved"`
 	IsAcceptingMentees          bool      `json:"is_accepting_mentees"`
-	PurpleBadgeStatus           string    `json:"purple_badge_status"`
-	PurpleBadgeActive           bool      `json:"purple_badge_active"`
-	PurpleBadgeCertURL          string    `json:"purple_badge_cert_url,omitempty"`
-	PurpleBadgeNotes            string    `json:"purple_badge_notes,omitempty"`
+	PurpleBadgeStatus           string     `json:"purple_badge_status"`
+	PurpleBadgeActive           bool       `json:"purple_badge_active"`
+	PurpleBadgeCertURL          string     `json:"purple_badge_cert_url,omitempty"`
+	PurpleBadgeNotes            string     `json:"purple_badge_notes,omitempty"`
+	PurpleBadgePaidAt           *time.Time `json:"purple_badge_paid_at,omitempty"`
+	PurpleBadgeExpiresAt        *time.Time `json:"purple_badge_expires_at,omitempty"`
 	ProfileCompleteness         int       `json:"profile_completeness"`
 	UITheme                     string    `json:"ui_theme,omitempty"`
 	Locale                      string    `json:"locale,omitempty"`
@@ -357,6 +359,7 @@ type PurpleBadgeStatusDTO struct {
 	FeeCents   int64      `json:"fee_cents"`
 	PaidCents  int64      `json:"paid_cents"`
 	PaidAt     *time.Time `json:"paid_at,omitempty"`
+	ExpiresAt  *time.Time `json:"expires_at,omitempty"`
 	ReviewedAt *time.Time `json:"reviewed_at,omitempty"`
 }
 
@@ -385,6 +388,7 @@ type PurpleBadgeRequestItem struct {
 	FeeCents   int64      `json:"fee_cents"`
 	PaidCents  int64      `json:"paid_cents"`
 	PaidAt     *time.Time `json:"paid_at,omitempty"`
+	ExpiresAt  *time.Time `json:"expires_at,omitempty"`
 	ReviewedAt *time.Time `json:"reviewed_at,omitempty"`
 }
 

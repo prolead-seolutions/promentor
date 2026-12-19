@@ -708,9 +708,11 @@ func modelToProfile(m *models.Profile) *domain.Profile {
 		IsMentorApproved:            m.IsMentorApproved,
 		IsAcceptingMentees:          m.IsAcceptingMentees,
 		PurpleBadgeStatus:           m.PurpleBadgeStatus,
-		PurpleBadgeActive:           m.PurpleBadgeStatus == "active",
+		PurpleBadgeActive:           m.PurpleBadgeStatus == "active" && (m.PurpleBadgeExpiresAt == nil || m.PurpleBadgeExpiresAt.After(time.Now().UTC())),
 		PurpleBadgeCertURL:          m.PurpleBadgeCertURL,
 		PurpleBadgeNotes:            m.PurpleBadgeNotes,
+		PurpleBadgePaidAt:           m.PurpleBadgePaidAt,
+		PurpleBadgeExpiresAt:        m.PurpleBadgeExpiresAt,
 		ProfileCompleteness:         m.ProfileCompleteness,
 		UITheme:                     m.UITheme,
 		Locale:                      m.Locale,
@@ -941,13 +943,40 @@ func (r *postgresUserRepository) SubmitPurpleBadge(ctx context.Context, userID, 
 
 func (r *postgresUserRepository) PayPurpleBadge(ctx context.Context, userID string, feeCents int64) error {
 	now := time.Now().UTC()
-	return r.db.WithContext(ctx).Model(&models.Profile{}).
-		Where("user_id = ? AND purple_badge_status = ?", userID, "approved_unpaid").
-		Updates(map[string]interface{}{
-			"purple_badge_status":         "active",
-			"purple_badge_paid_at":        &now,
-			"purple_badge_fee_paid_cents": feeCents,
-		}).Error
+	expires := now.Add(30 * 24 * time.Hour)
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Model(&models.Profile{}).
+			Where("user_id = ? AND (purple_badge_status = ? OR (purple_badge_status = ? AND purple_badge_expires_at <= ?))", userID, "approved_unpaid", "active", now).
+			Updates(map[string]interface{}{
+				"purple_badge_status":         "active",
+				"purple_badge_paid_at":        &now,
+				"purple_badge_expires_at":     &expires,
+				"purple_badge_reminded_at":    nil,
+				"purple_badge_fee_paid_cents": feeCents,
+			})
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return errors.New("purple badge is not eligible for payment or already active")
+		}
+		if feeCents > 0 {
+			entry := models.LedgerEntry{
+				TransactionID: userID,
+				AccountID:     userID,
+				AccountType:   "platform_commission",
+				EntryType:     "credit",
+				Amount:        feeCents,
+				Currency:      "USD",
+				Description:   "Purple Verification Badge (30-day cycle)",
+				CreatedAt:     now,
+			}
+			if err := tx.Create(&entry).Error; err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
 func (r *postgresUserRepository) ListPurpleBadgeRequests(ctx context.Context, status string) ([]domain.PurpleBadgeRequestItem, error) {
@@ -962,11 +991,12 @@ func (r *postgresUserRepository) ListPurpleBadgeRequests(ctx context.Context, st
 		Notes      string
 		PaidCents  int64
 		PaidAt     *time.Time
+		ExpiresAt  *time.Time
 		ReviewedAt *time.Time
 	}
 	q := r.db.WithContext(ctx).
 		Table("profiles").
-		Select("profiles.user_id, users.email, profiles.first_name, profiles.last_name, profiles.purple_badge_status AS status, profiles.purple_badge_cert_url AS cert_url, profiles.purple_badge_notes AS notes, profiles.purple_badge_fee_paid_cents AS paid_cents, profiles.purple_badge_paid_at AS paid_at, profiles.purple_badge_reviewed_at AS reviewed_at").
+		Select("profiles.user_id, users.email, profiles.first_name, profiles.last_name, profiles.purple_badge_status AS status, profiles.purple_badge_cert_url AS cert_url, profiles.purple_badge_notes AS notes, profiles.purple_badge_fee_paid_cents AS paid_cents, profiles.purple_badge_paid_at AS paid_at, profiles.purple_badge_expires_at AS expires_at, profiles.purple_badge_reviewed_at AS reviewed_at").
 		Joins("JOIN users ON users.id = profiles.user_id")
 	if status != "" && status != "all" {
 		q = q.Where("profiles.purple_badge_status = ?", status)
@@ -990,6 +1020,7 @@ func (r *postgresUserRepository) ListPurpleBadgeRequests(ctx context.Context, st
 			FeeCents:   feeCents,
 			PaidCents:  rw.PaidCents,
 			PaidAt:     rw.PaidAt,
+			ExpiresAt:  rw.ExpiresAt,
 			ReviewedAt: rw.ReviewedAt,
 		}
 	}

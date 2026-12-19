@@ -40,6 +40,7 @@ export class MentorDashboardComponent implements OnInit {
   readonly allSessions = signal<MentorshipSession[]>([]);
   readonly earnings = signal<MentorEarnings | null>(null);
   readonly openToRequests = signal<boolean>(true);
+  readonly purpleBadge = signal<{ status: string; active: boolean; fee_cents: number; expires_at?: string } | null>(null);
 
   readonly mentorId = computed(() => this.store.currentUser().id);
 
@@ -110,6 +111,11 @@ export class MentorDashboardComponent implements OnInit {
 
   loadDashboardData(): void {
     this.loading.set(true);
+
+    this.api.get<any>('/users/me/purple-badge').subscribe({
+      next: (res) => this.purpleBadge.set(res),
+      error: () => {}
+    });
 
     // 1. Fetch live sessions for mentor from Go database
     this.sessionRepo.getSessions(undefined, 'mentor').subscribe({

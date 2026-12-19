@@ -1006,12 +1006,15 @@ func (u *userUsecase) GetMyPurpleBadge(ctx context.Context, userID string) (*dom
 	if status == "" {
 		status = "none"
 	}
+	active := status == "active" && (prof.PurpleBadgeExpiresAt == nil || prof.PurpleBadgeExpiresAt.After(time.Now().UTC()))
 	return &domain.PurpleBadgeStatusDTO{
-		Status:   status,
-		Active:   status == "active",
-		CertURL:  prof.PurpleBadgeCertURL,
-		Notes:    prof.PurpleBadgeNotes,
-		FeeCents: feeCents,
+		Status:    status,
+		Active:    active,
+		CertURL:   prof.PurpleBadgeCertURL,
+		Notes:     prof.PurpleBadgeNotes,
+		FeeCents:  feeCents,
+		PaidAt:    prof.PurpleBadgePaidAt,
+		ExpiresAt: prof.PurpleBadgeExpiresAt,
 	}, nil
 }
 
@@ -1030,8 +1033,9 @@ func (u *userUsecase) PayPurpleBadge(ctx context.Context, userID string) (*domai
 	if err != nil {
 		return nil, err
 	}
-	if prof.PurpleBadgeStatus != "approved_unpaid" {
-		return nil, errors.New("purple verification badge must be approved by admin before payment")
+	expired := prof.PurpleBadgeStatus == "active" && prof.PurpleBadgeExpiresAt != nil && !prof.PurpleBadgeExpiresAt.After(time.Now().UTC())
+	if prof.PurpleBadgeStatus != "approved_unpaid" && !expired {
+		return nil, errors.New("purple verification badge must be approved by admin or expired before payment")
 	}
 	feeCents, err := u.userRepo.GetPurpleBadgeFeeCents(ctx)
 	if err != nil {

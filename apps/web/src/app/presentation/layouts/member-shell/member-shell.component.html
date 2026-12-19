@@ -106,6 +106,13 @@
       <span>Trust &amp; Safety</span>
     </a>
 
+    @if (isAdmin()) {
+      <a href="https://admin-staging.getpromentor.com" target="_blank" rel="noopener noreferrer" (click)="closeMobileNav()">
+        <span class="sn-ic ic-home"><i></i><i></i><i></i><i></i></span>
+        <span>Admin Console ↗</span>
+      </a>
+    }
+
     <a routerLink="/mentee/profile" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-user"><i></i><i></i></span>
       <span>Profile</span>

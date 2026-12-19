@@ -187,8 +187,11 @@ func (u *paymentUsecase) CreateCheckoutSession(ctx context.Context, menteeID str
 
 	csRes, err := stripe.CreateCheckoutSession(ctx, req.AmountCents, currency, successURL, cancelURL, meta)
 	if err != nil {
-		// If Stripe API is unconfigured or returns an error, fallback gracefully
-		logger.Log.Warn("Stripe CreateCheckoutSession fallback", zap.Error(err))
+		env := strings.ToLower(config.Get("APP_ENV", "development"))
+		if env == "production" || env == "prod" || env == "staging" {
+			return nil, fmt.Errorf("stripe checkout session creation failed: %w", err)
+		}
+		logger.Log.Warn("Stripe CreateCheckoutSession fallback used in non-production", zap.Error(err))
 		sessionID := fmt.Sprintf("cs_mock_%s_%d", menteeID, time.Now().UnixNano())
 		return &domain.CheckoutSessionResponse{
 			CheckoutSessionID: sessionID,

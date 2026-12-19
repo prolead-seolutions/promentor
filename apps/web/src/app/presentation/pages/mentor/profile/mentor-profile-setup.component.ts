@@ -22,7 +22,7 @@ export class MentorProfileSetupComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   readonly store = inject(AppStore);
 
-  readonly purpleBadge = signal<{ status: string; active: boolean; cert_url?: string; notes?: string; fee_cents: number } | null>(null);
+  readonly purpleBadge = signal<{ status: string; active: boolean; cert_url?: string; notes?: string; fee_cents: number; paid_at?: string; expires_at?: string } | null>(null);
   readonly purpleCertUrl = signal<string>('');
   readonly purpleNotes = signal<string>('');
   readonly submittingPurpleBadge = signal<boolean>(false);
@@ -306,11 +306,12 @@ export class MentorProfileSetupComponent implements OnInit {
 
   previewPublicProfile(): void {
     const id = this.mentorId() || this.store.currentUser().id;
-    if (id) {
-      this.router.navigate(['/mentee/mentor', id]);
-    } else {
-      this.router.navigate(['/mentee/mentor/default']);
+    if (!id) {
+      this.errorMessage.set('Save your profile first before previewing your public page.');
+      return;
     }
+    const url = this.router.serializeUrl(this.router.createUrlTree(['/mentee/mentor', id]));
+    window.open(url, '_blank', 'noopener,noreferrer');
   }
 
   loadPurpleBadge(): void {

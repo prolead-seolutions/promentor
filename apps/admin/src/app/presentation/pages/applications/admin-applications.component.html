@@ -383,7 +383,7 @@
             } @else if (req.status === 'approved_unpaid') {
               <span style="font-size:12px; color:#b45309; font-weight:600;">Awaiting Mentor Payment (${{ (req.fee_cents / 100) | number:'1.2-2' }})</span>
             } @else if (req.status === 'active') {
-              <span style="font-size:12px; color:#7C3AED; font-weight:700;">Active Purple Badge ✓</span>
+              <span style="font-size:12px; color:#7C3AED; font-weight:700;">Active Purple Badge ✓@if (req.expires_at) { · until {{ req.expires_at | date:'d MMM y' }} }</span>
             }
           </div>
         </div>

@@ -35,7 +35,7 @@ import { CommonModule } from '@angular/common';
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 48px 24px;
+      padding: 24px;
       background: var(--surface, #ffffff);
       border-radius: 14px;
       border: 1px dashed var(--line-2, #e5e7eb);

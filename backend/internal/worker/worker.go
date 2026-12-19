@@ -125,6 +125,7 @@ const (
 		case <-tokenTicker.C:
 			w.withAdvisoryLock(ctx, LockKeyExpiredTokens, func() {
 				w.cleanupExpiredTokens(ctx)
+				w.expirePurpleBadges(ctx)
 			})
 		case <-cacheWarmTicker.C:
 			w.withAdvisoryLock(ctx, LockKeyCacheWarming, func() {
@@ -514,6 +515,45 @@ func (w *BackgroundWorker) warmFeaturedMentorCache(ctx context.Context) {
 			if data, err := json.Marshal(rows); err == nil {
 				_ = c.Set(ctx, "mentor:avail:"+mid, string(data), 120*time.Second)
 			}
+		}
+	}
+}
+
+func (w *BackgroundWorker) expirePurpleBadges(ctx context.Context) {
+	now := time.Now().UTC()
+	res := w.db.WithContext(ctx).Model(&models.Profile{}).
+		Where("purple_badge_status = ? AND purple_badge_expires_at IS NOT NULL AND purple_badge_expires_at <= ?", "active", now).
+		Update("purple_badge_status", "approved_unpaid")
+	if res.Error != nil {
+		logger.Log.Warn("failed to expire purple verification badges", zap.Error(res.Error))
+	} else if res.RowsAffected > 0 {
+		logger.Log.Info("expired unpaid purple verification badges", zap.Int64("count", res.RowsAffected))
+	}
+
+	if w.mailer == nil {
+		return
+	}
+	type expiringRow struct {
+		UserID    string
+		Email     string
+		ExpiresAt time.Time
+	}
+	var expiring []expiringRow
+	windowStart := now.Add(23 * time.Hour)
+	windowEnd := now.Add(7 * 24 * time.Hour)
+	_ = w.db.WithContext(ctx).
+		Table("profiles").
+		Select("profiles.user_id, users.email, profiles.purple_badge_expires_at AS expires_at").
+		Joins("JOIN users ON users.id = profiles.user_id").
+		Where("profiles.purple_badge_status = ? AND profiles.purple_badge_expires_at BETWEEN ? AND ? AND profiles.purple_badge_reminded_at IS NULL", "active", windowStart, windowEnd).
+		Scan(&expiring).Error
+	for _, row := range expiring {
+		subject := "Action required: Renew your ProMentor Purple Verification Badge"
+		body := fmt.Sprintf("Your Purple Verification Badge expires on %s. Renew it in your Mentor Profile Setup to keep your verification tick active.", row.ExpiresAt.Format("2 Jan 2006"))
+		if err := w.mailer.SendNotificationEmail(row.Email, subject, body); err == nil {
+			_ = w.db.WithContext(ctx).Model(&models.Profile{}).
+				Where("user_id = ?", row.UserID).
+				Update("purple_badge_reminded_at", now).Error
 		}
 	}
 }

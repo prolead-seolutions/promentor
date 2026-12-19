@@ -44,6 +44,12 @@ export class MemberShellComponent implements OnInit {
     });
   }
 
+  readonly isAdmin = computed(() => {
+    const u = this.store.currentUser() as any;
+    const role = (u?.role || '').toLowerCase();
+    return role === 'admin' || role === 'super_admin' || u?.isAdmin === true;
+  });
+
   ngOnInit(): void {
     this.coachStatus.load();
     this.refreshSidebarCounts();

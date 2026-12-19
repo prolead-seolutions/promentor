@@ -69,6 +69,8 @@ type Profile struct {
 	PurpleBadgeReviewedBy       *string    `gorm:"type:uuid"`
 	PurpleBadgeReviewedAt       *time.Time
 	PurpleBadgePaidAt           *time.Time
+	PurpleBadgeExpiresAt        *time.Time
+	PurpleBadgeRemindedAt       *time.Time
 	PurpleBadgeFeePaidCents     int64      `gorm:"not null;default:0"`
 	ProfileCompleteness         int      `gorm:"default:0"`
 	SkillVector                 string   `gorm:"type:text"` // Serialized dense vector/pgvector representation
