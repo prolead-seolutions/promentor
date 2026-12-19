@@ -1,4 +1,4 @@
-:host {
+  c                                                                                                                                          mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm                                                      m,evkow.alert-close          jnnnnNCB :host {
   display: block;
 }
 
@@ -57,7 +57,7 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 3px 8px;
-  border-radius: 2px;
+  border-radius: 4px;
 
   &.badge-green {
     background: #e6f4ea;
@@ -113,7 +113,7 @@
   background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 65%, var(--navy-soft) 100%);
   color: #fff;
   padding: 22px 24px;
-  border-radius: 6px;
+  border-radius: 0;
   position: relative;
   overflow: hidden;
   box-shadow: 0 4px 18px rgba(16, 26, 58, 0.12);
@@ -145,7 +145,7 @@
       position: absolute;
       inset: 4px;
       border: 1px solid rgba(0,0,0,0.18);
-      border-radius: 2px;
+      border-radius: 4px;
     }
   }
 
@@ -652,7 +652,7 @@
 
 .sub-alert {
   padding: 12px 16px;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 13px;
   font-weight: 600;
   display: flex;
@@ -708,7 +708,7 @@
         color: #15803D;
         background: #DCFCE7;
         padding: 3px 8px;
-        border-radius: 999px;
+        border-radius: 4px;
 
         .live-dot {
           width: 6px;

@@ -10,10 +10,23 @@
         <h1><span class="hero-highlight-gold">Masterclasses.</span></h1>
         <p>Teach once, earn while you sleep. Keep <b>70%</b> royalty on all live cohort ticket sales and recording streams.</p>
       </div>
-      <div class="hero-actions" style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-gold btn-sm" (click)="openEditor()">+ New Masterclass</button>
-        <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)" (click)="openProgramModal('class')">+ New Live Class</button>
-        <button class="btn btn-ghost btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.28)" (click)="openProgramModal('certification')">+ New Certification</button>
+      <div class="hero-actions" style="position:relative">
+        <button type="button" class="btn btn-gold btn-sm" (click)="showCreateMenu.set(!showCreateMenu())">
+          + Create &#9662;
+        </button>
+        @if (showCreateMenu()) {
+          <div style="position:absolute;right:0;top:100%;margin-top:6px;min-width:210px;background:#fff;border:1px solid var(--line,#e2e8f0);box-shadow:0 12px 28px rgba(15,23,42,0.16);z-index:30;display:flex;flex-direction:column">
+            <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start;border:none;text-align:left;color:var(--ink)" (click)="showCreateMenu.set(false); openEditor()">
+              Masterclass
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start;border:none;border-top:1px solid var(--line,#e2e8f0);text-align:left;color:var(--ink)" (click)="showCreateMenu.set(false); openProgramModal('class')">
+              Live Class
+            </button>
+            <button type="button" class="btn btn-ghost btn-sm" style="justify-content:flex-start;border:none;border-top:1px solid var(--line,#e2e8f0);text-align:left;color:var(--ink)" (click)="showCreateMenu.set(false); openProgramModal('certification')">
+              Certification Programme
+            </button>
+          </div>
+        }
       </div>
     </div>
   </div>
@@ -44,7 +57,7 @@
 
   <div class="dgrid">
     <div class="card stat card-hover">
-      <span class="sv">${{ monthlyRevenue() }}</span>
+      <span class="sv">${{ monthlyRevenue() | number:'1.0-0' }}</span>
       <span class="sk">Class revenue / mo</span>
       <span class="st up">{{ publishedClasses().length ? '+24% vs last month' : 'No revenue yet' }}</span>
     </div>
@@ -60,19 +73,13 @@
     </div>
   </div>
 
-  <div class="panel-h" style="margin-top:32px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div class="panel-h" style="margin-top:32px;margin-bottom:16px">
     <h3>Live Classes &amp; Certification Programmes</h3>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-ghost btn-sm" (click)="openProgramModal('class')">+ Live Class</button>
-      <button class="btn btn-primary btn-sm" (click)="openProgramModal('certification')">+ Certification Programme</button>
-    </div>
   </div>
   @if (myPrograms().length === 0) {
     <app-empty-state
       title="No live classes or certification programmes yet."
       description="Create a live cohort class or certification programme that mentees can subscribe to and earn verified credentials."
-      actionLabel="+ New Class or Certification"
-      (action)="openProgramModal('certification')"
     ></app-empty-state>
   } @else {
     <div class="card">
@@ -106,8 +113,6 @@
     <app-empty-state
       title="No published masterclasses"
       description="You haven't published any masterclasses yet. Teach once, earn while you sleep."
-      actionLabel="+ New Masterclass"
-      (action)="openEditor()"
     ></app-empty-state>
   } @else {
     <div class="card">
@@ -122,7 +127,7 @@
           </div>
           <div class="si2">
             <b>{{ cls.title }}</b>
-            <span>{{ cls.lessonsCount }} lessons · ${{ cls.price }} · {{ cls.publishedDate }}</span>
+            <span>{{ cls.lessonsCount }} lessons · ${{ cls.price | number:'1.0-0' }} · {{ cls.publishedDate }}</span>
           </div>
           <div class="st-nums">
             <div><b>{{ cls.enrolled }}</b><small>enrolled</small></div>
@@ -163,7 +168,7 @@
           </div>
           <div class="si2">
             <b>{{ draft.title }}</b>
-            <span>{{ draft.lessonsCount }} lessons planned · ${{ draft.price || 129 }}</span>
+            <span>{{ draft.lessonsCount }} lessons planned · ${{ (draft.price || 129) | number:'1.0-0' }}</span>
           </div>
           <span class="pill pill-warn" style="margin-left:auto"><i></i>Draft</span>
           <div class="st-actions-group">

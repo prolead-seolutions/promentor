@@ -48,7 +48,7 @@
 
       @if (pendingRequests().length === 0) {
         <div style="padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px">
-          No pending booking requests right now. Your profile is active and discoverable.
+          No requests yet.
         </div>
       } @else {
         @for (req of pendingRequests(); track req.id) {
@@ -56,9 +56,9 @@
             <span class="ava ava-40" [style.background-image]="'url(' + (req.menteeAvatar || '/images/avatars/default.svg') + ')'"></span>
             <div class="rq">
               <b>{{ req.menteeName }} · {{ req.topic }}</b>
-              <span>{{ req.date || req.scheduledAt }} · earns you ${{ ((req.priceCents || 0) / 100).toFixed(2) }}</span>
+              <span>{{ (req.date || req.scheduledAt) | date:'EEE, d MMM y' }} · earns you ${{ ((req.priceCents || 0) / 100) | number:'1.2-2' }}</span>
             </div>
-            <a [routerLink]="['/mentor/requests', req.id]" class="btn btn-blue btn-sm" (click)="$event.stopPropagation()">
+            <a [routerLink]="['/mentor/requests', req.id]" class="btn btn-gold btn-sm" (click)="$event.stopPropagation()">
               Review
             </a>
           </div>
@@ -81,9 +81,9 @@
               <span class="sd">Next</span>
               <div class="si">
                 <b>{{ upcomingSessions()[0].menteeName }} — {{ upcomingSessions()[0].topic }}</b>
-                <span>{{ upcomingSessions()[0].date }} {{ upcomingSessions()[0].time }} · Video</span>
+                <span>{{ upcomingSessions()[0].date | date:'EEE, d MMM y' }} {{ upcomingSessions()[0].time }} · Video</span>
               </div>
-              <a routerLink="/mentor/prep" class="btn btn-blue btn-sm" style="margin-left:auto">Prep</a>
+              <a routerLink="/mentor/prep" class="btn btn-gold btn-sm" style="margin-left:auto">Prep</a>
             </div>
           </div>
         } @else {
@@ -99,7 +99,7 @@
               <b>{{ sess.menteeName }} — {{ sess.topic }}</b>
               <span>{{ sess.durationMinutes }} min · Video · prep ready</span>
             </div>
-            <a routerLink="/mentor/prep" class="btn btn-blue btn-sm" style="margin-left:auto">Prep</a>
+            <a routerLink="/mentor/prep" class="btn btn-gold btn-sm" style="margin-left:auto">Prep</a>
           </div>
         }
       }
@@ -116,7 +116,7 @@
       <p style="font-size:13px;color:var(--muted);margin:0 0 16px;line-height:1.5">
         Configure your professional title, rate ($/45m), skills, executive bio, and public marketplace presence.
       </p>
-      <a routerLink="/mentor/profile" class="btn btn-blue btn-block btn-sm">
+      <a routerLink="/mentor/profile" class="btn btn-gold btn-block btn-sm">
         Edit Mentor Profile
       </a>
     </div>

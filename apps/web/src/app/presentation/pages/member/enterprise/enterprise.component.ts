@@ -10,15 +10,15 @@ import { Organisation, OrgMember, EnterpriseSkillMatrix } from '@core/domain/mod
   imports: [CommonModule, FormsModule],
   template: `
     <div style="max-width:960px;margin:0 auto;padding:24px;">
-      <h1>Enterprise &amp; Organization Hub</h1>
+      <h1 class="app-page-title" style="font-size:30px;margin:0 0 8px">Enterprise</h1>
       <p style="opacity:.75;margin-bottom:24px;">Create organizations, manage team members, allocate L&amp;D stipends, and inspect skill matrices.</p>
 
       @if (statusMsg()) {
         <div style="padding:12px 16px;border-radius:8px;background:rgba(79,70,229,.12);margin-bottom:16px;">{{ statusMsg() }}</div>
       }
 
-      <section style="margin-bottom:24px;padding:20px;border:1px solid rgba(148,163,184,.25);border-radius:12px;">
-        <h2>Create or Load Organization</h2>
+      <section class="card card-pad" style="margin-bottom:24px;border-radius:0;">
+        <h2 style="font-size:22px;margin:0 0 8px">Create or Load Organization</h2>
         <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
           <input class="input" placeholder="Organization name" [ngModel]="orgName()" (ngModelChange)="orgName.set($event)" />
           <input class="input" placeholder="Domain (e.g. acme.com)" [ngModel]="orgDomain()" (ngModelChange)="orgDomain.set($event)" />
@@ -31,8 +31,8 @@ import { Organisation, OrgMember, EnterpriseSkillMatrix } from '@core/domain/mod
       </section>
 
       @if (org()) {
-        <section style="margin-bottom:24px;padding:20px;border:1px solid rgba(148,163,184,.25);border-radius:12px;">
-          <h2>{{ org()!.name }} <small style="opacity:.65;">({{ org()!.id }})</small></h2>
+        <section class="card card-pad" style="margin-bottom:24px;border-radius:0;">
+          <h2 style="font-size:22px;margin:0 0 8px">{{ org()!.name }} <small style="opacity:.65;">({{ org()!.id }})</small></h2>
           <p style="opacity:.75;">Members: {{ members().length }} · Stipends allocated: {{ stipends().length }}</p>
 
           <div style="display:flex;gap:8px;margin:16px 0;flex-wrap:wrap;">

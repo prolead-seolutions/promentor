@@ -5,6 +5,7 @@ import { RouterLink, ActivatedRoute } from '@angular/router';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { PaymentRepository } from '@core/domain/repositories/payment.repository';
 import { MarketplaceRepository } from '@core/domain/repositories/marketplace.repository';
+import { formatSessionDate } from '@core/utils/formatters';
 import { MentorshipSession } from '@core/domain/models/session.model';
 import {
   MenteeExpenditure,
@@ -135,7 +136,7 @@ export class BillingComponent implements OnInit {
   readonly nextChargeInfo = computed(() => {
     const s = this.nextSession();
     if (!s) return 'No upcoming charges scheduled';
-    const dateStr = s.date || (s.scheduledAt ? new Date(s.scheduledAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Upcoming');
+    const dateStr = formatSessionDate(s.date || s.scheduledAt) || 'Upcoming';
     const rateStr = s.price ? `$${s.price}` : 'Rate based';
     return `${dateStr} · ${s.mentorName || 'Executive Mentor'} (${rateStr})`;
   });
@@ -245,7 +246,7 @@ export class BillingComponent implements OnInit {
               id: p.id,
               title: p.description || '1:1 Mentorship Session',
               category: p.description?.toLowerCase().includes('subscription') ? 'subscription' : (isRefund ? 'credit' : 'session'),
-              date: p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent',
+              date: p.createdAt ? formatSessionDate(p.createdAt) : 'Recent',
               ref: `INV-${p.id.substring(0, 8).toUpperCase()}`,
               amount: amount,
               status: isRefund ? 'refunded' : (p.status === 'succeeded' ? 'settled' : 'paid'),
@@ -639,7 +640,7 @@ export class BillingComponent implements OnInit {
           id: sub.id || `sub_${Date.now()}`,
           title: planTitle,
           category: 'subscription',
-          date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+          date: formatSessionDate(new Date()),
           ref: `SUB-${(sub.id || 'ACCEL').substring(0, 8).toUpperCase()}`,
           amount: planAmount,
           status: 'settled',

@@ -45,7 +45,7 @@
     <div class="stat-header">
       <span class="stat-badge badge-gold">L&D Budget</span>
     </div>
-    <span class="sv">${{ totalSpent() }}.00</span>
+    <span class="sv">${{ totalSpent() | number:'1.2-2' }}</span>
     <span class="sk">Spent this year</span>
     <span class="st" style="color:var(--muted)">{{ completedCount() }} sessions · 100% expensable to employer</span>
   </div>
@@ -60,7 +60,7 @@
           <span class="pill pill-gold">TRANSACTION SPLIT</span>
           <span class="sub-status-live">
             <span class="live-dot"></span>
-            $0/MO PLATFORM FEE
+            $0.00/MO PLATFORM FEE
           </span>
         </div>
         <h2>85% Mentor / 15% Platform Transaction Split</h2>

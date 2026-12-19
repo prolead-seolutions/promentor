@@ -90,6 +90,7 @@ export class MentorMasterclassesComponent implements OnInit {
   readonly progCertTitle = signal<string>('');
 
   isEditing = signal<boolean>(false);
+  showCreateMenu = signal<boolean>(false);
   editorStep = signal<number>(1);
   publishing = signal<boolean>(false);
   savingDraft = signal<boolean>(false);
