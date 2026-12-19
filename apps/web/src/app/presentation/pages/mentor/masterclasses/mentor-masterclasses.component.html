@@ -132,7 +132,7 @@
           <div class="st-nums">
             <div><b>{{ cls.enrolled }}</b><small>enrolled</small></div>
             <div><b>{{ cls.completion }}%</b><small>complete</small></div>
-            <div><b>${{ cls.netEarnings }}</b><small>net</small></div>
+            <div><b>${{ cls.netEarnings | number:'1.0-0' }}</b><small>net</small></div>
           </div>
           <div class="st-actions-group">
             <button class="btn btn-ghost btn-sm" (click)="previewClass(cls.id)" title="Preview masterclass in student player">

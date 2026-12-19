@@ -169,7 +169,7 @@
         <div class="sess-row">
           <div class="si">
             <b>{{ sess.topic }}</b>
-            <span>{{ sess.menteeName }} · {{ sess.date || sess.scheduledAt }}</span>
+            <span>{{ sess.menteeName }} · {{ (sess.date || sess.scheduledAt) | date:'d MMM y' }}</span>
           </div>
           <b style="margin-left:auto;color:var(--ink)">${{ ((sess.priceCents || 0) / 100) | number:'1.2-2' }}</b>
           <span class="pill pill-ok" style="margin-left:12px">
@@ -197,7 +197,7 @@
       <div class="sess-row">
         <div class="si">
           <b>Withdrawal to {{ p.destination }}</b>
-          <span>{{ p.date }} · Method: {{ p.method }}</span>
+          <span>{{ p.date | date:'d MMM y' }} · Method: {{ p.method }}</span>
         </div>
         <b style="margin-left:auto;color:var(--ink)">${{ ((p.amountCents || 0) / 100) | number:'1.2-2' }}</b>
         <span class="pill" [ngClass]="p.status === 'completed' || p.status === 'paid' ? 'pill-ok' : 'pill-gold'" style="margin-left:12px">

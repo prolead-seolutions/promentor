@@ -88,7 +88,7 @@
       }
 
       .session-heading {
-        font-size: 14.5px;
+        font-size: 24px;
         font-weight: 700;
         color: #f8fafc;
         letter-spacing: -0.01em;
@@ -274,7 +274,7 @@
   width: 210px;
   background: #0f172a;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
+  border-radius: 0;
   padding: 6px;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
   z-index: 100;
@@ -628,7 +628,7 @@
     padding: 8px 14px;
     background: rgba(255, 255, 255, 0.08);
     border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 8px;
+    border-radius: 0;
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 600;
@@ -1198,7 +1198,7 @@
     padding: 24px 16px;
     background: rgba(255, 255, 255, 0.02);
     border: 1px dashed rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 0;
     margin-bottom: 16px;
 
     .empty-prompt {
@@ -1240,7 +1240,7 @@
     padding: 10px 12px;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 8px;
+    border-radius: 0;
     cursor: pointer;
     transition: all 0.15s ease;
 
@@ -1362,7 +1362,7 @@
     width: 100%;
     background: #090e17;
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 8px;
+    border-radius: 0;
     padding: 14px;
     color: #e2e8f0;
     font-size: 13px;
@@ -1535,7 +1535,7 @@
     padding: 24px 16px;
     background: rgba(255, 255, 255, 0.02);
     border: 1px dashed rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
+    border-radius: 0;
     margin-bottom: 14px;
 
     .ai-spark-icon {
@@ -1627,7 +1627,7 @@
     .ai-card {
       background: #090e17;
       border: 1px solid #1e293b;
-      border-radius: 8px;
+      border-radius: 0;
       padding: 14px;
 
       .card-kicker {
@@ -1906,7 +1906,7 @@
 
       .modal-player-box {
         background: #020617;
-        border-radius: 8px;
+        border-radius: 0;
         overflow: hidden;
         margin-bottom: 20px;
         display: flex;
@@ -1924,7 +1924,7 @@
         text-align: center;
         color: #94a3b8;
         background: #1e293b;
-        border-radius: 8px;
+        border-radius: 0;
         margin-bottom: 20px;
 
         .empty-rec-title {

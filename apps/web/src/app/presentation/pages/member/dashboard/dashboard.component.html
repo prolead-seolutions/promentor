@@ -33,7 +33,7 @@
         <span>{{ sess.time }} · Video</span>
       </div>
       <div class="cd">
-        <a [routerLink]="['/mentee/session-room']" [queryParams]="{ sessionId: sess.id }" class="btn btn-gold">Prepare</a>
+        <a [routerLink]="['/mentee/session-room']" [queryParams]="{ sessionId: sess.id }" class="btn btn-blue">Prepare</a>
       </div>
     </div>
   } @else {
@@ -47,7 +47,7 @@
         </div>
       </div>
       <div class="cd">
-        <a routerLink="/mentee/discovery" class="btn btn-gold">Find a Mentor &rarr;</a>
+        <a routerLink="/mentee/discovery" class="btn btn-blue">Find a Mentor &rarr;</a>
       </div>
     </div>
   }
