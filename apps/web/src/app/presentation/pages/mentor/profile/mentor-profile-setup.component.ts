@@ -310,8 +310,13 @@ export class MentorProfileSetupComponent implements OnInit {
       this.errorMessage.set('Save your profile first before previewing your public page.');
       return;
     }
-    const url = this.router.serializeUrl(this.router.createUrlTree(['/mentors', id]));
-    window.open(url, '_blank', 'noopener,noreferrer');
+    const path = this.router.serializeUrl(this.router.createUrlTree(['/mentors', id]));
+    const fullUrl = new URL(path, window.location.origin).href;
+    const link = document.createElement('a');
+    link.href = fullUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.click();
   }
 
   loadPurpleBadge(): void {

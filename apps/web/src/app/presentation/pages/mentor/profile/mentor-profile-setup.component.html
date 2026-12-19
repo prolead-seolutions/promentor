@@ -9,9 +9,9 @@
       <p>Control how mentees see your engineering leadership, credentials, session rates, and domain expertise.</p>
     </div>
     <div class="hero-actions">
-      <button type="button" class="btn btn-ghost btn-sm" (click)="previewPublicProfile()" style="color:#fff;border-color:rgba(255,255,255,0.25)">
+      <a class="btn btn-ghost btn-sm" [routerLink]="['/mentors', mentorId() || store.currentUser().id]" target="_blank" rel="noopener noreferrer" style="color:#fff;border-color:rgba(255,255,255,0.25)">
         Preview public profile ↗
-      </button>
+      </a>
       <button type="button" class="btn btn-gold btn-sm" [disabled]="saving()" (click)="saveProfile()">
         {{ saving() ? 'Saving…' : 'Save changes' }}
       </button>
