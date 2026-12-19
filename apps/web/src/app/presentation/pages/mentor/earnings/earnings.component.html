@@ -106,19 +106,19 @@
 <!-- Stat Cards -->
 <div class="dgrid">
   <div class="card stat card-hover">
-    <span class="sv">${{ ((earnings()?.availableBalanceCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sv">${{ ((earnings()?.availableBalanceCents || 0) / 100) | number:'1.2-2' }}</span>
     <span class="sk">Available to Withdraw</span>
     <span class="st up">Ready for direct deposit</span>
   </div>
 
   <div class="card stat card-hover">
-    <span class="sv">${{ ((earnings()?.pendingEscrowCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sv">${{ ((earnings()?.pendingEscrowCents || 0) / 100) | number:'1.2-2' }}</span>
     <span class="sk">Held in Escrow</span>
     <span class="st" style="color:var(--muted)">Released upon session delivery</span>
   </div>
 
   <div class="card stat card-hover">
-    <span class="sv">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100).toFixed(2) }}</span>
+    <span class="sv">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100) | number:'1.2-2' }}</span>
     <span class="sk">Lifetime Volume</span>
     <span class="st" style="color:var(--muted)">{{ earnings()?.completedSessions || recentSessions().length }} completed sessions</span>
   </div>
@@ -136,7 +136,7 @@
       <div class="mix-r">
         <span class="mix-q blue"></span>
         1:1 Direct Mentorship
-        <b style="margin-left:auto">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100).toFixed(2) }}</b>
+        <b style="margin-left:auto">${{ ((earnings()?.lifetimeEarningsCents || 0) / 100) | number:'1.2-2' }}</b>
       </div>
       <div class="bar"><i style="width:100%"></i></div>
 
@@ -171,7 +171,7 @@
             <b>{{ sess.topic }}</b>
             <span>{{ sess.menteeName }} · {{ sess.date || sess.scheduledAt }}</span>
           </div>
-          <b style="margin-left:auto;color:var(--ink)">${{ ((sess.priceCents || 0) / 100).toFixed(2) }}</b>
+          <b style="margin-left:auto;color:var(--ink)">${{ ((sess.priceCents || 0) / 100) | number:'1.2-2' }}</b>
           <span class="pill pill-ok" style="margin-left:12px">
             <i></i>{{ sess.status }}
           </span>
@@ -199,7 +199,7 @@
           <b>Withdrawal to {{ p.destination }}</b>
           <span>{{ p.date }} · Method: {{ p.method }}</span>
         </div>
-        <b style="margin-left:auto;color:var(--ink)">${{ ((p.amountCents || 0) / 100).toFixed(2) }}</b>
+        <b style="margin-left:auto;color:var(--ink)">${{ ((p.amountCents || 0) / 100) | number:'1.2-2' }}</b>
         <span class="pill" [ngClass]="p.status === 'completed' || p.status === 'paid' ? 'pill-ok' : 'pill-gold'" style="margin-left:12px">
           <i></i>{{ p.status }}
         </span>
@@ -234,7 +234,7 @@
         <label class="field">
           <span>Available Balance</span>
           <div style="font-size:24px;font-weight:900;color:var(--ink);padding:6px 0">
-            ${{ ((earnings()?.availableBalanceCents || 0) / 100).toFixed(2) }}
+            ${{ ((earnings()?.availableBalanceCents || 0) / 100) | number:'1.2-2' }}
           </div>
         </label>
 

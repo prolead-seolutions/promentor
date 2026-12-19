@@ -152,15 +152,23 @@
                 <!-- Rating & Rate Strip -->
                 <div class="mc-stats">
                   <div class="mc-rating">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
-                      <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
-                    </svg>
-                    <b>{{ (mentor.rating || 5.0) | number:'1.1-1' }}</b>
-                    <span class="rev-cnt">({{ mentor.reviewsCount || 25 }} sessions)</span>
+                    @if ((mentor.reviewsCount || 0) > 0) {
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
+                        <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+                      </svg>
+                      <b>{{ mentor.rating | number:'1.1-1' }}</b>
+                      <span class="rev-cnt">({{ mentor.reviewsCount }} sessions)</span>
+                    } @else {
+                      <span class="rev-cnt">New mentor</span>
+                    }
                   </div>
                   <div class="mc-rate">
-                    <span class="rate-val">${{ mentor.ratePerHour }}</span>
-                    <span class="rate-unit">/ session</span>
+                    @if (mentor.ratePerHour > 0) {
+                      <span class="rate-val">${{ mentor.ratePerHour | number:'1.0-0' }}</span>
+                      <span class="rate-unit">/ session</span>
+                    } @else {
+                      <span class="rate-unit">Rate on request</span>
+                    }
                   </div>
                 </div>
 
@@ -205,15 +213,17 @@
         <div class="mod-meta-grid">
           <div class="mm-box">
             <span class="mm-lbl">Session Rate</span>
-            <span class="mm-val">${{ m.ratePerHour }} / 45m</span>
+            <span class="mm-val">{{ m.ratePerHour > 0 ? ('$' + (m.ratePerHour | number:'1.0-0') + ' / 45m') : 'Rate on request' }}</span>
           </div>
-          <div class="mm-box">
-            <span class="mm-lbl">Rating</span>
-            <span class="mm-val">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" stroke="none" style="vertical-align:-1px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-              {{ (m.rating || 5.0) | number:'1.1-1' }} ({{ m.reviewsCount || 25 }} sessions)
-            </span>
-          </div>
+          @if ((m.reviewsCount || 0) > 0) {
+            <div class="mm-box">
+              <span class="mm-lbl">Rating</span>
+              <span class="mm-val">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" stroke="none" style="vertical-align:-1px"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                {{ m.rating | number:'1.1-1' }} ({{ m.reviewsCount }} sessions)
+              </span>
+            </div>
+          }
           <div class="mm-box">
             <span class="mm-lbl">Experience</span>
             <span class="mm-val">{{ m.experienceYears || 10 }}+ Years</span>

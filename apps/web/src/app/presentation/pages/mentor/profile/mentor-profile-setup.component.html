@@ -5,7 +5,7 @@
         <span class="hero-kicker-dot"></span>
         EXECUTIVE PRACTICE DOSSIER &amp; MARKETPLACE LISTING
       </div>
-      <h1>Your mentor <span class="hero-highlight-gold">profile.</span></h1>
+      <h1>Profile <span class="hero-highlight-gold">Setup.</span></h1>
       <p>Control how mentees see your engineering leadership, credentials, session rates, and domain expertise.</p>
     </div>
     <div class="hero-actions">
@@ -86,7 +86,7 @@
 
   <div class="prof-id">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-      <h1 style="font-size:24px">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}</h1>
+      <h2 style="font-size:22px;margin:0">{{ (firstName() + ' ' + lastName()).trim() || 'Mentor Profile' }}</h2>
       @if (isApproved() && isAcceptingMentees()) {
         <span class="pill pill-ok"><i></i>Accepting mentees</span>
       } @else if (isApproved()) {

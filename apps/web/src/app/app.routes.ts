@@ -44,6 +44,11 @@ export const routes: Routes = [
     loadComponent: () => import('./presentation/pages/public/onboarding/onboarding.component').then(m => m.OnboardingComponent)
   },
   {
+    path: 'mentee/onboarding',
+    redirectTo: 'onboarding',
+    pathMatch: 'full'
+  },
+  {
     path: 'terms',
     loadComponent: () => import('./presentation/pages/public/legal/legal.component').then(m => m.LegalComponent)
   },

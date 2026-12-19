@@ -8,6 +8,7 @@ import { MentorshipSession, SessionAgendaItem, GroupSessionItem } from '@core/do
 import { catchError, of } from 'rxjs';
 import { VideoCallMetrics } from '@core/domain/models/communication.model';
 import { environment } from '@env/environment';
+import { formatSessionDate, formatTime12h } from '@core/utils/formatters';
 
 export type SessionTab = 'upcoming' | 'pending' | 'past' | 'cancelled';
 export type CalendarViewTab = 'week' | 'month' | 'agenda' | 'list';
@@ -298,7 +299,7 @@ export class SessionsComponent implements OnInit {
     const [y, m, d] = this.selectedDayDate().split('-');
     if (!y || !m || !d) return 'Selected Date';
     const date = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    return formatSessionDate(date);
   });
 
   // Agenda Filtered List
@@ -654,7 +655,7 @@ export class SessionsComponent implements OnInit {
   getTimeRange(s: MentorshipSession): string {
     const start = this.getSessionDate(s);
     const end = this.getEndTime(s);
-    const formatTime = (d: Date) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    const formatTime = (d: Date) => formatTime12h(d);
     return `${formatTime(start)} – ${formatTime(end)}`;
   }
 

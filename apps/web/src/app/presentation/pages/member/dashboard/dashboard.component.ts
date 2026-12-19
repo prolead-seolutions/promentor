@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AppStore } from '@presentation/state/app.store';
 import { calculateProfileStrength } from '@core/config/profile-strength.util';
+import { getTimeGreeting } from '@core/utils/formatters';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { MentorRepository } from '@core/domain/repositories/mentor.repository';
 import { UserRepository } from '@core/domain/repositories/user.repository';
@@ -52,10 +53,7 @@ export class MemberDashboardComponent implements OnInit {
   });
 
   readonly greetingTime = computed(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return 'morning';
-    if (hour < 18) return 'afternoon';
-    return 'evening';
+    return getTimeGreeting(this.profile()?.timezone);
   });
 
   readonly upcomingSession = computed(() => {
@@ -87,7 +85,16 @@ export class MemberDashboardComponent implements OnInit {
     return Math.round((this.doneTasksCount() / total) * 100);
   });
 
-  readonly profileStrength = computed(() => calculateProfileStrength(this.profile()));
+  readonly profileStrength = computed(() => {
+    const prof = this.profile();
+    const u = this.user();
+    return calculateProfileStrength({
+      name: prof?.name || u?.name || '',
+      bio: prof?.bio || '',
+      avatarUrl: prof?.avatarUrl || u?.avatarUrl || '',
+      expertise: prof?.expertise || [],
+    });
+  });
 
   // Growth Map Skills from real profile expertise
   readonly growthSkills = computed(() => {

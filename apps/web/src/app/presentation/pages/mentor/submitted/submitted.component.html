@@ -9,8 +9,13 @@
       <img src="/images/logo-white.png" alt="promentor" class="logo-img" height="28" />
     </a>
     <div class="ab-mid">
-      <h2>Welcome, {{ userName() }}. <span class="serif-i">Review in progress.</span></h2>
-      <p>Our executive committee reviews every mentor application by hand — ensuring our engineering mentees learn from the world's best.</p>
+      @if (isApproved()) {
+        <h2 style="font-size:24px">Welcome, {{ userName() }}. <span class="serif-i">Practice activated.</span></h2>
+        <p>Your accreditation has been approved. Your mentor dashboard, availability, and bookings are now unlocked.</p>
+      } @else {
+        <h2 style="font-size:24px">Welcome, {{ userName() }}. <span class="serif-i">Review in progress.</span></h2>
+        <p>Our executive committee reviews every mentor application by hand — ensuring our engineering mentees learn from the world's best.</p>
+      }
     </div>
     <div class="ab-foot">Application Reference: {{ appId() }}</div>
   </div>
@@ -23,7 +28,7 @@
         <div style="display:inline-block;padding:4px 10px;background:var(--ok-tint);color:var(--ok);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px">
           Accreditation Approved · Active Mentor
         </div>
-        <h1 style="font-size:28px">Welcome to the Mentor Practice.</h1>
+        <h1 style="font-size:30px">Welcome to the Mentor Practice.</h1>
         <p class="sub" style="margin-top:8px">
           Your credentials and identity have been verified by the ProMentor team. All platform features including sessions, availability calendar, and payouts are unlocked.
         </p>
@@ -47,7 +52,7 @@
           <span style="font-size:12px;color:var(--muted);font-family:monospace">Ref: {{ appId() }}</span>
         </div>
 
-        <h1 style="font-size:28px">Application Under Review</h1>
+        <h1 style="font-size:30px">Application Under Review</h1>
         <p class="sub" style="margin-top:8px">
           We’re vetting your dossier and credentials. Updates will be delivered to <b style="color:var(--ink)">{{ userEmail() }}</b>. Typical review time: <b style="color:var(--ink)">24–48 business hours</b>.
         </p>

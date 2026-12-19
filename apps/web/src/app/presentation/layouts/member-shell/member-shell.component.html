@@ -21,12 +21,22 @@
       <span>Find a mentor</span>
     </a>
 
+    <a routerLink="/mentee/ai-match" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-spark"><i></i><i></i><i></i></span>
+      <span>AI Match</span>
+    </a>
+
     <a routerLink="/mentee/sessions" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-cal"><i></i><i></i><i></i></span>
       <span>Sessions</span>
       @if (upcomingSessionsCount() > 0) {
       <span class="sn-badge">{{ upcomingSessionsCount() }}</span>
       }
+    </a>
+
+    <a routerLink="/mentee/sessions" fragment="group-sessions" (click)="closeMobileNav()">
+      <span class="sn-ic ic-disc"><i></i><i></i></span>
+      <span>Group Sessions</span>
     </a>
 
     @if (coachStatus.configured()) {
@@ -41,6 +51,11 @@
       <span>Roadmap</span>
     </a>
 
+    <a routerLink="/mentee/progress" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
+      <span>Progress</span>
+    </a>
+
     <a routerLink="/mentee/learning" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-book"><i></i><i></i></span>
       <span>Learning</span>
@@ -51,10 +66,10 @@
       <span>Discussions</span>
     </a>
 
-    <!-- <a routerLink="/mentee/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentee/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-disc"><i></i><i></i></span>
-      <span>Code Reviews</span>
-    </a> -->
+      <span>Async Reviews</span>
+    </a>
 
     <a routerLink="/mentee/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
@@ -74,6 +89,21 @@
     <a routerLink="/mentee/billing" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-card"><i></i><i></i></span>
       <span>Billing</span>
+    </a>
+
+    <a routerLink="/mentee/notifications" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-msg"><i></i><i></i></span>
+      <span>Notifications</span>
+    </a>
+
+    <a routerLink="/mentee/enterprise" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-book"><i></i><i></i></span>
+      <span>Enterprise</span>
+    </a>
+
+    <a routerLink="/mentee/trust" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-user"><i></i><i></i></span>
+      <span>Trust &amp; Safety</span>
     </a>
 
     <a routerLink="/mentee/profile" routerLinkActive="cur" (click)="closeMobileNav()">

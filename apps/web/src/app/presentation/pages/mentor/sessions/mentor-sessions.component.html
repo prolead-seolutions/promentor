@@ -119,7 +119,7 @@
             @for (slot of day.slots; track $index) {
               <div class="slot-indicator" title="Open availability hours">
                 <i></i>
-                <span>Available · {{ formatSlotTime(slot.startTime) }}–{{ formatSlotTime(slot.endTime) }}</span>
+                <span>Available · {{ formatSlotTime(slot.startTime) }} - {{ formatSlotTime(slot.endTime) }}</span>
               </div>
             }
 
@@ -634,12 +634,14 @@
 }
 
 <!-- Group Sessions Hosted -->
-@if (groupSessions().length > 0) {
-  <div class="card" style="margin-top:24px;padding:18px 20px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <h3 style="margin:0;font-size:1.05rem">Hosted Group Sessions ({{ groupSessions().length }})</h3>
-      <button type="button" class="btn btn-ghost btn-sm" (click)="openGroupModal()">+ Add Group Session</button>
-    </div>
+<div id="group-sessions" class="card" style="margin-top:24px;padding:18px 20px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+    <h3 style="margin:0;font-size:1.05rem">Hosted Group Sessions ({{ groupSessions().length }})</h3>
+    <button type="button" class="btn btn-ghost btn-sm" (click)="openGroupModal()">+ Add Group Session</button>
+  </div>
+  @if (groupSessions().length === 0) {
+    <p style="margin:0;font-size:0.9rem;color:var(--muted,#64748b)">No group sessions scheduled yet. Click "+ Add Group Session" to host one.</p>
+  } @else {
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px">
       @for (gs of groupSessions(); track gs.id) {
         <div style="border:1px solid var(--border,#e2e8f0);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px">
@@ -654,8 +656,8 @@
         </div>
       }
     </div>
-  </div>
-}
+  }
+</div>
 
 <!-- Create Group Session Modal -->
 @if (showGroupModal()) {

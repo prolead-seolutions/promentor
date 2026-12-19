@@ -38,7 +38,7 @@
   </div>
 
   <div class="prof-id">
-    <h1 style="font-size:24px">{{ formName() || 'Your Profile' }}</h1>
+    <h2 style="font-size:22px;margin:0">{{ formName() || 'Your Profile' }}</h2>
     <p style="color:var(--muted);font-size:13px">{{ formRole() || 'Mentee' }}{{ formCompany() ? ', ' + formCompany() : '' }}</p>
     @if (avatarError()) {
       <p style="color:var(--bad);font-size:12px;margin-top:4px">{{ avatarError() }}</p>

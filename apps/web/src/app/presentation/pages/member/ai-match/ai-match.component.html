@@ -89,14 +89,20 @@
       </div>
 
       <div class="evi">
-        <div class="evi-i"><span class="evi-q"></span>{{ m.name }} has directly navigated the career transition to {{ m.title }} and mentored {{ m.reviewsCount || 20 }}+ leaders through the same trajectory.</div>
+        @if ((m.reviewsCount || 0) > 0) {
+          <div class="evi-i"><span class="evi-q"></span>{{ m.name }} has directly navigated the career transition to {{ m.title }} and mentored {{ m.reviewsCount }}+ leaders through the same trajectory.</div>
+        } @else {
+          <div class="evi-i"><span class="evi-q"></span>{{ m.name }} has directly navigated the career transition to {{ m.title }}.</div>
+        }
         <div class="evi-i">
           <span class="evi-q"></span>Directly aligns with your priority competencies:
           @for (t of topTopics(); track t; let last = $last) {
             <b>{{ t }}</b>{{ !last ? ', ' : '' }}
           }
         </div>
-        <div class="evi-i"><span class="evi-q"></span>Verified platform track record: <b>{{ m.rating }} / 5.0</b> rating across <b>{{ m.reviewsCount }}</b> verified sessions.</div>
+        @if ((m.reviewsCount || 0) > 0) {
+          <div class="evi-i"><span class="evi-q"></span>Verified platform track record: <b>{{ m.rating }} / 5.0</b> rating across <b>{{ m.reviewsCount }}</b> verified sessions.</div>
+        }
         <div class="evi-i"><span class="evi-q"></span>Action-oriented, candid feedback style — matching your growth preferences.</div>
       </div>
 

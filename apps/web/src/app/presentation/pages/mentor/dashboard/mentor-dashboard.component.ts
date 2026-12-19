@@ -1,10 +1,13 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AppStore } from '@presentation/state/app.store';
 import { SessionRepository } from '@core/domain/repositories/session.repository';
 import { PaymentRepository } from '@core/domain/repositories/payment.repository';
+import { UserRepository } from '@core/domain/repositories/user.repository';
 import { ApiClient } from '@core/infrastructure/api/api-client.service';
+import { getTimeGreeting, formatMoney } from '@core/utils/formatters';
 import { MentorshipSession } from '@core/domain/models/session.model';
 import { MentorEarnings } from '@core/domain/models/payment.model';
 
@@ -28,7 +31,10 @@ export class MentorDashboardComponent implements OnInit {
   private readonly store = inject(AppStore);
   private readonly sessionRepo = inject(SessionRepository);
   private readonly paymentRepo = inject(PaymentRepository);
+  private readonly userRepo = inject(UserRepository);
   private readonly api = inject(ApiClient);
+
+  readonly profile = toSignal(this.userRepo.getProfile());
 
   readonly loading = signal<boolean>(true);
   readonly allSessions = signal<MentorshipSession[]>([]);
@@ -36,6 +42,10 @@ export class MentorDashboardComponent implements OnInit {
   readonly openToRequests = signal<boolean>(true);
 
   readonly mentorId = computed(() => this.store.currentUser().id);
+
+  readonly greetingTime = computed(() => {
+    return getTimeGreeting(this.profile()?.timezone);
+  });
 
   readonly mentorName = computed(() => {
     const name = this.store.currentUser().name;
@@ -66,12 +76,12 @@ export class MentorDashboardComponent implements OnInit {
   readonly thisMonthEarnings = computed(() => {
     const e = this.earnings();
     if (e && e.lifetimeEarningsCents > 0) {
-      return (e.lifetimeEarningsCents / 100).toFixed(2);
+      return formatMoney(e.lifetimeEarningsCents, { isBalance: true, isCents: true });
     }
     const sumCents = this.allSessions()
       .filter(s => s.status === 'completed')
       .reduce((acc, s) => acc + (s.priceCents || 0), 0);
-    return (sumCents / 100).toFixed(2);
+    return formatMoney(sumCents, { isBalance: true, isCents: true });
   });
 
   readonly activeMentees = computed<DashboardMenteeItem[]>(() => {

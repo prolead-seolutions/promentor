@@ -32,7 +32,7 @@
 <div class="card">
   @if (currentList().length === 0) {
     <div class="card-pad" style="text-align:center;color:var(--muted);padding:36px 20px;">
-      No requests in this view.
+      No requests yet.
     </div>
   } @else {
     @for (req of currentList(); track req.id) {

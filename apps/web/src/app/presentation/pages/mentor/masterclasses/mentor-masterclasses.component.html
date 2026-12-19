@@ -7,7 +7,7 @@
           <span class="hero-kicker-dot"></span>
           ARCHITECTURAL MASTERCLASS STUDIO
         </div>
-        <h1>Your <span class="hero-highlight-gold">masterclasses.</span></h1>
+        <h1><span class="hero-highlight-gold">Masterclasses.</span></h1>
         <p>Teach once, earn while you sleep. Keep <b>70%</b> royalty on all live cohort ticket sales and recording streams.</p>
       </div>
       <div class="hero-actions" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -69,9 +69,9 @@
   </div>
   @if (myPrograms().length === 0) {
     <app-empty-state
-      title="No live classes or certification programmes yet"
+      title="No live classes or certification programmes yet."
       description="Create a live cohort class or certification programme that mentees can subscribe to and earn verified credentials."
-      actionLabel="+ Create Class or Certification"
+      actionLabel="+ New Class or Certification"
       (action)="openProgramModal('certification')"
     ></app-empty-state>
   } @else {
@@ -106,7 +106,7 @@
     <app-empty-state
       title="No published masterclasses"
       description="You haven't published any masterclasses yet. Teach once, earn while you sleep."
-      actionLabel="+ Create Masterclass"
+      actionLabel="+ New Masterclass"
       (action)="openEditor()"
     ></app-empty-state>
   } @else {
@@ -180,7 +180,7 @@
 
 @if (showProgramModal()) {
   <div class="modal-backdrop" (click)="showProgramModal.set(false)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
-    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:0;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
       <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
         <h3 style="margin:0;font-size:1.1rem">
           {{ progType() === 'certification' ? 'Create Certification Programme' : 'Create Live Class' }}
@@ -253,7 +253,7 @@
 
 @if (selectedProgramForEnrollments(); as progModal) {
   <div class="modal-backdrop" (click)="selectedProgramForEnrollments.set(null)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
-    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:0;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
       <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
         <div>
           <h3 style="margin:0;font-size:1.05rem">{{ progModal.title }}</h3>
@@ -708,7 +708,7 @@
 
 @if (showProgramModal()) {
   <div class="modal-backdrop" (click)="showProgramModal.set(false)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
-    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:0;width:100%;max-width:540px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
       <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
         <h3 style="margin:0;font-size:1.1rem">
           {{ progType() === 'certification' ? 'Create Certification Programme' : 'Create Live Class' }}
@@ -781,7 +781,7 @@
 
 @if (selectedProgramForEnrollments(); as progModal) {
   <div class="modal-backdrop" (click)="selectedProgramForEnrollments.set(null)" style="position:fixed;inset:0;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px">
-    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:16px;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
+    <div class="modal-card" (click)="$event.stopPropagation()" style="background:#fff;border-radius:0;width:100%;max-width:580px;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.25)">
       <div style="padding:16px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center">
         <div>
           <h3 style="margin:0;font-size:1.05rem">{{ progModal.title }}</h3>

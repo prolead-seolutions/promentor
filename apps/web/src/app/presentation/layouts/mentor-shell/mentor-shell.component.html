@@ -50,15 +50,25 @@
       }
     </a>
 
+    <a routerLink="/mentor/sessions" fragment="group-sessions" (click)="closeMobileNav()">
+      <span class="sn-ic m-ment"><i></i><i></i></span>
+      <span>Group Sessions</span>
+    </a>
+
     <a routerLink="/mentor/mentees" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic m-ment"><i></i><i></i></span>
       <span>Mentees</span>
     </a>
 
-    <!-- <a routerLink="/mentor/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
+    <a routerLink="/mentor/async-reviews" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-disc"><i></i><i></i></span>
-      <span>Code Teardowns</span>
-    </a> -->
+      <span>Async Reviews</span>
+    </a>
+
+    <a routerLink="/mentor/prep" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-cal"><i></i><i></i><i></i></span>
+      <span>Session Prep</span>
+    </a>
 
     <a routerLink="/mentor/tasks" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic ic-map"><i></i><i></i><i></i></span>
@@ -94,7 +104,17 @@
 
     <a routerLink="/mentor/masterclasses" routerLinkActive="cur" (click)="closeMobileNav()">
       <span class="sn-ic m-class"><i></i><i></i></span>
-      <span>Classes &amp; Programs</span>
+      <span>Masterclasses</span>
+    </a>
+
+    <a routerLink="/mentor/enterprise" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic m-ment"><i></i><i></i></span>
+      <span>Enterprise</span>
+    </a>
+
+    <a routerLink="/mentor/trust" routerLinkActive="cur" (click)="closeMobileNav()">
+      <span class="sn-ic ic-user"><i></i><i></i></span>
+      <span>Trust &amp; Safety</span>
     </a>
 
     <!-- Foot User & Role Switch -->

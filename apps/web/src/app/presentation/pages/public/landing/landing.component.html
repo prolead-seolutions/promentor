@@ -209,7 +209,9 @@
               <article class="m-card">
                 <div class="m-photo">
                   <img [src]="m.avatarUrl || '/images/avatars/default.svg'" [alt]="m.name" class="m-img" />
-                  <span class="m-rate">${{ m.ratePerHour }} / session</span>
+                  @if (m.ratePerHour > 0) {
+                    <span class="m-rate">${{ m.ratePerHour | number:'1.0-0' }} / session</span>
+                  }
                 </div>
                 <div class="m-body">
                   <div class="m-name">{{ m.name }}</div>
@@ -222,9 +224,11 @@
                   @if (m.bio) {
                     <p class="m-quote">"{{ m.bio }}"</p>
                   }
-                  <div class="m-meta">
-                    <span class="star-icon">&#9733;</span> {{ m.rating || 'New' }} · {{ m.reviewsCount || 0 }} reviews
-                  </div>
+                  @if ((m.reviewsCount || 0) > 0) {
+                    <div class="m-meta">
+                      <span class="star-icon">&#9733;</span> {{ m.rating | number:'1.1-1' }} · {{ m.reviewsCount }} reviews
+                    </div>
+                  }
                   <a [routerLink]="['/mentee/mentors', m.id]" class="btn btn-blue btn-sm btn-block" style="margin-top:14px">View Dossier &amp; Book</a>
                 </div>
               </article>

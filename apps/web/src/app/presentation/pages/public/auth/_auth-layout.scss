@@ -80,7 +80,7 @@
     z-index: 2;
 
     h2 {
-      font-size: clamp(30px, 3vw, 44px);
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.025em;
       line-height: 1.1;
@@ -203,7 +203,7 @@
   }
 
   h1 {
-    font-size: clamp(28px, 2.6vw, 36px);
+    font-size: 30px;
     font-weight: 800;
     letter-spacing: -0.025em;
     margin: 0 0 8px 0;
@@ -646,6 +646,15 @@
 @media (max-width: 900px) {
   .auth {
     grid-template-columns: 1fr;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .auth-brand,
+  .auth-form,
+  .auth-card {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .auth-brand {
@@ -656,4 +665,20 @@
       display: none;
     }
   }
+}
+
+.pw-wrap .pw-t {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.form-row .check,
+.form-row .lnk,
+.auth-switch a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }

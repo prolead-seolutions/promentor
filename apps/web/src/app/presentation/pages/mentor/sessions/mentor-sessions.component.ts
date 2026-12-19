@@ -9,6 +9,7 @@ import { AppStore } from '@presentation/state/app.store';
 import { catchError, of } from 'rxjs';
 import { VideoCallMetrics } from '@core/domain/models/communication.model';
 import { environment } from '@env/environment';
+import { formatSessionDate, formatTime12h } from '@core/utils/formatters';
 
 export interface CalendarDay {
   date: Date;
@@ -266,7 +267,7 @@ export class MentorSessionsComponent implements OnInit {
     const [y, m, d] = this.selectedDayDate().split('-');
     if (!y || !m || !d) return 'Selected Date';
     const date = new Date(parseInt(y, 10), parseInt(m, 10) - 1, parseInt(d, 10));
-    return date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    return formatSessionDate(date);
   });
 
   // Agenda Filtered List
@@ -583,9 +584,7 @@ export class MentorSessionsComponent implements OnInit {
   }
 
   formatSlotTime(timeStr?: string): string {
-    if (!timeStr) return '';
-    const parts = timeStr.split(':');
-    return parts.length >= 2 ? `${parts[0]}:${parts[1]}` : timeStr;
+    return formatTime12h(timeStr);
   }
 
   onAvatarError(event: Event): void {

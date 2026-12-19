@@ -5,7 +5,7 @@
         <span class="hero-kicker-dot"></span>
         EXECUTIVE DISCOVERY &amp; MATCHING
       </div>
-      <h1>Find your <span class="hero-highlight">career mentor.</span></h1>
+      <h1>Find a <span class="hero-highlight">mentor.</span></h1>
       <p>Ranked by alignment to your technical roadmap &amp; career ambitions — with transparent neural match reasoning.</p>
     </div>
     <div class="hero-actions">
@@ -162,14 +162,22 @@
 
           <div class="mc-meta">
             <div class="mc-rating">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
-                <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
-              </svg>
-              <b>{{ m.rating | number:'1.1-1' }}</b>
-              <span class="mc-sessions">({{ m.reviewsCount || 25 }} sessions)</span>
+              @if ((m.reviewsCount || 0) > 0) {
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="#E5AC22" aria-hidden="true">
+                  <path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z" />
+                </svg>
+                <b>{{ m.rating | number:'1.1-1' }}</b>
+                <span class="mc-sessions">({{ m.reviewsCount }} sessions)</span>
+              } @else {
+                <span class="mc-sessions">New mentor</span>
+              }
             </div>
             <div class="mc-rate">
-              <span class="rate-amount">${{ m.ratePerHour }}</span><span class="rate-unit">/session</span>
+              @if (m.ratePerHour > 0) {
+                <span class="rate-amount">${{ m.ratePerHour | number:'1.0-0' }}</span><span class="rate-unit">/session</span>
+              } @else {
+                <span class="rate-unit">Rate on request</span>
+              }
             </div>
           </div>
 

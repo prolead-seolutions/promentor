@@ -5,7 +5,7 @@
         <span class="hero-kicker-dot"></span>
         EXECUTIVE MENTOR PORTAL · STAFF+ PRACTICE
       </div>
-      <h1>Good afternoon, <span class="hero-highlight-gold">{{ mentorName() }}.</span></h1>
+      <h1>Good {{ greetingTime() }}, <span class="hero-highlight-gold">{{ mentorName() }}.</span></h1>
       <p>
         You have <b>{{ pendingRequests().length }} request(s)</b> to review and <b>{{ todaySessions().length }} session(s)</b> today.
       </p>
@@ -21,7 +21,7 @@
 <!-- Key Stat Cards -->
 <div class="dgrid">
   <div class="card stat card-hover">
-    <span class="sv">${{ thisMonthEarnings() }}</span>
+    <span class="sv">{{ thisMonthEarnings() }}</span>
     <span class="sk">Earnings this month</span>
     <span class="st up">Direct escrow volume</span>
   </div>
